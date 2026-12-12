@@ -48,8 +48,7 @@ public:
     // could not be derived.
     static QByteArray publicKey(const SecureByteArray& private_key);
 
-    // True when |public_key| is a public key of scheme 2, or the 32-byte Ed25519 key of the
-    // 3.6.x line that our update server still signs with.
+    // True when |public_key| is a public key of scheme 2.
     static bool isValidPublicKey(const QByteArray& public_key);
 
     // Signs |data| in scheme 2 with |private_key| in place of the signature this key made before.

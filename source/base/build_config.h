@@ -25,7 +25,7 @@
 #include <array>
 
 inline constexpr QLatin1StringView kDefaultLocale("en");
-inline constexpr QLatin1StringView kUpdateServer("https://aspia.kn1ght.ru:8888/updates");
+inline constexpr QLatin1StringView kUpdateServer("https://aspia.kn1ght.ru/updates");
 
 // A GitHub Pages mirror of the same update server. It serves the same signed files, so the public
 // key is the same.
@@ -40,6 +40,8 @@ inline constexpr QLatin1StringView kOriginalUpdateServer("https://aspia.org/upda
 inline constexpr QLatin1StringView kStableUpdateChannel("stable");
 inline constexpr QLatin1StringView kBetaUpdateChannel("beta");
 inline constexpr QLatin1StringView kAlphaUpdateChannel("alpha");
+inline constexpr std::array<QLatin1StringView, 3> kUpdateChannels =
+    { kStableUpdateChannel, kBetaUpdateChannel, kAlphaUpdateChannel };
 
 // The names the applications go by in the manifest of a release.
 inline constexpr QLatin1StringView kClientUpdatePackage("client");
@@ -51,6 +53,7 @@ inline constexpr quint16 kDefaultHostTcpPort         = 8050;
 inline constexpr quint16 kDefaultRouterHostTcpPort   = 8061;
 inline constexpr quint16 kDefaultRouterClientTcpPort = 8062;
 inline constexpr quint16 kDefaultRouterRelayTcpPort  = 8063;
+inline constexpr quint16 kDefaultRouterUpdateTcpPort = 8064;
 inline constexpr quint16 kDefaultRelayPeerTcpPort    = 8070;
 inline constexpr quint16 kDefaultStunPort            = 8065;
 

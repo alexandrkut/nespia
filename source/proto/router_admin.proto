@@ -300,6 +300,98 @@ message AccessLogList
     repeated AccessLogEntry entry = 5;
 }
 
+message UpdateVersionState
+{
+    string version                   = 1;
+    repeated string ready_channel    = 2; // Channels the version is released into, with its files ready.
+    repeated string approved_channel = 3;
+}
+
+message UpdateStateRequest
+{
+    int64 request_id = 1;
+}
+
+message UpdateState
+{
+    int64 request_id                    = 1;
+    string error_code                   = 2; // "ok" | "internal_error"
+    repeated UpdateVersionState version = 3; // Newest first.
+}
+
+message UpdatingHost
+{
+    enum State
+    {
+        STATE_COMMAND_SENT = 0;
+        STATE_DOWNLOADING  = 1;
+        STATE_FAILED       = 2;
+        STATE_INSTALLING   = 3;
+    }
+
+    uint64 host_id        = 1;
+    string computer_name  = 2;
+    string host_version   = 3; // Version the host is updated from.
+    string target_version = 4; // Version the host is updated to.
+    int64 start_time      = 5; // Unix timestamp of the update command.
+    State state           = 6;
+    int32 progress        = 7; // Percent of the installer sent to the host.
+}
+
+message UpdateDownload
+{
+    enum State
+    {
+        STATE_UNKNOWN     = 0;
+        STATE_CHECKING    = 1;
+        STATE_DOWNLOADING = 2;
+        STATE_FINISHED    = 3;
+        STATE_FAILED      = 4;
+    }
+
+    State state       = 1;
+    int64 finish_time = 2; // Unix timestamp of the end of the last download.
+    string file_name  = 3;
+    int32 file_number = 4; // Counted from 1.
+    int32 file_count  = 5;
+    int32 progress    = 6; // Downloaded part of the file in percent.
+}
+
+message UpdateProgressRequest
+{
+    int64 request_id = 1;
+}
+
+message UpdateProgress
+{
+    int64 request_id           = 1;
+    string error_code          = 2; // "ok"
+    repeated UpdatingHost host = 3;
+    UpdateDownload download    = 4;
+}
+
+message UpdateRequest
+{
+    // "approve" - Hand |version| out to the hosts of |channel| and of the channels less stable than it.
+    //             The version must be ready in the channel, not newer than the router and newer than
+    //             the version approved for the channel, because versions only grow.
+    // "revoke"  - Stop handing |version| and the newer versions out to the hosts of |channel| and of the
+    //             channels more stable than it.
+    // "check"   - Check the update source now instead of waiting for the next check. |version| and
+    //             |channel| are not read.
+    int64 request_id    = 1;
+    string command_name = 2;
+    string version      = 3;
+    string channel      = 4;
+}
+
+message UpdateResult
+{
+    int64 request_id    = 1;
+    string command_name = 2; // Same as request command_name.
+    string error_code   = 3; // "ok" | "invalid_request" | "invalid_data" | "internal_error"
+}
+
 message RouterToAdmin
 {
     RelayList relay_list                      = 1;
@@ -315,21 +407,27 @@ message RouterToAdmin
     WorkspaceResult workspace_result          = 11;
     HostTelemetryResult host_telemetry_result = 12;
     AccessLogList access_log_list             = 13;
+    UpdateState update_state                  = 14;
+    UpdateProgress update_progress            = 15;
+    UpdateResult update_result                = 16;
 }
 
 message AdminToRouter
 {
-    RelayListRequest relay_list_request          = 1;
-    RelayRequest relay_request                   = 2;
-    HostRequest host_request                     = 3;
-    ClientListRequest client_list_request        = 4;
-    ClientRequest client_request                 = 5;
-    UserListRequest user_list_request            = 6;
-    UserRequest user_request                     = 7;
-    UserTokenListRequest user_token_list_request = 8;
-    UserTokenRequest user_token_request          = 9;
-    PeerRequest peer_request                     = 10;
-    WorkspaceRequest workspace_request           = 11;
-    HostTelemetryRequest host_telemetry_request  = 12;
-    AccessLogListRequest access_log_list_request = 13;
+    RelayListRequest relay_list_request                = 1;
+    RelayRequest relay_request                         = 2;
+    HostRequest host_request                           = 3;
+    ClientListRequest client_list_request              = 4;
+    ClientRequest client_request                       = 5;
+    UserListRequest user_list_request                  = 6;
+    UserRequest user_request                           = 7;
+    UserTokenListRequest user_token_list_request       = 8;
+    UserTokenRequest user_token_request                = 9;
+    PeerRequest peer_request                           = 10;
+    WorkspaceRequest workspace_request                 = 11;
+    HostTelemetryRequest host_telemetry_request        = 12;
+    AccessLogListRequest access_log_list_request       = 13;
+    UpdateStateRequest update_state_request            = 14;
+    UpdateProgressRequest update_progress_request      = 15;
+    UpdateRequest update_request                       = 16;
 }
