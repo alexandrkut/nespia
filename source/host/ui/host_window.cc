@@ -177,7 +177,7 @@ HostWindow::HostWindow(QWidget* parent)
 #if defined(Q_OS_WINDOWS)
     if (PortableHost::isActive())
     {
-        setWindowTitle(tr("Aspia-mod Quick Support"));
+        setWindowTitle(tr("Nespiа Quick Support"));
         setWindowFlag(Qt::WindowStaysOnTopHint);
 
         ui->action_terminal->setChecked(false);
@@ -658,7 +658,7 @@ void HostWindow::onRecordingStateChanged(bool started)
 
     if (tray_icon_)
     {
-        tray_icon_->showMessage(portable ? tr("Aspia-mod Quick Support") : tr("Aspia-mod Host"), message,
+        tray_icon_->showMessage(portable ? tr("Nespiа Quick Support") : tr("Nespiа Host"), message,
                                 QIcon(portable ? ":/img/aspia-qs.ico" : ":/img/aspia.ico"), 1200);
     }
 }
@@ -923,7 +923,7 @@ void HostWindow::onAboutSystem()
 void HostWindow::onAbout()
 {
     LOG(INFO) << "[ACTION] About";
-    AutoQPointer<AboutDialog> dialog(new AboutDialog(tr("Aspia-mod Host"), this));
+    AutoQPointer<AboutDialog> dialog(new AboutDialog(tr("Nespiа Host"), this));
     dialog->exec();
 }
 
@@ -1201,7 +1201,7 @@ void HostWindow::updateTrayIconTooltip()
 #endif // defined(Q_OS_WINDOWS)
 
     QString tooltip;
-    tooltip += (portable ? tr("Aspia-mod Quick Support") : tr("Aspia-mod Host")) + "\n\n";
+    tooltip += (portable ? tr("Nespiа Quick Support") : tr("Nespiа Host")) + "\n\n";
     tooltip += tr("ID: %1").arg(ui->edit_id->text());
 
     if (!portable)

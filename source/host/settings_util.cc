@@ -452,7 +452,7 @@ void SettingsUtil::showError(QWidget* parent, const QString& text)
 void SettingsUtil::showInfo(QWidget* parent, const QString& text)
 {
 #if defined(Q_OS_ANDROID)
-    MessageDialog::info(parent, tr("Aspia"), text);
+    MessageDialog::info(parent, tr("Nespiа"), text);
 #else
     MsgBox::information(parent, text);
 #endif
