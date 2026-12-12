@@ -53,6 +53,9 @@ public:
     void setRelayPort(quint16 port);
     quint16 relayPort() const;
 
+    void setUpdateMirrorPort(quint16 port);
+    quint16 updateMirrorPort() const;
+
     // The address a listener binds to. Empty means every interface.
     void setClientListenInterface(const QString& iface);
     QString clientListenInterface() const;
@@ -65,6 +68,9 @@ public:
 
     void setStunListenInterface(const QString& iface);
     QString stunListenInterface() const;
+
+    void setUpdateMirrorListenInterface(const QString& iface);
+    QString updateMirrorListenInterface() const;
 
     void setHostPrivateKey(const SecureByteArray& private_key);
     std::optional<SecureByteArray> hostPrivateKey() const;
@@ -114,11 +120,11 @@ public:
     void setStunPort(quint16 port);
     quint16 stunPort() const;
 
-    void setAccessLogDays(quint16 days);
-    quint16 accessLogDays() const;
+    void setAccessLogDays(int days);
+    int accessLogDays() const;
 
-    void setDeviceTokenDays(quint16 days);
-    quint16 deviceTokenDays() const;
+    void setDeviceTokenDays(int days);
+    int deviceTokenDays() const;
 
     enum class SmtpSecurity { NONE, STARTTLS, TLS };
 
@@ -139,6 +145,18 @@ public:
 
     void setSmtpFrom(const QString& address);
     QString smtpFrom() const;
+
+    void setUpdateMirrorOffline(bool offline);
+    bool isUpdateMirrorOffline() const;
+
+    void setUpdateMirrorCheckIntervalHours(int hours);
+    int updateMirrorCheckIntervalHours() const;
+
+    void setUpdateMirrorLeastStableChannel(const QString& channel);
+    QString updateMirrorLeastStableChannel() const;
+
+    void setUpdateMirrorMaxConcurrentUpdates(int count);
+    int updateMirrorMaxConcurrentUpdates() const;
 
 private:
     void setListenInterface(const QByteArray& section, const QString& iface);

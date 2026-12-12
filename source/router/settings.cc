@@ -26,6 +26,7 @@
 #include "base/crypto/secure_string.h"
 #include "base/files/base_paths.h"
 #include "base/net/net_utils.h"
+#include "base/update/update_channel.h"
 #include "proto/router.h"
 #include "proto/router_constants.h"
 
@@ -40,6 +41,7 @@ const QByteArray kRelaySection = "relay"_ba;
 const QByteArray kRouterSection = "router"_ba;
 const QByteArray kSmtpSection = "smtp"_ba;
 const QByteArray kStunSection = "stun"_ba;
+const QByteArray kUpdateMirrorSection = "update_mirror"_ba;
 
 const QByteArray kListenInterfaceKey = "listen_interface"_ba;
 const QByteArray kMlkemSeedKey = "mlkem_seed"_ba;
@@ -48,8 +50,10 @@ const QByteArray kWhiteListKey = "white_list"_ba;
 // A semicolon starts a comment in an ini file.
 constexpr auto kWhiteListSeparator = ',';
 
-constexpr quint16 kDefaultAccessLogDays = 45;
-constexpr quint16 kDefaultDeviceTokenDays = 14;
+constexpr int kDefaultAccessLogDays = 45;
+constexpr int kDefaultDeviceTokenDays = 14;
+constexpr int kDefaultCheckIntervalHours = 24;
+constexpr int kDefaultMaxConcurrentUpdates = 3;
 
 constexpr quint16 kDefaultSmtpPort = 587;
 constexpr Settings::SmtpSecurity kDefaultSmtpSecurity = Settings::SmtpSecurity::STARTTLS;
@@ -141,7 +145,18 @@ const KnownKey kKnownKeys[] =
     { kSmtpSection, "port"_ba, ValueKind::UINT16, kDefaultSmtpPort, "" },
     { kSmtpSection, "security"_ba, ValueKind::TEXT, 0, smtpSecurityName(kDefaultSmtpSecurity) },
     { kSmtpSection, "user"_ba, ValueKind::TEXT, 0, "" },
-    { kSmtpSection, "from"_ba, ValueKind::TEXT, 0, "" }
+    { kSmtpSection, "from"_ba, ValueKind::TEXT, 0, "" },
+
+    // [update_mirror]
+    { kUpdateMirrorSection, "port"_ba, ValueKind::UINT16, kDefaultRouterUpdateTcpPort, "" },
+    { kUpdateMirrorSection, kListenInterfaceKey, ValueKind::TEXT, 0, "" },
+    { kUpdateMirrorSection, "offline"_ba, ValueKind::BOOLEAN, 0, "" },
+    { kUpdateMirrorSection, "check_interval_hours"_ba, ValueKind::INT64,
+      kDefaultCheckIntervalHours, "" },
+    { kUpdateMirrorSection, "least_stable_channel"_ba, ValueKind::TEXT, 0,
+      kStableUpdateChannel.data() },
+    { kUpdateMirrorSection, "max_concurrent_updates"_ba, ValueKind::INT64,
+      kDefaultMaxConcurrentUpdates, "" }
 };
 
 } // namespace
@@ -198,10 +213,12 @@ void Settings::reset()
     setHostPort(kDefaultRouterHostTcpPort);
     setClientPort(kDefaultRouterClientTcpPort);
     setRelayPort(kDefaultRouterRelayTcpPort);
+    setUpdateMirrorPort(kDefaultRouterUpdateTcpPort);
     setClientListenInterface(QString());
     setHostListenInterface(QString());
     setRelayListenInterface(QString());
     setStunListenInterface(QString());
+    setUpdateMirrorListenInterface(QString());
     setHostPrivateKey(SecureByteArray());
     setClientMlkemSeed(SecureByteArray());
     setHostMlkemSeed(SecureByteArray());
@@ -223,6 +240,10 @@ void Settings::reset()
     setSmtpUser(QString());
     setSmtpPassword(SecureString());
     setSmtpFrom(QString());
+    setUpdateMirrorOffline(false);
+    setUpdateMirrorCheckIntervalHours(kDefaultCheckIntervalHours);
+    setUpdateMirrorLeastStableChannel(kStableUpdateChannel);
+    setUpdateMirrorMaxConcurrentUpdates(kDefaultMaxConcurrentUpdates);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -320,6 +341,18 @@ quint16 Settings::relayPort() const
 }
 
 //--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorPort(quint16 port)
+{
+    ini_.setUInt16Value(kUpdateMirrorSection, "port", port);
+}
+
+//--------------------------------------------------------------------------------------------------
+quint16 Settings::updateMirrorPort() const
+{
+    return ini_.uint16Value(kUpdateMirrorSection, "port", kDefaultRouterUpdateTcpPort);
+}
+
+//--------------------------------------------------------------------------------------------------
 void Settings::setClientListenInterface(const QString& iface)
 {
     setListenInterface(kClientSection, iface);
@@ -365,6 +398,18 @@ void Settings::setStunListenInterface(const QString& iface)
 QString Settings::stunListenInterface() const
 {
     return listenInterface(kStunSection);
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorListenInterface(const QString& iface)
+{
+    setListenInterface(kUpdateMirrorSection, iface);
+}
+
+//--------------------------------------------------------------------------------------------------
+QString Settings::updateMirrorListenInterface() const
+{
+    return listenInterface(kUpdateMirrorSection);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -500,13 +545,13 @@ quint16 Settings::stunPort() const
 }
 
 //--------------------------------------------------------------------------------------------------
-void Settings::setAccessLogDays(quint16 days)
+void Settings::setAccessLogDays(int days)
 {
-    ini_.setUInt16Value(kRouterSection, "access_log_days", days);
+    ini_.setInt32Value(kRouterSection, "access_log_days", days);
 }
 
 //--------------------------------------------------------------------------------------------------
-quint16 Settings::accessLogDays() const
+int Settings::accessLogDays() const
 {
     static constexpr qint64 kMinAccessLogDays = 1;
     static constexpr qint64 kMaxAccessLogDays = 365;
@@ -516,7 +561,7 @@ quint16 Settings::accessLogDays() const
     if (clamped != days)
         LOG(WARNING) << "Access log days" << days << "out of range, using" << clamped;
 
-    return static_cast<quint16>(clamped);
+    return static_cast<int>(clamped);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -579,13 +624,13 @@ bool Settings::isTwoFactorEnabledFor(quint32 session_type) const
 }
 
 //--------------------------------------------------------------------------------------------------
-void Settings::setDeviceTokenDays(quint16 days)
+void Settings::setDeviceTokenDays(int days)
 {
-    ini_.setUInt16Value(kRouterSection, "device_token_days", days);
+    ini_.setInt32Value(kRouterSection, "device_token_days", days);
 }
 
 //--------------------------------------------------------------------------------------------------
-quint16 Settings::deviceTokenDays() const
+int Settings::deviceTokenDays() const
 {
     static constexpr qint64 kMinDeviceTokenDays = 1;
     static constexpr qint64 kMaxDeviceTokenDays = 365;
@@ -596,7 +641,7 @@ quint16 Settings::deviceTokenDays() const
     if (clamped != days)
         LOG(WARNING) << "Device token days" << days << "out of range, using" << clamped;
 
-    return static_cast<quint16>(clamped);
+    return static_cast<int>(clamped);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -678,6 +723,77 @@ void Settings::setSmtpFrom(const QString& address)
 QString Settings::smtpFrom() const
 {
     return ini_.stringValue(kSmtpSection, "from");
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorOffline(bool offline)
+{
+    ini_.setBooleanValue(kUpdateMirrorSection, "offline", offline);
+}
+
+//--------------------------------------------------------------------------------------------------
+bool Settings::isUpdateMirrorOffline() const
+{
+    return ini_.booleanValue(kUpdateMirrorSection, "offline", false);
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorCheckIntervalHours(int hours)
+{
+    ini_.setInt32Value(kUpdateMirrorSection, "check_interval_hours", hours);
+}
+
+//--------------------------------------------------------------------------------------------------
+int Settings::updateMirrorCheckIntervalHours() const
+{
+    static constexpr qint64 kMinHours = 1;
+    static constexpr qint64 kMaxHours = 24;
+
+    const qint64 hours = ini_.int64Value(kUpdateMirrorSection, "check_interval_hours", kDefaultCheckIntervalHours);
+    const qint64 clamped = std::clamp(hours, kMinHours, kMaxHours);
+    if (clamped != hours)
+        LOG(WARNING) << "Update check interval" << hours << "out of range, using" << clamped;
+
+    return static_cast<int>(clamped);
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorLeastStableChannel(const QString& channel)
+{
+    ini_.setStringValue(kUpdateMirrorSection, "least_stable_channel", channel);
+}
+
+//--------------------------------------------------------------------------------------------------
+QString Settings::updateMirrorLeastStableChannel() const
+{
+    const QString channel = ini_.stringValue(kUpdateMirrorSection, "least_stable_channel", kStableUpdateChannel);
+    if (!UpdateChannel::isValid(channel))
+    {
+        LOG(WARNING) << "Unknown least stable channel" << channel << ", using" << kStableUpdateChannel;
+        return kStableUpdateChannel;
+    }
+
+    return channel;
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateMirrorMaxConcurrentUpdates(int count)
+{
+    ini_.setInt32Value(kUpdateMirrorSection, "max_concurrent_updates", count);
+}
+
+//--------------------------------------------------------------------------------------------------
+int Settings::updateMirrorMaxConcurrentUpdates() const
+{
+    static constexpr qint64 kMinCount = 1;
+    static constexpr qint64 kMaxCount = 10;
+
+    const qint64 count = ini_.int64Value(kUpdateMirrorSection, "max_concurrent_updates", kDefaultMaxConcurrentUpdates);
+    const qint64 clamped = std::clamp(count, kMinCount, kMaxCount);
+    if (clamped != count)
+        LOG(WARNING) << "Concurrent updates" << count << "out of range, using" << clamped;
+
+    return static_cast<int>(clamped);
 }
 
 //--------------------------------------------------------------------------------------------------

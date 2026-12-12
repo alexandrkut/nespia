@@ -135,7 +135,7 @@ TEST_F(RouterSettingsTest, ResetWritesTheDefaultAccessLogDays)
 // A wrong number in the file does not stop the router. It is taken as the nearest bound of the range.
 TEST_F(RouterSettingsTest, AccessLogDaysOutOfRangeAreClamped)
 {
-    const struct { const char* value; quint16 days; } kCases[] = {
+    const struct { const char* value; int days; } kCases[] = {
         { "0", 1 },
         { "-5", 1 },
         { "1", 1 },
@@ -196,7 +196,7 @@ TEST_F(RouterSettingsTest, ResetWritesTheDefaultDeviceTokenDays)
 //--------------------------------------------------------------------------------------------------
 TEST_F(RouterSettingsTest, DeviceTokenDaysOutOfRangeAreClamped)
 {
-    const struct { const char* value; quint16 days; } kCases[] = {
+    const struct { const char* value; int days; } kCases[] = {
         { "0", 1 },
         { "-5", 1 },
         { "1", 1 },
@@ -217,6 +217,176 @@ TEST_F(RouterSettingsTest, DeviceTokenDaysThatAreNotANumberAreTheDefault)
 {
     writeConfig("[router]\ndevice_token_days=abc\n");
     EXPECT_EQ(Settings().deviceTokenDays(), 14);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A configuration written before the key existed checks for updates once a day.
+TEST_F(RouterSettingsTest, UpdateMirrorCheckIntervalDefaultsToADay)
+{
+    EXPECT_EQ(Settings().updateMirrorCheckIntervalHours(), 24);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorCheckIntervalReadBack)
+{
+    {
+        Settings settings;
+        settings.setUpdateMirrorCheckIntervalHours(6);
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateMirrorCheckIntervalHours(), 6);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, ResetWritesTheDefaultUpdateMirrorCheckInterval)
+{
+    {
+        Settings settings;
+        settings.setUpdateMirrorCheckIntervalHours(6);
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateMirrorCheckIntervalHours(), 24);
+
+    QFile file(file_path_);
+    ASSERT_TRUE(file.open(QFile::ReadOnly));
+    EXPECT_TRUE(file.readAll().contains("check_interval_hours"));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorCheckIntervalOutOfRangeIsClamped)
+{
+    const struct { const char* value; int hours; } kCases[] = {
+        { "0", 1 },
+        { "-5", 1 },
+        { "1", 1 },
+        { "24", 24 },
+        { "25", 24 },
+        { "100000", 24 }
+    };
+
+    for (const auto& test_case : kCases)
+    {
+        writeConfig(QByteArray("[update_mirror]\ncheck_interval_hours=") + test_case.value + "\n");
+        EXPECT_EQ(Settings().updateMirrorCheckIntervalHours(), test_case.hours) << test_case.value;
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorCheckIntervalThatIsNotANumberIsTheDefault)
+{
+    writeConfig("[update_mirror]\ncheck_interval_hours=abc\n");
+    EXPECT_EQ(Settings().updateMirrorCheckIntervalHours(), 24);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A configuration written before the key existed mirrors the stable updates only.
+TEST_F(RouterSettingsTest, UpdateMirrorLeastStableChannelDefaultsToStable)
+{
+    EXPECT_EQ(Settings().updateMirrorLeastStableChannel(), "stable");
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorLeastStableChannelReadBack)
+{
+    for (const char* channel : { "stable", "beta", "alpha" })
+    {
+        {
+            Settings settings;
+            settings.setUpdateMirrorLeastStableChannel(channel);
+            ASSERT_TRUE(settings.sync());
+        }
+
+        EXPECT_EQ(Settings().updateMirrorLeastStableChannel(), channel);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, ResetWritesTheDefaultUpdateMirrorLeastStableChannel)
+{
+    {
+        Settings settings;
+        settings.setUpdateMirrorLeastStableChannel("alpha");
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateMirrorLeastStableChannel(), "stable");
+
+    QFile file(file_path_);
+    ASSERT_TRUE(file.open(QFile::ReadOnly));
+    EXPECT_TRUE(file.readAll().contains("least_stable_channel=stable"));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UnknownUpdateMirrorLeastStableChannelIsTheDefault)
+{
+    for (const char* channel : { "", "nightly", "Beta" })
+    {
+        writeConfig(QByteArray("[update_mirror]\nleast_stable_channel=") + channel + "\n");
+        EXPECT_EQ(Settings().updateMirrorLeastStableChannel(), "stable") << channel;
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorMaxConcurrentUpdatesDefaultToThree)
+{
+    EXPECT_EQ(Settings().updateMirrorMaxConcurrentUpdates(), 3);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorMaxConcurrentUpdatesReadBack)
+{
+    {
+        Settings settings;
+        settings.setUpdateMirrorMaxConcurrentUpdates(5);
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateMirrorMaxConcurrentUpdates(), 5);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, ResetWritesTheDefaultUpdateMirrorMaxConcurrentUpdates)
+{
+    {
+        Settings settings;
+        settings.setUpdateMirrorMaxConcurrentUpdates(10);
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateMirrorMaxConcurrentUpdates(), 3);
+
+    QFile file(file_path_);
+    ASSERT_TRUE(file.open(QFile::ReadOnly));
+    EXPECT_TRUE(file.readAll().contains("max_concurrent_updates=3"));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateMirrorMaxConcurrentUpdatesOutOfRangeAreClamped)
+{
+    const struct { int written; int count; } kCases[] = {
+        { 0, 1 },
+        { -5, 1 },
+        { 1, 1 },
+        { 10, 10 },
+        { 11, 10 },
+        { 100000, 10 }
+    };
+
+    for (const auto& test_case : kCases)
+    {
+        {
+            Settings settings;
+            settings.setUpdateMirrorMaxConcurrentUpdates(test_case.written);
+            ASSERT_TRUE(settings.sync());
+        }
+
+        EXPECT_EQ(Settings().updateMirrorMaxConcurrentUpdates(), test_case.count) << test_case.written;
+    }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -467,7 +637,10 @@ TEST_F(RouterSettingsTest, MinimalConfigGetsEveryKnownKey)
         "router/device_token_days", "router/two_factor_admin",
         "router/two_factor_manager", "router/two_factor_operator",
         "smtp/from", "smtp/port", "smtp/security", "smtp/server", "smtp/user",
-        "stun/enabled", "stun/listen_interface", "stun/port"
+        "stun/enabled", "stun/listen_interface", "stun/port",
+        "update_mirror/check_interval_hours", "update_mirror/least_stable_channel",
+        "update_mirror/listen_interface", "update_mirror/max_concurrent_updates",
+        "update_mirror/offline", "update_mirror/port"
     };
 
     EXPECT_EQ(keysOf(readConfig()), expected);

@@ -30,6 +30,9 @@ class HostTelemetryRequest;
 class PeerRequest;
 class RelayListRequest;
 class RelayRequest;
+class UpdateProgressRequest;
+class UpdateRequest;
+class UpdateStateRequest;
 class UserListRequest;
 class UserRequest;
 class UserTokenListRequest;
@@ -71,6 +74,9 @@ private:
     void doPeerRequest(const proto::router::PeerRequest& request);
     void doWorkspaceRequest(const proto::router::WorkspaceRequest& request);
     void doAccessLogListRequest(const proto::router::AccessLogListRequest& request);
+    void doUpdateStateRequest(const proto::router::UpdateStateRequest& request);
+    void doUpdateProgressRequest(const proto::router::UpdateProgressRequest& request);
+    void doUpdateRequest(const proto::router::UpdateRequest& request);
 
     Q_DISABLE_COPY_MOVE(ClientAdmin)
 };
