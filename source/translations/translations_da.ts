@@ -49,6 +49,11 @@
         <translation>Hjemmeside:</translation>
     </message>
     <message>
+        <location filename="../common/desktop/about_dialog.cc" line="109"/>
+        <source>User: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../common/desktop/about_dialog.cc" line="118"/>
         <source>Aspia-mod is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
@@ -131,22 +136,17 @@
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="197"/>
         <source>No problems detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen problemer fundet</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="201"/>
         <source>Detected Problems</source>
-        <translation type="unfinished"></translation>
+        <translation>Fundne problemer</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="229"/>
         <source>Version Information</source>
         <translation>Versionsoplysninger</translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/about_dialog.cc" line="109"/>
-        <source>User: %1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -289,7 +289,7 @@
     <name>AddressBarModel</name>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="84"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="503"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="513"/>
         <source>Home Folder</source>
         <translation>Hjemmemappe</translation>
     </message>
@@ -320,106 +320,99 @@
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="108"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="524"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="534"/>
         <source>Internal Storage</source>
         <translation>Internt lager</translation>
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="112"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="527"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="537"/>
         <source>SD Card</source>
         <translation>SD-kort</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="334"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="344"/>
         <source>Computer</source>
         <translation>Computer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="451"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="461"/>
         <source>Name</source>
         <translation>Navn</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="454"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="464"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="488"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="498"/>
         <source>Optical Drive</source>
         <translation>Optisk drev</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="491"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="501"/>
         <source>Removable Drive</source>
         <translation>Flytbart drev</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="494"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="504"/>
         <source>Fixed Drive</source>
         <translation>Fast drev</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="497"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="507"/>
         <source>Network Drive</source>
         <translation>Netværksdrev</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="510"/>
         <source>RAM Drive</source>
         <translation>RAM-drev</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="506"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="516"/>
         <source>Desktop Folder</source>
         <translation>Skrivebordsmappe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="509"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="519"/>
         <source>Downloads Folder</source>
         <translation>Mappen Overførsler</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="512"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="522"/>
         <source>Documents Folder</source>
         <translation>Dokumentmappe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="515"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="525"/>
         <source>Pictures Folder</source>
         <translation>Billedmappe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="518"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="528"/>
         <source>Root Directory</source>
         <translation>Rodmappe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="521"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="531"/>
         <source>Camera Folder</source>
         <translation>Mappen Kamera</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="530"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="540"/>
         <source>Folder</source>
         <translation>Mappe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="533"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="543"/>
         <source>Unknown Drive</source>
         <translation>Ukendt drev</translation>
     </message>
 </context>
 <context>
     <name>AndroidMainWindow</name>
-    <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="340"/>
-        <location filename="../client/android/main_window.cc" line="388"/>
-        <source>Local</source>
-        <translation>Lokal</translation>
-    </message>
     <message>
         <location filename="../client/android/main_window.cc" line="150"/>
         <location filename="../client/android/main_window.cc" line="344"/>
@@ -452,27 +445,27 @@
     <message>
         <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Routeren %1 viste en anden nøgle. Hvis den ikke blev geninstalleret, kan nogen være ved at opsnappe forbindelsen.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Routernøgle ændret</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
-        <translation type="unfinished">Erstat</translation>
+        <translation>Erstat</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
-        <translation type="unfinished">Fejl</translation>
+        <translation>Fejl</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">Kunne ikke gemme routeren.</translation>
+        <translation>Kunne ikke gemme routeren.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="769"/>
@@ -503,6 +496,13 @@
         <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Dataene for værten er beskadigede. Rediger værten, og indtast dem igen.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
+        <source>Personal</source>
+        <translation>Personlige</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="826"/>
@@ -1031,7 +1031,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="132"/>
+        <location filename="../client/main.cc" line="131"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>Kunne ikke oprette sikkerhedskopien. Nogle poster i databasen er beskadigede. Ret eller slet dem.</translation>
     </message>
@@ -1067,100 +1067,100 @@
         <translation>Vil du indtaste en anden adgangskode?</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="103"/>
+        <location filename="../client/main.cc" line="102"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="126"/>
+        <location filename="../client/main.cc" line="125"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>Kunne ikke oprette sikkerhedskopien i mappen &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="138"/>
+        <location filename="../client/main.cc" line="137"/>
         <source>Unable to create a backup.</source>
         <translation>Kunne ikke oprette sikkerhedskopien.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="382"/>
+        <location filename="../client/main.cc" line="362"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>Kan ikke flytte adressebogen til det nye format. Den gamle adressebog er ikke ændret, og der forsøges igen ved næste start. Detaljerne findes i loggen.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="389"/>
-        <location filename="../client/main.cc" line="439"/>
+        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="419"/>
         <source>Aspia Client</source>
         <translation>Aspia Client</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="388"/>
         <source>Show the database selection dialog.</source>
         <translation>Vis dialogboksen til valg af database.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="411"/>
+        <location filename="../client/main.cc" line="391"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="415"/>
+        <location filename="../client/main.cc" line="395"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="417"/>
+        <location filename="../client/main.cc" line="397"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="399"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="422"/>
+        <location filename="../client/main.cc" line="402"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="423"/>
-        <location filename="../client/main.cc" line="430"/>
+        <location filename="../client/main.cc" line="403"/>
+        <location filename="../client/main.cc" line="410"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="425"/>
+        <location filename="../client/main.cc" line="405"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="426"/>
-        <location filename="../client/main.cc" line="434"/>
+        <location filename="../client/main.cc" line="406"/>
+        <location filename="../client/main.cc" line="414"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="428"/>
+        <location filename="../client/main.cc" line="408"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="432"/>
+        <location filename="../client/main.cc" line="412"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="436"/>
+        <location filename="../client/main.cc" line="416"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="517"/>
+        <location filename="../client/main.cc" line="497"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="593"/>
+        <location filename="../client/main.cc" line="573"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1324,12 +1324,16 @@
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>Nøglen for værten %1 svarer ikke til den nøgle, der blev gemt ved den første forbindelse.
+
+Dette sker, når værten geninstalleres, eller dens nøgler oprettes på ny. Ellers kan nogen udgive sig for at være værten for at opsnappe forbindelsen og din adgangskode.
+
+Vil du erstatte den gemte nøgle og oprette forbindelse?</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="774"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke erstatte værtens nøgle.</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="837"/>
@@ -1351,8 +1355,8 @@ Replace the saved key and connect?</source>
     <name>ConfigDialog</name>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="14"/>
-        <location filename="../host/ui/config_dialog.ui" line="203"/>
-        <location filename="../host/ui/config_dialog.cc" line="143"/>
+        <location filename="../host/ui/config_dialog.ui" line="192"/>
+        <location filename="../host/ui/config_dialog.cc" line="138"/>
         <source>Settings</source>
         <translation>Indstillinger</translation>
     </message>
@@ -1377,195 +1381,195 @@ Replace the saved key and connect?</source>
         <translation>Opdateringskanal:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="108"/>
-        <source>Update server:</source>
-        <translation>Opdateringsserver:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="145"/>
-        <source>Public key:</source>
-        <translation>Offentlig nøgle:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="159"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>Hvis opdateringsserveren ikke er angivet, bruges standardserveren. Hvis den offentlige nøgle ikke er angivet, bruges den indbyggede.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="253"/>
+        <location filename="../host/ui/config_dialog.ui" line="242"/>
         <source>Network</source>
         <translation>Netværk</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="301"/>
+        <location filename="../host/ui/config_dialog.ui" line="290"/>
         <source>Proxy</source>
         <translation>Proxyserver</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="307"/>
+        <location filename="../host/ui/config_dialog.ui" line="296"/>
         <source>Type:</source>
         <translation>Type:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="331"/>
+        <location filename="../host/ui/config_dialog.ui" line="320"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="351"/>
+        <location filename="../host/ui/config_dialog.ui" line="340"/>
         <source>User Name:</source>
         <translation>Brugernavn:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="361"/>
+        <location filename="../host/ui/config_dialog.ui" line="350"/>
         <source>Password:</source>
         <translation>Adgangskode:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="641"/>
-        <location filename="../host/ui/config_dialog.ui" line="752"/>
+        <location filename="../host/ui/config_dialog.ui" line="127"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Hvis opdateringsserveren ikke er angivet, bruges den officielle server. Enhver anden server skal være et spejl af de officielle opdateringer.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="108"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="179"/>
+        <source>Update settings are managed by the router.</source>
+        <translation>Opdateringsindstillingerne administreres af routeren.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="630"/>
+        <location filename="../host/ui/config_dialog.ui" line="741"/>
         <source>Users</source>
         <translation>Brugere</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="655"/>
+        <location filename="../host/ui/config_dialog.ui" line="644"/>
         <source>Add new user</source>
         <translation>Tilføj ny bruger</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="681"/>
+        <location filename="../host/ui/config_dialog.ui" line="670"/>
         <source>Edit user</source>
         <translation>Rediger bruger</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="707"/>
+        <location filename="../host/ui/config_dialog.ui" line="696"/>
         <source>Delete user</source>
         <translation>Slet bruger</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="191"/>
+        <location filename="../host/ui/config_dialog.ui" line="152"/>
         <source>Check for updates</source>
         <translation>Søg efter opdateringer</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="775"/>
+        <location filename="../host/ui/config_dialog.ui" line="764"/>
         <source>Add</source>
         <translation>Tilføj</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="784"/>
+        <location filename="../host/ui/config_dialog.ui" line="773"/>
         <source>Modify</source>
         <translation>Rediger</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="793"/>
+        <location filename="../host/ui/config_dialog.ui" line="782"/>
         <source>Delete</source>
         <translation>Slet</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="573"/>
+        <location filename="../host/ui/config_dialog.ui" line="562"/>
         <source>Router</source>
         <translation>Router</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="579"/>
+        <location filename="../host/ui/config_dialog.ui" line="568"/>
         <source>Enable the use of a router</source>
         <translation>Aktiver brug af en router</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="321"/>
-        <location filename="../host/ui/config_dialog.ui" line="591"/>
+        <location filename="../host/ui/config_dialog.ui" line="310"/>
+        <location filename="../host/ui/config_dialog.ui" line="580"/>
         <source>Address:</source>
         <translation>Adresse:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="610"/>
+        <location filename="../host/ui/config_dialog.ui" line="599"/>
         <source>Public Key:</source>
         <translation>Offentlig nøgle:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="413"/>
+        <location filename="../host/ui/config_dialog.ui" line="402"/>
         <source>Change password</source>
         <translation>Skift adgangskode</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="388"/>
+        <location filename="../host/ui/config_dialog.ui" line="377"/>
         <source>Security</source>
         <translation>Sikkerhed</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="394"/>
+        <location filename="../host/ui/config_dialog.ui" line="383"/>
         <source>Password Protection of Settings</source>
         <translation>Adgangskodebeskyttelse af indstillinger</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="430"/>
+        <location filename="../host/ui/config_dialog.ui" line="419"/>
         <source>One-time Password</source>
         <translation>Engangsadgangskode</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="436"/>
+        <location filename="../host/ui/config_dialog.ui" line="425"/>
         <source>Enable one-time password</source>
         <translation>Aktiver engangsadgangskode</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="473"/>
+        <location filename="../host/ui/config_dialog.ui" line="462"/>
         <source>Characters count:</source>
         <translation>Antal tegn:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="459"/>
+        <location filename="../host/ui/config_dialog.ui" line="448"/>
         <source>Characters:</source>
         <translation>Tegn:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="495"/>
+        <location filename="../host/ui/config_dialog.ui" line="484"/>
         <source>Connection Confirmation</source>
         <translation>Bekræftelse af forbindelse</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="501"/>
+        <location filename="../host/ui/config_dialog.ui" line="490"/>
         <source>Require confirmation when connected to a computer</source>
         <translation>Kræv bekræftelse ved forbindelse til en computer</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="510"/>
+        <location filename="../host/ui/config_dialog.ui" line="499"/>
         <source>Automatic confirmation of connection via:</source>
         <translation>Automatisk bekræftelse af forbindelse via:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="445"/>
+        <location filename="../host/ui/config_dialog.ui" line="434"/>
         <source>Change password:</source>
         <translation>Skift af adgangskode:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="524"/>
+        <location filename="../host/ui/config_dialog.ui" line="513"/>
         <source>If there is no active user:</source>
         <translation>Hvis der ikke er nogen aktiv bruger:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="624"/>
+        <location filename="../host/ui/config_dialog.ui" line="613"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
         <translation>En router er nødvendig for at oprette forbindelse til en computer, hvis der ikke er en direkte forbindelse (omgå NAT). Aspia stiller ikke en offentlig router til rådighed, men du kan installere din egen. Du kan downloade routeren på det &lt;a href=&quot;https://aspia.org&quot;&gt;officielle websted&lt;/a&gt;.</translation>
     </message>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="30"/>
-        <location filename="../host/ui/config_dialog.ui" line="259"/>
+        <location filename="../host/ui/config_dialog.ui" line="248"/>
         <source>Common</source>
         <translation>Generelt</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="265"/>
+        <location filename="../host/ui/config_dialog.ui" line="254"/>
         <source>Incoming port:</source>
         <translation>Indgående port:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="549"/>
+        <location filename="../host/ui/config_dialog.ui" line="538"/>
         <source>Disable Aspia shutdown</source>
         <translation>Deaktiver nedlukning af Aspia</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="543"/>
+        <location filename="../host/ui/config_dialog.ui" line="532"/>
         <source>Other</source>
         <translation>Andet</translation>
     </message>
@@ -1580,314 +1584,280 @@ Replace the saved key and connect?</source>
         <translation>Søgning efter opdateringer:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="145"/>
+        <location filename="../host/ui/config_dialog.cc" line="140"/>
         <source>Installer</source>
         <translation>Installationsprogram</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="147"/>
+        <location filename="../host/ui/config_dialog.cc" line="142"/>
         <source>Quick Support</source>
         <translation>Quick Support</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="154"/>
+        <location filename="../host/ui/config_dialog.cc" line="149"/>
         <source>Once a day</source>
         <translation>En gang om dagen</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="155"/>
+        <location filename="../host/ui/config_dialog.cc" line="150"/>
         <source>Once a week</source>
         <translation>En gang om ugen</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="156"/>
+        <location filename="../host/ui/config_dialog.cc" line="151"/>
         <source>Once a month</source>
         <translation>En gang om måneden</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="158"/>
+        <location filename="../host/ui/config_dialog.cc" line="153"/>
         <source>Stable</source>
         <translation>Stabil</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="159"/>
+        <location filename="../host/ui/config_dialog.cc" line="154"/>
         <source>Beta</source>
         <translation>Beta</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="160"/>
+        <location filename="../host/ui/config_dialog.cc" line="155"/>
         <source>Alpha</source>
         <translation>Alfa</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="251"/>
+        <location filename="../host/ui/config_dialog.cc" line="187"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="285"/>
+        <location filename="../host/ui/config_dialog.cc" line="221"/>
         <source>No proxy</source>
         <translation>Ingen proxyserver</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="322"/>
+        <location filename="../host/ui/config_dialog.cc" line="258"/>
         <source>On reboot</source>
         <translation>Ved genstart</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="323"/>
+        <location filename="../host/ui/config_dialog.cc" line="259"/>
         <source>Every 5 minutes</source>
         <translation>Hvert 5. minut</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="324"/>
+        <location filename="../host/ui/config_dialog.cc" line="260"/>
         <source>Every 30 minutes</source>
         <translation>Hvert 30. minut</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="325"/>
+        <location filename="../host/ui/config_dialog.cc" line="261"/>
         <source>Every 1 hour</source>
         <translation>Hver time</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="326"/>
+        <location filename="../host/ui/config_dialog.cc" line="262"/>
         <source>Every 6 hours</source>
         <translation>Hver 6. time</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="327"/>
+        <location filename="../host/ui/config_dialog.cc" line="263"/>
         <source>Every 12 hours</source>
         <translation>Hver 12. time</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="335"/>
+        <location filename="../host/ui/config_dialog.cc" line="271"/>
         <source>Letters and digits</source>
         <translation>Bogstaver og cifre</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="338"/>
+        <location filename="../host/ui/config_dialog.cc" line="274"/>
         <source>Letters</source>
         <translation>Bogstaver</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="340"/>
+        <location filename="../host/ui/config_dialog.cc" line="276"/>
         <source>Digits</source>
         <translation>Cifre</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="357"/>
+        <location filename="../host/ui/config_dialog.cc" line="293"/>
         <source>Never</source>
         <translation>Aldrig</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="358"/>
+        <location filename="../host/ui/config_dialog.cc" line="294"/>
         <source>15 seconds</source>
         <translation>15 sekunder</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="359"/>
+        <location filename="../host/ui/config_dialog.cc" line="295"/>
         <source>30 seconds</source>
         <translation>30 sekunder</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="360"/>
+        <location filename="../host/ui/config_dialog.cc" line="296"/>
         <source>45 seconds</source>
         <translation>45 sekunder</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="361"/>
+        <location filename="../host/ui/config_dialog.cc" line="297"/>
         <source>60 seconds</source>
         <translation>60 sekunder</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="369"/>
+        <location filename="../host/ui/config_dialog.cc" line="305"/>
         <source>Accept connection</source>
         <translation>Accepter forbindelse</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="370"/>
+        <location filename="../host/ui/config_dialog.cc" line="306"/>
         <source>Reject connection</source>
         <translation>Afvis forbindelse</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="570"/>
+        <location filename="../host/ui/config_dialog.cc" line="507"/>
         <source>Are you sure you want to delete user &quot;%1&quot;?</source>
         <translation>Er du sikker på, at du vil slette brugeren &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="598"/>
-        <location filename="../host/ui/config_dialog.cc" line="632"/>
+        <location filename="../host/ui/config_dialog.cc" line="535"/>
+        <location filename="../host/ui/config_dialog.cc" line="569"/>
         <source>An error occurred while processing the password.</source>
         <translation>Der opstod en fejl under behandling af adgangskoden.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="615"/>
+        <location filename="../host/ui/config_dialog.cc" line="552"/>
         <source>Settings storage is unavailable.</source>
         <translation>Indstillingslageret er ikke tilgængeligt.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="222"/>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <source>Import</source>
-        <translation>Importer</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <source>JSON-files (*.json)</source>
-        <translation>JSON-filer (*.json)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="229"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Export</source>
-        <translation>Eksporter</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <source>MSI-files (*.msi)</source>
-        <translation>MSI-filer (*.msi)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="721"/>
-        <source>The installer was successfully exported.</source>
-        <translation>Installationsprogrammet blev eksporteret.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="725"/>
-        <source>The installed host package was not found.</source>
-        <translation>Den installerede værtspakke blev ikke fundet.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="729"/>
-        <source>The installed version of the host does not support exporting the installer.</source>
-        <translation>Den installerede version af værten understøtter ikke eksport af installationsprogrammet.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="733"/>
-        <source>Unable to export the installer.</source>
-        <translation>Kan ikke eksportere installationsprogrammet.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Executable files (*.exe)</source>
-        <translation>Eksekverbare filer (*.exe)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="777"/>
-        <source>The portable version was successfully exported.</source>
-        <translation>Den portable version blev eksporteret.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="781"/>
-        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
-        <translation>Den portable version fungerer kun via en router. Konfigurer forbindelsen til routeren, og gem indstillingerne.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="785"/>
-        <source>Unable to export the portable version.</source>
-        <translation>Kan ikke eksportere den portable version.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="806"/>
-        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
-        <translation>Konfigurationen kan ikke skrives. Sørg for, at du har tilstrækkelige skriverettigheder.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="822"/>
-        <source>An invalid update server address was entered.</source>
-        <translation>Der blev indtastet en ugyldig adresse til opdateringsserveren.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="830"/>
-        <source>Enter the update server address.</source>
-        <translation>Indtast adressen til opdateringsserveren.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="842"/>
-        <source>An invalid public key was entered.</source>
-        <translation>Der blev indtastet en ugyldig offentlig nøgle.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="861"/>
-        <source>Incorrect proxy address entered.</source>
-        <translation>Der er indtastet en forkert proxyserveradresse.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="873"/>
-        <source>Incorrect router address entered.</source>
-        <translation>Der er indtastet en forkert routeradresse.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="883"/>
-        <source>Incorrect router public key entered.</source>
-        <translation>Der er indtastet en forkert offentlig nøgle til routeren.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1058"/>
-        <source>Install</source>
-        <translation>Installer</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1063"/>
-        <source>Remove</source>
-        <translation>Fjern</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="692"/>
+        <location filename="../host/ui/config_dialog.cc" line="629"/>
         <source>Export Installer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="693"/>
+        <location filename="../host/ui/config_dialog.cc" line="630"/>
         <source>The exported installer carries the settings of this host: the connection to the router and the users. By default they are imported on the first installation only, and the data of a host that is already installed is left alone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="699"/>
+        <location filename="../host/ui/config_dialog.cc" line="636"/>
         <source>Overwrite the old data on install</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="749"/>
+        <location filename="../host/ui/config_dialog.ui" line="211"/>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <source>Import</source>
+        <translation>Importer</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <source>JSON-files (*.json)</source>
+        <translation>JSON-filer (*.json)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="218"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Export</source>
+        <translation>Eksporter</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <source>MSI-files (*.msi)</source>
+        <translation>MSI-filer (*.msi)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="658"/>
+        <source>The installer was successfully exported.</source>
+        <translation>Installationsprogrammet blev eksporteret.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="662"/>
+        <source>The installed host package was not found.</source>
+        <translation>Den installerede værtspakke blev ikke fundet.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="666"/>
+        <source>The installed version of the host does not support exporting the installer.</source>
+        <translation>Den installerede version af værten understøtter ikke eksport af installationsprogrammet.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="670"/>
+        <source>Unable to export the installer.</source>
+        <translation>Kan ikke eksportere installationsprogrammet.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="686"/>
         <source>Export Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="750"/>
+        <location filename="../host/ui/config_dialog.cc" line="687"/>
         <source>The exported package connects to the same router as this host and accepts the one-time password. The users of this host can be exported with it: they will be able to connect to the exported host with their own login and password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="755"/>
+        <location filename="../host/ui/config_dialog.cc" line="692"/>
         <source>Export the users of this host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="184"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Executable files (*.exe)</source>
+        <translation>Eksekverbare filer (*.exe)</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="185"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="714"/>
+        <source>The portable version was successfully exported.</source>
+        <translation>Den portable version blev eksporteret.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="186"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="718"/>
+        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
+        <translation>Den portable version fungerer kun via en router. Konfigurer forbindelsen til routeren, og gem indstillingerne.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="126"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="722"/>
+        <source>Unable to export the portable version.</source>
+        <translation>Kan ikke eksportere den portable version.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="743"/>
+        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
+        <translation>Konfigurationen kan ikke skrives. Sørg for, at du har tilstrækkelige skriverettigheder.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="758"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>Der blev indtastet en ugyldig adresse til opdateringsserveren.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="778"/>
+        <source>Incorrect proxy address entered.</source>
+        <translation>Der er indtastet en forkert proxyserveradresse.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="790"/>
+        <source>Incorrect router address entered.</source>
+        <translation>Der er indtastet en forkert routeradresse.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="800"/>
+        <source>Incorrect router public key entered.</source>
+        <translation>Der er indtastet en forkert offentlig nøgle til routeren.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="971"/>
+        <source>Install</source>
+        <translation>Installer</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="976"/>
+        <source>Remove</source>
+        <translation>Fjern</translation>
     </message>
 </context>
 <context>
@@ -2802,7 +2772,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="172"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">Send tastekombinationer</translation>
+        <translation>Send tastekombinationer</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="184"/>
@@ -2950,12 +2920,12 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="492"/>
         <source>Key combinations</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastekombinationer</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="495"/>
         <source>Send key combination</source>
-        <translation type="unfinished"></translation>
+        <translation>Send tastekombination</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="507"/>
@@ -2966,74 +2936,6 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="500"/>
         <source>Resolution selection</source>
         <translation>Valg af opløsning</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1</source>
-        <translation>Session %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1 (%2)</source>
-        <translation>Session %1 (%2)</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
-        <source>Stop recording</source>
-        <translation>Stop optagelse</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
-        <source>View only</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
-        <source>Scripts</source>
-        <translation>Skripter</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
-        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
-        <translation>Er du sikker på, at du vil køre skriptet &quot;%1&quot; på fjerncomputeren?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
-        <source>Are you sure you want to shutdown the remote computer?</source>
-        <translation>Er du sikker på, at du vil lukke fjerncomputeren ned?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
-        <source>Confirmation</source>
-        <translation>Bekræftelse</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
-        <source>Are you sure you want to reboot the remote computer?</source>
-        <translation>Er du sikker på, at du vil genstarte fjerncomputeren?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
-        <source>Wait for host</source>
-        <translation>Vent på vært</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
-        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
-        <translation>Er du sikker på, at du vil genstarte fjerncomputeren i fejlsikret tilstand?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
-        <source>Are you sure you want to end the user session on the remote computer?</source>
-        <translation>Er du sikker på, at du vil afslutte brugersessionen på fjerncomputeren?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
-        <source>Are you sure you want to lock the user session on the remote computer?</source>
-        <translation>Er du sikker på, at du vil låse brugersessionen på fjerncomputeren?</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1182"/>
@@ -3109,6 +3011,74 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1214"/>
         <source>High</source>
         <translation type="unfinished">Høj</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1</source>
+        <translation>Session %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1 (%2)</source>
+        <translation>Session %1 (%2)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
+        <source>Stop recording</source>
+        <translation>Stop optagelse</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
+        <source>View only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
+        <source>Scripts</source>
+        <translation>Skripter</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
+        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
+        <translation>Er du sikker på, at du vil køre skriptet &quot;%1&quot; på fjerncomputeren?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
+        <source>Are you sure you want to shutdown the remote computer?</source>
+        <translation>Er du sikker på, at du vil lukke fjerncomputeren ned?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
+        <source>Confirmation</source>
+        <translation>Bekræftelse</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
+        <source>Are you sure you want to reboot the remote computer?</source>
+        <translation>Er du sikker på, at du vil genstarte fjerncomputeren?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
+        <source>Wait for host</source>
+        <translation>Vent på vært</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
+        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
+        <translation>Er du sikker på, at du vil genstarte fjerncomputeren i fejlsikret tilstand?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
+        <source>Are you sure you want to end the user session on the remote computer?</source>
+        <translation>Er du sikker på, at du vil afslutte brugersessionen på fjerncomputeren?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
+        <source>Are you sure you want to lock the user session on the remote computer?</source>
+        <translation>Er du sikker på, at du vil låse brugersessionen på fjerncomputeren?</translation>
     </message>
 </context>
 <context>
@@ -3259,7 +3229,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/android/desktop_window.cc" line="113"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Forbind igen</translation>
     </message>
     <message>
         <location filename="../client/android/desktop_window.cc" line="190"/>
@@ -3623,44 +3593,44 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Kunne ikke hente listen over filer: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="303"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="306"/>
         <source>Failed to create directory: %1</source>
         <translation>Kunne ikke oprette mappen: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="315"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="318"/>
         <source>Failed to rename item: %1</source>
         <translation>Kunne ikke omdøbe elementet: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="461"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="464"/>
         <source>%1 object(s) selected</source>
         <translation>%1 objekt(er) valgt</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="522"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="541"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="525"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="544"/>
         <source>Folder name can not be empty.</source>
         <translation>Mappenavnet må ikke være tomt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="528"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="547"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="531"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="550"/>
         <source>Name contains invalid characters.</source>
         <translation>Navnet indeholder ugyldige tegn.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="489"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="492"/>
         <source>&amp;Send	F11</source>
         <translation>&amp;Send	F11</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="490"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="493"/>
         <source>&amp;Delete	Delete</source>
         <translation>&amp;Slet	Delete</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="503"/>
         <source>&amp;Create Folder</source>
         <translation>&amp;Opret mappe</translation>
     </message>
@@ -4200,17 +4170,17 @@ Legitimationsoplysninger erstattet: %2</translation>
 <context>
     <name>GuiApplication</name>
     <message>
-        <location filename="../base/gui_application.cc" line="811"/>
+        <location filename="../base/gui_application.cc" line="820"/>
         <source>Dark</source>
         <translation>Mørk</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="813"/>
+        <location filename="../base/gui_application.cc" line="822"/>
         <source>Light</source>
         <translation>Lys</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="814"/>
+        <location filename="../base/gui_application.cc" line="823"/>
         <source>Auto</source>
         <translation>Automatisk</translation>
     </message>
@@ -4229,98 +4199,123 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="31"/>
         <source>Host %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Værten %1 viste en anden nøgle. Hvis den ikke blev geninstalleret, kan nogen være ved at opsnappe forbindelsen.</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Host key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Værtsnøgle ændret</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Replace</source>
-        <translation type="unfinished">Erstat</translation>
+        <translation>Erstat</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Error</source>
-        <translation type="unfinished">Fejl</translation>
+        <translation>Fejl</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke erstatte værtens nøgle.</translation>
     </message>
 </context>
 <context>
     <name>HostListModel</name>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="232"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="236"/>
         <source>Host ID</source>
         <translation>Værts-ID</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="235"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="239"/>
         <source>Display Name</source>
         <translation>Vist navn</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="238"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="242"/>
         <source>Computer Name</source>
         <translation>Computernavn</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="241"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="245"/>
         <source>Address</source>
         <translation>Adresse</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="244"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="248"/>
         <source>Comment</source>
         <translation>Kommentar</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="247"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="251"/>
         <source>Space</source>
         <translation>Område</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="250"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="254"/>
         <source>Operating System</source>
         <translation>Operativsystem</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="253"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="257"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="256"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="260"/>
+        <source>Update Channel</source>
+        <translation>Opdateringskanal</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="263"/>
         <source>Architecture</source>
         <translation>Arkitektur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="259"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="266"/>
         <source>Last Connection</source>
         <translation>Seneste forbindelse</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="262"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="269"/>
         <source>Last Modify</source>
         <translation>Senest ændret</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="265"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="272"/>
         <source>Status</source>
         <translation>Status</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <source>None</source>
+        <translation>Ingen</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="315"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="317"/>
+        <source>Beta</source>
+        <translation>Beta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="319"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Offline</source>
         <translation>Offline</translation>
     </message>
@@ -4635,11 +4630,6 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Kunne ikke læse gruppen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
-        <source>Local</source>
-        <translation>Lokal</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="101"/>
         <source>Name cannot be empty.</source>
         <translation>Navnet må ikke være tomt.</translation>
@@ -4680,6 +4670,11 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="169"/>
         <source>Unable to modify group</source>
         <translation>Kan ikke ændre gruppen</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
+        <source>Personal</source>
+        <translation>Personlige</translation>
     </message>
 </context>
 <context>
@@ -4828,11 +4823,6 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Tilføj vært</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
-        <source>Local</source>
-        <translation>Lokal</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="152"/>
         <source>Name cannot be empty.</source>
         <translation>Navnet må ikke være tomt.</translation>
@@ -4902,6 +4892,11 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="307"/>
         <source>Failed to read the list of groups.</source>
         <translation>Kunne ikke læse listen over grupper.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
+        <source>Personal</source>
+        <translation>Personlige</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="339"/>
@@ -5120,16 +5115,6 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Importerede routerværter: %1</translation>
     </message>
     <message>
-        <location filename="../client/android/local_widget.cc" line="407"/>
-        <source>Local groups imported: %1</source>
-        <translation>Importerede lokale grupper: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/android/local_widget.cc" line="408"/>
-        <source>Local hosts imported: %1</source>
-        <translation>Importerede lokale værter: %1</translation>
-    </message>
-    <message>
         <location filename="../client/android/local_widget.cc" line="409"/>
         <source>Credentials imported: %1</source>
         <translation>Importerede legitimationsoplysninger: %1</translation>
@@ -5164,7 +5149,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/android/local_widget.cc" line="315"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Skift database</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="347"/>
@@ -5200,6 +5185,16 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/android/local_widget.cc" line="404"/>
         <source>Router imported</source>
         <translation>Importeret router</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="407"/>
+        <source>Personal groups imported: %1</source>
+        <translation>Importerede personlige grupper: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="408"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>Importerede personlige værter: %1</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="443"/>
@@ -5314,7 +5309,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     <message>
         <location filename="../client/desktop/main_window.ui" line="181"/>
         <source>Profiles...</source>
-        <translation type="unfinished"></translation>
+        <translation>Profiler...</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="190"/>
@@ -5382,6 +5377,21 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Er du sikker på, at du vil lukke programmet?</translation>
     </message>
     <message>
+        <location filename="../client/desktop/main_window.cc" line="612"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="618"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="824"/>
+        <source>Profiles</source>
+        <translation>Profiler</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/main_window.cc" line="864"/>
         <source>Close all sessions to change the database.</source>
         <translation>Luk alle sessioner for at skifte database.</translation>
@@ -5420,21 +5430,6 @@ Legitimationsoplysninger erstattet: %2</translation>
         <location filename="../client/desktop/main_window.cc" line="810"/>
         <source>Credentials</source>
         <translation>Legitimationsoplysninger</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="612"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="618"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="824"/>
-        <source>Profiles</source>
-        <translation type="unfinished">Profiler</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.cc" line="854"/>
@@ -5476,7 +5471,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="110"/>
-        <location filename="../client/desktop/management_tab.cc" line="2192"/>
+        <location filename="../client/desktop/management_tab.cc" line="2271"/>
         <source>Delete Host</source>
         <translation>Slet vært</translation>
     </message>
@@ -5564,6 +5559,7 @@ Legitimationsoplysninger erstattet: %2</translation>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="320"/>
+        <location filename="../client/desktop/management_tab.ui" line="347"/>
         <source>Check for Updates</source>
         <translation>Søg efter opdateringer</translation>
     </message>
@@ -5578,69 +5574,74 @@ Legitimationsoplysninger erstattet: %2</translation>
         <translation>Godkend</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="347"/>
+        <location filename="../client/desktop/management_tab.ui" line="356"/>
+        <source>Select Channels</source>
+        <translation>Vælg kanaler</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.ui" line="365"/>
         <source>Save...</source>
         <translation>Gem...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="350"/>
+        <location filename="../client/desktop/management_tab.ui" line="368"/>
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="359"/>
+        <location filename="../client/desktop/management_tab.ui" line="377"/>
         <source>Reload</source>
         <translation>Genindlæs</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="362"/>
+        <location filename="../client/desktop/management_tab.ui" line="380"/>
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="371"/>
+        <location filename="../client/desktop/management_tab.ui" line="389"/>
         <source>Create Backup...</source>
         <translation>Opret sikkerhedskopi...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="380"/>
+        <location filename="../client/desktop/management_tab.ui" line="398"/>
         <source>Restore from Backup...</source>
         <translation>Gendan fra sikkerhedskopi...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="388"/>
+        <location filename="../client/desktop/management_tab.ui" line="406"/>
         <source>Auto-refresh Status</source>
         <translation>Opdater status automatisk</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1081"/>
+        <location filename="../client/desktop/management_tab.cc" line="1107"/>
         <source>(copy)</source>
         <translation>(kopi)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1051"/>
-        <location filename="../client/desktop/management_tab.cc" line="1130"/>
-        <location filename="../client/desktop/management_tab.cc" line="2446"/>
+        <location filename="../client/desktop/management_tab.cc" line="1077"/>
+        <location filename="../client/desktop/management_tab.cc" line="1156"/>
+        <location filename="../client/desktop/management_tab.cc" line="2573"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Kunne ikke hente værtsoplysninger fra den lokale database.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="883"/>
+        <location filename="../client/desktop/management_tab.cc" line="909"/>
         <source>The &quot;%1&quot; session type is not available for Quick Support.</source>
         <translation>Sessionstypen &quot;%1&quot; er ikke tilgængelig for Quick Support.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1086"/>
+        <location filename="../client/desktop/management_tab.cc" line="1112"/>
         <source>Failed to add the host to the local database.</source>
         <translation>Kunne ikke tilføje værten til den lokale database.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1148"/>
+        <location filename="../client/desktop/management_tab.cc" line="1174"/>
         <source>Are you sure you want to delete host &quot;%1&quot;?</source>
         <translation>Er du sikker på, at du vil slette værten &quot;%1&quot;?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1150"/>
+        <location filename="../client/desktop/management_tab.cc" line="1176"/>
         <source>Are you sure you want to delete %n hosts?</source>
         <translation>
             <numerusform>Er du sikker på, at du vil slette %n vært?</numerusform>
@@ -5648,12 +5649,12 @@ Legitimationsoplysninger erstattet: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1179"/>
+        <location filename="../client/desktop/management_tab.cc" line="1205"/>
         <source>Unable to remove host</source>
         <translation>Kan ikke fjerne værten</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1181"/>
+        <location filename="../client/desktop/management_tab.cc" line="1207"/>
         <source>Failed to delete %n of the selected hosts.</source>
         <translation>
             <numerusform>Kunne ikke slette %n af de valgte værter.</numerusform>
@@ -5661,336 +5662,373 @@ Legitimationsoplysninger erstattet: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1232"/>
+        <location filename="../client/desktop/management_tab.cc" line="1260"/>
         <source>Host update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1238"/>
+        <location filename="../client/desktop/management_tab.cc" line="1266"/>
         <source>Host users...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1245"/>
+        <location filename="../client/desktop/management_tab.cc" line="1273"/>
         <source>Host full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1256"/>
+        <location filename="../client/desktop/management_tab.cc" line="1284"/>
         <source>Bulk add user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1262"/>
+        <location filename="../client/desktop/management_tab.cc" line="1290"/>
         <source>Bulk remove user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1269"/>
+        <location filename="../client/desktop/management_tab.cc" line="1297"/>
         <source>Bulk update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1276"/>
+        <location filename="../client/desktop/management_tab.cc" line="1304"/>
         <source>Bulk full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1301"/>
-        <location filename="../client/desktop/management_tab.cc" line="1502"/>
+        <location filename="../client/desktop/management_tab.cc" line="1329"/>
+        <location filename="../client/desktop/management_tab.cc" line="1541"/>
         <source>Connect for viewing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1313"/>
-        <location filename="../client/desktop/management_tab.cc" line="1393"/>
-        <location filename="../client/desktop/management_tab.cc" line="1426"/>
-        <location filename="../client/desktop/management_tab.cc" line="1449"/>
+        <location filename="../client/desktop/management_tab.cc" line="1341"/>
+        <location filename="../client/desktop/management_tab.cc" line="1421"/>
+        <location filename="../client/desktop/management_tab.cc" line="1454"/>
+        <location filename="../client/desktop/management_tab.cc" line="1477"/>
         <source>Copy Row</source>
         <translation>Kopier række</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1314"/>
-        <location filename="../client/desktop/management_tab.cc" line="1394"/>
-        <location filename="../client/desktop/management_tab.cc" line="1427"/>
-        <location filename="../client/desktop/management_tab.cc" line="1450"/>
+        <location filename="../client/desktop/management_tab.cc" line="1342"/>
+        <location filename="../client/desktop/management_tab.cc" line="1422"/>
+        <location filename="../client/desktop/management_tab.cc" line="1455"/>
+        <location filename="../client/desktop/management_tab.cc" line="1478"/>
         <source>Copy Value</source>
         <translation>Kopier værdi</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1726"/>
+        <location filename="../client/desktop/management_tab.cc" line="1767"/>
         <source>Failed to delete the group.</source>
         <translation>Kunne ikke slette gruppen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1764"/>
-        <location filename="../client/desktop/management_tab.cc" line="1820"/>
+        <location filename="../client/desktop/management_tab.cc" line="1805"/>
+        <location filename="../client/desktop/management_tab.cc" line="1861"/>
         <source>The database is not available.</source>
         <translation>Databasen er ikke tilgængelig.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1770"/>
+        <location filename="../client/desktop/management_tab.cc" line="1811"/>
         <source>Create Backup</source>
         <translation>Opret sikkerhedskopi</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1802"/>
+        <location filename="../client/desktop/management_tab.cc" line="1843"/>
         <source>Router exported</source>
         <translation>Eksporteret router</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1840"/>
+        <location filename="../client/desktop/management_tab.cc" line="1846"/>
+        <source>Personal groups exported: %1</source>
+        <translation>Eksporterede personlige grupper: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1847"/>
+        <source>Personal hosts exported: %1</source>
+        <translation>Eksporterede personlige værter: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1881"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. The synchronized data on the router and on the other devices of the account saved in the backup will be replaced as well. Continue?</source>
         <translation>Alt, hvad der er gemt nu, slettes og erstattes med indholdet af sikkerhedskopien. De synkroniserede data på routeren og på de andre enheder for kontoen, der er gemt i sikkerhedskopien, erstattes også. Vil du fortsætte?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1907"/>
+        <location filename="../client/desktop/management_tab.cc" line="1948"/>
         <source>Router imported</source>
         <translation>Importeret router</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1965"/>
+        <location filename="../client/desktop/management_tab.cc" line="1951"/>
+        <source>Personal groups imported: %1</source>
+        <translation>Importerede personlige grupper: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1952"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>Importerede personlige værter: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2006"/>
         <source>Are you sure you want to disconnect host &quot;%1&quot;?</source>
-        <translation type="unfinished">Er du sikker på, at du vil afbryde værten &quot;%1&quot;?</translation>
+        <translation>Er du sikker på, at du vil afbryde værten &quot;%1&quot;?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1967"/>
+        <location filename="../client/desktop/management_tab.cc" line="2008"/>
         <source>Are you sure you want to disconnect %n hosts?</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Er du sikker på, at du vil afbryde %n vært?</numerusform>
             <numerusform>Er du sikker på, at du vil afbryde %n værter?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1978"/>
+        <location filename="../client/desktop/management_tab.cc" line="2019"/>
         <source>Failed to disconnect %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Kunne ikke afbryde %n af de valgte værter.</numerusform>
             <numerusform>Kunne ikke afbryde %n af de valgte værter.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2000"/>
+        <location filename="../client/desktop/management_tab.cc" line="2041"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">Sletning af en vært medfører, at hele dens konfiguration til forbindelse med routeren slettes, og programmet afinstalleres på værten. Denne handling kan ikke fortrydes. Er du sikker på, at du vil gøre dette?</translation>
+        <translation>Sletning af en vært medfører, at hele dens konfiguration til forbindelse med routeren slettes, og programmet afinstalleres på værten. Denne handling kan ikke fortrydes. Er du sikker på, at du vil gøre dette?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2005"/>
+        <location filename="../client/desktop/management_tab.cc" line="2046"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n vært vil blive slettet.</numerusform>
             <numerusform>%n værter vil blive slettet.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2016"/>
+        <location filename="../client/desktop/management_tab.cc" line="2057"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Kunne ikke slette %n af de valgte værter.</numerusform>
             <numerusform>Kunne ikke slette %n af de valgte værter.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2040"/>
+        <location filename="../client/desktop/management_tab.cc" line="2081"/>
         <source>Failed to check for updates on %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Kunne ikke søge efter opdateringer på %n af de valgte værter.</numerusform>
             <numerusform>Kunne ikke søge efter opdateringer på %n af de valgte værter.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management_tab.cc" line="2105"/>
+        <source>Failed to change the update channel of %n of the selected hosts.</source>
+        <translation>
+            <numerusform>Kunne ikke ændre opdateringskanalen for %n af de valgte værter.</numerusform>
+            <numerusform>Kunne ikke ændre opdateringskanalen for %n af de valgte værter.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2072"/>
+        <location filename="../client/desktop/management_tab.cc" line="2151"/>
         <source>The key of router %1 does not match the key saved at the first connection.
 
 This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>Nøglen for routeren %1 svarer ikke til den nøgle, der blev gemt ved den første forbindelse.
+
+Dette sker, når routeren geninstalleres, eller dens nøgler oprettes på ny. Ellers kan nogen udgive sig for at være routeren for at opsnappe forbindelsen og din adgangskode.
+
+Vil du erstatte den gemte nøgle og oprette forbindelse?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2086"/>
+        <location filename="../client/desktop/management_tab.cc" line="2165"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">Kunne ikke gemme routeren.</translation>
+        <translation>Kunne ikke gemme routeren.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2251"/>
+        <location filename="../client/desktop/management_tab.cc" line="2332"/>
         <source>Delete Hosts</source>
         <translation>Slet værter</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2441"/>
+        <location filename="../client/desktop/management_tab.cc" line="2481"/>
+        <source>Update Channel</source>
+        <translation>Opdateringskanal</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2488"/>
+        <source>Beta</source>
+        <translation>Beta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2489"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2490"/>
+        <source>No Automatic Updates</source>
+        <translation>Ingen automatiske opdateringer</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2568"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Dataene for værten er beskadigede. Rediger værten, og indtast dem igen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2461"/>
+        <location filename="../client/desktop/management_tab.cc" line="2588"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Dataene for routeren er beskadigede. Rediger routeren, og indtast dem igen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2467"/>
+        <location filename="../client/desktop/management_tab.cc" line="2594"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>Forbindelsen til værten går via en router, men der er ikke angivet nogen router. Tilføj en router, eller indtast værtens adresse i stedet for dens ID.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2474"/>
+        <location filename="../client/desktop/management_tab.cc" line="2601"/>
         <source>Failed to read the router.</source>
         <translation>Kunne ikke læse routeren.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2480"/>
+        <location filename="../client/desktop/management_tab.cc" line="2607"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Routeren er deaktiveret. Aktiver den i routerens indstillinger for at oprette forbindelse til denne vært.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1795"/>
+        <location filename="../client/desktop/management_tab.cc" line="1836"/>
         <source>Failed to create the backup.</source>
         <translation>Kunne ikke oprette sikkerhedskopien.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1799"/>
+        <location filename="../client/desktop/management_tab.cc" line="1840"/>
         <source>Export completed successfully.</source>
         <translation>Eksporten blev fuldført.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1804"/>
+        <location filename="../client/desktop/management_tab.cc" line="1845"/>
         <source>Router hosts exported: %1</source>
         <translation>Eksporterede routerværter: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1805"/>
-        <source>Local groups exported: %1</source>
-        <translation>Eksporterede lokale grupper: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1806"/>
-        <source>Local hosts exported: %1</source>
-        <translation>Eksporterede lokale værter: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1807"/>
+        <location filename="../client/desktop/management_tab.cc" line="1848"/>
         <source>Credentials exported: %1</source>
         <translation>Eksporterede legitimationsoplysninger: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1808"/>
+        <location filename="../client/desktop/management_tab.cc" line="1849"/>
         <source>Profiles exported: %1</source>
         <translation>Eksporterede profiler: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1826"/>
-        <location filename="../client/desktop/management_tab.cc" line="1861"/>
+        <location filename="../client/desktop/management_tab.cc" line="1867"/>
+        <location filename="../client/desktop/management_tab.cc" line="1902"/>
         <source>Restore from Backup</source>
         <translation>Gendan fra sikkerhedskopi</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1843"/>
+        <location filename="../client/desktop/management_tab.cc" line="1884"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. Continue?</source>
         <translation>Alt, hvad der er gemt nu, slettes og erstattes med indholdet af sikkerhedskopien. Vil du fortsætte?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1863"/>
+        <location filename="../client/desktop/management_tab.cc" line="1904"/>
         <source>The backup was made on another installation. Enter the master password used there.</source>
         <translation>Sikkerhedskopien blev oprettet på en anden installation. Indtast hovedadgangskoden, der blev brugt der.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1888"/>
+        <location filename="../client/desktop/management_tab.cc" line="1929"/>
         <source>The backup carries no data, so nothing was changed.</source>
         <translation>Sikkerhedskopien indeholder ingen data, så intet blev ændret.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1896"/>
+        <location filename="../client/desktop/management_tab.cc" line="1937"/>
         <source>The file is not a valid backup.</source>
         <translation>Filen er ikke en gyldig sikkerhedskopi.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1900"/>
+        <location filename="../client/desktop/management_tab.cc" line="1941"/>
         <source>Failed to restore from the backup.</source>
         <translation>Kunne ikke gendanne fra sikkerhedskopien.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1904"/>
+        <location filename="../client/desktop/management_tab.cc" line="1945"/>
         <source>Import completed successfully.</source>
         <translation>Importen blev fuldført.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1909"/>
+        <location filename="../client/desktop/management_tab.cc" line="1950"/>
         <source>Router hosts imported: %1</source>
         <translation>Importerede routerværter: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1910"/>
-        <source>Local groups imported: %1</source>
-        <translation>Importerede lokale grupper: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1911"/>
-        <source>Local hosts imported: %1</source>
-        <translation>Importerede lokale værter: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1912"/>
+        <location filename="../client/desktop/management_tab.cc" line="1953"/>
         <source>Credentials imported: %1</source>
         <translation>Importerede legitimationsoplysninger: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1913"/>
+        <location filename="../client/desktop/management_tab.cc" line="1954"/>
         <source>Profiles imported: %1</source>
         <translation>Importerede profiler: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1771"/>
-        <location filename="../client/desktop/management_tab.cc" line="1827"/>
+        <location filename="../client/desktop/management_tab.cc" line="1812"/>
+        <location filename="../client/desktop/management_tab.cc" line="1868"/>
         <source>Aspia Backup (*.aspia-backup);;All files (*)</source>
         <translation>Aspia Backup (*.aspia-backup);;Alle filer (*)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1787"/>
+        <location filename="../client/desktop/management_tab.cc" line="1828"/>
         <source>Unable to write the file.</source>
         <translation>Kan ikke skrive filen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1892"/>
+        <location filename="../client/desktop/management_tab.cc" line="1933"/>
         <source>Unable to read the file.</source>
         <translation>Kan ikke læse filen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1591"/>
+        <location filename="../client/desktop/management_tab.cc" line="1632"/>
         <source>Are you sure you want to delete space &quot;%1&quot;?</source>
         <translation>Er du sikker på, at du vil slette området &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1611"/>
+        <location filename="../client/desktop/management_tab.cc" line="1652"/>
         <source>Failed to delete the space.</source>
         <translation>Kunne ikke slette området.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1708"/>
+        <location filename="../client/desktop/management_tab.cc" line="1749"/>
         <source>Are you sure you want to delete the group &quot;%1&quot;? Hosts assigned to this group or its subgroups will be moved to the space root.</source>
         <translation>Er du sikker på, at du vil slette gruppen &quot;%1&quot;? Værter, der er tildelt denne gruppe eller dens undergrupper, flyttes til områdets rod.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1791"/>
+        <location filename="../client/desktop/management_tab.cc" line="1832"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>Nogle poster i databasen er beskadigede. Ret eller slet dem, og prøv igen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1880"/>
+        <location filename="../client/desktop/management_tab.cc" line="1921"/>
         <source>Unable to decrypt the file with the specified password.</source>
         <translation>Kan ikke dekryptere filen med den angivne adgangskode.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1925"/>
         <source>Unsupported file format version.</source>
         <translation>Ikke-understøttet filformatversion.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <location filename="../client/desktop/management_tab.cc" line="2614"/>
         <source>The host has an invalid host ID.</source>
         <translation>Værten har et ugyldigt værts-ID.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2496"/>
+        <location filename="../client/desktop/management_tab.cc" line="2623"/>
         <source>The host has an incorrect address.</source>
         <translation>Værten har en forkert adresse.</translation>
     </message>
@@ -6613,37 +6651,42 @@ Replace the saved key and connect?</source>
     </message>
     <message>
         <location filename="../client/android/profile_editor.cc" line="78"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>Nogle indstillinger har ingen virkning, hvis de ikke understøttes af Aspia Host eller det operativsystem, det kører på.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/profile_editor.cc" line="82"/>
         <source>Save</source>
         <translation>Gem</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="80"/>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="84"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete</source>
         <translation>Slet</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="92"/>
+        <location filename="../client/android/profile_editor.cc" line="96"/>
         <source>Remote Desktop</source>
         <translation>Fjernskrivebord</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="104"/>
+        <location filename="../client/android/profile_editor.cc" line="108"/>
         <source>UDP Connections</source>
         <translation>UDP-forbindelser</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="195"/>
+        <location filename="../client/android/profile_editor.cc" line="202"/>
         <source>The profile is damaged. Fix or delete it.</source>
         <translation>Profilen er beskadiget. Ret eller slet den.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="235"/>
+        <location filename="../client/android/profile_editor.cc" line="242"/>
         <source>Name cannot be empty.</source>
         <translation>Navnet må ikke være tomt.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/android/profile_editor.cc" line="242"/>
+        <location filename="../client/android/profile_editor.cc" line="249"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>Navnet er for langt. Den maksimale længde af navnet er %n tegn.</numerusform>
@@ -6651,32 +6694,32 @@ Replace the saved key and connect?</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="252"/>
+        <location filename="../client/android/profile_editor.cc" line="259"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="264"/>
+        <location filename="../client/android/profile_editor.cc" line="271"/>
         <source>A profile with this name already exists.</source>
         <translation>Der findes allerede en profil med dette navn.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="313"/>
+        <location filename="../client/android/profile_editor.cc" line="320"/>
         <source>Failed to save the profile.</source>
         <translation>Kunne ikke gemme profilen.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="324"/>
+        <location filename="../client/android/profile_editor.cc" line="331"/>
         <source>Delete Profile</source>
         <translation>Slet profil</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete the profile &quot;%1&quot;?</source>
         <translation>Vil du slette profilen &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="332"/>
+        <location filename="../client/android/profile_editor.cc" line="339"/>
         <source>Failed to delete the profile.</source>
         <translation>Kunne ikke slette profilen.</translation>
     </message>
@@ -6686,242 +6729,247 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="74"/>
         <source>Desktop Features</source>
-        <translation type="unfinished">Skrivebordsfunktioner</translation>
+        <translation>Skrivebordsfunktioner</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="80"/>
         <source>Enable audio</source>
-        <translation type="unfinished">Aktiver lyd</translation>
+        <translation>Aktiver lyd</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="87"/>
         <source>Enable clipboard</source>
-        <translation type="unfinished">Aktiver udklipsholder</translation>
+        <translation>Aktiver udklipsholder</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="94"/>
         <source>Show shape of remote cursor</source>
-        <translation type="unfinished">Vis fjernmarkørens form</translation>
+        <translation>Vis fjernmarkørens form</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="101"/>
         <source>Show position of remote cursor</source>
-        <translation type="unfinished">Vis fjernmarkørens position</translation>
+        <translation>Vis fjernmarkørens position</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="108"/>
         <source>Disable desktop effects</source>
-        <translation type="unfinished">Deaktiver skrivebordseffekter</translation>
+        <translation>Deaktiver skrivebordseffekter</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="115"/>
         <source>Disable desktop wallpaper</source>
-        <translation type="unfinished">Deaktiver skrivebordsbaggrund</translation>
+        <translation>Deaktiver skrivebordsbaggrund</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="122"/>
         <source>Lock computer at disconnect</source>
-        <translation type="unfinished">Lås computeren ved afbrydelse</translation>
+        <translation>Lås computeren ved afbrydelse</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="129"/>
         <source>Block remote input</source>
-        <translation type="unfinished">Bloker fjerninput</translation>
+        <translation>Bloker fjerninput</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="136"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">Send tastekombinationer</translation>
+        <translation>Send tastekombinationer</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="152"/>
         <source>Desktop Screen</source>
-        <translation type="unfinished">Skrivebordsskærm</translation>
+        <translation>Skrivebordsskærm</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="158"/>
         <source>Preferred resolution:</source>
-        <translation type="unfinished">Foretrukken opløsning:</translation>
+        <translation>Foretrukken opløsning:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="178"/>
         <source>Quality:</source>
-        <translation type="unfinished">Kvalitet:</translation>
+        <translation>Kvalitet:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="198"/>
         <source>Scale image to window size on the host side</source>
-        <translation type="unfinished">Skaler billedet til vinduesstørrelsen på værtssiden</translation>
+        <translation>Skaler billedet til vinduesstørrelsen på værtssiden</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="214"/>
         <source>Desktop Recording</source>
-        <translation type="unfinished">Skrivebordsoptagelse</translation>
+        <translation>Skrivebordsoptagelse</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="220"/>
         <source>Automatically start recording sessions on connection</source>
-        <translation type="unfinished">Start automatisk optagelse af sessioner ved forbindelse</translation>
+        <translation>Start automatisk optagelse af sessioner ved forbindelse</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="229"/>
         <source>Write path:</source>
-        <translation type="unfinished">Skrivesti:</translation>
+        <translation>Skrivesti:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="264"/>
         <source>UDP Connections</source>
-        <translation type="unfinished">UDP-forbindelser</translation>
+        <translation>UDP-forbindelser</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="270"/>
         <source>Allow direct connections</source>
-        <translation type="unfinished">Tillad direkte forbindelser</translation>
+        <translation>Tillad direkte forbindelser</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="277"/>
         <source>Allow UDP Hole Punching</source>
-        <translation type="unfinished">Tillad UDP hole punching</translation>
+        <translation>Tillad UDP hole punching</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="284"/>
         <source>Allow PCP protocol</source>
-        <translation type="unfinished">Tillad PCP-protokol</translation>
+        <translation>Tillad PCP-protokol</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="291"/>
         <source>Allow NAT-PMP protocol</source>
-        <translation type="unfinished">Tillad NAT-PMP-protokol</translation>
+        <translation>Tillad NAT-PMP-protokol</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="298"/>
         <source>Allow UPnP protocol</source>
-        <translation type="unfinished">Tillad UPnP-protokol</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="332"/>
-        <source>Add Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tillad UPnP-protokol</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="341"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>Nogle indstillinger har ingen virkning, hvis de ikke understøttes af Aspia Host eller det operativsystem, det kører på.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="357"/>
+        <source>Add Profile...</source>
+        <translation>Tilføj profil...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="366"/>
         <source>Rename Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>Omdøb profil...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="350"/>
+        <location filename="../client/desktop/profiles_tab.ui" line="375"/>
         <source>Delete Profile</source>
-        <translation type="unfinished">Slet profil</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="97"/>
-        <source>None</source>
-        <translation type="unfinished">Ingen</translation>
+        <translation>Slet profil</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.cc" line="102"/>
+        <source>None</source>
+        <translation>Ingen</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.cc" line="107"/>
         <source>Automatic</source>
-        <translation type="unfinished">Automatisk</translation>
+        <translation>Automatisk</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="103"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="108"/>
         <source>Low</source>
-        <translation type="unfinished">Lav</translation>
+        <translation>Lav</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="104"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="109"/>
         <source>Medium</source>
-        <translation type="unfinished">Mellem</translation>
+        <translation>Mellem</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="105"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="110"/>
         <source>High</source>
-        <translation type="unfinished">Høj</translation>
+        <translation>Høj</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="188"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="193"/>
         <source>Add Profile</source>
-        <translation type="unfinished">Tilføj profil</translation>
+        <translation>Tilføj profil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="198"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="203"/>
         <source>Unable to add profile.</source>
-        <translation type="unfinished">Kan ikke tilføje profilen.</translation>
+        <translation>Kan ikke tilføje profilen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="220"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="231"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="389"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="225"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="236"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="394"/>
         <source>Failed to read the profile.</source>
-        <translation type="unfinished">Kunne ikke læse profilen.</translation>
+        <translation>Kunne ikke læse profilen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="224"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="229"/>
         <source>Rename Profile</source>
-        <translation type="unfinished">Omdøb profil</translation>
+        <translation>Omdøb profil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="239"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="244"/>
         <source>Unable to rename profile.</source>
-        <translation type="unfinished">Kan ikke omdøbe profilen.</translation>
+        <translation>Kan ikke omdøbe profilen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="257"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="262"/>
         <source>Are you sure you want to delete profile &quot;%1&quot;?</source>
-        <translation type="unfinished">Er du sikker på, at du vil slette profilen &quot;%1&quot;?</translation>
+        <translation>Er du sikker på, at du vil slette profilen &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="265"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="270"/>
         <source>Unable to delete profile.</source>
-        <translation type="unfinished">Kan ikke slette profilen.</translation>
+        <translation>Kan ikke slette profilen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="307"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="312"/>
         <source>Choose path</source>
-        <translation type="unfinished">Vælg sti</translation>
+        <translation>Vælg sti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="326"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="331"/>
         <source>Failed to read the list of profiles.</source>
-        <translation type="unfinished">Kunne ikke læse listen over profiler.</translation>
+        <translation>Kunne ikke læse listen over profiler.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="337"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="342"/>
         <source>Default</source>
-        <translation type="unfinished">Standard</translation>
+        <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="387"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="392"/>
         <source>The profile is damaged. Fix or delete it.</source>
-        <translation type="unfinished">Profilen er beskadiget. Ret eller slet den.</translation>
+        <translation>Profilen er beskadiget. Ret eller slet den.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="489"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="494"/>
         <source>Name:</source>
-        <translation type="unfinished">Navn:</translation>
+        <translation>Navn:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="500"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="505"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">Navnet må ikke være tomt.</translation>
+        <translation>Navnet må ikke være tomt.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/profiles_tab.cc" line="507"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="512"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Navnet er for langt. Den maksimale længde af navnet er %n tegn.</numerusform>
             <numerusform>Navnet er for langt. Den maksimale længde af navnet er %n tegn.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="525"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="530"/>
         <source>A profile with this name already exists.</source>
-        <translation type="unfinished">Der findes allerede en profil med dette navn.</translation>
+        <translation>Der findes allerede en profil med dette navn.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="556"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="561"/>
         <source>Unable to save profile.</source>
-        <translation type="unfinished">Kan ikke gemme profilen.</translation>
+        <translation>Kan ikke gemme profilen.</translation>
     </message>
 </context>
 <context>
@@ -6989,6 +7037,19 @@ Replace the saved key and connect?</source>
     </message>
 </context>
 <context>
+    <name>QGnomeTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="115"/>
+        <source>&amp;OK</source>
+        <translation>&amp;OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="116"/>
+        <source>&amp;Cancel</source>
+        <translation>&amp;Annuller</translation>
+    </message>
+</context>
+<context>
     <name>QGuiApplication</name>
     <message>
         <location filename="../base/gui_application.cc" line="84"/>
@@ -7046,6 +7107,19 @@ Replace the saved key and connect?</source>
         <location filename="../common/android/message_dialog.cc" line="94"/>
         <source>OK</source>
         <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>QPlatformTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="113"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="114"/>
+        <source>Cancel</source>
+        <translation>Annuller</translation>
     </message>
 </context>
 <context>
@@ -7393,7 +7467,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/android/remote_widget.cc" line="455"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Skift database</translation>
     </message>
     <message>
         <location filename="../client/android/remote_widget.cc" line="491"/>
@@ -7694,32 +7768,32 @@ Replace the saved key and connect?</source>
         <translation>Forbindelsen til routeren %1 er afbrudt.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="632"/>
+        <location filename="../client/router/router_controller.cc" line="634"/>
         <source>Data synchronization is on.</source>
         <translation>Datasynkronisering er slået til.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="639"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>Synkroniseringsnøglen kan ikke åbnes med kontoens adgangskode. Log på med den aktuelle adgangskode på en enhed, der allerede er synkroniseret.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="643"/>
+        <location filename="../client/router/router_controller.cc" line="645"/>
         <source>Synchronization error: %1</source>
         <translation>Synkroniseringsfejl: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="650"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Routeren returnerede et ugyldigt svar under synkroniseringen.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="655"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>Synkroniseringen blev stoppet på grund af en fejl på denne enhed.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="713"/>
+        <location filename="../client/router/router_controller.cc" line="715"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>Kan ikke gemme brugeren af routeren %1. Datasynkronisering fungerer ikke i denne forbindelse.</translation>
     </message>
@@ -7983,7 +8057,7 @@ Replace the saved key and connect?</source>
         <translation>Næste</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_group_widget.cc" line="470"/>
+        <location filename="../client/desktop/management/router_group_widget.cc" line="473"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -7994,104 +8068,73 @@ Replace the saved key and connect?</source>
 <context>
     <name>RouterHostBulkConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="57"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="47"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
-        <source>Update server:</source>
-        <translation type="unfinished">Opdateringsserver:</translation>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="61"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="63"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">Offentlig nøgle:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="82"/>
-        <source>32 bytes hex (empty = default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="110"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="66"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
         <source>Auto-update:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="118"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="74"/>
         <source>Enabled</source>
         <translation type="unfinished">Aktiveret</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="123"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="79"/>
         <source>Once a day</source>
         <translation type="unfinished">En gang om dagen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="124"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
         <source>Once a week</source>
         <translation type="unfinished">En gang om ugen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="125"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="81"/>
         <source>Once a month</source>
         <translation type="unfinished">En gang om måneden</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="130"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="86"/>
         <source>Unchecked fields are left unchanged on every host. A checked field with an empty value resets it to the default.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="135"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="91"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="141"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="97"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="142"/>
-        <source>Hosts will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the hosts will update to the original build; host settings and IDs are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and hosts may need reinstalling.
-
-Hosts to be changed: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="156"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="162"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="163"/>
-        <source>Hosts will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="98"/>
+        <source>Hosts will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
@@ -8099,23 +8142,8 @@ Hosts to be changed: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="270"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="176"/>
         <source>Invalid server URL.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="276"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="284"/>
-        <source>A public key without a server is not allowed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="75"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8327,147 +8355,108 @@ Detail: %1</source>
 <context>
     <name>RouterHostConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="65"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="55"/>
         <source>Host update configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="61"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="72"/>
-        <source>Update server:</source>
-        <translation type="unfinished">Opdateringsserver:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="79"/>
-        <source>32 bytes hex (empty = default)</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="62"/>
+        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">Offentlig nøgle:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="109"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="68"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="111"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="70"/>
         <source>Auto-update enabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="115"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="74"/>
         <source>Once a day</source>
         <translation type="unfinished">En gang om dagen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="116"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
         <source>Once a week</source>
         <translation type="unfinished">En gang om ugen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
         <source>Once a month</source>
         <translation type="unfinished">En gang om måneden</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="78"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
         <source>Loading current settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="124"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="83"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="130"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="89"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="144"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="150"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="151"/>
-        <source>The host will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="90"/>
+        <source>The host will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
-Clear the server and key?</source>
+Clear the server?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="180"/>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="248"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="178"/>
         <source>No session to router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="192"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
         <source>Failed to read telemetry: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="200"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="139"/>
         <source>Telemetry is not JSON.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="220"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="155"/>
         <source>Current settings loaded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="228"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="163"/>
         <source>Invalid server URL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="233"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="272"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="201"/>
         <source>Configuration applied successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="277"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="206"/>
         <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8897,205 +8886,192 @@ Clear the server and key?</source>
         <translation>Næste</translation>
     </message>
     <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="361"/>
+        <source>All spaces</source>
+        <translation>Alle områder</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="362"/>
+        <source>Not in any space</source>
+        <translation>Uden område</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="165"/>
         <source>Reading user lists...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="166"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Cancel</source>
         <translation type="unfinished">Annuller</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="363"/>
-        <source>All spaces</source>
-        <translation>Alle områder</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="364"/>
-        <source>Not in any space</source>
-        <translation>Uden område</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="618"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="636"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="616"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="634"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="635"/>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="637"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="639"/>
         <source>(unknown)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="619"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="696"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="698"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="617"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="692"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="694"/>
         <source>(default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="633"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="631"/>
         <source>Hosts in run: %1. Channels: %2. Servers: %3. Auto-update on: %4 of %5. Frequencies (days): %6.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="660"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="656"/>
         <source>No fields selected, nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="675"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="671"/>
         <source>Set selected fields.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="676"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="870"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="672"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="858"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1499"/>
         <source>Host is offline.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="685"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="681"/>
         <source>Set selected fields (current settings unknown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="695"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="691"/>
         <source>server: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="703"/>
-        <source>public key: %1 -&gt; %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
-        <source>(set)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="699"/>
         <source>channel: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="716"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
         <source>auto-update: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="723"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
         <source>frequency: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="730"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
         <source>No changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="731"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="719"/>
         <source>Already matching, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="740"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="764"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1416"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1404"/>
         <source>Open host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="766"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1418"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="754"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1406"/>
         <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="773"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1425"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="761"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1413"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="783"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1436"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="771"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1424"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="789"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="777"/>
         <source>Not a host configuration file (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="806"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="794"/>
         <source>File: %1
 Sections: %2. Users in file: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="808"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="796"/>
         <source>(kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Dry run on hosts...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="857"/>
         <source>Apply full config.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="881"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
         <source>Apply full config (dry run %1, will try anyway).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="894"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="882"/>
         <source>users: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="899"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="887"/>
         <source>system: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="903"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="891"/>
         <source>Apply full config (no visible diff).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="921"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="909"/>
         <source>Full configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1282"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1270"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -9103,79 +9079,79 @@ Sections: %2. Users in file: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1443"/>
-        <source>No session to router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1457"/>
-        <source>Configuration applied successfully.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1459"/>
-        <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1480"/>
-        <source>Failed to create user credentials.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1507"/>
-        <source>Add user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1523"/>
-        <source>List unreadable (%1), will try anyway.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1545"/>
-        <source>Already exists, skipped.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1561"/>
-        <source>Add user on hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1637"/>
-        <source>Remove user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1656"/>
-        <source>Last enabled user, the host will refuse.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1687"/>
-        <source>Remove user from hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>Save File</source>
         <translation>Gem fil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>JSON files (*.json)</source>
         <translation>JSON-filer (*.json)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1334"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1322"/>
         <source>Could not open file for writing.</source>
         <translation>Kunne ikke åbne filen til skrivning.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1381"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1369"/>
         <source>Unable to write file.</source>
         <translation>Kan ikke skrive filen.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1431"/>
+        <source>No session to router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1445"/>
+        <source>Configuration applied successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1447"/>
+        <source>Failed to apply: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1468"/>
+        <source>Failed to create user credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1495"/>
+        <source>Add user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <source>List unreadable (%1), will try anyway.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1533"/>
+        <source>Already exists, skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1549"/>
+        <source>Add user on hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1625"/>
+        <source>Remove user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1644"/>
+        <source>Last enabled user, the host will refuse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1675"/>
+        <source>Remove user from hosts</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9245,7 +9221,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="155"/>
+        <location filename="../client/router/router_session.cc" line="157"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>Routeren accepterede den nye adgangskode, men posten blev ikke opdateret.</translation>
     </message>
@@ -9255,38 +9231,38 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="42"/>
         <source>Enable the use of a router</source>
-        <translation type="unfinished">Aktiver brug af en router</translation>
+        <translation>Aktiver brug af en router</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Adresse</translation>
+        <translation>Adresse</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="54"/>
         <source>Public Key</source>
-        <translation type="unfinished">Offentlig nøgle</translation>
+        <translation>Offentlig nøgle</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="57"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
-        <translation type="unfinished">En router er nødvendig for at oprette forbindelse til en computer, hvis der ikke er en direkte forbindelse (omgå NAT). Aspia stiller ikke en offentlig router til rådighed, men du kan installere din egen. Du kan downloade routeren på det &lt;a href=&quot;https://aspia.org&quot;&gt;officielle websted&lt;/a&gt;.</translation>
+        <translation>En router er nødvendig for at oprette forbindelse til en computer, hvis der ikke er en direkte forbindelse (omgå NAT). Aspia stiller ikke en offentlig router til rådighed, men du kan installere din egen. Du kan downloade routeren på det &lt;a href=&quot;https://aspia.org&quot;&gt;officielle websted&lt;/a&gt;.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Error</source>
-        <translation type="unfinished">Fejl</translation>
+        <translation>Fejl</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <source>Incorrect router address entered.</source>
-        <translation type="unfinished">Der er indtastet en forkert routeradresse.</translation>
+        <translation>Der er indtastet en forkert routeradresse.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Incorrect router public key entered.</source>
-        <translation type="unfinished">Der er indtastet en forkert offentlig nøgle til routeren.</translation>
+        <translation>Der er indtastet en forkert offentlig nøgle til routeren.</translation>
     </message>
 </context>
 <context>
@@ -9385,12 +9361,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="298"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">Sletning af en vært medfører, at hele dens konfiguration til forbindelse med routeren slettes, og programmet afinstalleres på værten. Denne handling kan ikke fortrydes. Er du sikker på, at du vil gøre dette?</translation>
+        <translation>Sletning af en vært medfører, at hele dens konfiguration til forbindelse med routeren slettes, og programmet afinstalleres på værten. Denne handling kan ikke fortrydes. Er du sikker på, at du vil gøre dette?</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="303"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n vært vil blive slettet.</numerusform>
             <numerusform>%n værter vil blive slettet.</numerusform>
         </translation>
@@ -9398,10 +9374,165 @@ Sections: %2. Users in file: %3.</source>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="348"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Kunne ikke slette %n af de valgte værter.</numerusform>
             <numerusform>Kunne ikke slette %n af de valgte værter.</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>RouterUpdatesWidget</name>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="55"/>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="100"/>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="60"/>
+        <source>Offered In</source>
+        <translation>Tilbudt i</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="65"/>
+        <source>Approved For</source>
+        <translation>Godkendt til</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="90"/>
+        <source>Host ID</source>
+        <translation>Værts-ID</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="95"/>
+        <source>Computer Name</source>
+        <translation>Computernavn</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="105"/>
+        <source>Updating To</source>
+        <translation>Opdateres til</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="110"/>
+        <source>Start Time</source>
+        <translation>Starttidspunkt</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="115"/>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="192"/>
+        <source>Waiting for data from the router...</source>
+        <translation>Venter på data fra routeren...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="256"/>
+        <source>Select Channels</source>
+        <translation>Vælg kanaler</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="257"/>
+        <source>Install version %1 on the hosts of the channels:</source>
+        <translation>Installer version %1 på værterne i kanalerne:</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="299"/>
+        <source>Version %1 and newer versions will no longer be installed on the hosts of the channels: %2. The hosts already updated or being updated to them stay on them. Continue?</source>
+        <translation>Version %1 og nyere versioner installeres ikke længere på værterne i kanalerne: %2. Værter, der allerede er opdateret eller er ved at blive opdateret til dem, beholder dem. Vil du fortsætte?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
+        <translation>Version %1 installeres på værterne i kanalerne: %2. Vil du fortsætte?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <source>Failed to get list of updates.</source>
+        <translation>Kunne ikke hente listen over opdateringer.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <source>No channels</source>
+        <translation>Ingen kanaler</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <source>Beta</source>
+        <translation>Beta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <source>All channels</source>
+        <translation>Alle kanaler</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <source>Beta and Alpha</source>
+        <translation>Beta og Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <source>Alpha only</source>
+        <translation>Kun Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <source>Command sent</source>
+        <translation>Kommando sendt</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <source>Downloading (%1%)</source>
+        <translation>Downloader (%1%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <source>Update failed</source>
+        <translation>Opdatering mislykkedes</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <source>Installing</source>
+        <translation>Installerer</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <source>Checking for updates...</source>
+        <translation>Søger efter opdateringer...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <source>Downloading %1 (%2 of %3, %4%)</source>
+        <translation>Downloader %1 (%2 af %3, %4%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <source>Last check: %1</source>
+        <translation>Seneste søgning: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <source>Last check failed: %1</source>
+        <translation>Seneste søgning mislykkedes: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <source>Updates have not been checked yet</source>
+        <translation>Der er endnu ikke søgt efter opdateringer</translation>
     </message>
 </context>
 <context>
@@ -9697,12 +9828,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/router_widget.cc" line="254"/>
         <source>Clear Events</source>
-        <translation type="unfinished">Ryd hændelser</translation>
+        <translation>Ryd hændelser</translation>
     </message>
     <message>
         <location filename="../client/android/router_widget.cc" line="255"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Skift database</translation>
     </message>
 </context>
 <context>
@@ -10088,12 +10219,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="101"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Forbind igen</translation>
     </message>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="102"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuller</translation>
+        <translation>Annuller</translation>
     </message>
 </context>
 <context>
@@ -10248,6 +10379,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/desktop/settings_tab.ui" line="297"/>
         <source>Reset Synchronization...</source>
         <translation>Nulstil synkronisering...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="304"/>
+        <source>Export Preconfigured QS Client</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/settings_tab.ui" line="437"/>
@@ -10594,87 +10730,82 @@ Sections: %2. Users in file: %3.</source>
         <source>The synchronized data of this device will be sent to the storage of the account &quot;%1&quot;. Continue?</source>
         <translation>De synkroniserede data fra denne enhed sendes til lageret for kontoen &quot;%1&quot;. Vil du fortsætte?</translation>
     </message>
-    <message>
-        <location filename="../client/desktop/settings_tab.ui" line="304"/>
-        <source>Export Preconfigured QS Client</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>SettingsUtil</name>
     <message>
-        <location filename="../host/settings_util.cc" line="386"/>
+        <location filename="../host/settings_util.cc" line="372"/>
         <source>The configuration was successfully imported.</source>
         <translation>Konfigurationen blev importeret.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="435"/>
+        <location filename="../host/settings_util.cc" line="421"/>
         <source>The configuration was successfully exported.</source>
         <translation>Konfigurationen blev eksporteret.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="445"/>
+        <location filename="../host/settings_util.cc" line="431"/>
         <source>Warning</source>
         <translation>Advarsel</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="340"/>
+        <location filename="../host/settings_util.cc" line="327"/>
         <source>Unable to open the source file.</source>
         <translation>Kan ikke åbne kildefilen.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="352"/>
+        <location filename="../host/settings_util.cc" line="339"/>
         <source>Unable to read the source file: the file is damaged or has an unknown format.</source>
         <translation>Kan ikke læse kildefilen: filen er beskadiget eller har et ukendt format.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="364"/>
-        <source>The source file contains an invalid update server address or public key. Public keys of versions earlier than 3.7.0 are no longer supported.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../host/settings_util.cc" line="381"/>
+        <location filename="../host/settings_util.cc" line="367"/>
         <source>Unable to write the secure database.</source>
         <translation>Kan ikke skrive den sikre database.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="401"/>
+        <location filename="../host/settings_util.cc" line="387"/>
         <source>Unable to read the secure database.</source>
         <translation>Kan ikke læse den sikre database.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="422"/>
+        <location filename="../host/settings_util.cc" line="408"/>
         <source>Unable to open the target file.</source>
         <translation>Kan ikke åbne destinationsfilen.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="430"/>
+        <location filename="../host/settings_util.cc" line="416"/>
         <source>Unable to write the target file.</source>
         <translation>Kan ikke skrive destinationsfilen.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
+        <location filename="../host/settings_util.cc" line="432"/>
         <source>Continue</source>
         <translation>Fortsæt</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="458"/>
+        <location filename="../host/settings_util.cc" line="444"/>
         <source>Error</source>
         <translation>Fejl</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="469"/>
+        <location filename="../host/settings_util.cc" line="455"/>
         <source>Aspia</source>
         <translation>Aspia</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="331"/>
+        <location filename="../host/settings_util.cc" line="318"/>
         <source>Source settings file does not exist.</source>
         <translation>Kildeindstillingsfilen findes ikke.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
-        <location filename="../host/settings_util.cc" line="448"/>
+        <location filename="../host/settings_util.cc" line="351"/>
+        <source>The source file contains an invalid update server address.</source>
+        <translation>Kildefilen indeholder en ugyldig adresse til opdateringsserveren.</translation>
+    </message>
+    <message>
+        <location filename="../host/settings_util.cc" line="432"/>
+        <location filename="../host/settings_util.cc" line="434"/>
         <source>The existing settings will be overwritten. Continue?</source>
         <translation>De eksisterende indstillinger vil blive overskrevet. Vil du fortsætte?</translation>
     </message>
@@ -10706,11 +10837,6 @@ Sections: %2. Users in file: %3.</source>
         <translation>Om</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="285"/>
-        <source>Change Database</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../client/android/settings_widget.cc" line="406"/>
         <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
@@ -10738,6 +10864,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>Skift hovedadgangskode</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
+        <source>Change Database</source>
+        <translation>Skift database</translation>
     </message>
     <message>
         <location filename="../client/android/settings_widget.cc" line="307"/>
@@ -10878,12 +11009,6 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
-        <source>Local</source>
-        <translation>Lokal</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/sidebar.cc" line="261"/>
         <location filename="../client/desktop/management/sidebar.cc" line="316"/>
         <location filename="../client/desktop/management/sidebar.cc" line="377"/>
@@ -10945,12 +11070,12 @@ Sections: %2. Users in file: %3.</source>
         <translation>Kan ikke fjerne gruppen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1629"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1633"/>
         <source>A group with this name already exists in the selected parent group.</source>
         <translation>Der findes allerede en gruppe med dette navn i den valgte overordnede gruppe.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1739"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1743"/>
         <source>%n of the selected hosts were not moved because hosts with the same names already exist in the selected group.</source>
         <translation>
             <numerusform>%n af de valgte værter blev ikke flyttet, fordi der allerede findes værter med de samme navne i den valgte gruppe.</numerusform>
@@ -10958,8 +11083,8 @@ Sections: %2. Users in file: %3.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1747"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1961"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1751"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
         <source>Failed to move %n of the selected hosts.</source>
         <translation>
             <numerusform>Kunne ikke flytte %n af de valgte værter.</numerusform>
@@ -10967,12 +11092,12 @@ Sections: %2. Users in file: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1953"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1957"/>
         <source>Failed to remove the host from the space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1954"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1958"/>
         <source>Failed to remove %n of the selected hosts from the space.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -10980,28 +11105,34 @@ Sections: %2. Users in file: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1619"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1638"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1842"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1623"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1642"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1846"/>
         <source>Failed to move the group.</source>
         <translation>Kunne ikke flytte gruppen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1702"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1706"/>
         <source>Failed to move the hosts to the selected group.</source>
         <translation>Kunne ikke flytte værterne til den valgte gruppe.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1738"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1742"/>
         <source>A host with this name already exists in the selected group.</source>
         <translation>Der findes allerede en vært med dette navn i den valgte gruppe.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1701"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1746"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1960"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1705"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
         <source>Failed to move the host to the selected group.</source>
         <translation>Kunne ikke flytte værten til den valgte gruppe.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
+        <source>Personal</source>
+        <translation>Personlige</translation>
     </message>
 </context>
 <context>
@@ -11039,7 +11170,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterQsHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
         <source>Quick Support</source>
         <translation>Quick Support</translation>
     </message>
@@ -11047,7 +11178,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterRelays</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
         <source>Relays</source>
         <translation>Relæer</translation>
     </message>
@@ -11055,9 +11186,17 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterTempHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
         <source>Unapproved Hosts</source>
         <translation>Ikke-godkendte værter</translation>
+    </message>
+</context>
+<context>
+    <name>SidebarRouterUpdates</name>
+    <message>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <source>Updates</source>
+        <translation>Opdateringer</translation>
     </message>
 </context>
 <context>
@@ -11095,14 +11234,14 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>StatusOverlay</name>
     <message>
+        <location filename="../client/desktop/status_overlay.cc" line="51"/>
+        <source>Reconnect</source>
+        <translation>Forbind igen</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/status_overlay.cc" line="54"/>
         <source>Close</source>
         <translation>Luk</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/status_overlay.cc" line="51"/>
-        <source>Reconnect</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/status_overlay.cc" line="143"/>
@@ -15049,7 +15188,7 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="165"/>
         <source>The key of the server has changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Serverens nøgle er ændret.</translation>
     </message>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="175"/>
@@ -15645,128 +15784,128 @@ Vil du slette databasen?</translation>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="173"/>
         <source>Unlock with biometrics</source>
-        <translation type="unfinished">Lås op med biometri</translation>
+        <translation>Lås op med biometri</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="188"/>
         <source>Name</source>
-        <translation type="unfinished">Navn</translation>
+        <translation>Navn</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="190"/>
         <source>Password</source>
-        <translation type="unfinished">Adgangskode</translation>
+        <translation>Adgangskode</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="192"/>
         <source>Confirm Password</source>
-        <translation type="unfinished">Bekræft adgangskode</translation>
+        <translation>Bekræft adgangskode</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="195"/>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="332"/>
         <location filename="../client/android/unlock_widget.cc" line="391"/>
         <source>Unlock</source>
-        <translation type="unfinished">Lås op</translation>
+        <translation>Lås op</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="333"/>
         <source>Use password</source>
-        <translation type="unfinished">Brug adgangskode</translation>
+        <translation>Brug adgangskode</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="350"/>
         <location filename="../client/android/unlock_widget.cc" line="358"/>
         <source>Biometric unlock failed. Enter the master password.</source>
-        <translation type="unfinished">Biometrisk oplåsning mislykkedes. Indtast hovedadgangskoden.</translation>
+        <translation>Biometrisk oplåsning mislykkedes. Indtast hovedadgangskoden.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="354"/>
         <source>Biometrics changed. Enter the master password to continue.</source>
-        <translation type="unfinished">Biometrien er ændret. Indtast hovedadgangskoden for at fortsætte.</translation>
+        <translation>Biometrien er ændret. Indtast hovedadgangskoden for at fortsætte.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="398"/>
         <source>Set Master Password</source>
-        <translation type="unfinished">Angiv hovedadgangskode</translation>
+        <translation>Angiv hovedadgangskode</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="399"/>
         <source>Set a master password required to unlock the application.</source>
-        <translation type="unfinished">Angiv en hovedadgangskode, der kræves for at låse programmet op.</translation>
+        <translation>Angiv en hovedadgangskode, der kræves for at låse programmet op.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="400"/>
         <source>Database #1</source>
-        <translation type="unfinished">Database #1</translation>
+        <translation>Database #1</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="405"/>
         <source>Create Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Opret database</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="406"/>
         <source>Enter the name and the master password of the new database.</source>
-        <translation type="unfinished">Indtast navnet og hovedadgangskoden til den nye database.</translation>
+        <translation>Indtast navnet og hovedadgangskoden til den nye database.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="411"/>
         <source>Rename Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Omdøb database</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="412"/>
         <source>Enter the new name of the database.</source>
-        <translation type="unfinished">Indtast det nye navn på databasen.</translation>
+        <translation>Indtast det nye navn på databasen.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="463"/>
         <location filename="../client/android/unlock_widget.cc" line="528"/>
         <source>Unnamed database</source>
-        <translation type="unfinished">Database uden navn</translation>
+        <translation>Database uden navn</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="482"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Omdøb</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="483"/>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete</source>
-        <translation type="unfinished">Slet</translation>
+        <translation>Slet</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="527"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
-        <translation type="unfinished">Databasen &quot;%1&quot; slettes med alle sine poster og indstillinger.
+        <translation>Databasen &quot;%1&quot; slettes med alle sine poster og indstillinger.
 Vil du slette databasen?</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Slet database</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="542"/>
         <source>Unable to delete the database.</source>
-        <translation type="unfinished">Kan ikke slette databasen.</translation>
+        <translation>Kan ikke slette databasen.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="564"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">Navnet må ikke være tomt.</translation>
+        <translation>Navnet må ikke være tomt.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="571"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Navnet er for langt. Den maksimale længde af navnet er %n tegn.</numerusform>
             <numerusform>Navnet er for langt. Den maksimale længde af navnet er %n tegn.</numerusform>
         </translation>
@@ -15774,12 +15913,12 @@ Vil du slette databasen?</translation>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="580"/>
         <source>A database with this name already exists.</source>
-        <translation type="unfinished">Der findes allerede en database med dette navn.</translation>
+        <translation>Der findes allerede en database med dette navn.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="594"/>
         <source>The password can not be shorter than %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Adgangskoden må ikke være kortere end %n tegn.</numerusform>
             <numerusform>Adgangskoden må ikke være kortere end %n tegn.</numerusform>
         </translation>
@@ -15787,32 +15926,32 @@ Vil du slette databasen?</translation>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="602"/>
         <source>The entered passwords do not match.</source>
-        <translation type="unfinished">De indtastede adgangskoder stemmer ikke overens.</translation>
+        <translation>De indtastede adgangskoder stemmer ikke overens.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="620"/>
         <source>Invalid master password.</source>
-        <translation type="unfinished">Ugyldig hovedadgangskode.</translation>
+        <translation>Ugyldig hovedadgangskode.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="626"/>
         <source>Unable to unlock the database.</source>
-        <translation type="unfinished">Kan ikke låse databasen op.</translation>
+        <translation>Kan ikke låse databasen op.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="642"/>
         <source>Unable to set master password.</source>
-        <translation type="unfinished">Kan ikke angive hovedadgangskoden.</translation>
+        <translation>Kan ikke angive hovedadgangskoden.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="673"/>
         <source>Unable to create the database.</source>
-        <translation type="unfinished">Kan ikke oprette databasen.</translation>
+        <translation>Kan ikke oprette databasen.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="705"/>
         <source>Unable to rename the database.</source>
-        <translation type="unfinished">Kan ikke omdøbe databasen.</translation>
+        <translation>Kan ikke omdøbe databasen.</translation>
     </message>
 </context>
 <context>
@@ -15823,7 +15962,7 @@ Vil du slette databasen?</translation>
         <translation>Opdater</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Checking for updates</source>
         <translation>Søger efter opdateringer</translation>
     </message>
@@ -15858,7 +15997,7 @@ Vil du slette databasen?</translation>
         <translation>Opdater nu!</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Close</source>
         <translation>Luk</translation>
     </message>
@@ -15868,75 +16007,75 @@ Vil du slette databasen?</translation>
         <translation>Modtager oplysninger...</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="159"/>
+        <location filename="../common/desktop/update_dialog.cc" line="157"/>
         <source>Install the update yourself: %1</source>
         <translation>Installer opdateringen selv: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="165"/>
+        <location filename="../common/desktop/update_dialog.cc" line="163"/>
         <source>An update will be downloaded. After the download is complete, the application will automatically close.</source>
         <translation>En opdatering vil blive downloadet. Når downloaden er fuldført, lukkes programmet automatisk.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="167"/>
+        <location filename="../common/desktop/update_dialog.cc" line="165"/>
         <source>All connected sessions will be terminated. You cannot establish a connection until the update is complete.</source>
         <translation>Alle forbundne sessioner vil blive afbrudt. Du kan ikke oprette forbindelse, før opdateringen er fuldført.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="169"/>
+        <location filename="../common/desktop/update_dialog.cc" line="167"/>
         <source>All unsaved data will be lost.</source>
         <translation>Alle data, der ikke er gemt, går tabt.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="170"/>
+        <location filename="../common/desktop/update_dialog.cc" line="168"/>
         <source>Continue?</source>
         <translation>Vil du fortsætte?</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="200"/>
-        <location filename="../common/desktop/update_dialog.cc" line="221"/>
-        <location filename="../common/desktop/update_dialog.cc" line="246"/>
-        <location filename="../common/desktop/update_dialog.cc" line="342"/>
+        <location filename="../common/desktop/update_dialog.cc" line="198"/>
+        <location filename="../common/desktop/update_dialog.cc" line="219"/>
+        <location filename="../common/desktop/update_dialog.cc" line="244"/>
+        <location filename="../common/desktop/update_dialog.cc" line="340"/>
         <source>An error occurred while installing the update.</source>
         <translation>Der opstod en fejl under installation af opdateringen.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="315"/>
+        <location filename="../common/desktop/update_dialog.cc" line="313"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>Der opstod en fejl under download af opdateringen: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="340"/>
+        <location filename="../common/desktop/update_dialog.cc" line="338"/>
         <source>The downloaded file is damaged.</source>
         <translation>Den downloadede fil er beskadiget.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Downloading the update</source>
         <translation>Downloader opdateringen</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Cancel</source>
         <translation>Annuller</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="292"/>
+        <location filename="../common/desktop/update_dialog.cc" line="290"/>
         <source>Unknown</source>
         <translation>Ukendt</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="293"/>
+        <location filename="../common/desktop/update_dialog.cc" line="291"/>
         <source>Error retrieving update information.</source>
         <translation>Fejl ved hentning af opdateringsoplysninger.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="350"/>
+        <location filename="../common/desktop/update_dialog.cc" line="348"/>
         <source>Installing the update. Please wait.</source>
         <translation>Installerer opdateringen. Vent venligst.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="268"/>
+        <location filename="../common/desktop/update_dialog.cc" line="266"/>
         <source>No updates available.</source>
         <translation>Ingen tilgængelige opdateringer.</translation>
     </message>
@@ -15954,167 +16093,96 @@ Vil du slette databasen?</translation>
         <translation>Opdateringsserver:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="45"/>
-        <source>Public key:</source>
-        <translation>Offentlig nøgle:</translation>
+        <location filename="../client/desktop/update_server_dialog.ui" line="37"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Hvis opdateringsserveren ikke er angivet, bruges den officielle server. Enhver anden server skal være et spejl af de officielle opdateringer.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="57"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>Hvis opdateringsserveren ikke er angivet, bruges standardserveren. Hvis den offentlige nøgle ikke er angivet, bruges den indbyggede.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="140"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="73"/>
         <source>An invalid update server address was entered.</source>
         <translation>Der blev indtastet en ugyldig adresse til opdateringsserveren.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="148"/>
-        <source>Enter the update server address.</source>
-        <translation>Indtast adressen til opdateringsserveren.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="158"/>
-        <source>An invalid public key was entered.</source>
-        <translation>Der blev indtastet en ugyldig offentlig nøgle.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="172"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="87"/>
         <source>Failed to save the update server.</source>
         <translation>Kunne ikke gemme opdateringsserveren.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="35"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="67"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="90"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="91"/>
-        <source>The client will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the client will update to the original build; client settings are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UpdateServerPresets</name>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="147"/>
-        <source>Main server (aspia.kn1ght.ru)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="150"/>
-        <source>GitHub Pages mirror</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="152"/>
-        <source>Custom server...</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>UpdateSettingsWidget</name>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="65"/>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
         <source>Check for updates on startup</source>
-        <translation type="unfinished">Søg efter opdateringer ved opstart</translation>
+        <translation>Søg efter opdateringer ved opstart</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="76"/>
-        <location filename="../host/android/update_settings_widget.cc" line="73"/>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
         <source>Update channel</source>
-        <translation type="unfinished">Opdateringskanal</translation>
+        <translation>Opdateringskanal</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="77"/>
-        <location filename="../host/android/update_settings_widget.cc" line="74"/>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
         <source>Stable</source>
-        <translation type="unfinished">Stabil</translation>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>Beta</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>Opdateringsserver</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Hvis opdateringsserveren ikke er angivet, bruges den officielle server. Enhver anden server skal være et spejl af de officielle opdateringer.</translation>
     </message>
     <message>
         <location filename="../client/android/update_settings_widget.cc" line="78"/>
         <location filename="../host/android/update_settings_widget.cc" line="75"/>
-        <source>Beta</source>
-        <translation type="unfinished">Beta</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="79"/>
-        <location filename="../host/android/update_settings_widget.cc" line="76"/>
-        <source>Alpha</source>
-        <translation type="unfinished">Alfa</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="81"/>
-        <location filename="../host/android/update_settings_widget.cc" line="78"/>
-        <source>Update server</source>
-        <translation type="unfinished">Opdateringsserver</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="83"/>
-        <location filename="../host/android/update_settings_widget.cc" line="80"/>
-        <source>Public key</source>
-        <translation type="unfinished">Offentlig nøgle</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="86"/>
-        <location filename="../host/android/update_settings_widget.cc" line="83"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation type="unfinished">Hvis opdateringsserveren ikke er angivet, bruges standardserveren. Hvis den offentlige nøgle ikke er angivet, bruges den indbyggede.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="91"/>
-        <location filename="../host/android/update_settings_widget.cc" line="88"/>
         <source>Check for updates</source>
-        <translation type="unfinished">Søg efter opdateringer</translation>
+        <translation>Søg efter opdateringer</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>Error</source>
-        <translation type="unfinished">Fejl</translation>
+        <translation>Fejl</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>An invalid update server address was entered.</source>
-        <translation type="unfinished">Der blev indtastet en ugyldig adresse til opdateringsserveren.</translation>
+        <translation>Der blev indtastet en ugyldig adresse til opdateringsserveren.</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
-        <source>An invalid public key was entered.</source>
-        <translation type="unfinished">Der blev indtastet en ugyldig offentlig nøgle.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
         <source>Failed to save the update server.</source>
-        <translation type="unfinished">Kunne ikke gemme opdateringsserveren.</translation>
+        <translation>Kunne ikke gemme opdateringsserveren.</translation>
     </message>
 </context>
 <context>
     <name>UpdateWidget</name>
     <message>
         <location filename="../common/android/update_widget.cc" line="76"/>
-        <location filename="../common/android/update_widget.cc" line="273"/>
-        <location filename="../common/android/update_widget.cc" line="282"/>
-        <location filename="../common/android/update_widget.cc" line="292"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
         <source>Update</source>
         <translation>Opdater</translation>
     </message>
@@ -16129,69 +16197,69 @@ This is a one-way switch: to return to the mod, the server and key must be enter
         <translation>Nyheder</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="210"/>
-        <location filename="../common/android/update_widget.cc" line="359"/>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
         <source>Installed version: %1</source>
         <translation>Installeret version: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="166"/>
+        <location filename="../common/android/update_widget.cc" line="165"/>
         <source>Receiving information...</source>
         <translation>Modtager oplysninger...</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="192"/>
+        <location filename="../common/android/update_widget.cc" line="189"/>
         <source>No updates available.</source>
         <translation>Ingen tilgængelige opdateringer.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="211"/>
+        <location filename="../common/android/update_widget.cc" line="208"/>
         <source>Error retrieving update information.</source>
         <translation>Fejl ved hentning af opdateringsoplysninger.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="240"/>
+        <location filename="../common/android/update_widget.cc" line="237"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>Der opstod en fejl under download af opdateringen: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="261"/>
+        <location filename="../common/android/update_widget.cc" line="258"/>
         <source>The downloaded file is damaged.</source>
         <translation>Den downloadede fil er beskadiget.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="263"/>
-        <location filename="../common/android/update_widget.cc" line="319"/>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
         <source>An error occurred while installing the update.</source>
         <translation>Der opstod en fejl under installation af opdateringen.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="274"/>
+        <location filename="../common/android/update_widget.cc" line="271"/>
         <source>Install the update yourself: %1</source>
         <translation>Installer opdateringen selv: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="283"/>
+        <location filename="../common/android/update_widget.cc" line="280"/>
         <source>To install the update, allow this application to install unknown apps on the next screen.</source>
         <translation>For at installere opdateringen skal du tillade dette program at installere ukendte apps på næste skærm.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="284"/>
+        <location filename="../common/android/update_widget.cc" line="281"/>
         <source>Allow</source>
         <translation>Tillad</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="293"/>
+        <location filename="../common/android/update_widget.cc" line="290"/>
         <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
         <translation>En opdatering vil blive downloadet. Alle forbundne sessioner vil blive afbrudt, og alle data, der ikke er gemt, går tabt.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="294"/>
+        <location filename="../common/android/update_widget.cc" line="291"/>
         <source>Continue</source>
         <translation>Fortsæt</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="333"/>
+        <location filename="../common/android/update_widget.cc" line="330"/>
         <source>Downloading the update. Please wait.</source>
         <translation>Downloader opdateringen. Vent venligst.</translation>
     </message>

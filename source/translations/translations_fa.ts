@@ -49,6 +49,11 @@
         <translation>صفحه اصلی:</translation>
     </message>
     <message>
+        <location filename="../common/desktop/about_dialog.cc" line="109"/>
+        <source>User: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../common/desktop/about_dialog.cc" line="118"/>
         <source>Aspia-mod is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
@@ -131,22 +136,17 @@
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="197"/>
         <source>No problems detected</source>
-        <translation type="unfinished"></translation>
+        <translation>هیچ مشکلی شناسایی نشد</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="201"/>
         <source>Detected Problems</source>
-        <translation type="unfinished"></translation>
+        <translation>مشکلات شناسایی‌شده</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="229"/>
         <source>Version Information</source>
         <translation>اطلاعات نسخه</translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/about_dialog.cc" line="109"/>
-        <source>User: %1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -289,7 +289,7 @@
     <name>AddressBarModel</name>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="84"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="503"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="513"/>
         <source>Home Folder</source>
         <translation>پوشه خانگی</translation>
     </message>
@@ -320,106 +320,99 @@
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="108"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="524"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="534"/>
         <source>Internal Storage</source>
         <translation>حافظه داخلی</translation>
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="112"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="527"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="537"/>
         <source>SD Card</source>
         <translation>کارت SD</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="334"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="344"/>
         <source>Computer</source>
         <translation>رایانه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="451"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="461"/>
         <source>Name</source>
         <translation>نام</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="454"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="464"/>
         <source>Type</source>
         <translation>نوع</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="488"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="498"/>
         <source>Optical Drive</source>
         <translation>درایو نوری</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="491"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="501"/>
         <source>Removable Drive</source>
         <translation>درایو جداشدنی</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="494"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="504"/>
         <source>Fixed Drive</source>
         <translation>درایو ثابت</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="497"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="507"/>
         <source>Network Drive</source>
         <translation>درایو شبکه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="510"/>
         <source>RAM Drive</source>
         <translation>درایو RAM</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="506"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="516"/>
         <source>Desktop Folder</source>
         <translation>پوشه دسکتاپ</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="509"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="519"/>
         <source>Downloads Folder</source>
         <translation>پوشه دانلودها</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="512"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="522"/>
         <source>Documents Folder</source>
         <translation>پوشه اسناد</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="515"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="525"/>
         <source>Pictures Folder</source>
         <translation>پوشه تصاویر</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="518"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="528"/>
         <source>Root Directory</source>
         <translation>پوشه ریشه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="521"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="531"/>
         <source>Camera Folder</source>
         <translation>پوشه دوربین</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="530"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="540"/>
         <source>Folder</source>
         <translation>پوشه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="533"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="543"/>
         <source>Unknown Drive</source>
         <translation>درایو ناشناخته</translation>
     </message>
 </context>
 <context>
     <name>AndroidMainWindow</name>
-    <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="340"/>
-        <location filename="../client/android/main_window.cc" line="388"/>
-        <source>Local</source>
-        <translation>محلی</translation>
-    </message>
     <message>
         <location filename="../client/android/main_window.cc" line="150"/>
         <location filename="../client/android/main_window.cc" line="344"/>
@@ -452,27 +445,27 @@
     <message>
         <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>روتر %1 کلید متفاوتی ارائه کرد. اگر دوباره نصب نشده باشد، ممکن است کسی اتصال را رهگیری کند.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>کلید روتر تغییر کرد</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
-        <translation type="unfinished">جایگزینی</translation>
+        <translation>جایگزینی</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
-        <translation type="unfinished">خطا</translation>
+        <translation>خطا</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">ذخیره روتر ناموفق بود.</translation>
+        <translation>ذخیره روتر ناموفق بود.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="769"/>
@@ -503,6 +496,13 @@
         <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>داده‌های میزبان آسیب دیده است. میزبان را ویرایش کنید و دوباره آن را وارد کنید.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
+        <source>Personal</source>
+        <translation>شخصی</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="826"/>
@@ -1030,7 +1030,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="132"/>
+        <location filename="../client/main.cc" line="131"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>ایجاد نسخه پشتیبان ناموفق بود. برخی رکوردهای پایگاه داده آسیب دیده‌اند. آنها را اصلاح یا حذف کنید.</translation>
     </message>
@@ -1064,100 +1064,100 @@
         <translation>آیا می‌خواهید گذرواژه دیگری وارد کنید؟</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="103"/>
+        <location filename="../client/main.cc" line="102"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="126"/>
+        <location filename="../client/main.cc" line="125"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>ایجاد نسخه پشتیبان در پوشه &quot;%1&quot; ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="138"/>
+        <location filename="../client/main.cc" line="137"/>
         <source>Unable to create a backup.</source>
         <translation>ایجاد نسخه پشتیبان ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="382"/>
+        <location filename="../client/main.cc" line="362"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>انتقال دفترچه آدرس به قالب جدید ممکن نیست. دفترچه آدرس قبلی تغییر نکرده است و در راه‌اندازی بعدی دوباره تلاش می‌شود. جزئیات در گزارش موجود است.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="389"/>
-        <location filename="../client/main.cc" line="439"/>
+        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="419"/>
         <source>Aspia Client</source>
         <translation>کلاینت Aspia</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="388"/>
         <source>Show the database selection dialog.</source>
         <translation>نمایش پنجره انتخاب پایگاه داده.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="411"/>
+        <location filename="../client/main.cc" line="391"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="415"/>
+        <location filename="../client/main.cc" line="395"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="417"/>
+        <location filename="../client/main.cc" line="397"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="399"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="422"/>
+        <location filename="../client/main.cc" line="402"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="423"/>
-        <location filename="../client/main.cc" line="430"/>
+        <location filename="../client/main.cc" line="403"/>
+        <location filename="../client/main.cc" line="410"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="425"/>
+        <location filename="../client/main.cc" line="405"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="426"/>
-        <location filename="../client/main.cc" line="434"/>
+        <location filename="../client/main.cc" line="406"/>
+        <location filename="../client/main.cc" line="414"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="428"/>
+        <location filename="../client/main.cc" line="408"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="432"/>
+        <location filename="../client/main.cc" line="412"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="436"/>
+        <location filename="../client/main.cc" line="416"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="517"/>
+        <location filename="../client/main.cc" line="497"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="593"/>
+        <location filename="../client/main.cc" line="573"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1321,12 +1321,16 @@
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>کلید میزبان %1 با کلیدی که در اولین اتصال ذخیره شده بود مطابقت ندارد.
+
+این اتفاق زمانی رخ می‌دهد که میزبان دوباره نصب شود یا کلیدهای آن از نو ساخته شوند. در غیر این صورت ممکن است کسی خود را به‌جای میزبان جا بزند تا اتصال و گذرواژه شما را رهگیری کند.
+
+آیا کلید ذخیره‌شده جایگزین شود و اتصال برقرار شود؟</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="774"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>جایگزینی کلید میزبان ناموفق بود.</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="837"/>
@@ -1348,8 +1352,8 @@ Replace the saved key and connect?</source>
     <name>ConfigDialog</name>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="14"/>
-        <location filename="../host/ui/config_dialog.ui" line="203"/>
-        <location filename="../host/ui/config_dialog.cc" line="143"/>
+        <location filename="../host/ui/config_dialog.ui" line="192"/>
+        <location filename="../host/ui/config_dialog.cc" line="138"/>
         <source>Settings</source>
         <translation>تنظیمات</translation>
     </message>
@@ -1374,195 +1378,195 @@ Replace the saved key and connect?</source>
         <translation>کانال به‌روزرسانی:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="108"/>
-        <source>Update server:</source>
-        <translation>سرور به‌روزرسانی:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="145"/>
-        <source>Public key:</source>
-        <translation>کلید عمومی:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="159"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>اگر سرور به‌روزرسانی مشخص نشود، سرور پیش‌فرض استفاده می‌شود. اگر کلید عمومی مشخص نشود، کلید داخلی استفاده می‌شود.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="253"/>
+        <location filename="../host/ui/config_dialog.ui" line="242"/>
         <source>Network</source>
         <translation>شبکه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="301"/>
+        <location filename="../host/ui/config_dialog.ui" line="290"/>
         <source>Proxy</source>
         <translation>سرور پروکسی</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="307"/>
+        <location filename="../host/ui/config_dialog.ui" line="296"/>
         <source>Type:</source>
         <translation>نوع:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="331"/>
+        <location filename="../host/ui/config_dialog.ui" line="320"/>
         <source>Port:</source>
         <translation>پورت:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="351"/>
+        <location filename="../host/ui/config_dialog.ui" line="340"/>
         <source>User Name:</source>
         <translation>نام کاربری:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="361"/>
+        <location filename="../host/ui/config_dialog.ui" line="350"/>
         <source>Password:</source>
         <translation>گذرواژه:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="641"/>
-        <location filename="../host/ui/config_dialog.ui" line="752"/>
+        <location filename="../host/ui/config_dialog.ui" line="127"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>اگر سرور به‌روزرسانی مشخص نشود، سرور رسمی استفاده می‌شود. هر سرور دیگری باید آینه‌ای از به‌روزرسانی‌های رسمی باشد.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="108"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="179"/>
+        <source>Update settings are managed by the router.</source>
+        <translation>تنظیمات به‌روزرسانی توسط روتر مدیریت می‌شوند.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="630"/>
+        <location filename="../host/ui/config_dialog.ui" line="741"/>
         <source>Users</source>
         <translation>کاربران</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="655"/>
+        <location filename="../host/ui/config_dialog.ui" line="644"/>
         <source>Add new user</source>
         <translation>افزودن کاربر جدید</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="681"/>
+        <location filename="../host/ui/config_dialog.ui" line="670"/>
         <source>Edit user</source>
         <translation>ویرایش کاربر</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="707"/>
+        <location filename="../host/ui/config_dialog.ui" line="696"/>
         <source>Delete user</source>
         <translation>حذف کاربر</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="191"/>
+        <location filename="../host/ui/config_dialog.ui" line="152"/>
         <source>Check for updates</source>
         <translation>بررسی به‌روزرسانی‌ها</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="775"/>
+        <location filename="../host/ui/config_dialog.ui" line="764"/>
         <source>Add</source>
         <translation>افزودن</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="784"/>
+        <location filename="../host/ui/config_dialog.ui" line="773"/>
         <source>Modify</source>
         <translation>تغییر</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="793"/>
+        <location filename="../host/ui/config_dialog.ui" line="782"/>
         <source>Delete</source>
         <translation>حذف</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="573"/>
+        <location filename="../host/ui/config_dialog.ui" line="562"/>
         <source>Router</source>
         <translation>روتر</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="579"/>
+        <location filename="../host/ui/config_dialog.ui" line="568"/>
         <source>Enable the use of a router</source>
         <translation>فعال‌سازی استفاده از روتر</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="321"/>
-        <location filename="../host/ui/config_dialog.ui" line="591"/>
+        <location filename="../host/ui/config_dialog.ui" line="310"/>
+        <location filename="../host/ui/config_dialog.ui" line="580"/>
         <source>Address:</source>
         <translation>آدرس:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="610"/>
+        <location filename="../host/ui/config_dialog.ui" line="599"/>
         <source>Public Key:</source>
         <translation>کلید عمومی:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="413"/>
+        <location filename="../host/ui/config_dialog.ui" line="402"/>
         <source>Change password</source>
         <translation>تغییر گذرواژه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="388"/>
+        <location filename="../host/ui/config_dialog.ui" line="377"/>
         <source>Security</source>
         <translation>امنیت</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="394"/>
+        <location filename="../host/ui/config_dialog.ui" line="383"/>
         <source>Password Protection of Settings</source>
         <translation>محافظت از تنظیمات با گذرواژه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="430"/>
+        <location filename="../host/ui/config_dialog.ui" line="419"/>
         <source>One-time Password</source>
         <translation>گذرواژه یک‌بارمصرف</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="436"/>
+        <location filename="../host/ui/config_dialog.ui" line="425"/>
         <source>Enable one-time password</source>
         <translation>فعال‌سازی گذرواژه یک‌بارمصرف</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="473"/>
+        <location filename="../host/ui/config_dialog.ui" line="462"/>
         <source>Characters count:</source>
         <translation>تعداد نویسه‌ها:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="459"/>
+        <location filename="../host/ui/config_dialog.ui" line="448"/>
         <source>Characters:</source>
         <translation>نویسه‌ها:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="495"/>
+        <location filename="../host/ui/config_dialog.ui" line="484"/>
         <source>Connection Confirmation</source>
         <translation>تأیید اتصال</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="501"/>
+        <location filename="../host/ui/config_dialog.ui" line="490"/>
         <source>Require confirmation when connected to a computer</source>
         <translation>نیاز به تأیید هنگام اتصال به رایانه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="510"/>
+        <location filename="../host/ui/config_dialog.ui" line="499"/>
         <source>Automatic confirmation of connection via:</source>
         <translation>تأیید خودکار اتصال از طریق:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="445"/>
+        <location filename="../host/ui/config_dialog.ui" line="434"/>
         <source>Change password:</source>
         <translation>تغییر گذرواژه:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="524"/>
+        <location filename="../host/ui/config_dialog.ui" line="513"/>
         <source>If there is no active user:</source>
         <translation>اگر کاربر فعالی وجود نداشته باشد:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="624"/>
+        <location filename="../host/ui/config_dialog.ui" line="613"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
         <translation>در صورت نبود اتصال مستقیم (دور زدن NAT)، برای اتصال به رایانه به روتر نیاز است. Aspia روتر عمومی ارائه نمی‌دهد، اما می‌توانید روتر خود را نصب کنید. می‌توانید روتر را از &lt;a href=&quot;https://aspia.org&quot;&gt;وب‌سایت رسمی&lt;/a&gt; دانلود کنید.</translation>
     </message>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="30"/>
-        <location filename="../host/ui/config_dialog.ui" line="259"/>
+        <location filename="../host/ui/config_dialog.ui" line="248"/>
         <source>Common</source>
         <translation>عمومی</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="265"/>
+        <location filename="../host/ui/config_dialog.ui" line="254"/>
         <source>Incoming port:</source>
         <translation>پورت ورودی:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="549"/>
+        <location filename="../host/ui/config_dialog.ui" line="538"/>
         <source>Disable Aspia shutdown</source>
         <translation>غیرفعال کردن بستن Aspia</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="543"/>
+        <location filename="../host/ui/config_dialog.ui" line="532"/>
         <source>Other</source>
         <translation>سایر</translation>
     </message>
@@ -1577,314 +1581,280 @@ Replace the saved key and connect?</source>
         <translation>بررسی به‌روزرسانی‌ها:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="145"/>
+        <location filename="../host/ui/config_dialog.cc" line="140"/>
         <source>Installer</source>
         <translation>نصب‌کننده</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="147"/>
+        <location filename="../host/ui/config_dialog.cc" line="142"/>
         <source>Quick Support</source>
         <translation>پشتیبانی سریع</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="154"/>
+        <location filename="../host/ui/config_dialog.cc" line="149"/>
         <source>Once a day</source>
         <translation>روزی یک بار</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="155"/>
+        <location filename="../host/ui/config_dialog.cc" line="150"/>
         <source>Once a week</source>
         <translation>هفته‌ای یک بار</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="156"/>
+        <location filename="../host/ui/config_dialog.cc" line="151"/>
         <source>Once a month</source>
         <translation>ماهی یک بار</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="158"/>
+        <location filename="../host/ui/config_dialog.cc" line="153"/>
         <source>Stable</source>
         <translation>پایدار</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="159"/>
+        <location filename="../host/ui/config_dialog.cc" line="154"/>
         <source>Beta</source>
         <translation>بتا</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="160"/>
+        <location filename="../host/ui/config_dialog.cc" line="155"/>
         <source>Alpha</source>
         <translation>آلفا</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="251"/>
+        <location filename="../host/ui/config_dialog.cc" line="187"/>
         <source>Default</source>
         <translation>پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="285"/>
+        <location filename="../host/ui/config_dialog.cc" line="221"/>
         <source>No proxy</source>
         <translation>بدون سرور پروکسی</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="322"/>
+        <location filename="../host/ui/config_dialog.cc" line="258"/>
         <source>On reboot</source>
         <translation>هنگام راه‌اندازی مجدد</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="323"/>
+        <location filename="../host/ui/config_dialog.cc" line="259"/>
         <source>Every 5 minutes</source>
         <translation>هر 5 دقیقه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="324"/>
+        <location filename="../host/ui/config_dialog.cc" line="260"/>
         <source>Every 30 minutes</source>
         <translation>هر 30 دقیقه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="325"/>
+        <location filename="../host/ui/config_dialog.cc" line="261"/>
         <source>Every 1 hour</source>
         <translation>هر 1 ساعت</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="326"/>
+        <location filename="../host/ui/config_dialog.cc" line="262"/>
         <source>Every 6 hours</source>
         <translation>هر 6 ساعت</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="327"/>
+        <location filename="../host/ui/config_dialog.cc" line="263"/>
         <source>Every 12 hours</source>
         <translation>هر 12 ساعت</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="335"/>
+        <location filename="../host/ui/config_dialog.cc" line="271"/>
         <source>Letters and digits</source>
         <translation>حروف و ارقام</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="338"/>
+        <location filename="../host/ui/config_dialog.cc" line="274"/>
         <source>Letters</source>
         <translation>حروف</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="340"/>
+        <location filename="../host/ui/config_dialog.cc" line="276"/>
         <source>Digits</source>
         <translation>ارقام</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="357"/>
+        <location filename="../host/ui/config_dialog.cc" line="293"/>
         <source>Never</source>
         <translation>هرگز</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="358"/>
+        <location filename="../host/ui/config_dialog.cc" line="294"/>
         <source>15 seconds</source>
         <translation>15 ثانیه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="359"/>
+        <location filename="../host/ui/config_dialog.cc" line="295"/>
         <source>30 seconds</source>
         <translation>30 ثانیه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="360"/>
+        <location filename="../host/ui/config_dialog.cc" line="296"/>
         <source>45 seconds</source>
         <translation>45 ثانیه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="361"/>
+        <location filename="../host/ui/config_dialog.cc" line="297"/>
         <source>60 seconds</source>
         <translation>60 ثانیه</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="369"/>
+        <location filename="../host/ui/config_dialog.cc" line="305"/>
         <source>Accept connection</source>
         <translation>پذیرش اتصال</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="370"/>
+        <location filename="../host/ui/config_dialog.cc" line="306"/>
         <source>Reject connection</source>
         <translation>رد اتصال</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="570"/>
+        <location filename="../host/ui/config_dialog.cc" line="507"/>
         <source>Are you sure you want to delete user &quot;%1&quot;?</source>
         <translation>آیا مطمئن هستید که می‌خواهید کاربر &quot;%1&quot; را حذف کنید؟</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="598"/>
-        <location filename="../host/ui/config_dialog.cc" line="632"/>
+        <location filename="../host/ui/config_dialog.cc" line="535"/>
+        <location filename="../host/ui/config_dialog.cc" line="569"/>
         <source>An error occurred while processing the password.</source>
         <translation>هنگام پردازش گذرواژه خطایی رخ داد.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="615"/>
+        <location filename="../host/ui/config_dialog.cc" line="552"/>
         <source>Settings storage is unavailable.</source>
         <translation>محل ذخیره تنظیمات در دسترس نیست.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="222"/>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <source>Import</source>
-        <translation>وارد کردن</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <source>JSON-files (*.json)</source>
-        <translation>فایل‌های JSON (*.json)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="229"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Export</source>
-        <translation>صادر کردن</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <source>MSI-files (*.msi)</source>
-        <translation>فایل‌های MSI (*.msi)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="721"/>
-        <source>The installer was successfully exported.</source>
-        <translation>نصب‌کننده با موفقیت صادر شد.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="725"/>
-        <source>The installed host package was not found.</source>
-        <translation>پکیج نصب‌شده میزبان پیدا نشد.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="729"/>
-        <source>The installed version of the host does not support exporting the installer.</source>
-        <translation>نسخه نصب‌شده میزبان از صادر کردن نصب‌کننده پشتیبانی نمی‌کند.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="733"/>
-        <source>Unable to export the installer.</source>
-        <translation>صادر کردن نصب‌کننده ممکن نیست.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Executable files (*.exe)</source>
-        <translation>فایل‌های اجرایی (*.exe)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="777"/>
-        <source>The portable version was successfully exported.</source>
-        <translation>نسخه قابل‌حمل با موفقیت صادر شد.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="781"/>
-        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
-        <translation>نسخه قابل‌حمل فقط از طریق روتر کار می‌کند. اتصال به روتر را تنظیم کنید و تنظیمات را ذخیره کنید.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="785"/>
-        <source>Unable to export the portable version.</source>
-        <translation>صادر کردن نسخه قابل‌حمل ممکن نیست.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="806"/>
-        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
-        <translation>پیکربندی قابل نوشتن نیست. مطمئن شوید که مجوز کافی برای نوشتن دارید.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="822"/>
-        <source>An invalid update server address was entered.</source>
-        <translation>آدرس سرور به‌روزرسانی واردشده نامعتبر است.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="830"/>
-        <source>Enter the update server address.</source>
-        <translation>آدرس سرور به‌روزرسانی را وارد کنید.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="842"/>
-        <source>An invalid public key was entered.</source>
-        <translation>کلید عمومی واردشده نامعتبر است.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="861"/>
-        <source>Incorrect proxy address entered.</source>
-        <translation>آدرس سرور پروکسی به‌درستی وارد نشده است.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="873"/>
-        <source>Incorrect router address entered.</source>
-        <translation>آدرس روتر به‌درستی وارد نشده است.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="883"/>
-        <source>Incorrect router public key entered.</source>
-        <translation>کلید عمومی روتر به‌درستی وارد نشده است.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1058"/>
-        <source>Install</source>
-        <translation>نصب</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1063"/>
-        <source>Remove</source>
-        <translation>حذف</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="692"/>
+        <location filename="../host/ui/config_dialog.cc" line="629"/>
         <source>Export Installer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="693"/>
+        <location filename="../host/ui/config_dialog.cc" line="630"/>
         <source>The exported installer carries the settings of this host: the connection to the router and the users. By default they are imported on the first installation only, and the data of a host that is already installed is left alone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="699"/>
+        <location filename="../host/ui/config_dialog.cc" line="636"/>
         <source>Overwrite the old data on install</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="749"/>
+        <location filename="../host/ui/config_dialog.ui" line="211"/>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <source>Import</source>
+        <translation>وارد کردن</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <source>JSON-files (*.json)</source>
+        <translation>فایل‌های JSON (*.json)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="218"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Export</source>
+        <translation>صادر کردن</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <source>MSI-files (*.msi)</source>
+        <translation>فایل‌های MSI (*.msi)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="658"/>
+        <source>The installer was successfully exported.</source>
+        <translation>نصب‌کننده با موفقیت صادر شد.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="662"/>
+        <source>The installed host package was not found.</source>
+        <translation>پکیج نصب‌شده میزبان پیدا نشد.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="666"/>
+        <source>The installed version of the host does not support exporting the installer.</source>
+        <translation>نسخه نصب‌شده میزبان از صادر کردن نصب‌کننده پشتیبانی نمی‌کند.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="670"/>
+        <source>Unable to export the installer.</source>
+        <translation>صادر کردن نصب‌کننده ممکن نیست.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="686"/>
         <source>Export Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="750"/>
+        <location filename="../host/ui/config_dialog.cc" line="687"/>
         <source>The exported package connects to the same router as this host and accepts the one-time password. The users of this host can be exported with it: they will be able to connect to the exported host with their own login and password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="755"/>
+        <location filename="../host/ui/config_dialog.cc" line="692"/>
         <source>Export the users of this host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="184"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Executable files (*.exe)</source>
+        <translation>فایل‌های اجرایی (*.exe)</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="185"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="714"/>
+        <source>The portable version was successfully exported.</source>
+        <translation>نسخه قابل‌حمل با موفقیت صادر شد.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="186"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="718"/>
+        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
+        <translation>نسخه قابل‌حمل فقط از طریق روتر کار می‌کند. اتصال به روتر را تنظیم کنید و تنظیمات را ذخیره کنید.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="126"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="722"/>
+        <source>Unable to export the portable version.</source>
+        <translation>صادر کردن نسخه قابل‌حمل ممکن نیست.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="743"/>
+        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
+        <translation>پیکربندی قابل نوشتن نیست. مطمئن شوید که مجوز کافی برای نوشتن دارید.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="758"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>آدرس سرور به‌روزرسانی واردشده نامعتبر است.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="778"/>
+        <source>Incorrect proxy address entered.</source>
+        <translation>آدرس سرور پروکسی به‌درستی وارد نشده است.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="790"/>
+        <source>Incorrect router address entered.</source>
+        <translation>آدرس روتر به‌درستی وارد نشده است.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="800"/>
+        <source>Incorrect router public key entered.</source>
+        <translation>کلید عمومی روتر به‌درستی وارد نشده است.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="971"/>
+        <source>Install</source>
+        <translation>نصب</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="976"/>
+        <source>Remove</source>
+        <translation>حذف</translation>
     </message>
 </context>
 <context>
@@ -2791,7 +2761,7 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="172"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">ارسال کلیدهای ترکیبی</translation>
+        <translation>ارسال کلیدهای ترکیبی</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="184"/>
@@ -2939,12 +2909,12 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="492"/>
         <source>Key combinations</source>
-        <translation type="unfinished"></translation>
+        <translation>کلیدهای ترکیبی</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="495"/>
         <source>Send key combination</source>
-        <translation type="unfinished"></translation>
+        <translation>ارسال کلید ترکیبی</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="507"/>
@@ -2955,74 +2925,6 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="500"/>
         <source>Resolution selection</source>
         <translation>انتخاب وضوح</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1</source>
-        <translation>نشست %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1 (%2)</source>
-        <translation>نشست %1 (%2)</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
-        <source>Stop recording</source>
-        <translation>توقف ضبط</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
-        <source>View only</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
-        <source>Scripts</source>
-        <translation>اسکریپت‌ها</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
-        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید اسکریپت &quot;%1&quot; را در رایانه راه دور اجرا کنید؟</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
-        <source>Are you sure you want to shutdown the remote computer?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را خاموش کنید؟</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
-        <source>Confirmation</source>
-        <translation>تأیید</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
-        <source>Are you sure you want to reboot the remote computer?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را راه‌اندازی مجدد کنید؟</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
-        <source>Wait for host</source>
-        <translation>انتظار برای میزبان</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
-        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را در حالت امن راه‌اندازی مجدد کنید؟</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
-        <source>Are you sure you want to end the user session on the remote computer?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید نشست کاربر را در رایانه راه دور پایان دهید؟</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
-        <source>Are you sure you want to lock the user session on the remote computer?</source>
-        <translation>آیا مطمئن هستید که می‌خواهید نشست کاربر را در رایانه راه دور قفل کنید؟</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1182"/>
@@ -3098,6 +3000,74 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1214"/>
         <source>High</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1</source>
+        <translation>نشست %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1 (%2)</source>
+        <translation>نشست %1 (%2)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
+        <source>Stop recording</source>
+        <translation>توقف ضبط</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
+        <source>View only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
+        <source>Scripts</source>
+        <translation>اسکریپت‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
+        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید اسکریپت &quot;%1&quot; را در رایانه راه دور اجرا کنید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
+        <source>Are you sure you want to shutdown the remote computer?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را خاموش کنید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
+        <source>Confirmation</source>
+        <translation>تأیید</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
+        <source>Are you sure you want to reboot the remote computer?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را راه‌اندازی مجدد کنید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
+        <source>Wait for host</source>
+        <translation>انتظار برای میزبان</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
+        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید رایانه راه دور را در حالت امن راه‌اندازی مجدد کنید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
+        <source>Are you sure you want to end the user session on the remote computer?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید نشست کاربر را در رایانه راه دور پایان دهید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
+        <source>Are you sure you want to lock the user session on the remote computer?</source>
+        <translation>آیا مطمئن هستید که می‌خواهید نشست کاربر را در رایانه راه دور قفل کنید؟</translation>
     </message>
 </context>
 <context>
@@ -3248,7 +3218,7 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/android/desktop_window.cc" line="113"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>اتصال مجدد</translation>
     </message>
     <message>
         <location filename="../client/android/desktop_window.cc" line="190"/>
@@ -3612,44 +3582,44 @@ Credentials replaced: %2</source>
         <translation>دریافت فهرست فایل‌ها ناموفق بود: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="303"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="306"/>
         <source>Failed to create directory: %1</source>
         <translation>ایجاد پوشه ناموفق بود: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="315"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="318"/>
         <source>Failed to rename item: %1</source>
         <translation>تغییر نام مورد ناموفق بود: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="461"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="464"/>
         <source>%1 object(s) selected</source>
         <translation>%1 مورد انتخاب شده</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="522"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="541"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="525"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="544"/>
         <source>Folder name can not be empty.</source>
         <translation>نام پوشه نمی‌تواند خالی باشد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="528"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="547"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="531"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="550"/>
         <source>Name contains invalid characters.</source>
         <translation>نام شامل نویسه‌های نامعتبر است.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="489"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="492"/>
         <source>&amp;Send	F11</source>
         <translation>&amp;ارسال	F11</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="490"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="493"/>
         <source>&amp;Delete	Delete</source>
         <translation>&amp;حذف	Delete</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="503"/>
         <source>&amp;Create Folder</source>
         <translation>&amp;ایجاد پوشه</translation>
     </message>
@@ -4185,17 +4155,17 @@ Credentials replaced: %2</source>
 <context>
     <name>GuiApplication</name>
     <message>
-        <location filename="../base/gui_application.cc" line="811"/>
+        <location filename="../base/gui_application.cc" line="820"/>
         <source>Dark</source>
         <translation>تیره</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="813"/>
+        <location filename="../base/gui_application.cc" line="822"/>
         <source>Light</source>
         <translation>روشن</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="814"/>
+        <location filename="../base/gui_application.cc" line="823"/>
         <source>Auto</source>
         <translation>خودکار</translation>
     </message>
@@ -4214,98 +4184,123 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="31"/>
         <source>Host %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>میزبان %1 کلید متفاوتی ارائه کرد. اگر دوباره نصب نشده باشد، ممکن است کسی اتصال را رهگیری کند.</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Host key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>کلید میزبان تغییر کرد</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Replace</source>
-        <translation type="unfinished">جایگزینی</translation>
+        <translation>جایگزینی</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Error</source>
-        <translation type="unfinished">خطا</translation>
+        <translation>خطا</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>جایگزینی کلید میزبان ناموفق بود.</translation>
     </message>
 </context>
 <context>
     <name>HostListModel</name>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="232"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="236"/>
         <source>Host ID</source>
         <translation>ID میزبان</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="235"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="239"/>
         <source>Display Name</source>
         <translation>نام نمایشی</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="238"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="242"/>
         <source>Computer Name</source>
         <translation>نام رایانه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="241"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="245"/>
         <source>Address</source>
         <translation>آدرس</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="244"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="248"/>
         <source>Comment</source>
         <translation>توضیح</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="247"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="251"/>
         <source>Space</source>
         <translation>فضا</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="250"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="254"/>
         <source>Operating System</source>
         <translation>سیستم‌عامل</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="253"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="257"/>
         <source>Version</source>
         <translation>نسخه</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="256"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="260"/>
+        <source>Update Channel</source>
+        <translation>کانال به‌روزرسانی</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="263"/>
         <source>Architecture</source>
         <translation>معماری</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="259"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="266"/>
         <source>Last Connection</source>
         <translation>آخرین اتصال</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="262"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="269"/>
         <source>Last Modify</source>
         <translation>آخرین تغییر</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="265"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="272"/>
         <source>Status</source>
         <translation>وضعیت</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <source>None</source>
+        <translation>هیچ‌کدام</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="315"/>
+        <source>Stable</source>
+        <translation>پایدار</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="317"/>
+        <source>Beta</source>
+        <translation>بتا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="319"/>
+        <source>Alpha</source>
+        <translation>آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Online</source>
         <translation>آنلاین</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Offline</source>
         <translation>آفلاین</translation>
     </message>
@@ -4620,11 +4615,6 @@ Credentials replaced: %2</source>
         <translation>خواندن گروه ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
-        <source>Local</source>
-        <translation>محلی</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="101"/>
         <source>Name cannot be empty.</source>
         <translation>نام نمی‌تواند خالی باشد.</translation>
@@ -4663,6 +4653,11 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="169"/>
         <source>Unable to modify group</source>
         <translation>تغییر گروه ممکن نیست</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
+        <source>Personal</source>
+        <translation>شخصی</translation>
     </message>
 </context>
 <context>
@@ -4809,11 +4804,6 @@ Credentials replaced: %2</source>
         <translation>افزودن میزبان</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
-        <source>Local</source>
-        <translation>محلی</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="152"/>
         <source>Name cannot be empty.</source>
         <translation>نام نمی‌تواند خالی باشد.</translation>
@@ -4881,6 +4871,11 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="307"/>
         <source>Failed to read the list of groups.</source>
         <translation>خواندن فهرست گروه‌ها ناموفق بود.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
+        <source>Personal</source>
+        <translation>شخصی</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="339"/>
@@ -5097,16 +5092,6 @@ Credentials replaced: %2</source>
         <translation>میزبان‌های روتر واردشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/android/local_widget.cc" line="407"/>
-        <source>Local groups imported: %1</source>
-        <translation>گروه‌های محلی واردشده: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/android/local_widget.cc" line="408"/>
-        <source>Local hosts imported: %1</source>
-        <translation>میزبان‌های محلی واردشده: %1</translation>
-    </message>
-    <message>
         <location filename="../client/android/local_widget.cc" line="409"/>
         <source>Credentials imported: %1</source>
         <translation>اطلاعات ورود واردشده: %1</translation>
@@ -5141,7 +5126,7 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/android/local_widget.cc" line="315"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>تعویض پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="347"/>
@@ -5177,6 +5162,16 @@ Credentials replaced: %2</source>
         <location filename="../client/android/local_widget.cc" line="404"/>
         <source>Router imported</source>
         <translation>روتر وارد شد</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="407"/>
+        <source>Personal groups imported: %1</source>
+        <translation>گروه‌های شخصی واردشده: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="408"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>میزبان‌های شخصی واردشده: %1</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="443"/>
@@ -5291,7 +5286,7 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/desktop/main_window.ui" line="181"/>
         <source>Profiles...</source>
-        <translation type="unfinished"></translation>
+        <translation>پروفایل‌ها...</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="190"/>
@@ -5359,6 +5354,21 @@ Credentials replaced: %2</source>
         <translation>آیا مطمئن هستید که می‌خواهید برنامه را ببندید؟</translation>
     </message>
     <message>
+        <location filename="../client/desktop/main_window.cc" line="612"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="618"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="824"/>
+        <source>Profiles</source>
+        <translation>پروفایل‌ها</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/main_window.cc" line="864"/>
         <source>Close all sessions to change the database.</source>
         <translation>برای تعویض پایگاه داده، همه نشست‌ها را ببندید.</translation>
@@ -5397,21 +5407,6 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/main_window.cc" line="810"/>
         <source>Credentials</source>
         <translation>اطلاعات ورود</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="612"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="618"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="824"/>
-        <source>Profiles</source>
-        <translation type="unfinished">پروفایل‌ها</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.cc" line="854"/>
@@ -5453,7 +5448,7 @@ Credentials replaced: %2</source>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="110"/>
-        <location filename="../client/desktop/management_tab.cc" line="2192"/>
+        <location filename="../client/desktop/management_tab.cc" line="2271"/>
         <source>Delete Host</source>
         <translation>حذف میزبان</translation>
     </message>
@@ -5541,6 +5536,7 @@ Credentials replaced: %2</source>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="320"/>
+        <location filename="../client/desktop/management_tab.ui" line="347"/>
         <source>Check for Updates</source>
         <translation>بررسی به‌روزرسانی‌ها</translation>
     </message>
@@ -5555,412 +5551,453 @@ Credentials replaced: %2</source>
         <translation>تأیید</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="347"/>
+        <location filename="../client/desktop/management_tab.ui" line="356"/>
+        <source>Select Channels</source>
+        <translation>انتخاب کانال‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.ui" line="365"/>
         <source>Save...</source>
         <translation>ذخیره...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="350"/>
+        <location filename="../client/desktop/management_tab.ui" line="368"/>
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="359"/>
+        <location filename="../client/desktop/management_tab.ui" line="377"/>
         <source>Reload</source>
         <translation>بارگذاری مجدد</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="362"/>
+        <location filename="../client/desktop/management_tab.ui" line="380"/>
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="371"/>
+        <location filename="../client/desktop/management_tab.ui" line="389"/>
         <source>Create Backup...</source>
         <translation>ایجاد نسخه پشتیبان...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="380"/>
+        <location filename="../client/desktop/management_tab.ui" line="398"/>
         <source>Restore from Backup...</source>
         <translation>بازیابی از نسخه پشتیبان...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="388"/>
+        <location filename="../client/desktop/management_tab.ui" line="406"/>
         <source>Auto-refresh Status</source>
         <translation>به‌روزرسانی خودکار وضعیت</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1081"/>
+        <location filename="../client/desktop/management_tab.cc" line="1107"/>
         <source>(copy)</source>
         <translation>(کپی)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1051"/>
-        <location filename="../client/desktop/management_tab.cc" line="1130"/>
-        <location filename="../client/desktop/management_tab.cc" line="2446"/>
+        <location filename="../client/desktop/management_tab.cc" line="1077"/>
+        <location filename="../client/desktop/management_tab.cc" line="1156"/>
+        <location filename="../client/desktop/management_tab.cc" line="2573"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>دریافت اطلاعات میزبان از پایگاه داده محلی ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="883"/>
+        <location filename="../client/desktop/management_tab.cc" line="909"/>
         <source>The &quot;%1&quot; session type is not available for Quick Support.</source>
         <translation>نوع نشست &quot;%1&quot; برای پشتیبانی سریع در دسترس نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1086"/>
+        <location filename="../client/desktop/management_tab.cc" line="1112"/>
         <source>Failed to add the host to the local database.</source>
         <translation>افزودن میزبان به پایگاه داده محلی ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1148"/>
+        <location filename="../client/desktop/management_tab.cc" line="1174"/>
         <source>Are you sure you want to delete host &quot;%1&quot;?</source>
         <translation>آیا مطمئن هستید که می‌خواهید میزبان &quot;%1&quot; را حذف کنید؟</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1150"/>
+        <location filename="../client/desktop/management_tab.cc" line="1176"/>
         <source>Are you sure you want to delete %n hosts?</source>
         <translation>
             <numerusform>آیا مطمئن هستید که می‌خواهید %n میزبان را حذف کنید؟</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1179"/>
+        <location filename="../client/desktop/management_tab.cc" line="1205"/>
         <source>Unable to remove host</source>
         <translation>حذف میزبان ممکن نیست</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1181"/>
+        <location filename="../client/desktop/management_tab.cc" line="1207"/>
         <source>Failed to delete %n of the selected hosts.</source>
         <translation>
             <numerusform>حذف %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1232"/>
+        <location filename="../client/desktop/management_tab.cc" line="1260"/>
         <source>Host update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1238"/>
+        <location filename="../client/desktop/management_tab.cc" line="1266"/>
         <source>Host users...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1245"/>
+        <location filename="../client/desktop/management_tab.cc" line="1273"/>
         <source>Host full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1256"/>
+        <location filename="../client/desktop/management_tab.cc" line="1284"/>
         <source>Bulk add user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1262"/>
+        <location filename="../client/desktop/management_tab.cc" line="1290"/>
         <source>Bulk remove user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1269"/>
+        <location filename="../client/desktop/management_tab.cc" line="1297"/>
         <source>Bulk update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1276"/>
+        <location filename="../client/desktop/management_tab.cc" line="1304"/>
         <source>Bulk full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1301"/>
-        <location filename="../client/desktop/management_tab.cc" line="1502"/>
+        <location filename="../client/desktop/management_tab.cc" line="1329"/>
+        <location filename="../client/desktop/management_tab.cc" line="1541"/>
         <source>Connect for viewing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1313"/>
-        <location filename="../client/desktop/management_tab.cc" line="1393"/>
-        <location filename="../client/desktop/management_tab.cc" line="1426"/>
-        <location filename="../client/desktop/management_tab.cc" line="1449"/>
+        <location filename="../client/desktop/management_tab.cc" line="1341"/>
+        <location filename="../client/desktop/management_tab.cc" line="1421"/>
+        <location filename="../client/desktop/management_tab.cc" line="1454"/>
+        <location filename="../client/desktop/management_tab.cc" line="1477"/>
         <source>Copy Row</source>
         <translation>کپی سطر</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1314"/>
-        <location filename="../client/desktop/management_tab.cc" line="1394"/>
-        <location filename="../client/desktop/management_tab.cc" line="1427"/>
-        <location filename="../client/desktop/management_tab.cc" line="1450"/>
+        <location filename="../client/desktop/management_tab.cc" line="1342"/>
+        <location filename="../client/desktop/management_tab.cc" line="1422"/>
+        <location filename="../client/desktop/management_tab.cc" line="1455"/>
+        <location filename="../client/desktop/management_tab.cc" line="1478"/>
         <source>Copy Value</source>
         <translation>کپی مقدار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1726"/>
+        <location filename="../client/desktop/management_tab.cc" line="1767"/>
         <source>Failed to delete the group.</source>
         <translation>حذف گروه ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1764"/>
-        <location filename="../client/desktop/management_tab.cc" line="1820"/>
+        <location filename="../client/desktop/management_tab.cc" line="1805"/>
+        <location filename="../client/desktop/management_tab.cc" line="1861"/>
         <source>The database is not available.</source>
         <translation>پایگاه داده در دسترس نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1770"/>
+        <location filename="../client/desktop/management_tab.cc" line="1811"/>
         <source>Create Backup</source>
         <translation>ایجاد نسخه پشتیبان</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1802"/>
+        <location filename="../client/desktop/management_tab.cc" line="1843"/>
         <source>Router exported</source>
         <translation>روتر صادر شد</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1840"/>
+        <location filename="../client/desktop/management_tab.cc" line="1846"/>
+        <source>Personal groups exported: %1</source>
+        <translation>گروه‌های شخصی صادرشده: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1847"/>
+        <source>Personal hosts exported: %1</source>
+        <translation>میزبان‌های شخصی صادرشده: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1881"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. The synchronized data on the router and on the other devices of the account saved in the backup will be replaced as well. Continue?</source>
         <translation>همه داده‌های ذخیره‌شده فعلی حذف و با محتوای نسخه پشتیبان جایگزین می‌شود. داده‌های همگام‌سازی‌شده در روتر و در دیگر دستگاه‌های حساب کاربری ذخیره‌شده در نسخه پشتیبان نیز جایگزین خواهند شد. ادامه می‌دهید؟</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1907"/>
+        <location filename="../client/desktop/management_tab.cc" line="1948"/>
         <source>Router imported</source>
         <translation>روتر وارد شد</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1965"/>
+        <location filename="../client/desktop/management_tab.cc" line="1951"/>
+        <source>Personal groups imported: %1</source>
+        <translation>گروه‌های شخصی واردشده: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1952"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>میزبان‌های شخصی واردشده: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2006"/>
         <source>Are you sure you want to disconnect host &quot;%1&quot;?</source>
-        <translation type="unfinished">آیا مطمئن هستید که می‌خواهید اتصال میزبان &quot;%1&quot; را قطع کنید؟</translation>
+        <translation>آیا مطمئن هستید که می‌خواهید اتصال میزبان &quot;%1&quot; را قطع کنید؟</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1967"/>
+        <location filename="../client/desktop/management_tab.cc" line="2008"/>
         <source>Are you sure you want to disconnect %n hosts?</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>آیا مطمئن هستید که می‌خواهید اتصال %n میزبان را قطع کنید؟</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1978"/>
+        <location filename="../client/desktop/management_tab.cc" line="2019"/>
         <source>Failed to disconnect %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>قطع اتصال %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2000"/>
+        <location filename="../client/desktop/management_tab.cc" line="2041"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">حذف میزبان باعث می‌شود همه پیکربندی آن برای اتصال به روتر حذف شود و برنامه از روی میزبان حذف نصب گردد. این عملیات برگشت‌ناپذیر است. آیا مطمئن هستید که می‌خواهید این کار را انجام دهید؟</translation>
+        <translation>حذف میزبان باعث می‌شود همه پیکربندی آن برای اتصال به روتر حذف شود و برنامه از روی میزبان حذف نصب گردد. این عملیات برگشت‌ناپذیر است. آیا مطمئن هستید که می‌خواهید این کار را انجام دهید؟</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2005"/>
+        <location filename="../client/desktop/management_tab.cc" line="2046"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n میزبان حذف خواهد شد.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2016"/>
+        <location filename="../client/desktop/management_tab.cc" line="2057"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>حذف %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2040"/>
+        <location filename="../client/desktop/management_tab.cc" line="2081"/>
         <source>Failed to check for updates on %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>بررسی به‌روزرسانی‌ها در %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management_tab.cc" line="2105"/>
+        <source>Failed to change the update channel of %n of the selected hosts.</source>
+        <translation>
+            <numerusform>تغییر کانال به‌روزرسانی در %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2072"/>
+        <location filename="../client/desktop/management_tab.cc" line="2151"/>
         <source>The key of router %1 does not match the key saved at the first connection.
 
 This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>کلید روتر %1 با کلیدی که در اولین اتصال ذخیره شده بود مطابقت ندارد.
+
+این اتفاق زمانی رخ می‌دهد که روتر دوباره نصب شود یا کلیدهای آن از نو ساخته شوند. در غیر این صورت ممکن است کسی خود را به‌جای روتر جا بزند تا اتصال و گذرواژه شما را رهگیری کند.
+
+آیا کلید ذخیره‌شده جایگزین شود و اتصال برقرار شود؟</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2086"/>
+        <location filename="../client/desktop/management_tab.cc" line="2165"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">ذخیره روتر ناموفق بود.</translation>
+        <translation>ذخیره روتر ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2251"/>
+        <location filename="../client/desktop/management_tab.cc" line="2332"/>
         <source>Delete Hosts</source>
         <translation>حذف میزبان‌ها</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2441"/>
+        <location filename="../client/desktop/management_tab.cc" line="2481"/>
+        <source>Update Channel</source>
+        <translation>کانال به‌روزرسانی</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <source>Stable</source>
+        <translation>پایدار</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2488"/>
+        <source>Beta</source>
+        <translation>بتا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2489"/>
+        <source>Alpha</source>
+        <translation>آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2490"/>
+        <source>No Automatic Updates</source>
+        <translation>بدون به‌روزرسانی خودکار</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2568"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>داده‌های میزبان آسیب دیده است. میزبان را ویرایش کنید و دوباره آن را وارد کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2461"/>
+        <location filename="../client/desktop/management_tab.cc" line="2588"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>داده‌های روتر آسیب دیده است. روتر را ویرایش کنید و دوباره آن را وارد کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2467"/>
+        <location filename="../client/desktop/management_tab.cc" line="2594"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>اتصال به میزبان از طریق روتر انجام می‌شود، اما هیچ روتری تنظیم نشده است. یک روتر اضافه کنید یا به‌جای ID میزبان، آدرس آن را وارد کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2474"/>
+        <location filename="../client/desktop/management_tab.cc" line="2601"/>
         <source>Failed to read the router.</source>
         <translation>خواندن روتر ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2480"/>
+        <location filename="../client/desktop/management_tab.cc" line="2607"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>روتر غیرفعال است. برای اتصال به این میزبان، آن را در تنظیمات روتر فعال کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1795"/>
+        <location filename="../client/desktop/management_tab.cc" line="1836"/>
         <source>Failed to create the backup.</source>
         <translation>ایجاد نسخه پشتیبان ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1799"/>
+        <location filename="../client/desktop/management_tab.cc" line="1840"/>
         <source>Export completed successfully.</source>
         <translation>صادر کردن با موفقیت انجام شد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1804"/>
+        <location filename="../client/desktop/management_tab.cc" line="1845"/>
         <source>Router hosts exported: %1</source>
         <translation>میزبان‌های روتر صادرشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1805"/>
-        <source>Local groups exported: %1</source>
-        <translation>گروه‌های محلی صادرشده: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1806"/>
-        <source>Local hosts exported: %1</source>
-        <translation>میزبان‌های محلی صادرشده: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1807"/>
+        <location filename="../client/desktop/management_tab.cc" line="1848"/>
         <source>Credentials exported: %1</source>
         <translation>اطلاعات ورود صادرشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1808"/>
+        <location filename="../client/desktop/management_tab.cc" line="1849"/>
         <source>Profiles exported: %1</source>
         <translation>پروفایل‌های صادرشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1826"/>
-        <location filename="../client/desktop/management_tab.cc" line="1861"/>
+        <location filename="../client/desktop/management_tab.cc" line="1867"/>
+        <location filename="../client/desktop/management_tab.cc" line="1902"/>
         <source>Restore from Backup</source>
         <translation>بازیابی از نسخه پشتیبان</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1843"/>
+        <location filename="../client/desktop/management_tab.cc" line="1884"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. Continue?</source>
         <translation>همه داده‌های ذخیره‌شده فعلی حذف و با محتوای نسخه پشتیبان جایگزین می‌شود. ادامه می‌دهید؟</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1863"/>
+        <location filename="../client/desktop/management_tab.cc" line="1904"/>
         <source>The backup was made on another installation. Enter the master password used there.</source>
         <translation>این نسخه پشتیبان روی نصب دیگری از برنامه ساخته شده است. گذرواژه اصلی همان نصب را وارد کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1888"/>
+        <location filename="../client/desktop/management_tab.cc" line="1929"/>
         <source>The backup carries no data, so nothing was changed.</source>
         <translation>این نسخه پشتیبان حاوی داده‌ای نیست، بنابراین چیزی تغییر نکرد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1896"/>
+        <location filename="../client/desktop/management_tab.cc" line="1937"/>
         <source>The file is not a valid backup.</source>
         <translation>این فایل یک نسخه پشتیبان معتبر نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1900"/>
+        <location filename="../client/desktop/management_tab.cc" line="1941"/>
         <source>Failed to restore from the backup.</source>
         <translation>بازیابی از نسخه پشتیبان ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1904"/>
+        <location filename="../client/desktop/management_tab.cc" line="1945"/>
         <source>Import completed successfully.</source>
         <translation>وارد کردن با موفقیت انجام شد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1909"/>
+        <location filename="../client/desktop/management_tab.cc" line="1950"/>
         <source>Router hosts imported: %1</source>
         <translation>میزبان‌های روتر واردشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1910"/>
-        <source>Local groups imported: %1</source>
-        <translation>گروه‌های محلی واردشده: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1911"/>
-        <source>Local hosts imported: %1</source>
-        <translation>میزبان‌های محلی واردشده: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1912"/>
+        <location filename="../client/desktop/management_tab.cc" line="1953"/>
         <source>Credentials imported: %1</source>
         <translation>اطلاعات ورود واردشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1913"/>
+        <location filename="../client/desktop/management_tab.cc" line="1954"/>
         <source>Profiles imported: %1</source>
         <translation>پروفایل‌های واردشده: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1771"/>
-        <location filename="../client/desktop/management_tab.cc" line="1827"/>
+        <location filename="../client/desktop/management_tab.cc" line="1812"/>
+        <location filename="../client/desktop/management_tab.cc" line="1868"/>
         <source>Aspia Backup (*.aspia-backup);;All files (*)</source>
         <translation>پشتیبان Aspia (*.aspia-backup);;همه فایل‌ها (*)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1787"/>
+        <location filename="../client/desktop/management_tab.cc" line="1828"/>
         <source>Unable to write the file.</source>
         <translation>نوشتن فایل ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1892"/>
+        <location filename="../client/desktop/management_tab.cc" line="1933"/>
         <source>Unable to read the file.</source>
         <translation>خواندن فایل ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1591"/>
+        <location filename="../client/desktop/management_tab.cc" line="1632"/>
         <source>Are you sure you want to delete space &quot;%1&quot;?</source>
         <translation>آیا مطمئن هستید که می‌خواهید فضای &quot;%1&quot; را حذف کنید؟</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1611"/>
+        <location filename="../client/desktop/management_tab.cc" line="1652"/>
         <source>Failed to delete the space.</source>
         <translation>حذف فضا ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1708"/>
+        <location filename="../client/desktop/management_tab.cc" line="1749"/>
         <source>Are you sure you want to delete the group &quot;%1&quot;? Hosts assigned to this group or its subgroups will be moved to the space root.</source>
         <translation>آیا مطمئن هستید که می‌خواهید گروه &quot;%1&quot; را حذف کنید؟ میزبان‌های اختصاص‌یافته به این گروه یا زیرگروه‌های آن به ریشه فضا منتقل خواهند شد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1791"/>
+        <location filename="../client/desktop/management_tab.cc" line="1832"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>برخی رکوردهای پایگاه داده آسیب دیده‌اند. آنها را اصلاح یا حذف کنید و دوباره تلاش کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1880"/>
+        <location filename="../client/desktop/management_tab.cc" line="1921"/>
         <source>Unable to decrypt the file with the specified password.</source>
         <translation>رمزگشایی فایل با گذرواژه مشخص‌شده ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1925"/>
         <source>Unsupported file format version.</source>
         <translation>نسخه قالب فایل پشتیبانی نمی‌شود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <location filename="../client/desktop/management_tab.cc" line="2614"/>
         <source>The host has an invalid host ID.</source>
         <translation>ID میزبان نامعتبر است.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2496"/>
+        <location filename="../client/desktop/management_tab.cc" line="2623"/>
         <source>The host has an incorrect address.</source>
         <translation>آدرس میزبان نادرست است.</translation>
     </message>
@@ -6582,69 +6619,74 @@ Replace the saved key and connect?</source>
     </message>
     <message>
         <location filename="../client/android/profile_editor.cc" line="78"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>برخی تنظیمات در صورتی که میزبان Aspia یا سیستم‌عاملی که روی آن اجرا می‌شود از آن‌ها پشتیبانی نکند، اعمال نمی‌شوند.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/profile_editor.cc" line="82"/>
         <source>Save</source>
         <translation>ذخیره</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="80"/>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="84"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete</source>
         <translation>حذف</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="92"/>
+        <location filename="../client/android/profile_editor.cc" line="96"/>
         <source>Remote Desktop</source>
         <translation>دسکتاپ راه دور</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="104"/>
+        <location filename="../client/android/profile_editor.cc" line="108"/>
         <source>UDP Connections</source>
         <translation>اتصال‌های UDP</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="195"/>
+        <location filename="../client/android/profile_editor.cc" line="202"/>
         <source>The profile is damaged. Fix or delete it.</source>
         <translation>پروفایل آسیب دیده است. آن را اصلاح یا حذف کنید.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="235"/>
+        <location filename="../client/android/profile_editor.cc" line="242"/>
         <source>Name cannot be empty.</source>
         <translation>نام نمی‌تواند خالی باشد.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/android/profile_editor.cc" line="242"/>
+        <location filename="../client/android/profile_editor.cc" line="249"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>نام خیلی طولانی است. حداکثر طول نام %n نویسه است.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="252"/>
+        <location filename="../client/android/profile_editor.cc" line="259"/>
         <source>Default</source>
         <translation>پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="264"/>
+        <location filename="../client/android/profile_editor.cc" line="271"/>
         <source>A profile with this name already exists.</source>
         <translation>پروفایلی با این نام از قبل وجود دارد.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="313"/>
+        <location filename="../client/android/profile_editor.cc" line="320"/>
         <source>Failed to save the profile.</source>
         <translation>ذخیره پروفایل ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="324"/>
+        <location filename="../client/android/profile_editor.cc" line="331"/>
         <source>Delete Profile</source>
         <translation>حذف پروفایل</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete the profile &quot;%1&quot;?</source>
         <translation>پروفایل &quot;%1&quot; حذف شود؟</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="332"/>
+        <location filename="../client/android/profile_editor.cc" line="339"/>
         <source>Failed to delete the profile.</source>
         <translation>حذف پروفایل ناموفق بود.</translation>
     </message>
@@ -6654,241 +6696,246 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="74"/>
         <source>Desktop Features</source>
-        <translation type="unfinished">ویژگی‌های دسکتاپ</translation>
+        <translation>ویژگی‌های دسکتاپ</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="80"/>
         <source>Enable audio</source>
-        <translation type="unfinished">فعال‌سازی صدا</translation>
+        <translation>فعال‌سازی صدا</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="87"/>
         <source>Enable clipboard</source>
-        <translation type="unfinished">فعال‌سازی کلیپ‌بورد</translation>
+        <translation>فعال‌سازی کلیپ‌بورد</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="94"/>
         <source>Show shape of remote cursor</source>
-        <translation type="unfinished">نمایش شکل نشانگر راه دور</translation>
+        <translation>نمایش شکل نشانگر راه دور</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="101"/>
         <source>Show position of remote cursor</source>
-        <translation type="unfinished">نمایش موقعیت نشانگر راه دور</translation>
+        <translation>نمایش موقعیت نشانگر راه دور</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="108"/>
         <source>Disable desktop effects</source>
-        <translation type="unfinished">غیرفعال کردن جلوه‌های دسکتاپ</translation>
+        <translation>غیرفعال کردن جلوه‌های دسکتاپ</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="115"/>
         <source>Disable desktop wallpaper</source>
-        <translation type="unfinished">غیرفعال کردن تصویر زمینه دسکتاپ</translation>
+        <translation>غیرفعال کردن تصویر زمینه دسکتاپ</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="122"/>
         <source>Lock computer at disconnect</source>
-        <translation type="unfinished">قفل کردن رایانه هنگام قطع اتصال</translation>
+        <translation>قفل کردن رایانه هنگام قطع اتصال</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="129"/>
         <source>Block remote input</source>
-        <translation type="unfinished">مسدود کردن ورودی راه دور</translation>
+        <translation>مسدود کردن ورودی راه دور</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="136"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">ارسال کلیدهای ترکیبی</translation>
+        <translation>ارسال کلیدهای ترکیبی</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="152"/>
         <source>Desktop Screen</source>
-        <translation type="unfinished">صفحه‌نمایش دسکتاپ</translation>
+        <translation>صفحه‌نمایش دسکتاپ</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="158"/>
         <source>Preferred resolution:</source>
-        <translation type="unfinished">وضوح ترجیحی:</translation>
+        <translation>وضوح ترجیحی:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="178"/>
         <source>Quality:</source>
-        <translation type="unfinished">کیفیت:</translation>
+        <translation>کیفیت:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="198"/>
         <source>Scale image to window size on the host side</source>
-        <translation type="unfinished">مقیاس‌بندی تصویر به اندازه پنجره در سمت میزبان</translation>
+        <translation>مقیاس‌بندی تصویر به اندازه پنجره در سمت میزبان</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="214"/>
         <source>Desktop Recording</source>
-        <translation type="unfinished">ضبط دسکتاپ</translation>
+        <translation>ضبط دسکتاپ</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="220"/>
         <source>Automatically start recording sessions on connection</source>
-        <translation type="unfinished">شروع خودکار ضبط نشست‌ها هنگام اتصال</translation>
+        <translation>شروع خودکار ضبط نشست‌ها هنگام اتصال</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="229"/>
         <source>Write path:</source>
-        <translation type="unfinished">مسیر نوشتن:</translation>
+        <translation>مسیر نوشتن:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="264"/>
         <source>UDP Connections</source>
-        <translation type="unfinished">اتصال‌های UDP</translation>
+        <translation>اتصال‌های UDP</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="270"/>
         <source>Allow direct connections</source>
-        <translation type="unfinished">اجازه به اتصال‌های مستقیم</translation>
+        <translation>اجازه به اتصال‌های مستقیم</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="277"/>
         <source>Allow UDP Hole Punching</source>
-        <translation type="unfinished">اجازه به UDP Hole Punching</translation>
+        <translation>اجازه به UDP Hole Punching</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="284"/>
         <source>Allow PCP protocol</source>
-        <translation type="unfinished">اجازه به پروتکل PCP</translation>
+        <translation>اجازه به پروتکل PCP</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="291"/>
         <source>Allow NAT-PMP protocol</source>
-        <translation type="unfinished">اجازه به پروتکل NAT-PMP</translation>
+        <translation>اجازه به پروتکل NAT-PMP</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="298"/>
         <source>Allow UPnP protocol</source>
-        <translation type="unfinished">اجازه به پروتکل UPnP</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="332"/>
-        <source>Add Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>اجازه به پروتکل UPnP</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="341"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>برخی تنظیمات در صورتی که میزبان Aspia یا سیستم‌عاملی که روی آن اجرا می‌شود از آن‌ها پشتیبانی نکند، اعمال نمی‌شوند.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="357"/>
+        <source>Add Profile...</source>
+        <translation>افزودن پروفایل...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="366"/>
         <source>Rename Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>تغییر نام پروفایل...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="350"/>
+        <location filename="../client/desktop/profiles_tab.ui" line="375"/>
         <source>Delete Profile</source>
-        <translation type="unfinished">حذف پروفایل</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="97"/>
-        <source>None</source>
-        <translation type="unfinished">هیچ‌کدام</translation>
+        <translation>حذف پروفایل</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.cc" line="102"/>
+        <source>None</source>
+        <translation>هیچ‌کدام</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.cc" line="107"/>
         <source>Automatic</source>
-        <translation type="unfinished">خودکار</translation>
+        <translation>خودکار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="103"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="108"/>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>پایین</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="104"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="109"/>
         <source>Medium</source>
-        <translation type="unfinished">متوسط</translation>
+        <translation>متوسط</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="105"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="110"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>بالا</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="188"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="193"/>
         <source>Add Profile</source>
-        <translation type="unfinished">افزودن پروفایل</translation>
+        <translation>افزودن پروفایل</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="198"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="203"/>
         <source>Unable to add profile.</source>
-        <translation type="unfinished">افزودن پروفایل ممکن نیست.</translation>
+        <translation>افزودن پروفایل ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="220"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="231"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="389"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="225"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="236"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="394"/>
         <source>Failed to read the profile.</source>
-        <translation type="unfinished">خواندن پروفایل ناموفق بود.</translation>
+        <translation>خواندن پروفایل ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="224"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="229"/>
         <source>Rename Profile</source>
-        <translation type="unfinished">تغییر نام پروفایل</translation>
+        <translation>تغییر نام پروفایل</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="239"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="244"/>
         <source>Unable to rename profile.</source>
-        <translation type="unfinished">تغییر نام پروفایل ممکن نیست.</translation>
+        <translation>تغییر نام پروفایل ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="257"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="262"/>
         <source>Are you sure you want to delete profile &quot;%1&quot;?</source>
-        <translation type="unfinished">آیا مطمئن هستید که می‌خواهید پروفایل &quot;%1&quot; را حذف کنید؟</translation>
+        <translation>آیا مطمئن هستید که می‌خواهید پروفایل &quot;%1&quot; را حذف کنید؟</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="265"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="270"/>
         <source>Unable to delete profile.</source>
-        <translation type="unfinished">حذف پروفایل ممکن نیست.</translation>
+        <translation>حذف پروفایل ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="307"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="312"/>
         <source>Choose path</source>
-        <translation type="unfinished">انتخاب مسیر</translation>
+        <translation>انتخاب مسیر</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="326"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="331"/>
         <source>Failed to read the list of profiles.</source>
-        <translation type="unfinished">خواندن فهرست پروفایل‌ها ناموفق بود.</translation>
+        <translation>خواندن فهرست پروفایل‌ها ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="337"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="342"/>
         <source>Default</source>
-        <translation type="unfinished">پیش‌فرض</translation>
+        <translation>پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="387"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="392"/>
         <source>The profile is damaged. Fix or delete it.</source>
-        <translation type="unfinished">پروفایل آسیب دیده است. آن را اصلاح یا حذف کنید.</translation>
+        <translation>پروفایل آسیب دیده است. آن را اصلاح یا حذف کنید.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="489"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="494"/>
         <source>Name:</source>
-        <translation type="unfinished">نام:</translation>
+        <translation>نام:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="500"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="505"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">نام نمی‌تواند خالی باشد.</translation>
+        <translation>نام نمی‌تواند خالی باشد.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/profiles_tab.cc" line="507"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="512"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>نام خیلی طولانی است. حداکثر طول نام %n نویسه است.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="525"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="530"/>
         <source>A profile with this name already exists.</source>
-        <translation type="unfinished">پروفایلی با این نام از قبل وجود دارد.</translation>
+        <translation>پروفایلی با این نام از قبل وجود دارد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="556"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="561"/>
         <source>Unable to save profile.</source>
-        <translation type="unfinished">ذخیره پروفایل ممکن نیست.</translation>
+        <translation>ذخیره پروفایل ممکن نیست.</translation>
     </message>
 </context>
 <context>
@@ -6956,6 +7003,19 @@ Replace the saved key and connect?</source>
     </message>
 </context>
 <context>
+    <name>QGnomeTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="115"/>
+        <source>&amp;OK</source>
+        <translation>&amp;OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="116"/>
+        <source>&amp;Cancel</source>
+        <translation>&amp;لغو</translation>
+    </message>
+</context>
+<context>
     <name>QGuiApplication</name>
     <message>
         <location filename="../base/gui_application.cc" line="84"/>
@@ -7013,6 +7073,19 @@ Replace the saved key and connect?</source>
         <location filename="../common/android/message_dialog.cc" line="94"/>
         <source>OK</source>
         <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>QPlatformTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="113"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="114"/>
+        <source>Cancel</source>
+        <translation>لغو</translation>
     </message>
 </context>
 <context>
@@ -7360,7 +7433,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/android/remote_widget.cc" line="455"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>تعویض پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/remote_widget.cc" line="491"/>
@@ -7657,32 +7730,32 @@ Replace the saved key and connect?</source>
         <translation>اتصال به روتر %1 قطع شد.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="632"/>
+        <location filename="../client/router/router_controller.cc" line="634"/>
         <source>Data synchronization is on.</source>
         <translation>همگام‌سازی داده‌ها روشن است.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="639"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>کلید همگام‌سازی با گذرواژه حساب کاربری باز نمی‌شود. با گذرواژه فعلی در دستگاهی که قبلاً همگام‌سازی شده است وارد شوید.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="643"/>
+        <location filename="../client/router/router_controller.cc" line="645"/>
         <source>Synchronization error: %1</source>
         <translation>خطای همگام‌سازی: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="650"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>روتر پاسخ نامعتبری به همگام‌سازی برگرداند.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="655"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>همگام‌سازی به دلیل خطا در این دستگاه متوقف شد.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="713"/>
+        <location filename="../client/router/router_controller.cc" line="715"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>ذخیره کاربر روتر %1 ممکن نشد. همگام‌سازی داده‌ها در این اتصال کار نمی‌کند.</translation>
     </message>
@@ -7946,7 +8019,7 @@ Replace the saved key and connect?</source>
         <translation>بعدی</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_group_widget.cc" line="470"/>
+        <location filename="../client/desktop/management/router_group_widget.cc" line="473"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -7956,104 +8029,73 @@ Replace the saved key and connect?</source>
 <context>
     <name>RouterHostBulkConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="57"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="47"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
-        <source>Update server:</source>
-        <translation type="unfinished">سرور به‌روزرسانی:</translation>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="61"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="63"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">کلید عمومی:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="82"/>
-        <source>32 bytes hex (empty = default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="110"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="66"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
         <source>Auto-update:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="118"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="74"/>
         <source>Enabled</source>
         <translation type="unfinished">فعال</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="123"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="79"/>
         <source>Once a day</source>
         <translation type="unfinished">روزی یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="124"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
         <source>Once a week</source>
         <translation type="unfinished">هفته‌ای یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="125"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="81"/>
         <source>Once a month</source>
         <translation type="unfinished">ماهی یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="130"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="86"/>
         <source>Unchecked fields are left unchanged on every host. A checked field with an empty value resets it to the default.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="135"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="91"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="141"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="97"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="142"/>
-        <source>Hosts will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the hosts will update to the original build; host settings and IDs are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and hosts may need reinstalling.
-
-Hosts to be changed: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="156"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="162"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="163"/>
-        <source>Hosts will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="98"/>
+        <source>Hosts will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
@@ -8061,23 +8103,8 @@ Hosts to be changed: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="270"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="176"/>
         <source>Invalid server URL.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="276"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="284"/>
-        <source>A public key without a server is not allowed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="75"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8288,147 +8315,108 @@ Detail: %1</source>
 <context>
     <name>RouterHostConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="65"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="55"/>
         <source>Host update configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="61"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="72"/>
-        <source>Update server:</source>
-        <translation type="unfinished">سرور به‌روزرسانی:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="79"/>
-        <source>32 bytes hex (empty = default)</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="62"/>
+        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">کلید عمومی:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="109"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="68"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="111"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="70"/>
         <source>Auto-update enabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="115"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="74"/>
         <source>Once a day</source>
         <translation type="unfinished">روزی یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="116"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
         <source>Once a week</source>
         <translation type="unfinished">هفته‌ای یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
         <source>Once a month</source>
         <translation type="unfinished">ماهی یک بار</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="78"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
         <source>Loading current settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="124"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="83"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="130"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="89"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="144"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="150"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="151"/>
-        <source>The host will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="90"/>
+        <source>The host will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
-Clear the server and key?</source>
+Clear the server?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="180"/>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="248"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="178"/>
         <source>No session to router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="192"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
         <source>Failed to read telemetry: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="200"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="139"/>
         <source>Telemetry is not JSON.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="220"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="155"/>
         <source>Current settings loaded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="228"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="163"/>
         <source>Invalid server URL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="233"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="272"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="201"/>
         <source>Configuration applied successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="277"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="206"/>
         <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8855,284 +8843,271 @@ Clear the server and key?</source>
         <translation>بعدی</translation>
     </message>
     <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="361"/>
+        <source>All spaces</source>
+        <translation>همه فضاها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="362"/>
+        <source>Not in any space</source>
+        <translation>بدون فضا</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="165"/>
         <source>Reading user lists...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="166"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Cancel</source>
         <translation type="unfinished">لغو</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="363"/>
-        <source>All spaces</source>
-        <translation>همه فضاها</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="364"/>
-        <source>Not in any space</source>
-        <translation>بدون فضا</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="618"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="636"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="616"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="634"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="635"/>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="637"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="639"/>
         <source>(unknown)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="619"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="696"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="698"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="617"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="692"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="694"/>
         <source>(default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="633"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="631"/>
         <source>Hosts in run: %1. Channels: %2. Servers: %3. Auto-update on: %4 of %5. Frequencies (days): %6.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="660"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="656"/>
         <source>No fields selected, nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="675"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="671"/>
         <source>Set selected fields.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="676"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="870"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="672"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="858"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1499"/>
         <source>Host is offline.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="685"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="681"/>
         <source>Set selected fields (current settings unknown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="695"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="691"/>
         <source>server: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="703"/>
-        <source>public key: %1 -&gt; %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
-        <source>(set)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="699"/>
         <source>channel: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="716"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
         <source>auto-update: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="723"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
         <source>frequency: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="730"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
         <source>No changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="731"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="719"/>
         <source>Already matching, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="740"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="764"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1416"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1404"/>
         <source>Open host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="766"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1418"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="754"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1406"/>
         <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="773"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1425"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="761"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1413"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="783"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1436"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="771"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1424"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="789"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="777"/>
         <source>Not a host configuration file (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="806"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="794"/>
         <source>File: %1
 Sections: %2. Users in file: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="808"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="796"/>
         <source>(kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Dry run on hosts...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="857"/>
         <source>Apply full config.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="881"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
         <source>Apply full config (dry run %1, will try anyway).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="894"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="882"/>
         <source>users: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="899"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="887"/>
         <source>system: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="903"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="891"/>
         <source>Apply full config (no visible diff).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="921"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="909"/>
         <source>Full configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1282"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1270"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1443"/>
-        <source>No session to router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1457"/>
-        <source>Configuration applied successfully.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1459"/>
-        <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1480"/>
-        <source>Failed to create user credentials.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1507"/>
-        <source>Add user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1523"/>
-        <source>List unreadable (%1), will try anyway.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1545"/>
-        <source>Already exists, skipped.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1561"/>
-        <source>Add user on hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1637"/>
-        <source>Remove user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1656"/>
-        <source>Last enabled user, the host will refuse.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1687"/>
-        <source>Remove user from hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>Save File</source>
         <translation>ذخیره فایل</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>JSON files (*.json)</source>
         <translation>فایل‌های JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1334"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1322"/>
         <source>Could not open file for writing.</source>
         <translation>باز کردن فایل برای نوشتن ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1381"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1369"/>
         <source>Unable to write file.</source>
         <translation>نوشتن فایل ممکن نیست.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1431"/>
+        <source>No session to router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1445"/>
+        <source>Configuration applied successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1447"/>
+        <source>Failed to apply: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1468"/>
+        <source>Failed to create user credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1495"/>
+        <source>Add user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <source>List unreadable (%1), will try anyway.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1533"/>
+        <source>Already exists, skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1549"/>
+        <source>Add user on hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1625"/>
+        <source>Remove user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1644"/>
+        <source>Last enabled user, the host will refuse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1675"/>
+        <source>Remove user from hosts</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9200,7 +9175,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="155"/>
+        <location filename="../client/router/router_session.cc" line="157"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>روتر گذرواژه جدید را پذیرفت، اما رکورد به‌روزرسانی نشد.</translation>
     </message>
@@ -9210,38 +9185,38 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="42"/>
         <source>Enable the use of a router</source>
-        <translation type="unfinished">فعال‌سازی استفاده از روتر</translation>
+        <translation>فعال‌سازی استفاده از روتر</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">آدرس</translation>
+        <translation>آدرس</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="54"/>
         <source>Public Key</source>
-        <translation type="unfinished">کلید عمومی</translation>
+        <translation>کلید عمومی</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="57"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
-        <translation type="unfinished">در صورت نبود اتصال مستقیم (دور زدن NAT)، برای اتصال به رایانه به روتر نیاز است. Aspia روتر عمومی ارائه نمی‌دهد، اما می‌توانید روتر خود را نصب کنید. می‌توانید روتر را از &lt;a href=&quot;https://aspia.org&quot;&gt;وب‌سایت رسمی&lt;/a&gt; دانلود کنید.</translation>
+        <translation>در صورت نبود اتصال مستقیم (دور زدن NAT)، برای اتصال به رایانه به روتر نیاز است. Aspia روتر عمومی ارائه نمی‌دهد، اما می‌توانید روتر خود را نصب کنید. می‌توانید روتر را از &lt;a href=&quot;https://aspia.org&quot;&gt;وب‌سایت رسمی&lt;/a&gt; دانلود کنید.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Error</source>
-        <translation type="unfinished">خطا</translation>
+        <translation>خطا</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <source>Incorrect router address entered.</source>
-        <translation type="unfinished">آدرس روتر به‌درستی وارد نشده است.</translation>
+        <translation>آدرس روتر به‌درستی وارد نشده است.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Incorrect router public key entered.</source>
-        <translation type="unfinished">کلید عمومی روتر به‌درستی وارد نشده است.</translation>
+        <translation>کلید عمومی روتر به‌درستی وارد نشده است.</translation>
     </message>
 </context>
 <context>
@@ -9338,21 +9313,176 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="298"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">حذف میزبان باعث می‌شود همه پیکربندی آن برای اتصال به روتر حذف شود و برنامه از روی میزبان حذف نصب گردد. این عملیات برگشت‌ناپذیر است. آیا مطمئن هستید که می‌خواهید این کار را انجام دهید؟</translation>
+        <translation>حذف میزبان باعث می‌شود همه پیکربندی آن برای اتصال به روتر حذف شود و برنامه از روی میزبان حذف نصب گردد. این عملیات برگشت‌ناپذیر است. آیا مطمئن هستید که می‌خواهید این کار را انجام دهید؟</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="303"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n میزبان حذف خواهد شد.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="348"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>حذف %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>RouterUpdatesWidget</name>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="55"/>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="100"/>
+        <source>Version</source>
+        <translation>نسخه</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="60"/>
+        <source>Offered In</source>
+        <translation>ارائه‌شده در کانال‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="65"/>
+        <source>Approved For</source>
+        <translation>تأییدشده برای کانال‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="90"/>
+        <source>Host ID</source>
+        <translation>ID میزبان</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="95"/>
+        <source>Computer Name</source>
+        <translation>نام رایانه</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="105"/>
+        <source>Updating To</source>
+        <translation>به‌روزرسانی به</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="110"/>
+        <source>Start Time</source>
+        <translation>زمان شروع</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="115"/>
+        <source>Status</source>
+        <translation>وضعیت</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="192"/>
+        <source>Waiting for data from the router...</source>
+        <translation>در انتظار دریافت داده از روتر...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="256"/>
+        <source>Select Channels</source>
+        <translation>انتخاب کانال‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="257"/>
+        <source>Install version %1 on the hosts of the channels:</source>
+        <translation>نصب نسخه %1 روی میزبان‌های این کانال‌ها:</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="299"/>
+        <source>Version %1 and newer versions will no longer be installed on the hosts of the channels: %2. The hosts already updated or being updated to them stay on them. Continue?</source>
+        <translation>نسخه %1 و نسخه‌های جدیدتر دیگر روی میزبان‌های این کانال‌ها نصب نخواهند شد: %2. میزبان‌هایی که به این نسخه‌ها به‌روزرسانی شده‌اند یا در حال به‌روزرسانی هستند، روی همین نسخه‌ها باقی می‌مانند. ادامه می‌دهید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
+        <translation>نسخه %1 روی میزبان‌های این کانال‌ها نصب خواهد شد: %2. ادامه می‌دهید؟</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <source>Failed to get list of updates.</source>
+        <translation>دریافت فهرست به‌روزرسانی‌ها ناموفق بود.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <source>No channels</source>
+        <translation>هیچ کانالی</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <source>Stable</source>
+        <translation>پایدار</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <source>Beta</source>
+        <translation>بتا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <source>Alpha</source>
+        <translation>آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <source>All channels</source>
+        <translation>همه کانال‌ها</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <source>Beta and Alpha</source>
+        <translation>بتا و آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <source>Alpha only</source>
+        <translation>فقط آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <source>Command sent</source>
+        <translation>فرمان ارسال شد</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <source>Downloading (%1%)</source>
+        <translation>در حال دانلود (%1%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <source>Update failed</source>
+        <translation>به‌روزرسانی ناموفق بود</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <source>Installing</source>
+        <translation>در حال نصب</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <source>Checking for updates...</source>
+        <translation>در حال بررسی به‌روزرسانی‌ها...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <source>Downloading %1 (%2 of %3, %4%)</source>
+        <translation>در حال دانلود %1 (%2 از %3، %4%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <source>Last check: %1</source>
+        <translation>آخرین بررسی: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <source>Last check failed: %1</source>
+        <translation>آخرین بررسی ناموفق بود: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <source>Updates have not been checked yet</source>
+        <translation>به‌روزرسانی‌ها هنوز بررسی نشده‌اند</translation>
     </message>
 </context>
 <context>
@@ -9644,12 +9774,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/router_widget.cc" line="254"/>
         <source>Clear Events</source>
-        <translation type="unfinished">پاک کردن رویدادها</translation>
+        <translation>پاک کردن رویدادها</translation>
     </message>
     <message>
         <location filename="../client/android/router_widget.cc" line="255"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>تعویض پایگاه داده</translation>
     </message>
 </context>
 <context>
@@ -10032,12 +10162,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="101"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>اتصال مجدد</translation>
     </message>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="102"/>
         <source>Cancel</source>
-        <translation type="unfinished">لغو</translation>
+        <translation>لغو</translation>
     </message>
 </context>
 <context>
@@ -10192,6 +10322,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/desktop/settings_tab.ui" line="297"/>
         <source>Reset Synchronization...</source>
         <translation>بازنشانی همگام‌سازی...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="304"/>
+        <source>Export Preconfigured QS Client</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/settings_tab.ui" line="437"/>
@@ -10536,87 +10671,82 @@ Sections: %2. Users in file: %3.</source>
         <source>The synchronized data of this device will be sent to the storage of the account &quot;%1&quot;. Continue?</source>
         <translation>داده‌های همگام‌سازی‌شده این دستگاه به محل ذخیره حساب کاربری &quot;%1&quot; ارسال خواهد شد. ادامه می‌دهید؟</translation>
     </message>
-    <message>
-        <location filename="../client/desktop/settings_tab.ui" line="304"/>
-        <source>Export Preconfigured QS Client</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>SettingsUtil</name>
     <message>
-        <location filename="../host/settings_util.cc" line="386"/>
+        <location filename="../host/settings_util.cc" line="372"/>
         <source>The configuration was successfully imported.</source>
         <translation>پیکربندی با موفقیت وارد شد.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="435"/>
+        <location filename="../host/settings_util.cc" line="421"/>
         <source>The configuration was successfully exported.</source>
         <translation>پیکربندی با موفقیت صادر شد.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="445"/>
+        <location filename="../host/settings_util.cc" line="431"/>
         <source>Warning</source>
         <translation>هشدار</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="340"/>
+        <location filename="../host/settings_util.cc" line="327"/>
         <source>Unable to open the source file.</source>
         <translation>باز کردن فایل مبدأ ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="352"/>
+        <location filename="../host/settings_util.cc" line="339"/>
         <source>Unable to read the source file: the file is damaged or has an unknown format.</source>
         <translation>خواندن فایل مبدأ ممکن نیست: فایل آسیب دیده است یا قالب ناشناخته‌ای دارد.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="364"/>
-        <source>The source file contains an invalid update server address or public key. Public keys of versions earlier than 3.7.0 are no longer supported.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../host/settings_util.cc" line="381"/>
+        <location filename="../host/settings_util.cc" line="367"/>
         <source>Unable to write the secure database.</source>
         <translation>نوشتن پایگاه داده امن ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="401"/>
+        <location filename="../host/settings_util.cc" line="387"/>
         <source>Unable to read the secure database.</source>
         <translation>خواندن پایگاه داده امن ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="422"/>
+        <location filename="../host/settings_util.cc" line="408"/>
         <source>Unable to open the target file.</source>
         <translation>باز کردن فایل مقصد ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="430"/>
+        <location filename="../host/settings_util.cc" line="416"/>
         <source>Unable to write the target file.</source>
         <translation>نوشتن فایل مقصد ممکن نیست.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
+        <location filename="../host/settings_util.cc" line="432"/>
         <source>Continue</source>
         <translation>ادامه</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="458"/>
+        <location filename="../host/settings_util.cc" line="444"/>
         <source>Error</source>
         <translation>خطا</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="469"/>
+        <location filename="../host/settings_util.cc" line="455"/>
         <source>Aspia</source>
         <translation>Aspia</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="331"/>
+        <location filename="../host/settings_util.cc" line="318"/>
         <source>Source settings file does not exist.</source>
         <translation>فایل تنظیمات مبدأ وجود ندارد.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
-        <location filename="../host/settings_util.cc" line="448"/>
+        <location filename="../host/settings_util.cc" line="351"/>
+        <source>The source file contains an invalid update server address.</source>
+        <translation>فایل مبدأ حاوی آدرس سرور به‌روزرسانی نامعتبر است.</translation>
+    </message>
+    <message>
+        <location filename="../host/settings_util.cc" line="432"/>
+        <location filename="../host/settings_util.cc" line="434"/>
         <source>The existing settings will be overwritten. Continue?</source>
         <translation>تنظیمات موجود بازنویسی خواهند شد. ادامه می‌دهید؟</translation>
     </message>
@@ -10648,11 +10778,6 @@ Sections: %2. Users in file: %3.</source>
         <translation>درباره</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="285"/>
-        <source>Change Database</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../client/android/settings_widget.cc" line="406"/>
         <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
@@ -10680,6 +10805,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>تغییر گذرواژه اصلی</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
+        <source>Change Database</source>
+        <translation>تعویض پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/settings_widget.cc" line="307"/>
@@ -10820,12 +10950,6 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
-        <source>Local</source>
-        <translation>محلی</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/sidebar.cc" line="261"/>
         <location filename="../client/desktop/management/sidebar.cc" line="316"/>
         <location filename="../client/desktop/management/sidebar.cc" line="377"/>
@@ -10884,60 +11008,66 @@ Sections: %2. Users in file: %3.</source>
         <translation>حذف گروه ممکن نیست</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1629"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1633"/>
         <source>A group with this name already exists in the selected parent group.</source>
         <translation>گروهی با این نام از قبل در گروه والد انتخاب‌شده وجود دارد.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1739"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1743"/>
         <source>%n of the selected hosts were not moved because hosts with the same names already exist in the selected group.</source>
         <translation>
             <numerusform>%n میزبان از میزبان‌های انتخاب‌شده منتقل نشد، زیرا میزبان‌هایی با همین نام‌ها از قبل در گروه انتخاب‌شده وجود دارند.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1747"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1961"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1751"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
         <source>Failed to move %n of the selected hosts.</source>
         <translation>
             <numerusform>انتقال %n میزبان از میزبان‌های انتخاب‌شده ناموفق بود.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1953"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1957"/>
         <source>Failed to remove the host from the space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1954"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1958"/>
         <source>Failed to remove %n of the selected hosts from the space.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1619"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1638"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1842"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1623"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1642"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1846"/>
         <source>Failed to move the group.</source>
         <translation>جابه‌جایی گروه ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1702"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1706"/>
         <source>Failed to move the hosts to the selected group.</source>
         <translation>انتقال میزبان‌ها به گروه انتخاب‌شده ناموفق بود.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1738"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1742"/>
         <source>A host with this name already exists in the selected group.</source>
         <translation>میزبانی با این نام از قبل در گروه انتخاب‌شده وجود دارد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1701"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1746"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1960"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1705"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
         <source>Failed to move the host to the selected group.</source>
         <translation>انتقال میزبان به گروه انتخاب‌شده ناموفق بود.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
+        <source>Personal</source>
+        <translation>شخصی</translation>
     </message>
 </context>
 <context>
@@ -10975,7 +11105,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterQsHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
         <source>Quick Support</source>
         <translation>پشتیبانی سریع</translation>
     </message>
@@ -10983,7 +11113,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterRelays</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
         <source>Relays</source>
         <translation>رله‌ها</translation>
     </message>
@@ -10991,9 +11121,17 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterTempHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
         <source>Unapproved Hosts</source>
         <translation>میزبان‌های تأییدنشده</translation>
+    </message>
+</context>
+<context>
+    <name>SidebarRouterUpdates</name>
+    <message>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <source>Updates</source>
+        <translation>به‌روزرسانی‌ها</translation>
     </message>
 </context>
 <context>
@@ -11031,14 +11169,14 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>StatusOverlay</name>
     <message>
+        <location filename="../client/desktop/status_overlay.cc" line="51"/>
+        <source>Reconnect</source>
+        <translation>اتصال مجدد</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/status_overlay.cc" line="54"/>
         <source>Close</source>
         <translation>بستن</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/status_overlay.cc" line="51"/>
-        <source>Reconnect</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/status_overlay.cc" line="143"/>
@@ -14985,7 +15123,7 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="165"/>
         <source>The key of the server has changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>کلید سرور تغییر کرده است.</translation>
     </message>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="175"/>
@@ -15579,172 +15717,172 @@ Delete the database?</source>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="173"/>
         <source>Unlock with biometrics</source>
-        <translation type="unfinished">باز کردن قفل با بیومتریک</translation>
+        <translation>باز کردن قفل با بیومتریک</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="188"/>
         <source>Name</source>
-        <translation type="unfinished">نام</translation>
+        <translation>نام</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="190"/>
         <source>Password</source>
-        <translation type="unfinished">گذرواژه</translation>
+        <translation>گذرواژه</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="192"/>
         <source>Confirm Password</source>
-        <translation type="unfinished">تأیید گذرواژه</translation>
+        <translation>تأیید گذرواژه</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="195"/>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="332"/>
         <location filename="../client/android/unlock_widget.cc" line="391"/>
         <source>Unlock</source>
-        <translation type="unfinished">باز کردن قفل</translation>
+        <translation>باز کردن قفل</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="333"/>
         <source>Use password</source>
-        <translation type="unfinished">استفاده از گذرواژه</translation>
+        <translation>استفاده از گذرواژه</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="350"/>
         <location filename="../client/android/unlock_widget.cc" line="358"/>
         <source>Biometric unlock failed. Enter the master password.</source>
-        <translation type="unfinished">باز کردن قفل بیومتریک ناموفق بود. گذرواژه اصلی را وارد کنید.</translation>
+        <translation>باز کردن قفل بیومتریک ناموفق بود. گذرواژه اصلی را وارد کنید.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="354"/>
         <source>Biometrics changed. Enter the master password to continue.</source>
-        <translation type="unfinished">بیومتریک تغییر کرده است. برای ادامه گذرواژه اصلی را وارد کنید.</translation>
+        <translation>بیومتریک تغییر کرده است. برای ادامه گذرواژه اصلی را وارد کنید.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="398"/>
         <source>Set Master Password</source>
-        <translation type="unfinished">تنظیم گذرواژه اصلی</translation>
+        <translation>تنظیم گذرواژه اصلی</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="399"/>
         <source>Set a master password required to unlock the application.</source>
-        <translation type="unfinished">گذرواژه اصلی موردنیاز برای باز کردن قفل برنامه را تنظیم کنید.</translation>
+        <translation>گذرواژه اصلی موردنیاز برای باز کردن قفل برنامه را تنظیم کنید.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="400"/>
         <source>Database #1</source>
-        <translation type="unfinished">پایگاه داده #1</translation>
+        <translation>پایگاه داده #1</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="405"/>
         <source>Create Database</source>
-        <translation type="unfinished"></translation>
+        <translation>ایجاد پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="406"/>
         <source>Enter the name and the master password of the new database.</source>
-        <translation type="unfinished">نام و گذرواژه اصلی پایگاه داده جدید را وارد کنید.</translation>
+        <translation>نام و گذرواژه اصلی پایگاه داده جدید را وارد کنید.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="411"/>
         <source>Rename Database</source>
-        <translation type="unfinished"></translation>
+        <translation>تغییر نام پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="412"/>
         <source>Enter the new name of the database.</source>
-        <translation type="unfinished">نام جدید پایگاه داده را وارد کنید.</translation>
+        <translation>نام جدید پایگاه داده را وارد کنید.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="463"/>
         <location filename="../client/android/unlock_widget.cc" line="528"/>
         <source>Unnamed database</source>
-        <translation type="unfinished">پایگاه داده بدون نام</translation>
+        <translation>پایگاه داده بدون نام</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="482"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>تغییر نام</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="483"/>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete</source>
-        <translation type="unfinished">حذف</translation>
+        <translation>حذف</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="527"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
-        <translation type="unfinished">پایگاه داده &quot;%1&quot; با همه رکوردها و تنظیمات آن حذف خواهد شد.
+        <translation>پایگاه داده &quot;%1&quot; با همه رکوردها و تنظیمات آن حذف خواهد شد.
 پایگاه داده حذف شود؟</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete Database</source>
-        <translation type="unfinished"></translation>
+        <translation>حذف پایگاه داده</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="542"/>
         <source>Unable to delete the database.</source>
-        <translation type="unfinished">حذف پایگاه داده ممکن نیست.</translation>
+        <translation>حذف پایگاه داده ممکن نیست.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="564"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">نام نمی‌تواند خالی باشد.</translation>
+        <translation>نام نمی‌تواند خالی باشد.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="571"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>نام خیلی طولانی است. حداکثر طول نام %n نویسه است.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="580"/>
         <source>A database with this name already exists.</source>
-        <translation type="unfinished">پایگاه داده‌ای با این نام از قبل وجود دارد.</translation>
+        <translation>پایگاه داده‌ای با این نام از قبل وجود دارد.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="594"/>
         <source>The password can not be shorter than %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>گذرواژه نباید کوتاه‌تر از %n نویسه باشد.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="602"/>
         <source>The entered passwords do not match.</source>
-        <translation type="unfinished">گذرواژه‌های واردشده مطابقت ندارند.</translation>
+        <translation>گذرواژه‌های واردشده مطابقت ندارند.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="620"/>
         <source>Invalid master password.</source>
-        <translation type="unfinished">گذرواژه اصلی نامعتبر است.</translation>
+        <translation>گذرواژه اصلی نامعتبر است.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="626"/>
         <source>Unable to unlock the database.</source>
-        <translation type="unfinished">باز کردن قفل پایگاه داده ممکن نیست.</translation>
+        <translation>باز کردن قفل پایگاه داده ممکن نیست.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="642"/>
         <source>Unable to set master password.</source>
-        <translation type="unfinished">تنظیم گذرواژه اصلی ممکن نیست.</translation>
+        <translation>تنظیم گذرواژه اصلی ممکن نیست.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="673"/>
         <source>Unable to create the database.</source>
-        <translation type="unfinished">ایجاد پایگاه داده ممکن نیست.</translation>
+        <translation>ایجاد پایگاه داده ممکن نیست.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="705"/>
         <source>Unable to rename the database.</source>
-        <translation type="unfinished">تغییر نام پایگاه داده ممکن نیست.</translation>
+        <translation>تغییر نام پایگاه داده ممکن نیست.</translation>
     </message>
 </context>
 <context>
@@ -15755,7 +15893,7 @@ Delete the database?</source>
         <translation>به‌روزرسانی</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Checking for updates</source>
         <translation>در حال بررسی به‌روزرسانی‌ها</translation>
     </message>
@@ -15790,7 +15928,7 @@ Delete the database?</source>
         <translation>اکنون به‌روزرسانی کنید!</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Close</source>
         <translation>بستن</translation>
     </message>
@@ -15800,75 +15938,75 @@ Delete the database?</source>
         <translation>در حال دریافت اطلاعات...</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="159"/>
+        <location filename="../common/desktop/update_dialog.cc" line="157"/>
         <source>Install the update yourself: %1</source>
         <translation>به‌روزرسانی را خودتان نصب کنید: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="165"/>
+        <location filename="../common/desktop/update_dialog.cc" line="163"/>
         <source>An update will be downloaded. After the download is complete, the application will automatically close.</source>
         <translation>یک به‌روزرسانی دانلود خواهد شد. پس از پایان دانلود، برنامه به‌طور خودکار بسته می‌شود.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="167"/>
+        <location filename="../common/desktop/update_dialog.cc" line="165"/>
         <source>All connected sessions will be terminated. You cannot establish a connection until the update is complete.</source>
         <translation>همه نشست‌های متصل قطع خواهند شد. تا پایان به‌روزرسانی نمی‌توانید اتصالی برقرار کنید.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="169"/>
+        <location filename="../common/desktop/update_dialog.cc" line="167"/>
         <source>All unsaved data will be lost.</source>
         <translation>همه داده‌های ذخیره‌نشده از بین خواهند رفت.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="170"/>
+        <location filename="../common/desktop/update_dialog.cc" line="168"/>
         <source>Continue?</source>
         <translation>ادامه می‌دهید؟</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="200"/>
-        <location filename="../common/desktop/update_dialog.cc" line="221"/>
-        <location filename="../common/desktop/update_dialog.cc" line="246"/>
-        <location filename="../common/desktop/update_dialog.cc" line="342"/>
+        <location filename="../common/desktop/update_dialog.cc" line="198"/>
+        <location filename="../common/desktop/update_dialog.cc" line="219"/>
+        <location filename="../common/desktop/update_dialog.cc" line="244"/>
+        <location filename="../common/desktop/update_dialog.cc" line="340"/>
         <source>An error occurred while installing the update.</source>
         <translation>هنگام نصب به‌روزرسانی خطایی رخ داد.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="315"/>
+        <location filename="../common/desktop/update_dialog.cc" line="313"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>هنگام دانلود به‌روزرسانی خطایی رخ داد: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="340"/>
+        <location filename="../common/desktop/update_dialog.cc" line="338"/>
         <source>The downloaded file is damaged.</source>
         <translation>فایل دانلودشده آسیب دیده است.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Downloading the update</source>
         <translation>در حال دانلود به‌روزرسانی</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Cancel</source>
         <translation>لغو</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="292"/>
+        <location filename="../common/desktop/update_dialog.cc" line="290"/>
         <source>Unknown</source>
         <translation>ناشناخته</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="293"/>
+        <location filename="../common/desktop/update_dialog.cc" line="291"/>
         <source>Error retrieving update information.</source>
         <translation>خطا در دریافت اطلاعات به‌روزرسانی.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="350"/>
+        <location filename="../common/desktop/update_dialog.cc" line="348"/>
         <source>Installing the update. Please wait.</source>
         <translation>در حال نصب به‌روزرسانی. لطفاً صبر کنید.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="268"/>
+        <location filename="../common/desktop/update_dialog.cc" line="266"/>
         <source>No updates available.</source>
         <translation>به‌روزرسانی جدیدی موجود نیست.</translation>
     </message>
@@ -15886,167 +16024,96 @@ Delete the database?</source>
         <translation>سرور به‌روزرسانی:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="45"/>
-        <source>Public key:</source>
-        <translation>کلید عمومی:</translation>
+        <location filename="../client/desktop/update_server_dialog.ui" line="37"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>اگر سرور به‌روزرسانی مشخص نشود، سرور رسمی استفاده می‌شود. هر سرور دیگری باید آینه‌ای از به‌روزرسانی‌های رسمی باشد.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="57"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>اگر سرور به‌روزرسانی مشخص نشود، سرور پیش‌فرض استفاده می‌شود. اگر کلید عمومی مشخص نشود، کلید داخلی استفاده می‌شود.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="140"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="73"/>
         <source>An invalid update server address was entered.</source>
         <translation>آدرس سرور به‌روزرسانی واردشده نامعتبر است.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="148"/>
-        <source>Enter the update server address.</source>
-        <translation>آدرس سرور به‌روزرسانی را وارد کنید.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="158"/>
-        <source>An invalid public key was entered.</source>
-        <translation>کلید عمومی واردشده نامعتبر است.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="172"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="87"/>
         <source>Failed to save the update server.</source>
         <translation>ذخیره سرور به‌روزرسانی ناموفق بود.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="35"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="67"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="90"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="91"/>
-        <source>The client will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the client will update to the original build; client settings are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UpdateServerPresets</name>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="147"/>
-        <source>Main server (aspia.kn1ght.ru)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="150"/>
-        <source>GitHub Pages mirror</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="152"/>
-        <source>Custom server...</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>UpdateSettingsWidget</name>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="65"/>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
         <source>Check for updates on startup</source>
-        <translation type="unfinished">بررسی به‌روزرسانی‌ها هنگام راه‌اندازی</translation>
+        <translation>بررسی به‌روزرسانی‌ها هنگام راه‌اندازی</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="76"/>
-        <location filename="../host/android/update_settings_widget.cc" line="73"/>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
         <source>Update channel</source>
-        <translation type="unfinished">کانال به‌روزرسانی</translation>
+        <translation>کانال به‌روزرسانی</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="77"/>
-        <location filename="../host/android/update_settings_widget.cc" line="74"/>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
         <source>Stable</source>
-        <translation type="unfinished">پایدار</translation>
+        <translation>پایدار</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>بتا</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>آلفا</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>سرور به‌روزرسانی</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>اگر سرور به‌روزرسانی مشخص نشود، سرور رسمی استفاده می‌شود. هر سرور دیگری باید آینه‌ای از به‌روزرسانی‌های رسمی باشد.</translation>
     </message>
     <message>
         <location filename="../client/android/update_settings_widget.cc" line="78"/>
         <location filename="../host/android/update_settings_widget.cc" line="75"/>
-        <source>Beta</source>
-        <translation type="unfinished">بتا</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="79"/>
-        <location filename="../host/android/update_settings_widget.cc" line="76"/>
-        <source>Alpha</source>
-        <translation type="unfinished">آلفا</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="81"/>
-        <location filename="../host/android/update_settings_widget.cc" line="78"/>
-        <source>Update server</source>
-        <translation type="unfinished">سرور به‌روزرسانی</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="83"/>
-        <location filename="../host/android/update_settings_widget.cc" line="80"/>
-        <source>Public key</source>
-        <translation type="unfinished">کلید عمومی</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="86"/>
-        <location filename="../host/android/update_settings_widget.cc" line="83"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation type="unfinished">اگر سرور به‌روزرسانی مشخص نشود، سرور پیش‌فرض استفاده می‌شود. اگر کلید عمومی مشخص نشود، کلید داخلی استفاده می‌شود.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="91"/>
-        <location filename="../host/android/update_settings_widget.cc" line="88"/>
         <source>Check for updates</source>
-        <translation type="unfinished">بررسی به‌روزرسانی‌ها</translation>
+        <translation>بررسی به‌روزرسانی‌ها</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>Error</source>
-        <translation type="unfinished">خطا</translation>
+        <translation>خطا</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>An invalid update server address was entered.</source>
-        <translation type="unfinished">آدرس سرور به‌روزرسانی واردشده نامعتبر است.</translation>
+        <translation>آدرس سرور به‌روزرسانی واردشده نامعتبر است.</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
-        <source>An invalid public key was entered.</source>
-        <translation type="unfinished">کلید عمومی واردشده نامعتبر است.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
         <source>Failed to save the update server.</source>
-        <translation type="unfinished">ذخیره سرور به‌روزرسانی ناموفق بود.</translation>
+        <translation>ذخیره سرور به‌روزرسانی ناموفق بود.</translation>
     </message>
 </context>
 <context>
     <name>UpdateWidget</name>
     <message>
         <location filename="../common/android/update_widget.cc" line="76"/>
-        <location filename="../common/android/update_widget.cc" line="273"/>
-        <location filename="../common/android/update_widget.cc" line="282"/>
-        <location filename="../common/android/update_widget.cc" line="292"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
         <source>Update</source>
         <translation>به‌روزرسانی</translation>
     </message>
@@ -16061,69 +16128,69 @@ This is a one-way switch: to return to the mod, the server and key must be enter
         <translation>تازه‌های این نسخه</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="210"/>
-        <location filename="../common/android/update_widget.cc" line="359"/>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
         <source>Installed version: %1</source>
         <translation>نسخه نصب‌شده: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="166"/>
+        <location filename="../common/android/update_widget.cc" line="165"/>
         <source>Receiving information...</source>
         <translation>در حال دریافت اطلاعات...</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="192"/>
+        <location filename="../common/android/update_widget.cc" line="189"/>
         <source>No updates available.</source>
         <translation>به‌روزرسانی جدیدی موجود نیست.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="211"/>
+        <location filename="../common/android/update_widget.cc" line="208"/>
         <source>Error retrieving update information.</source>
         <translation>خطا در دریافت اطلاعات به‌روزرسانی.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="240"/>
+        <location filename="../common/android/update_widget.cc" line="237"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>هنگام دانلود به‌روزرسانی خطایی رخ داد: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="261"/>
+        <location filename="../common/android/update_widget.cc" line="258"/>
         <source>The downloaded file is damaged.</source>
         <translation>فایل دانلودشده آسیب دیده است.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="263"/>
-        <location filename="../common/android/update_widget.cc" line="319"/>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
         <source>An error occurred while installing the update.</source>
         <translation>هنگام نصب به‌روزرسانی خطایی رخ داد.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="274"/>
+        <location filename="../common/android/update_widget.cc" line="271"/>
         <source>Install the update yourself: %1</source>
         <translation>به‌روزرسانی را خودتان نصب کنید: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="283"/>
+        <location filename="../common/android/update_widget.cc" line="280"/>
         <source>To install the update, allow this application to install unknown apps on the next screen.</source>
         <translation>برای نصب به‌روزرسانی، در صفحه بعد نصب برنامه‌های ناشناس را برای این برنامه مجاز کنید.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="284"/>
+        <location filename="../common/android/update_widget.cc" line="281"/>
         <source>Allow</source>
         <translation>اجازه دادن</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="293"/>
+        <location filename="../common/android/update_widget.cc" line="290"/>
         <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
         <translation>یک به‌روزرسانی دانلود خواهد شد. همه نشست‌های متصل قطع خواهند شد و همه داده‌های ذخیره‌نشده از بین خواهند رفت.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="294"/>
+        <location filename="../common/android/update_widget.cc" line="291"/>
         <source>Continue</source>
         <translation>ادامه</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="333"/>
+        <location filename="../common/android/update_widget.cc" line="330"/>
         <source>Downloading the update. Please wait.</source>
         <translation>در حال دانلود به‌روزرسانی. لطفاً صبر کنید.</translation>
     </message>

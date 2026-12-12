@@ -49,6 +49,11 @@
         <translation>Honlap:</translation>
     </message>
     <message>
+        <location filename="../common/desktop/about_dialog.cc" line="109"/>
+        <source>User: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../common/desktop/about_dialog.cc" line="118"/>
         <source>Aspia-mod is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
@@ -131,22 +136,17 @@
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="197"/>
         <source>No problems detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Nincs észlelt probléma</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="201"/>
         <source>Detected Problems</source>
-        <translation type="unfinished"></translation>
+        <translation>Észlelt problémák</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="229"/>
         <source>Version Information</source>
         <translation>Verzióinformációk</translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/about_dialog.cc" line="109"/>
-        <source>User: %1</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -289,7 +289,7 @@
     <name>AddressBarModel</name>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="84"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="503"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="513"/>
         <source>Home Folder</source>
         <translation>Saját mappa</translation>
     </message>
@@ -320,106 +320,99 @@
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="108"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="524"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="534"/>
         <source>Internal Storage</source>
         <translation>Belső tárhely</translation>
     </message>
     <message>
         <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="112"/>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="527"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="537"/>
         <source>SD Card</source>
         <translation>SD-kártya</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="334"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="344"/>
         <source>Computer</source>
         <translation>Számítógép</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="451"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="461"/>
         <source>Name</source>
         <translation>Név</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="454"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="464"/>
         <source>Type</source>
         <translation>Típus</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="488"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="498"/>
         <source>Optical Drive</source>
         <translation>Optikai meghajtó</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="491"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="501"/>
         <source>Removable Drive</source>
         <translation>Cserélhető meghajtó</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="494"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="504"/>
         <source>Fixed Drive</source>
         <translation>Helyi meghajtó</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="497"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="507"/>
         <source>Network Drive</source>
         <translation>Hálózati meghajtó</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="510"/>
         <source>RAM Drive</source>
         <translation>RAM-meghajtó</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="506"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="516"/>
         <source>Desktop Folder</source>
         <translation>Asztal mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="509"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="519"/>
         <source>Downloads Folder</source>
         <translation>Letöltések mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="512"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="522"/>
         <source>Documents Folder</source>
         <translation>Dokumentumok mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="515"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="525"/>
         <source>Pictures Folder</source>
         <translation>Képek mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="518"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="528"/>
         <source>Root Directory</source>
         <translation>Gyökérkönyvtár</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="521"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="531"/>
         <source>Camera Folder</source>
         <translation>Kamera mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="530"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="540"/>
         <source>Folder</source>
         <translation>Mappa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="533"/>
+        <location filename="../client/desktop/file_transfer/address_bar_model.cc" line="543"/>
         <source>Unknown Drive</source>
         <translation>Ismeretlen meghajtó</translation>
     </message>
 </context>
 <context>
     <name>AndroidMainWindow</name>
-    <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="340"/>
-        <location filename="../client/android/main_window.cc" line="388"/>
-        <source>Local</source>
-        <translation>Helyi</translation>
-    </message>
     <message>
         <location filename="../client/android/main_window.cc" line="150"/>
         <location filename="../client/android/main_window.cc" line="344"/>
@@ -452,27 +445,27 @@
     <message>
         <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 útválasztó eltérő kulcsot mutatott be. Ha nem lett újratelepítve, lehet, hogy valaki elfogja a kapcsolatot.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Megváltozott az útválasztó kulcsa</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
-        <translation type="unfinished">Csere</translation>
+        <translation>Csere</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">Nem sikerült menteni az útválasztót.</translation>
+        <translation>Nem sikerült menteni az útválasztót.</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="769"/>
@@ -503,6 +496,13 @@
         <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>A gazdagép adatai sérültek. Szerkessze a gazdagépet, és adja meg újra az adatokat.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
+        <source>Personal</source>
+        <translation>Személyes</translation>
     </message>
     <message>
         <location filename="../client/android/main_window.cc" line="826"/>
@@ -1030,7 +1030,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="132"/>
+        <location filename="../client/main.cc" line="131"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést. Az adatbázis néhány rekordja sérült. Javítsa vagy törölje őket.</translation>
     </message>
@@ -1064,100 +1064,100 @@
         <translation>Szeretne másik jelszót megadni?</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="103"/>
+        <location filename="../client/main.cc" line="102"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="126"/>
+        <location filename="../client/main.cc" line="125"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést a(z) &quot;%1&quot; könyvtárban.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="138"/>
+        <location filename="../client/main.cc" line="137"/>
         <source>Unable to create a backup.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="382"/>
+        <location filename="../client/main.cc" line="362"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>Nem sikerült átalakítani a címjegyzéket az új formátumra. A régi címjegyzék nem változott, és a következő indításkor az alkalmazás újra megpróbálja. A részletek a naplóban találhatók.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="389"/>
-        <location filename="../client/main.cc" line="439"/>
+        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="419"/>
         <source>Aspia Client</source>
         <translation>Aspia kliens</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="388"/>
         <source>Show the database selection dialog.</source>
         <translation>Az adatbázis-választó párbeszédablak megjelenítése.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="411"/>
+        <location filename="../client/main.cc" line="391"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="415"/>
+        <location filename="../client/main.cc" line="395"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="417"/>
+        <location filename="../client/main.cc" line="397"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="399"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="422"/>
+        <location filename="../client/main.cc" line="402"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="423"/>
-        <location filename="../client/main.cc" line="430"/>
+        <location filename="../client/main.cc" line="403"/>
+        <location filename="../client/main.cc" line="410"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="425"/>
+        <location filename="../client/main.cc" line="405"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="426"/>
-        <location filename="../client/main.cc" line="434"/>
+        <location filename="../client/main.cc" line="406"/>
+        <location filename="../client/main.cc" line="414"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="428"/>
+        <location filename="../client/main.cc" line="408"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="432"/>
+        <location filename="../client/main.cc" line="412"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="436"/>
+        <location filename="../client/main.cc" line="416"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="517"/>
+        <location filename="../client/main.cc" line="497"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="593"/>
+        <location filename="../client/main.cc" line="573"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1321,12 +1321,16 @@
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 gazdagép kulcsa nem egyezik az első kapcsolódáskor mentett kulccsal.
+
+Ez akkor fordul elő, ha a gazdagépet újratelepítik, vagy a kulcsait újra létrehozzák. Ellenkező esetben lehet, hogy valaki a gazdagépnek adja ki magát, hogy elfogja a kapcsolatot és az Ön jelszavát.
+
+Lecseréli a mentett kulcsot, és csatlakozik?</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="774"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nem sikerült lecserélni a gazdagép kulcsát.</translation>
     </message>
     <message>
         <location filename="../client/desktop/client_window.cc" line="837"/>
@@ -1348,8 +1352,8 @@ Replace the saved key and connect?</source>
     <name>ConfigDialog</name>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="14"/>
-        <location filename="../host/ui/config_dialog.ui" line="203"/>
-        <location filename="../host/ui/config_dialog.cc" line="143"/>
+        <location filename="../host/ui/config_dialog.ui" line="192"/>
+        <location filename="../host/ui/config_dialog.cc" line="138"/>
         <source>Settings</source>
         <translation>Beállítások</translation>
     </message>
@@ -1374,195 +1378,195 @@ Replace the saved key and connect?</source>
         <translation>Frissítési csatorna:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="108"/>
-        <source>Update server:</source>
-        <translation>Frissítési kiszolgáló:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="145"/>
-        <source>Public key:</source>
-        <translation>Nyilvános kulcs:</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="159"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>Ha nincs megadva frissítési kiszolgáló, az alkalmazás az alapértelmezett kiszolgálót használja. Ha nincs megadva nyilvános kulcs, az alkalmazás a beépített kulcsot használja.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="253"/>
+        <location filename="../host/ui/config_dialog.ui" line="242"/>
         <source>Network</source>
         <translation>Hálózat</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="301"/>
+        <location filename="../host/ui/config_dialog.ui" line="290"/>
         <source>Proxy</source>
         <translation>Proxykiszolgáló</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="307"/>
+        <location filename="../host/ui/config_dialog.ui" line="296"/>
         <source>Type:</source>
         <translation>Típus:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="331"/>
+        <location filename="../host/ui/config_dialog.ui" line="320"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="351"/>
+        <location filename="../host/ui/config_dialog.ui" line="340"/>
         <source>User Name:</source>
         <translation>Felhasználónév:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="361"/>
+        <location filename="../host/ui/config_dialog.ui" line="350"/>
         <source>Password:</source>
         <translation>Jelszó:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="641"/>
-        <location filename="../host/ui/config_dialog.ui" line="752"/>
+        <location filename="../host/ui/config_dialog.ui" line="127"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Ha nincs megadva frissítési kiszolgáló, az alkalmazás a hivatalos kiszolgálót használja. Bármely más kiszolgálónak a hivatalos frissítések tükörkiszolgálójának kell lennie.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="108"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="179"/>
+        <source>Update settings are managed by the router.</source>
+        <translation>A frissítési beállításokat az útválasztó kezeli.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="630"/>
+        <location filename="../host/ui/config_dialog.ui" line="741"/>
         <source>Users</source>
         <translation>Felhasználók</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="655"/>
+        <location filename="../host/ui/config_dialog.ui" line="644"/>
         <source>Add new user</source>
         <translation>Új felhasználó hozzáadása</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="681"/>
+        <location filename="../host/ui/config_dialog.ui" line="670"/>
         <source>Edit user</source>
         <translation>Felhasználó szerkesztése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="707"/>
+        <location filename="../host/ui/config_dialog.ui" line="696"/>
         <source>Delete user</source>
         <translation>Felhasználó törlése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="191"/>
+        <location filename="../host/ui/config_dialog.ui" line="152"/>
         <source>Check for updates</source>
         <translation>Frissítések keresése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="775"/>
+        <location filename="../host/ui/config_dialog.ui" line="764"/>
         <source>Add</source>
         <translation>Hozzáadás</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="784"/>
+        <location filename="../host/ui/config_dialog.ui" line="773"/>
         <source>Modify</source>
         <translation>Módosítás</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="793"/>
+        <location filename="../host/ui/config_dialog.ui" line="782"/>
         <source>Delete</source>
         <translation>Törlés</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="573"/>
+        <location filename="../host/ui/config_dialog.ui" line="562"/>
         <source>Router</source>
         <translation>Útválasztó</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="579"/>
+        <location filename="../host/ui/config_dialog.ui" line="568"/>
         <source>Enable the use of a router</source>
         <translation>Útválasztó használatának engedélyezése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="321"/>
-        <location filename="../host/ui/config_dialog.ui" line="591"/>
+        <location filename="../host/ui/config_dialog.ui" line="310"/>
+        <location filename="../host/ui/config_dialog.ui" line="580"/>
         <source>Address:</source>
         <translation>Cím:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="610"/>
+        <location filename="../host/ui/config_dialog.ui" line="599"/>
         <source>Public Key:</source>
         <translation>Nyilvános kulcs:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="413"/>
+        <location filename="../host/ui/config_dialog.ui" line="402"/>
         <source>Change password</source>
         <translation>Jelszó módosítása</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="388"/>
+        <location filename="../host/ui/config_dialog.ui" line="377"/>
         <source>Security</source>
         <translation>Biztonság</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="394"/>
+        <location filename="../host/ui/config_dialog.ui" line="383"/>
         <source>Password Protection of Settings</source>
         <translation>Beállítások jelszavas védelme</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="430"/>
+        <location filename="../host/ui/config_dialog.ui" line="419"/>
         <source>One-time Password</source>
         <translation>Egyszer használatos jelszó</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="436"/>
+        <location filename="../host/ui/config_dialog.ui" line="425"/>
         <source>Enable one-time password</source>
         <translation>Egyszer használatos jelszó engedélyezése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="473"/>
+        <location filename="../host/ui/config_dialog.ui" line="462"/>
         <source>Characters count:</source>
         <translation>Karakterek száma:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="459"/>
+        <location filename="../host/ui/config_dialog.ui" line="448"/>
         <source>Characters:</source>
         <translation>Karakterek:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="495"/>
+        <location filename="../host/ui/config_dialog.ui" line="484"/>
         <source>Connection Confirmation</source>
         <translation>Kapcsolat megerősítése</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="501"/>
+        <location filename="../host/ui/config_dialog.ui" line="490"/>
         <source>Require confirmation when connected to a computer</source>
         <translation>Megerősítés kérése a számítógéphez való csatlakozáskor</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="510"/>
+        <location filename="../host/ui/config_dialog.ui" line="499"/>
         <source>Automatic confirmation of connection via:</source>
         <translation>Kapcsolat automatikus megerősítése:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="445"/>
+        <location filename="../host/ui/config_dialog.ui" line="434"/>
         <source>Change password:</source>
         <translation>Jelszó cseréje:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="524"/>
+        <location filename="../host/ui/config_dialog.ui" line="513"/>
         <source>If there is no active user:</source>
         <translation>Ha nincs aktív felhasználó:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="624"/>
+        <location filename="../host/ui/config_dialog.ui" line="613"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
         <translation>Útválasztó szükséges a számítógéphez való csatlakozáshoz, ha nincs közvetlen kapcsolat (NAT megkerülése). Az Aspia nem biztosít nyilvános útválasztót, de telepíthet sajátot. Az útválasztó letölthető a &lt;a href=&quot;https://aspia.org&quot;&gt;hivatalos webhelyről&lt;/a&gt;.</translation>
     </message>
     <message>
         <location filename="../host/ui/config_dialog.ui" line="30"/>
-        <location filename="../host/ui/config_dialog.ui" line="259"/>
+        <location filename="../host/ui/config_dialog.ui" line="248"/>
         <source>Common</source>
         <translation>Általános</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="265"/>
+        <location filename="../host/ui/config_dialog.ui" line="254"/>
         <source>Incoming port:</source>
         <translation>Bejövő port:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="549"/>
+        <location filename="../host/ui/config_dialog.ui" line="538"/>
         <source>Disable Aspia shutdown</source>
         <translation>Aspia leállításának letiltása</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="543"/>
+        <location filename="../host/ui/config_dialog.ui" line="532"/>
         <source>Other</source>
         <translation>Egyéb</translation>
     </message>
@@ -1577,314 +1581,280 @@ Replace the saved key and connect?</source>
         <translation>Frissítések keresése:</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="145"/>
+        <location filename="../host/ui/config_dialog.cc" line="140"/>
         <source>Installer</source>
         <translation>Telepítő</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="147"/>
+        <location filename="../host/ui/config_dialog.cc" line="142"/>
         <source>Quick Support</source>
         <translation>Quick Support</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="154"/>
+        <location filename="../host/ui/config_dialog.cc" line="149"/>
         <source>Once a day</source>
         <translation>Naponta egyszer</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="155"/>
+        <location filename="../host/ui/config_dialog.cc" line="150"/>
         <source>Once a week</source>
         <translation>Hetente egyszer</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="156"/>
+        <location filename="../host/ui/config_dialog.cc" line="151"/>
         <source>Once a month</source>
         <translation>Havonta egyszer</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="158"/>
+        <location filename="../host/ui/config_dialog.cc" line="153"/>
         <source>Stable</source>
         <translation>Stabil</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="159"/>
+        <location filename="../host/ui/config_dialog.cc" line="154"/>
         <source>Beta</source>
         <translation>Béta</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="160"/>
+        <location filename="../host/ui/config_dialog.cc" line="155"/>
         <source>Alpha</source>
         <translation>Alfa</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="251"/>
+        <location filename="../host/ui/config_dialog.cc" line="187"/>
         <source>Default</source>
         <translation>Alapértelmezett</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="285"/>
+        <location filename="../host/ui/config_dialog.cc" line="221"/>
         <source>No proxy</source>
         <translation>Nincs proxykiszolgáló</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="322"/>
+        <location filename="../host/ui/config_dialog.cc" line="258"/>
         <source>On reboot</source>
         <translation>Újraindításkor</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="323"/>
+        <location filename="../host/ui/config_dialog.cc" line="259"/>
         <source>Every 5 minutes</source>
         <translation>5 percenként</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="324"/>
+        <location filename="../host/ui/config_dialog.cc" line="260"/>
         <source>Every 30 minutes</source>
         <translation>30 percenként</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="325"/>
+        <location filename="../host/ui/config_dialog.cc" line="261"/>
         <source>Every 1 hour</source>
         <translation>Óránként</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="326"/>
+        <location filename="../host/ui/config_dialog.cc" line="262"/>
         <source>Every 6 hours</source>
         <translation>6 óránként</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="327"/>
+        <location filename="../host/ui/config_dialog.cc" line="263"/>
         <source>Every 12 hours</source>
         <translation>12 óránként</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="335"/>
+        <location filename="../host/ui/config_dialog.cc" line="271"/>
         <source>Letters and digits</source>
         <translation>Betűk és számjegyek</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="338"/>
+        <location filename="../host/ui/config_dialog.cc" line="274"/>
         <source>Letters</source>
         <translation>Betűk</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="340"/>
+        <location filename="../host/ui/config_dialog.cc" line="276"/>
         <source>Digits</source>
         <translation>Számjegyek</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="357"/>
+        <location filename="../host/ui/config_dialog.cc" line="293"/>
         <source>Never</source>
         <translation>Soha</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="358"/>
+        <location filename="../host/ui/config_dialog.cc" line="294"/>
         <source>15 seconds</source>
         <translation>15 másodperc</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="359"/>
+        <location filename="../host/ui/config_dialog.cc" line="295"/>
         <source>30 seconds</source>
         <translation>30 másodperc</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="360"/>
+        <location filename="../host/ui/config_dialog.cc" line="296"/>
         <source>45 seconds</source>
         <translation>45 másodperc</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="361"/>
+        <location filename="../host/ui/config_dialog.cc" line="297"/>
         <source>60 seconds</source>
         <translation>60 másodperc</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="369"/>
+        <location filename="../host/ui/config_dialog.cc" line="305"/>
         <source>Accept connection</source>
         <translation>Kapcsolat elfogadása</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="370"/>
+        <location filename="../host/ui/config_dialog.cc" line="306"/>
         <source>Reject connection</source>
         <translation>Kapcsolat elutasítása</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="570"/>
+        <location filename="../host/ui/config_dialog.cc" line="507"/>
         <source>Are you sure you want to delete user &quot;%1&quot;?</source>
         <translation>Biztosan törli a(z) &quot;%1&quot; felhasználót?</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="598"/>
-        <location filename="../host/ui/config_dialog.cc" line="632"/>
+        <location filename="../host/ui/config_dialog.cc" line="535"/>
+        <location filename="../host/ui/config_dialog.cc" line="569"/>
         <source>An error occurred while processing the password.</source>
         <translation>Hiba történt a jelszó feldolgozása közben.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="615"/>
+        <location filename="../host/ui/config_dialog.cc" line="552"/>
         <source>Settings storage is unavailable.</source>
         <translation>A beállítástároló nem érhető el.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="222"/>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <source>Import</source>
-        <translation>Importálás</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="646"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <source>JSON-files (*.json)</source>
-        <translation>JSON-fájlok (*.json)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.ui" line="229"/>
-        <location filename="../host/ui/config_dialog.cc" line="663"/>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Export</source>
-        <translation>Exportálás</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="711"/>
-        <source>MSI-files (*.msi)</source>
-        <translation>MSI-fájlok (*.msi)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="721"/>
-        <source>The installer was successfully exported.</source>
-        <translation>A telepítő sikeresen exportálva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="725"/>
-        <source>The installed host package was not found.</source>
-        <translation>A gazdagép telepített csomagja nem található.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="729"/>
-        <source>The installed version of the host does not support exporting the installer.</source>
-        <translation>A gazdagép telepített verziója nem támogatja a telepítő exportálását.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="733"/>
-        <source>Unable to export the installer.</source>
-        <translation>Nem lehet exportálni a telepítőt.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="767"/>
-        <source>Executable files (*.exe)</source>
-        <translation>Végrehajtható fájlok (*.exe)</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="777"/>
-        <source>The portable version was successfully exported.</source>
-        <translation>A hordozható verzió sikeresen exportálva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="781"/>
-        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
-        <translation>A hordozható verzió csak útválasztón keresztül működik. Állítsa be a kapcsolatot az útválasztóval, és mentse a beállításokat.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="785"/>
-        <source>Unable to export the portable version.</source>
-        <translation>Nem lehet exportálni a hordozható verziót.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="806"/>
-        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
-        <translation>A konfiguráció nem írható. Győződjön meg arról, hogy rendelkezik megfelelő írási jogokkal.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="822"/>
-        <source>An invalid update server address was entered.</source>
-        <translation>Érvénytelen frissítési kiszolgálócím lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="830"/>
-        <source>Enter the update server address.</source>
-        <translation>Adja meg a frissítési kiszolgáló címét.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="842"/>
-        <source>An invalid public key was entered.</source>
-        <translation>Érvénytelen nyilvános kulcs lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="861"/>
-        <source>Incorrect proxy address entered.</source>
-        <translation>Hibás proxykiszolgáló-cím lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="873"/>
-        <source>Incorrect router address entered.</source>
-        <translation>Hibás útválasztócím lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="883"/>
-        <source>Incorrect router public key entered.</source>
-        <translation>Hibás nyilvános kulcs lett megadva az útválasztóhoz.</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1058"/>
-        <source>Install</source>
-        <translation>Telepítés</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="1063"/>
-        <source>Remove</source>
-        <translation>Eltávolítás</translation>
-    </message>
-    <message>
-        <location filename="../host/ui/config_dialog.cc" line="692"/>
+        <location filename="../host/ui/config_dialog.cc" line="629"/>
         <source>Export Installer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="693"/>
+        <location filename="../host/ui/config_dialog.cc" line="630"/>
         <source>The exported installer carries the settings of this host: the connection to the router and the users. By default they are imported on the first installation only, and the data of a host that is already installed is left alone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="699"/>
+        <location filename="../host/ui/config_dialog.cc" line="636"/>
         <source>Overwrite the old data on install</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="749"/>
+        <location filename="../host/ui/config_dialog.ui" line="211"/>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <source>Import</source>
+        <translation>Importálás</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="583"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <source>JSON-files (*.json)</source>
+        <translation>JSON-fájlok (*.json)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.ui" line="218"/>
+        <location filename="../host/ui/config_dialog.cc" line="600"/>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Export</source>
+        <translation>Exportálás</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="648"/>
+        <source>MSI-files (*.msi)</source>
+        <translation>MSI-fájlok (*.msi)</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="658"/>
+        <source>The installer was successfully exported.</source>
+        <translation>A telepítő sikeresen exportálva.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="662"/>
+        <source>The installed host package was not found.</source>
+        <translation>A gazdagép telepített csomagja nem található.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="666"/>
+        <source>The installed version of the host does not support exporting the installer.</source>
+        <translation>A gazdagép telepített verziója nem támogatja a telepítő exportálását.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="670"/>
+        <source>Unable to export the installer.</source>
+        <translation>Nem lehet exportálni a telepítőt.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="686"/>
         <source>Export Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="750"/>
+        <location filename="../host/ui/config_dialog.cc" line="687"/>
         <source>The exported package connects to the same router as this host and accepts the one-time password. The users of this host can be exported with it: they will be able to connect to the exported host with their own login and password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="755"/>
+        <location filename="../host/ui/config_dialog.cc" line="692"/>
         <source>Export the users of this host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="184"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="704"/>
+        <source>Executable files (*.exe)</source>
+        <translation>Végrehajtható fájlok (*.exe)</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="185"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="714"/>
+        <source>The portable version was successfully exported.</source>
+        <translation>A hordozható verzió sikeresen exportálva.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.cc" line="186"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="718"/>
+        <source>The portable version works only through a router. Set up the connection to the router and save the settings.</source>
+        <translation>A hordozható verzió csak útválasztón keresztül működik. Állítsa be a kapcsolatot az útválasztóval, és mentse a beállításokat.</translation>
     </message>
     <message>
-        <location filename="../host/ui/config_dialog.ui" line="126"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../host/ui/config_dialog.cc" line="722"/>
+        <source>Unable to export the portable version.</source>
+        <translation>Nem lehet exportálni a hordozható verziót.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="743"/>
+        <source>The configuration can not be written. Make sure that you have sufficient rights to write.</source>
+        <translation>A konfiguráció nem írható. Győződjön meg arról, hogy rendelkezik megfelelő írási jogokkal.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="758"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>Érvénytelen frissítési kiszolgálócím lett megadva.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="778"/>
+        <source>Incorrect proxy address entered.</source>
+        <translation>Hibás proxykiszolgáló-cím lett megadva.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="790"/>
+        <source>Incorrect router address entered.</source>
+        <translation>Hibás útválasztócím lett megadva.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="800"/>
+        <source>Incorrect router public key entered.</source>
+        <translation>Hibás nyilvános kulcs lett megadva az útválasztóhoz.</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="971"/>
+        <source>Install</source>
+        <translation>Telepítés</translation>
+    </message>
+    <message>
+        <location filename="../host/ui/config_dialog.cc" line="976"/>
+        <source>Remove</source>
+        <translation>Eltávolítás</translation>
     </message>
 </context>
 <context>
@@ -2791,7 +2761,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="172"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">Billentyűkombinációk küldése</translation>
+        <translation>Billentyűkombinációk küldése</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="184"/>
@@ -2939,12 +2909,12 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="492"/>
         <source>Key combinations</source>
-        <translation type="unfinished"></translation>
+        <translation>Billentyűkombinációk</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="495"/>
         <source>Send key combination</source>
-        <translation type="unfinished"></translation>
+        <translation>Billentyűkombináció küldése</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="507"/>
@@ -2955,74 +2925,6 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="500"/>
         <source>Resolution selection</source>
         <translation>Felbontás kiválasztása</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1</source>
-        <translation>Munkamenet %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
-        <source>Session %1 (%2)</source>
-        <translation>Munkamenet %1 (%2)</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
-        <source>Stop recording</source>
-        <translation>Felvétel leállítása</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
-        <source>View only</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
-        <source>Scripts</source>
-        <translation>Parancsfájlok</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
-        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
-        <translation>Biztosan futtatja a(z) &quot;%1&quot; parancsfájlt a távoli számítógépen?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
-        <source>Are you sure you want to shutdown the remote computer?</source>
-        <translation>Biztosan leállítja a távoli számítógépet?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
-        <source>Confirmation</source>
-        <translation>Megerősítés</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
-        <source>Are you sure you want to reboot the remote computer?</source>
-        <translation>Biztosan újraindítja a távoli számítógépet?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
-        <source>Wait for host</source>
-        <translation>Várakozás a gazdagépre</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
-        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
-        <translation>Biztosan újraindítja a távoli számítógépet csökkentett módban?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
-        <source>Are you sure you want to end the user session on the remote computer?</source>
-        <translation>Biztosan befejezi a felhasználói munkamenetet a távoli számítógépen?</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
-        <source>Are you sure you want to lock the user session on the remote computer?</source>
-        <translation>Biztosan zárolja a felhasználói munkamenetet a távoli számítógépen?</translation>
     </message>
     <message>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1182"/>
@@ -3098,6 +3000,74 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1214"/>
         <source>High</source>
         <translation type="unfinished">Magas</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1</source>
+        <translation>Munkamenet %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <source>Session %1 (%2)</source>
+        <translation>Munkamenet %1 (%2)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
+        <source>Stop recording</source>
+        <translation>Felvétel leállítása</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="162"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="166"/>
+        <source>View only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
+        <source>Scripts</source>
+        <translation>Parancsfájlok</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
+        <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
+        <translation>Biztosan futtatja a(z) &quot;%1&quot; parancsfájlt a távoli számítógépen?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
+        <source>Are you sure you want to shutdown the remote computer?</source>
+        <translation>Biztosan leállítja a távoli számítógépet?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
+        <source>Confirmation</source>
+        <translation>Megerősítés</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
+        <source>Are you sure you want to reboot the remote computer?</source>
+        <translation>Biztosan újraindítja a távoli számítógépet?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
+        <source>Wait for host</source>
+        <translation>Várakozás a gazdagépre</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
+        <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
+        <translation>Biztosan újraindítja a távoli számítógépet csökkentett módban?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
+        <source>Are you sure you want to end the user session on the remote computer?</source>
+        <translation>Biztosan befejezi a felhasználói munkamenetet a távoli számítógépen?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
+        <source>Are you sure you want to lock the user session on the remote computer?</source>
+        <translation>Biztosan zárolja a felhasználói munkamenetet a távoli számítógépen?</translation>
     </message>
 </context>
 <context>
@@ -3248,7 +3218,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/android/desktop_window.cc" line="113"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Újracsatlakozás</translation>
     </message>
     <message>
         <location filename="../client/android/desktop_window.cc" line="190"/>
@@ -3612,44 +3582,44 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Nem sikerült lekérni a fájlok listáját: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="303"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="306"/>
         <source>Failed to create directory: %1</source>
         <translation>Nem sikerült létrehozni a könyvtárat: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="315"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="318"/>
         <source>Failed to rename item: %1</source>
         <translation>Nem sikerült átnevezni az elemet: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="461"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="464"/>
         <source>%1 object(s) selected</source>
         <translation>%1 objektum kijelölve</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="522"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="541"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="525"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="544"/>
         <source>Folder name can not be empty.</source>
         <translation>A mappa neve nem lehet üres.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="528"/>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="547"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="531"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="550"/>
         <source>Name contains invalid characters.</source>
         <translation>A név érvénytelen karaktereket tartalmaz.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="489"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="492"/>
         <source>&amp;Send	F11</source>
         <translation>&amp;Küldés	F11</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="490"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="493"/>
         <source>&amp;Delete	Delete</source>
         <translation>&amp;Törlés	Delete</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_panel.cc" line="500"/>
+        <location filename="../client/desktop/file_transfer/file_panel.cc" line="503"/>
         <source>&amp;Create Folder</source>
         <translation>&amp;Mappa létrehozása</translation>
     </message>
@@ -4185,17 +4155,17 @@ Lecserélt hitelesítő adatok: %2</translation>
 <context>
     <name>GuiApplication</name>
     <message>
-        <location filename="../base/gui_application.cc" line="811"/>
+        <location filename="../base/gui_application.cc" line="820"/>
         <source>Dark</source>
         <translation>Sötét</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="813"/>
+        <location filename="../base/gui_application.cc" line="822"/>
         <source>Light</source>
         <translation>Világos</translation>
     </message>
     <message>
-        <location filename="../base/gui_application.cc" line="814"/>
+        <location filename="../base/gui_application.cc" line="823"/>
         <source>Auto</source>
         <translation>Automatikus</translation>
     </message>
@@ -4214,98 +4184,123 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="31"/>
         <source>Host %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 gazdagép eltérő kulcsot mutatott be. Ha nem lett újratelepítve, lehet, hogy valaki elfogja a kapcsolatot.</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Host key changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Megváltozott a gazdagép kulcsa</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="34"/>
         <source>Replace</source>
-        <translation type="unfinished">Csere</translation>
+        <translation>Csere</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
         <location filename="../client/android/host_key_dialog.cc" line="44"/>
         <source>Failed to replace the key of the host.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nem sikerült lecserélni a gazdagép kulcsát.</translation>
     </message>
 </context>
 <context>
     <name>HostListModel</name>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="232"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="236"/>
         <source>Host ID</source>
         <translation>Gazdagép ID</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="235"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="239"/>
         <source>Display Name</source>
         <translation>Megjelenített név</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="238"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="242"/>
         <source>Computer Name</source>
         <translation>Számítógép neve</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="241"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="245"/>
         <source>Address</source>
         <translation>Cím</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="244"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="248"/>
         <source>Comment</source>
         <translation>Megjegyzés</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="247"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="251"/>
         <source>Space</source>
         <translation>Tér</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="250"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="254"/>
         <source>Operating System</source>
         <translation>Operációs rendszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="253"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="257"/>
         <source>Version</source>
         <translation>Verzió</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="256"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="260"/>
+        <source>Update Channel</source>
+        <translation>Frissítési csatorna</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="263"/>
         <source>Architecture</source>
         <translation>Architektúra</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="259"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="266"/>
         <source>Last Connection</source>
         <translation>Utolsó csatlakozás</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="262"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="269"/>
         <source>Last Modify</source>
         <translation>Utolsó módosítás</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="265"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="272"/>
         <source>Status</source>
         <translation>Állapot</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <source>None</source>
+        <translation>Nincs</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="315"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="317"/>
+        <source>Beta</source>
+        <translation>Béta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="319"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Online</source>
         <translation>Online</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/host_list_model.cc" line="313"/>
+        <location filename="../client/desktop/management/host_list_model.cc" line="333"/>
         <source>Offline</source>
         <translation>Offline</translation>
     </message>
@@ -4620,11 +4615,6 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Nem sikerült olvasni a csoportot.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
-        <source>Local</source>
-        <translation>Helyi</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="101"/>
         <source>Name cannot be empty.</source>
         <translation>A név nem lehet üres.</translation>
@@ -4663,6 +4653,11 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/desktop/management/local_group_dialog.cc" line="169"/>
         <source>Unable to modify group</source>
         <translation>Nem lehet módosítani a csoportot</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_group_dialog.cc" line="222"/>
+        <source>Personal</source>
+        <translation>Személyes</translation>
     </message>
 </context>
 <context>
@@ -4809,11 +4804,6 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Gazdagép hozzáadása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
-        <source>Local</source>
-        <translation>Helyi</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="152"/>
         <source>Name cannot be empty.</source>
         <translation>A név nem lehet üres.</translation>
@@ -4881,6 +4871,11 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="307"/>
         <source>Failed to read the list of groups.</source>
         <translation>Nem sikerült olvasni a csoportok listáját.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/local_host_dialog.cc" line="322"/>
+        <source>Personal</source>
+        <translation>Személyes</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/local_host_dialog.cc" line="339"/>
@@ -5097,16 +5092,6 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Importált útválasztós gazdagépek: %1</translation>
     </message>
     <message>
-        <location filename="../client/android/local_widget.cc" line="407"/>
-        <source>Local groups imported: %1</source>
-        <translation>Importált helyi csoportok: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/android/local_widget.cc" line="408"/>
-        <source>Local hosts imported: %1</source>
-        <translation>Importált helyi gazdagépek: %1</translation>
-    </message>
-    <message>
         <location filename="../client/android/local_widget.cc" line="409"/>
         <source>Credentials imported: %1</source>
         <translation>Importált hitelesítő adatok: %1</translation>
@@ -5141,7 +5126,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/android/local_widget.cc" line="315"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis váltása</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="347"/>
@@ -5177,6 +5162,16 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/android/local_widget.cc" line="404"/>
         <source>Router imported</source>
         <translation>Útválasztó importálva</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="407"/>
+        <source>Personal groups imported: %1</source>
+        <translation>Importált személyes csoportok: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/android/local_widget.cc" line="408"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>Importált személyes gazdagépek: %1</translation>
     </message>
     <message>
         <location filename="../client/android/local_widget.cc" line="443"/>
@@ -5291,7 +5286,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     <message>
         <location filename="../client/desktop/main_window.ui" line="181"/>
         <source>Profiles...</source>
-        <translation type="unfinished"></translation>
+        <translation>Profilok...</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="190"/>
@@ -5359,6 +5354,21 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Biztosan bezárja az alkalmazást?</translation>
     </message>
     <message>
+        <location filename="../client/desktop/main_window.cc" line="612"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="618"/>
+        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.cc" line="824"/>
+        <source>Profiles</source>
+        <translation>Profilok</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/main_window.cc" line="864"/>
         <source>Close all sessions to change the database.</source>
         <translation>Zárja be az összes munkamenetet az adatbázis váltásához.</translation>
@@ -5397,21 +5407,6 @@ Lecserélt hitelesítő adatok: %2</translation>
         <location filename="../client/desktop/main_window.cc" line="810"/>
         <source>Credentials</source>
         <translation>Hitelesítő adatok</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="612"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router, and the router did not answer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="618"/>
-        <source>The host with the ID %1 is not found: it is in neither the address book nor the book of a router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/main_window.cc" line="824"/>
-        <source>Profiles</source>
-        <translation type="unfinished">Profilok</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.cc" line="854"/>
@@ -5453,7 +5448,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="110"/>
-        <location filename="../client/desktop/management_tab.cc" line="2192"/>
+        <location filename="../client/desktop/management_tab.cc" line="2271"/>
         <source>Delete Host</source>
         <translation>Gazdagép törlése</translation>
     </message>
@@ -5541,6 +5536,7 @@ Lecserélt hitelesítő adatok: %2</translation>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="320"/>
+        <location filename="../client/desktop/management_tab.ui" line="347"/>
         <source>Check for Updates</source>
         <translation>Frissítések keresése</translation>
     </message>
@@ -5555,412 +5551,453 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Jóváhagyás</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="347"/>
+        <location filename="../client/desktop/management_tab.ui" line="356"/>
+        <source>Select Channels</source>
+        <translation>Csatornák kiválasztása</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.ui" line="365"/>
         <source>Save...</source>
         <translation>Mentés...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="350"/>
+        <location filename="../client/desktop/management_tab.ui" line="368"/>
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="359"/>
+        <location filename="../client/desktop/management_tab.ui" line="377"/>
         <source>Reload</source>
         <translation>Újratöltés</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="362"/>
+        <location filename="../client/desktop/management_tab.ui" line="380"/>
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="371"/>
+        <location filename="../client/desktop/management_tab.ui" line="389"/>
         <source>Create Backup...</source>
         <translation>Biztonsági mentés készítése...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="380"/>
+        <location filename="../client/desktop/management_tab.ui" line="398"/>
         <source>Restore from Backup...</source>
         <translation>Visszaállítás biztonsági mentésből...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.ui" line="388"/>
+        <location filename="../client/desktop/management_tab.ui" line="406"/>
         <source>Auto-refresh Status</source>
         <translation>Állapot automatikus frissítése</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1081"/>
+        <location filename="../client/desktop/management_tab.cc" line="1107"/>
         <source>(copy)</source>
         <translation>(másolat)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1051"/>
-        <location filename="../client/desktop/management_tab.cc" line="1130"/>
-        <location filename="../client/desktop/management_tab.cc" line="2446"/>
+        <location filename="../client/desktop/management_tab.cc" line="1077"/>
+        <location filename="../client/desktop/management_tab.cc" line="1156"/>
+        <location filename="../client/desktop/management_tab.cc" line="2573"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Nem sikerült lekérni a gazdagép adatait a helyi adatbázisból.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="883"/>
+        <location filename="../client/desktop/management_tab.cc" line="909"/>
         <source>The &quot;%1&quot; session type is not available for Quick Support.</source>
         <translation>A(z) &quot;%1&quot; munkamenet-típus nem érhető el a Quick Support számára.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1086"/>
+        <location filename="../client/desktop/management_tab.cc" line="1112"/>
         <source>Failed to add the host to the local database.</source>
         <translation>Nem sikerült hozzáadni a gazdagépet a helyi adatbázishoz.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1148"/>
+        <location filename="../client/desktop/management_tab.cc" line="1174"/>
         <source>Are you sure you want to delete host &quot;%1&quot;?</source>
         <translation>Biztosan törli a(z) &quot;%1&quot; gazdagépet?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1150"/>
+        <location filename="../client/desktop/management_tab.cc" line="1176"/>
         <source>Are you sure you want to delete %n hosts?</source>
         <translation>
             <numerusform>Biztosan töröl %n gazdagépet?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1179"/>
+        <location filename="../client/desktop/management_tab.cc" line="1205"/>
         <source>Unable to remove host</source>
         <translation>Nem lehet eltávolítani a gazdagépet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1181"/>
+        <location filename="../client/desktop/management_tab.cc" line="1207"/>
         <source>Failed to delete %n of the selected hosts.</source>
         <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépet nem sikerült törölni.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1232"/>
+        <location filename="../client/desktop/management_tab.cc" line="1260"/>
         <source>Host update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1238"/>
+        <location filename="../client/desktop/management_tab.cc" line="1266"/>
         <source>Host users...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1245"/>
+        <location filename="../client/desktop/management_tab.cc" line="1273"/>
         <source>Host full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1256"/>
+        <location filename="../client/desktop/management_tab.cc" line="1284"/>
         <source>Bulk add user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1262"/>
+        <location filename="../client/desktop/management_tab.cc" line="1290"/>
         <source>Bulk remove user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1269"/>
+        <location filename="../client/desktop/management_tab.cc" line="1297"/>
         <source>Bulk update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1276"/>
+        <location filename="../client/desktop/management_tab.cc" line="1304"/>
         <source>Bulk full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1301"/>
-        <location filename="../client/desktop/management_tab.cc" line="1502"/>
+        <location filename="../client/desktop/management_tab.cc" line="1329"/>
+        <location filename="../client/desktop/management_tab.cc" line="1541"/>
         <source>Connect for viewing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1313"/>
-        <location filename="../client/desktop/management_tab.cc" line="1393"/>
-        <location filename="../client/desktop/management_tab.cc" line="1426"/>
-        <location filename="../client/desktop/management_tab.cc" line="1449"/>
+        <location filename="../client/desktop/management_tab.cc" line="1341"/>
+        <location filename="../client/desktop/management_tab.cc" line="1421"/>
+        <location filename="../client/desktop/management_tab.cc" line="1454"/>
+        <location filename="../client/desktop/management_tab.cc" line="1477"/>
         <source>Copy Row</source>
         <translation>Sor másolása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1314"/>
-        <location filename="../client/desktop/management_tab.cc" line="1394"/>
-        <location filename="../client/desktop/management_tab.cc" line="1427"/>
-        <location filename="../client/desktop/management_tab.cc" line="1450"/>
+        <location filename="../client/desktop/management_tab.cc" line="1342"/>
+        <location filename="../client/desktop/management_tab.cc" line="1422"/>
+        <location filename="../client/desktop/management_tab.cc" line="1455"/>
+        <location filename="../client/desktop/management_tab.cc" line="1478"/>
         <source>Copy Value</source>
         <translation>Érték másolása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1726"/>
+        <location filename="../client/desktop/management_tab.cc" line="1767"/>
         <source>Failed to delete the group.</source>
         <translation>Nem sikerült törölni a csoportot.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1764"/>
-        <location filename="../client/desktop/management_tab.cc" line="1820"/>
+        <location filename="../client/desktop/management_tab.cc" line="1805"/>
+        <location filename="../client/desktop/management_tab.cc" line="1861"/>
         <source>The database is not available.</source>
         <translation>Az adatbázis nem érhető el.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1770"/>
+        <location filename="../client/desktop/management_tab.cc" line="1811"/>
         <source>Create Backup</source>
         <translation>Biztonsági mentés készítése</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1802"/>
+        <location filename="../client/desktop/management_tab.cc" line="1843"/>
         <source>Router exported</source>
         <translation>Útválasztó exportálva</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1840"/>
+        <location filename="../client/desktop/management_tab.cc" line="1846"/>
+        <source>Personal groups exported: %1</source>
+        <translation>Exportált személyes csoportok: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1847"/>
+        <source>Personal hosts exported: %1</source>
+        <translation>Exportált személyes gazdagépek: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1881"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. The synchronized data on the router and on the other devices of the account saved in the backup will be replaced as well. Continue?</source>
         <translation>Minden jelenleg tárolt adat törlődik, és a biztonsági mentés tartalmára cserélődik. Az útválasztón és a biztonsági mentésben tárolt fiók többi eszközén lévő szinkronizált adatok is lecserélődnek. Folytatja?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1907"/>
+        <location filename="../client/desktop/management_tab.cc" line="1948"/>
         <source>Router imported</source>
         <translation>Útválasztó importálva</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1965"/>
+        <location filename="../client/desktop/management_tab.cc" line="1951"/>
+        <source>Personal groups imported: %1</source>
+        <translation>Importált személyes csoportok: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="1952"/>
+        <source>Personal hosts imported: %1</source>
+        <translation>Importált személyes gazdagépek: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2006"/>
         <source>Are you sure you want to disconnect host &quot;%1&quot;?</source>
-        <translation type="unfinished">Biztosan leválasztja a(z) &quot;%1&quot; gazdagépet?</translation>
+        <translation>Biztosan leválasztja a(z) &quot;%1&quot; gazdagépet?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1967"/>
+        <location filename="../client/desktop/management_tab.cc" line="2008"/>
         <source>Are you sure you want to disconnect %n hosts?</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Biztosan leválaszt %n gazdagépet?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1978"/>
+        <location filename="../client/desktop/management_tab.cc" line="2019"/>
         <source>Failed to disconnect %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépet nem sikerült leválasztani.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2000"/>
+        <location filename="../client/desktop/management_tab.cc" line="2041"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">A gazdagép törlésével az útválasztóhoz való csatlakozás összes beállítása törlődik, és az alkalmazás el lesz távolítva a gazdagépről. Ez a művelet visszafordíthatatlan. Biztosan folytatja?</translation>
+        <translation>A gazdagép törlésével az útválasztóhoz való csatlakozás összes beállítása törlődik, és az alkalmazás el lesz távolítva a gazdagépről. Ez a művelet visszafordíthatatlan. Biztosan folytatja?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2005"/>
+        <location filename="../client/desktop/management_tab.cc" line="2046"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n gazdagép törlődik.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2016"/>
+        <location filename="../client/desktop/management_tab.cc" line="2057"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépet nem sikerült törölni.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2040"/>
+        <location filename="../client/desktop/management_tab.cc" line="2081"/>
         <source>Failed to check for updates on %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépen nem sikerült frissítéseket keresni.</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management_tab.cc" line="2105"/>
+        <source>Failed to change the update channel of %n of the selected hosts.</source>
+        <translation>
+            <numerusform>A kijelölt gazdagépek közül %n gazdagépen nem sikerült módosítani a frissítési csatornát.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2072"/>
+        <location filename="../client/desktop/management_tab.cc" line="2151"/>
         <source>The key of router %1 does not match the key saved at the first connection.
 
 This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
 
 Replace the saved key and connect?</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 útválasztó kulcsa nem egyezik az első kapcsolódáskor mentett kulccsal.
+
+Ez akkor fordul elő, ha az útválasztót újratelepítik, vagy a kulcsait újra létrehozzák. Ellenkező esetben lehet, hogy valaki az útválasztónak adja ki magát, hogy elfogja a kapcsolatot és az Ön jelszavát.
+
+Lecseréli a mentett kulcsot, és csatlakozik?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2086"/>
+        <location filename="../client/desktop/management_tab.cc" line="2165"/>
         <source>Failed to save the router.</source>
-        <translation type="unfinished">Nem sikerült menteni az útválasztót.</translation>
+        <translation>Nem sikerült menteni az útválasztót.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2251"/>
+        <location filename="../client/desktop/management_tab.cc" line="2332"/>
         <source>Delete Hosts</source>
         <translation>Gazdagépek törlése</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2441"/>
+        <location filename="../client/desktop/management_tab.cc" line="2481"/>
+        <source>Update Channel</source>
+        <translation>Frissítési csatorna</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2488"/>
+        <source>Beta</source>
+        <translation>Béta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2489"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2490"/>
+        <source>No Automatic Updates</source>
+        <translation>Automatikus frissítés nélkül</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management_tab.cc" line="2568"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>A gazdagép adatai sérültek. Szerkessze a gazdagépet, és adja meg újra az adatokat.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2461"/>
+        <location filename="../client/desktop/management_tab.cc" line="2588"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Az útválasztó adatai sérültek. Szerkessze az útválasztót, és adja meg újra az adatokat.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2467"/>
+        <location filename="../client/desktop/management_tab.cc" line="2594"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>A gazdagéphez való csatlakozás útválasztón keresztül történik, de nincs beállítva útválasztó. Adjon hozzá egy útválasztót, vagy az ID helyett adja meg a gazdagép címét.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2474"/>
+        <location filename="../client/desktop/management_tab.cc" line="2601"/>
         <source>Failed to read the router.</source>
         <translation>Nem sikerült olvasni az útválasztót.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2480"/>
+        <location filename="../client/desktop/management_tab.cc" line="2607"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Az útválasztó ki van kapcsolva. A gazdagéphez való csatlakozáshoz kapcsolja be az útválasztó beállításaiban.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1795"/>
+        <location filename="../client/desktop/management_tab.cc" line="1836"/>
         <source>Failed to create the backup.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1799"/>
+        <location filename="../client/desktop/management_tab.cc" line="1840"/>
         <source>Export completed successfully.</source>
         <translation>Az exportálás sikeresen befejeződött.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1804"/>
+        <location filename="../client/desktop/management_tab.cc" line="1845"/>
         <source>Router hosts exported: %1</source>
         <translation>Exportált útválasztós gazdagépek: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1805"/>
-        <source>Local groups exported: %1</source>
-        <translation>Exportált helyi csoportok: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1806"/>
-        <source>Local hosts exported: %1</source>
-        <translation>Exportált helyi gazdagépek: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1807"/>
+        <location filename="../client/desktop/management_tab.cc" line="1848"/>
         <source>Credentials exported: %1</source>
         <translation>Exportált hitelesítő adatok: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1808"/>
+        <location filename="../client/desktop/management_tab.cc" line="1849"/>
         <source>Profiles exported: %1</source>
         <translation>Exportált profilok: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1826"/>
-        <location filename="../client/desktop/management_tab.cc" line="1861"/>
+        <location filename="../client/desktop/management_tab.cc" line="1867"/>
+        <location filename="../client/desktop/management_tab.cc" line="1902"/>
         <source>Restore from Backup</source>
         <translation>Visszaállítás biztonsági mentésből</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1843"/>
+        <location filename="../client/desktop/management_tab.cc" line="1884"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. Continue?</source>
         <translation>Minden jelenleg tárolt adat törlődik, és a biztonsági mentés tartalmára cserélődik. Folytatja?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1863"/>
+        <location filename="../client/desktop/management_tab.cc" line="1904"/>
         <source>The backup was made on another installation. Enter the master password used there.</source>
         <translation>A biztonsági mentés egy másik telepítésen készült. Adja meg az ott használt mesterjelszót.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1888"/>
+        <location filename="../client/desktop/management_tab.cc" line="1929"/>
         <source>The backup carries no data, so nothing was changed.</source>
         <translation>A biztonsági mentés nem tartalmaz adatokat, ezért semmi sem változott.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1896"/>
+        <location filename="../client/desktop/management_tab.cc" line="1937"/>
         <source>The file is not a valid backup.</source>
         <translation>A fájl nem érvényes biztonsági mentés.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1900"/>
+        <location filename="../client/desktop/management_tab.cc" line="1941"/>
         <source>Failed to restore from the backup.</source>
         <translation>Nem sikerült visszaállítani a biztonsági mentésből.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1904"/>
+        <location filename="../client/desktop/management_tab.cc" line="1945"/>
         <source>Import completed successfully.</source>
         <translation>Az importálás sikeresen befejeződött.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1909"/>
+        <location filename="../client/desktop/management_tab.cc" line="1950"/>
         <source>Router hosts imported: %1</source>
         <translation>Importált útválasztós gazdagépek: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1910"/>
-        <source>Local groups imported: %1</source>
-        <translation>Importált helyi csoportok: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1911"/>
-        <source>Local hosts imported: %1</source>
-        <translation>Importált helyi gazdagépek: %1</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management_tab.cc" line="1912"/>
+        <location filename="../client/desktop/management_tab.cc" line="1953"/>
         <source>Credentials imported: %1</source>
         <translation>Importált hitelesítő adatok: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1913"/>
+        <location filename="../client/desktop/management_tab.cc" line="1954"/>
         <source>Profiles imported: %1</source>
         <translation>Importált profilok: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1771"/>
-        <location filename="../client/desktop/management_tab.cc" line="1827"/>
+        <location filename="../client/desktop/management_tab.cc" line="1812"/>
+        <location filename="../client/desktop/management_tab.cc" line="1868"/>
         <source>Aspia Backup (*.aspia-backup);;All files (*)</source>
         <translation>Aspia biztonsági mentés (*.aspia-backup);;Minden fájl (*)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1787"/>
+        <location filename="../client/desktop/management_tab.cc" line="1828"/>
         <source>Unable to write the file.</source>
         <translation>Nem lehet írni a fájlt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1892"/>
+        <location filename="../client/desktop/management_tab.cc" line="1933"/>
         <source>Unable to read the file.</source>
         <translation>Nem lehet olvasni a fájlt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1591"/>
+        <location filename="../client/desktop/management_tab.cc" line="1632"/>
         <source>Are you sure you want to delete space &quot;%1&quot;?</source>
         <translation>Biztosan törli a(z) &quot;%1&quot; teret?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1611"/>
+        <location filename="../client/desktop/management_tab.cc" line="1652"/>
         <source>Failed to delete the space.</source>
         <translation>Nem sikerült törölni a teret.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1708"/>
+        <location filename="../client/desktop/management_tab.cc" line="1749"/>
         <source>Are you sure you want to delete the group &quot;%1&quot;? Hosts assigned to this group or its subgroups will be moved to the space root.</source>
         <translation>Biztosan törli a(z) &quot;%1&quot; csoportot? A csoporthoz vagy alcsoportjaihoz rendelt gazdagépek a tér gyökerébe kerülnek.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1791"/>
+        <location filename="../client/desktop/management_tab.cc" line="1832"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>Az adatbázis néhány rekordja sérült. Javítsa vagy törölje őket, majd próbálja újra.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1880"/>
+        <location filename="../client/desktop/management_tab.cc" line="1921"/>
         <source>Unable to decrypt the file with the specified password.</source>
         <translation>A fájl nem fejthető vissza a megadott jelszóval.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1925"/>
         <source>Unsupported file format version.</source>
         <translation>Nem támogatott fájlformátum-verzió.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <location filename="../client/desktop/management_tab.cc" line="2614"/>
         <source>The host has an invalid host ID.</source>
         <translation>A gazdagép ID-ja érvénytelen.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2496"/>
+        <location filename="../client/desktop/management_tab.cc" line="2623"/>
         <source>The host has an incorrect address.</source>
         <translation>A gazdagép címe hibás.</translation>
     </message>
@@ -6582,69 +6619,74 @@ Replace the saved key and connect?</source>
     </message>
     <message>
         <location filename="../client/android/profile_editor.cc" line="78"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>Egyes beállítások nem érvényesülnek, ha az Aspia Host vagy az azt futtató operációs rendszer nem támogatja őket.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/profile_editor.cc" line="82"/>
         <source>Save</source>
         <translation>Mentés</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="80"/>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="84"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete</source>
         <translation>Törlés</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="92"/>
+        <location filename="../client/android/profile_editor.cc" line="96"/>
         <source>Remote Desktop</source>
         <translation>Távoli asztal</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="104"/>
+        <location filename="../client/android/profile_editor.cc" line="108"/>
         <source>UDP Connections</source>
         <translation>UDP-kapcsolatok</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="195"/>
+        <location filename="../client/android/profile_editor.cc" line="202"/>
         <source>The profile is damaged. Fix or delete it.</source>
         <translation>A profil sérült. Javítsa vagy törölje.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="235"/>
+        <location filename="../client/android/profile_editor.cc" line="242"/>
         <source>Name cannot be empty.</source>
         <translation>A név nem lehet üres.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/android/profile_editor.cc" line="242"/>
+        <location filename="../client/android/profile_editor.cc" line="249"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>Túl hosszú név. A név maximális hossza %n karakter.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="252"/>
+        <location filename="../client/android/profile_editor.cc" line="259"/>
         <source>Default</source>
         <translation>Alapértelmezett</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="264"/>
+        <location filename="../client/android/profile_editor.cc" line="271"/>
         <source>A profile with this name already exists.</source>
         <translation>Már létezik ilyen nevű profil.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="313"/>
+        <location filename="../client/android/profile_editor.cc" line="320"/>
         <source>Failed to save the profile.</source>
         <translation>Nem sikerült menteni a profilt.</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="324"/>
+        <location filename="../client/android/profile_editor.cc" line="331"/>
         <source>Delete Profile</source>
         <translation>Profil törlése</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="325"/>
+        <location filename="../client/android/profile_editor.cc" line="332"/>
         <source>Delete the profile &quot;%1&quot;?</source>
         <translation>Törli a(z) &quot;%1&quot; profilt?</translation>
     </message>
     <message>
-        <location filename="../client/android/profile_editor.cc" line="332"/>
+        <location filename="../client/android/profile_editor.cc" line="339"/>
         <source>Failed to delete the profile.</source>
         <translation>Nem sikerült törölni a profilt.</translation>
     </message>
@@ -6654,241 +6696,246 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="74"/>
         <source>Desktop Features</source>
-        <translation type="unfinished">Asztali funkciók</translation>
+        <translation>Asztali funkciók</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="80"/>
         <source>Enable audio</source>
-        <translation type="unfinished">Hang engedélyezése</translation>
+        <translation>Hang engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="87"/>
         <source>Enable clipboard</source>
-        <translation type="unfinished">Vágólap engedélyezése</translation>
+        <translation>Vágólap engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="94"/>
         <source>Show shape of remote cursor</source>
-        <translation type="unfinished">Távoli kurzor alakjának megjelenítése</translation>
+        <translation>Távoli kurzor alakjának megjelenítése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="101"/>
         <source>Show position of remote cursor</source>
-        <translation type="unfinished">Távoli kurzor pozíciójának megjelenítése</translation>
+        <translation>Távoli kurzor pozíciójának megjelenítése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="108"/>
         <source>Disable desktop effects</source>
-        <translation type="unfinished">Asztali effektusok letiltása</translation>
+        <translation>Asztali effektusok letiltása</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="115"/>
         <source>Disable desktop wallpaper</source>
-        <translation type="unfinished">Asztal hátterének letiltása</translation>
+        <translation>Asztal hátterének letiltása</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="122"/>
         <source>Lock computer at disconnect</source>
-        <translation type="unfinished">Számítógép zárolása leválasztáskor</translation>
+        <translation>Számítógép zárolása leválasztáskor</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="129"/>
         <source>Block remote input</source>
-        <translation type="unfinished">Távoli bevitel letiltása</translation>
+        <translation>Távoli bevitel letiltása</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="136"/>
         <source>Send key combinations</source>
-        <translation type="unfinished">Billentyűkombinációk küldése</translation>
+        <translation>Billentyűkombinációk küldése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="152"/>
         <source>Desktop Screen</source>
-        <translation type="unfinished">Asztali képernyő</translation>
+        <translation>Asztali képernyő</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="158"/>
         <source>Preferred resolution:</source>
-        <translation type="unfinished">Előnyben részesített felbontás:</translation>
+        <translation>Előnyben részesített felbontás:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="178"/>
         <source>Quality:</source>
-        <translation type="unfinished">Minőség:</translation>
+        <translation>Minőség:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="198"/>
         <source>Scale image to window size on the host side</source>
-        <translation type="unfinished">Kép méretezése az ablak méretére a gazdagép oldalán</translation>
+        <translation>Kép méretezése az ablak méretére a gazdagép oldalán</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="214"/>
         <source>Desktop Recording</source>
-        <translation type="unfinished">Asztali felvétel</translation>
+        <translation>Asztali felvétel</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="220"/>
         <source>Automatically start recording sessions on connection</source>
-        <translation type="unfinished">Munkamenetek rögzítésének automatikus indítása csatlakozáskor</translation>
+        <translation>Munkamenetek rögzítésének automatikus indítása csatlakozáskor</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="229"/>
         <source>Write path:</source>
-        <translation type="unfinished">Írási útvonal:</translation>
+        <translation>Írási útvonal:</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="264"/>
         <source>UDP Connections</source>
-        <translation type="unfinished">UDP-kapcsolatok</translation>
+        <translation>UDP-kapcsolatok</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="270"/>
         <source>Allow direct connections</source>
-        <translation type="unfinished">Közvetlen kapcsolatok engedélyezése</translation>
+        <translation>Közvetlen kapcsolatok engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="277"/>
         <source>Allow UDP Hole Punching</source>
-        <translation type="unfinished">UDP Hole Punching engedélyezése</translation>
+        <translation>UDP Hole Punching engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="284"/>
         <source>Allow PCP protocol</source>
-        <translation type="unfinished">PCP protokoll engedélyezése</translation>
+        <translation>PCP protokoll engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="291"/>
         <source>Allow NAT-PMP protocol</source>
-        <translation type="unfinished">NAT-PMP protokoll engedélyezése</translation>
+        <translation>NAT-PMP protokoll engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="298"/>
         <source>Allow UPnP protocol</source>
-        <translation type="unfinished">UPnP protokoll engedélyezése</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="332"/>
-        <source>Add Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>UPnP protokoll engedélyezése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.ui" line="341"/>
+        <source>Some settings have no effect if Aspia Host or the operating system it runs on does not support them.</source>
+        <translation>Egyes beállítások nem érvényesülnek, ha az Aspia Host vagy az azt futtató operációs rendszer nem támogatja őket.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="357"/>
+        <source>Add Profile...</source>
+        <translation>Profil hozzáadása...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.ui" line="366"/>
         <source>Rename Profile...</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil átnevezése...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.ui" line="350"/>
+        <location filename="../client/desktop/profiles_tab.ui" line="375"/>
         <source>Delete Profile</source>
-        <translation type="unfinished">Profil törlése</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="97"/>
-        <source>None</source>
-        <translation type="unfinished">Nincs</translation>
+        <translation>Profil törlése</translation>
     </message>
     <message>
         <location filename="../client/desktop/profiles_tab.cc" line="102"/>
+        <source>None</source>
+        <translation>Nincs</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/profiles_tab.cc" line="107"/>
         <source>Automatic</source>
-        <translation type="unfinished">Automatikus</translation>
+        <translation>Automatikus</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="103"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="108"/>
         <source>Low</source>
-        <translation type="unfinished">Alacsony</translation>
+        <translation>Alacsony</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="104"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="109"/>
         <source>Medium</source>
-        <translation type="unfinished">Közepes</translation>
+        <translation>Közepes</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="105"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="110"/>
         <source>High</source>
-        <translation type="unfinished">Magas</translation>
+        <translation>Magas</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="188"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="193"/>
         <source>Add Profile</source>
-        <translation type="unfinished">Profil hozzáadása</translation>
+        <translation>Profil hozzáadása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="198"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="203"/>
         <source>Unable to add profile.</source>
-        <translation type="unfinished">Nem lehet hozzáadni a profilt.</translation>
+        <translation>Nem lehet hozzáadni a profilt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="220"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="231"/>
-        <location filename="../client/desktop/profiles_tab.cc" line="389"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="225"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="236"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="394"/>
         <source>Failed to read the profile.</source>
-        <translation type="unfinished">Nem sikerült olvasni a profilt.</translation>
+        <translation>Nem sikerült olvasni a profilt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="224"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="229"/>
         <source>Rename Profile</source>
-        <translation type="unfinished">Profil átnevezése</translation>
+        <translation>Profil átnevezése</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="239"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="244"/>
         <source>Unable to rename profile.</source>
-        <translation type="unfinished">Nem lehet átnevezni a profilt.</translation>
+        <translation>Nem lehet átnevezni a profilt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="257"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="262"/>
         <source>Are you sure you want to delete profile &quot;%1&quot;?</source>
-        <translation type="unfinished">Biztosan törli a(z) &quot;%1&quot; profilt?</translation>
+        <translation>Biztosan törli a(z) &quot;%1&quot; profilt?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="265"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="270"/>
         <source>Unable to delete profile.</source>
-        <translation type="unfinished">Nem lehet törölni a profilt.</translation>
+        <translation>Nem lehet törölni a profilt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="307"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="312"/>
         <source>Choose path</source>
-        <translation type="unfinished">Útvonal kiválasztása</translation>
+        <translation>Útvonal kiválasztása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="326"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="331"/>
         <source>Failed to read the list of profiles.</source>
-        <translation type="unfinished">Nem sikerült olvasni a profilok listáját.</translation>
+        <translation>Nem sikerült olvasni a profilok listáját.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="337"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="342"/>
         <source>Default</source>
-        <translation type="unfinished">Alapértelmezett</translation>
+        <translation>Alapértelmezett</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="387"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="392"/>
         <source>The profile is damaged. Fix or delete it.</source>
-        <translation type="unfinished">A profil sérült. Javítsa vagy törölje.</translation>
+        <translation>A profil sérült. Javítsa vagy törölje.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="489"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="494"/>
         <source>Name:</source>
-        <translation type="unfinished">Név:</translation>
+        <translation>Név:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="500"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="505"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">A név nem lehet üres.</translation>
+        <translation>A név nem lehet üres.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/profiles_tab.cc" line="507"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="512"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Túl hosszú név. A név maximális hossza %n karakter.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="525"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="530"/>
         <source>A profile with this name already exists.</source>
-        <translation type="unfinished">Már létezik ilyen nevű profil.</translation>
+        <translation>Már létezik ilyen nevű profil.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/profiles_tab.cc" line="556"/>
+        <location filename="../client/desktop/profiles_tab.cc" line="561"/>
         <source>Unable to save profile.</source>
-        <translation type="unfinished">Nem lehet menteni a profilt.</translation>
+        <translation>Nem lehet menteni a profilt.</translation>
     </message>
 </context>
 <context>
@@ -6956,6 +7003,19 @@ Replace the saved key and connect?</source>
     </message>
 </context>
 <context>
+    <name>QGnomeTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="115"/>
+        <source>&amp;OK</source>
+        <translation>&amp;OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="116"/>
+        <source>&amp;Cancel</source>
+        <translation>&amp;Mégse</translation>
+    </message>
+</context>
+<context>
     <name>QGuiApplication</name>
     <message>
         <location filename="../base/gui_application.cc" line="84"/>
@@ -7013,6 +7073,19 @@ Replace the saved key and connect?</source>
         <location filename="../common/android/message_dialog.cc" line="94"/>
         <source>OK</source>
         <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>QPlatformTheme</name>
+    <message>
+        <location filename="../base/gui_application.cc" line="113"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../base/gui_application.cc" line="114"/>
+        <source>Cancel</source>
+        <translation>Mégse</translation>
     </message>
 </context>
 <context>
@@ -7360,7 +7433,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/android/remote_widget.cc" line="455"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis váltása</translation>
     </message>
     <message>
         <location filename="../client/android/remote_widget.cc" line="491"/>
@@ -7657,32 +7730,32 @@ Replace the saved key and connect?</source>
         <translation>Leválasztva a(z) %1 útválasztóról.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="632"/>
+        <location filename="../client/router/router_controller.cc" line="634"/>
         <source>Data synchronization is on.</source>
         <translation>Az adatok szinkronizálása be van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="639"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>A szinkronizálási kulcs nem nyitható meg a fiók jelszavával. Jelentkezzen be az aktuális jelszóval egy már szinkronizált eszközön.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="643"/>
+        <location filename="../client/router/router_controller.cc" line="645"/>
         <source>Synchronization error: %1</source>
         <translation>Szinkronizálási hiba: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="650"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Az útválasztó érvénytelen választ adott a szinkronizálásra.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="655"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>A szinkronizálás leállt egy ezen az eszközön történt hiba miatt.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="713"/>
+        <location filename="../client/router/router_controller.cc" line="715"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>Nem sikerült menteni a(z) %1 útválasztó felhasználóját. Az adatok szinkronizálása nem működik ebben a kapcsolatban.</translation>
     </message>
@@ -7946,7 +8019,7 @@ Replace the saved key and connect?</source>
         <translation>Következő</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_group_widget.cc" line="470"/>
+        <location filename="../client/desktop/management/router_group_widget.cc" line="473"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -7956,104 +8029,73 @@ Replace the saved key and connect?</source>
 <context>
     <name>RouterHostBulkConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="57"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="47"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
-        <source>Update server:</source>
-        <translation type="unfinished">Frissítési kiszolgáló:</translation>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="61"/>
+        <source>Server address:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="63"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">Nyilvános kulcs:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="82"/>
-        <source>32 bytes hex (empty = default)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="110"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="66"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="73"/>
         <source>Auto-update:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="118"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="74"/>
         <source>Enabled</source>
         <translation type="unfinished">Engedélyezve</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="77"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="123"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="79"/>
         <source>Once a day</source>
         <translation type="unfinished">Naponta egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="124"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="80"/>
         <source>Once a week</source>
         <translation type="unfinished">Hetente egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="125"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="81"/>
         <source>Once a month</source>
         <translation type="unfinished">Havonta egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="130"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="86"/>
         <source>Unchecked fields are left unchanged on every host. A checked field with an empty value resets it to the default.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="135"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="91"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="141"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="97"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="142"/>
-        <source>Hosts will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the hosts will update to the original build; host settings and IDs are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and hosts may need reinstalling.
-
-Hosts to be changed: %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="156"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="162"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="163"/>
-        <source>Hosts will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="98"/>
+        <source>Hosts will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
@@ -8061,23 +8103,8 @@ Hosts to be changed: %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="270"/>
+        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="176"/>
         <source>Invalid server URL.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="276"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="284"/>
-        <source>A public key without a server is not allowed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="75"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8288,147 +8315,108 @@ Detail: %1</source>
 <context>
     <name>RouterHostConfigDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="65"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="55"/>
         <source>Host update configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="61"/>
         <source>https://... (empty = default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="72"/>
-        <source>Update server:</source>
-        <translation type="unfinished">Frissítési kiszolgáló:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="79"/>
-        <source>32 bytes hex (empty = default)</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="62"/>
+        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
-        <source>Public key:</source>
-        <translation type="unfinished">Nyilvános kulcs:</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="109"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="68"/>
         <source>Channel:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="111"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="70"/>
         <source>Auto-update enabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="115"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="74"/>
         <source>Once a day</source>
         <translation type="unfinished">Naponta egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="116"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="75"/>
         <source>Once a week</source>
         <translation type="unfinished">Hetente egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="117"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
         <source>Once a month</source>
         <translation type="unfinished">Havonta egyszer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="78"/>
         <source>Check frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="121"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="80"/>
         <source>Loading current settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="124"/>
-        <source>Use the original aspia.org server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="83"/>
+        <source>Clear server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="130"/>
-        <source>Switch to the original update server</source>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="89"/>
+        <source>Clear update server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
-        <source>The host will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the host will update to the original build; host settings and ID are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again, and the host may need reinstalling.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="144"/>
-        <source>Clear server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="150"/>
-        <source>Clear update server and key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="151"/>
-        <source>The host will use the built-in update server and public key of this build.
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="90"/>
+        <source>The host will use the built-in update server of this build.
 
 The channel, auto-update setting and check frequency are not changed.
 
-Clear the server and key?</source>
+Clear the server?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="180"/>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="248"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="119"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="178"/>
         <source>No session to router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="192"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="131"/>
         <source>Failed to read telemetry: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="200"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="139"/>
         <source>Telemetry is not JSON.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="220"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="155"/>
         <source>Current settings loaded.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="228"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="163"/>
         <source>Invalid server URL.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="233"/>
-        <source>Invalid public key (must be 32 bytes hex).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="272"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="201"/>
         <source>Configuration applied successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="277"/>
+        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="206"/>
         <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_config_dialog.cc" line="76"/>
-        <source>Server address:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8855,284 +8843,271 @@ Clear the server and key?</source>
         <translation>Következő</translation>
     </message>
     <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="361"/>
+        <source>All spaces</source>
+        <translation>Összes tér</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="362"/>
+        <source>Not in any space</source>
+        <translation>Tér nélkül</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="165"/>
         <source>Reading user lists...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="166"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Cancel</source>
         <translation type="unfinished">Mégse</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="363"/>
-        <source>All spaces</source>
-        <translation>Összes tér</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="364"/>
-        <source>Not in any space</source>
-        <translation>Tér nélkül</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="618"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="636"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="616"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="634"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="635"/>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="637"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="639"/>
         <source>(unknown)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="619"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="696"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="698"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="617"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="692"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="694"/>
         <source>(default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="633"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="631"/>
         <source>Hosts in run: %1. Channels: %2. Servers: %3. Auto-update on: %4 of %5. Frequencies (days): %6.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="660"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="656"/>
         <source>No fields selected, nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="675"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="671"/>
         <source>Set selected fields.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="676"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="870"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="672"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="858"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1499"/>
         <source>Host is offline.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="685"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="681"/>
         <source>Set selected fields (current settings unknown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="695"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="691"/>
         <source>server: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="703"/>
-        <source>public key: %1 -&gt; %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
-        <source>(set)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="699"/>
         <source>channel: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="716"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="704"/>
         <source>auto-update: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="717"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="705"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="706"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="723"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="711"/>
         <source>frequency: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="730"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="718"/>
         <source>No changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="731"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="719"/>
         <source>Already matching, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="740"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="764"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1416"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="752"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1404"/>
         <source>Open host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="766"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1418"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="754"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1406"/>
         <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="773"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1425"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="761"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1413"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="783"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1436"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="771"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1424"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="789"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="777"/>
         <source>Not a host configuration file (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="806"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="794"/>
         <source>File: %1
 Sections: %2. Users in file: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="808"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="796"/>
         <source>(kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="841"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="829"/>
         <source>Dry run on hosts...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="857"/>
         <source>Apply full config.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="881"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="869"/>
         <source>Apply full config (dry run %1, will try anyway).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="894"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="882"/>
         <source>users: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="899"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="887"/>
         <source>system: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="903"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="891"/>
         <source>Apply full config (no visible diff).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="921"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="909"/>
         <source>Full configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1282"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1270"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1443"/>
-        <source>No session to router.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1457"/>
-        <source>Configuration applied successfully.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1459"/>
-        <source>Failed to apply: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1480"/>
-        <source>Failed to create user credentials.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1507"/>
-        <source>Add user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1523"/>
-        <source>List unreadable (%1), will try anyway.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1545"/>
-        <source>Already exists, skipped.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1561"/>
-        <source>Add user on hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1637"/>
-        <source>Remove user &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1656"/>
-        <source>Last enabled user, the host will refuse.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1687"/>
-        <source>Remove user from hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>Save File</source>
         <translation>Fájl mentése</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1323"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1311"/>
         <source>JSON files (*.json)</source>
         <translation>JSON-fájlok (*.json)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1334"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1322"/>
         <source>Could not open file for writing.</source>
         <translation>Nem sikerült megnyitni a fájlt írásra.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1381"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1369"/>
         <source>Unable to write file.</source>
         <translation>Nem lehet írni a fájlt.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1431"/>
+        <source>No session to router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1445"/>
+        <source>Configuration applied successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1447"/>
+        <source>Failed to apply: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1468"/>
+        <source>Failed to create user credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1495"/>
+        <source>Add user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1511"/>
+        <source>List unreadable (%1), will try anyway.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1533"/>
+        <source>Already exists, skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1549"/>
+        <source>Add user on hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1625"/>
+        <source>Remove user &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1644"/>
+        <source>Last enabled user, the host will refuse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1675"/>
+        <source>Remove user from hosts</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9200,7 +9175,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="155"/>
+        <location filename="../client/router/router_session.cc" line="157"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>Az útválasztó elfogadta az új jelszót, de a rekord nem frissült.</translation>
     </message>
@@ -9210,38 +9185,38 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="42"/>
         <source>Enable the use of a router</source>
-        <translation type="unfinished">Útválasztó használatának engedélyezése</translation>
+        <translation>Útválasztó használatának engedélyezése</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="52"/>
         <source>Address</source>
-        <translation type="unfinished">Cím</translation>
+        <translation>Cím</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="54"/>
         <source>Public Key</source>
-        <translation type="unfinished">Nyilvános kulcs</translation>
+        <translation>Nyilvános kulcs</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="57"/>
         <source>A router is required to connect to a computer if there is no direct connection (bypass NAT). Aspia does not provide a public router, but you can install your own. You can download the router on the &lt;a href=&quot;https://aspia.org&quot;&gt;official website&lt;/a&gt;.</source>
-        <translation type="unfinished">Útválasztó szükséges a számítógéphez való csatlakozáshoz, ha nincs közvetlen kapcsolat (NAT megkerülése). Az Aspia nem biztosít nyilvános útválasztót, de telepíthet sajátot. Az útválasztó letölthető a &lt;a href=&quot;https://aspia.org&quot;&gt;hivatalos webhelyről&lt;/a&gt;.</translation>
+        <translation>Útválasztó szükséges a számítógéphez való csatlakozáshoz, ha nincs közvetlen kapcsolat (NAT megkerülése). Az Aspia nem biztosít nyilvános útválasztót, de telepíthet sajátot. Az útválasztó letölthető a &lt;a href=&quot;https://aspia.org&quot;&gt;hivatalos webhelyről&lt;/a&gt;.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="113"/>
         <source>Incorrect router address entered.</source>
-        <translation type="unfinished">Hibás útválasztócím lett megadva.</translation>
+        <translation>Hibás útválasztócím lett megadva.</translation>
     </message>
     <message>
         <location filename="../host/android/router_settings_widget.cc" line="121"/>
         <source>Incorrect router public key entered.</source>
-        <translation type="unfinished">Hibás nyilvános kulcs lett megadva az útválasztóhoz.</translation>
+        <translation>Hibás nyilvános kulcs lett megadva az útválasztóhoz.</translation>
     </message>
 </context>
 <context>
@@ -9338,21 +9313,176 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="298"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
-        <translation type="unfinished">A gazdagép törlésével az útválasztóhoz való csatlakozás összes beállítása törlődik, és az alkalmazás el lesz távolítva a gazdagépről. Ez a művelet visszafordíthatatlan. Biztosan folytatja?</translation>
+        <translation>A gazdagép törlésével az útválasztóhoz való csatlakozás összes beállítása törlődik, és az alkalmazás el lesz távolítva a gazdagépről. Ez a művelet visszafordíthatatlan. Biztosan folytatja?</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="303"/>
         <source>%n hosts will be deleted.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n gazdagép törlődik.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../client/desktop/management/router_temp_hosts_widget.cc" line="348"/>
         <source>Failed to remove %n of the selected hosts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépet nem sikerült törölni.</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>RouterUpdatesWidget</name>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="55"/>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="100"/>
+        <source>Version</source>
+        <translation>Verzió</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="60"/>
+        <source>Offered In</source>
+        <translation>Felkínált csatornák</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="65"/>
+        <source>Approved For</source>
+        <translation>Jóváhagyott csatornák</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="90"/>
+        <source>Host ID</source>
+        <translation>Gazdagép ID</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="95"/>
+        <source>Computer Name</source>
+        <translation>Számítógép neve</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="105"/>
+        <source>Updating To</source>
+        <translation>Célverzió</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="110"/>
+        <source>Start Time</source>
+        <translation>Kezdés ideje</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.ui" line="115"/>
+        <source>Status</source>
+        <translation>Állapot</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="192"/>
+        <source>Waiting for data from the router...</source>
+        <translation>Várakozás az útválasztó adataira...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="256"/>
+        <source>Select Channels</source>
+        <translation>Csatornák kiválasztása</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="257"/>
+        <source>Install version %1 on the hosts of the channels:</source>
+        <translation>A(z) %1 verzió telepítése a következő csatornák gazdagépeire:</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="299"/>
+        <source>Version %1 and newer versions will no longer be installed on the hosts of the channels: %2. The hosts already updated or being updated to them stay on them. Continue?</source>
+        <translation>A(z) %1 verzió és az annál újabb verziók a továbbiakban nem lesznek telepítve a következő csatornák gazdagépeire: %2. Az ezekre már frissített vagy éppen frissülő gazdagépek ezeken a verziókon maradnak. Folytatja?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
+        <translation>A(z) %1 verzió a következő csatornák gazdagépeire lesz telepítve: %2. Folytatja?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <source>Failed to get list of updates.</source>
+        <translation>Nem sikerült lekérni a frissítések listáját.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <source>No channels</source>
+        <translation>Nincs csatorna</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <source>Beta</source>
+        <translation>Béta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <source>All channels</source>
+        <translation>Minden csatorna</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <source>Beta and Alpha</source>
+        <translation>Béta és Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <source>Alpha only</source>
+        <translation>Csak Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <source>Command sent</source>
+        <translation>Parancs elküldve</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <source>Downloading (%1%)</source>
+        <translation>Letöltés (%1%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <source>Update failed</source>
+        <translation>Sikertelen frissítés</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <source>Installing</source>
+        <translation>Telepítés</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <source>Checking for updates...</source>
+        <translation>Frissítések keresése...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <source>Downloading %1 (%2 of %3, %4%)</source>
+        <translation>%1 letöltése (%2 / %3, %4%)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <source>Last check: %1</source>
+        <translation>Utolsó keresés: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <source>Last check failed: %1</source>
+        <translation>Az utolsó keresés sikertelen: %1</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <source>Updates have not been checked yet</source>
+        <translation>Még nem történt frissítéskeresés</translation>
     </message>
 </context>
 <context>
@@ -9644,12 +9774,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/router_widget.cc" line="254"/>
         <source>Clear Events</source>
-        <translation type="unfinished">Események törlése</translation>
+        <translation>Események törlése</translation>
     </message>
     <message>
         <location filename="../client/android/router_widget.cc" line="255"/>
         <source>Change Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis váltása</translation>
     </message>
 </context>
 <context>
@@ -10032,12 +10162,12 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="101"/>
         <source>Reconnect</source>
-        <translation type="unfinished"></translation>
+        <translation>Újracsatlakozás</translation>
     </message>
     <message>
         <location filename="../client/android/session_status_widget.cc" line="102"/>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
 </context>
 <context>
@@ -10192,6 +10322,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/desktop/settings_tab.ui" line="297"/>
         <source>Reset Synchronization...</source>
         <translation>Szinkronizálás alaphelyzetbe állítása...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="304"/>
+        <source>Export Preconfigured QS Client</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/settings_tab.ui" line="437"/>
@@ -10536,87 +10671,82 @@ Sections: %2. Users in file: %3.</source>
         <source>The synchronized data of this device will be sent to the storage of the account &quot;%1&quot;. Continue?</source>
         <translation>Ennek az eszköznek a szinkronizált adatai el lesznek küldve a(z) &quot;%1&quot; fiók tárhelyére. Folytatja?</translation>
     </message>
-    <message>
-        <location filename="../client/desktop/settings_tab.ui" line="304"/>
-        <source>Export Preconfigured QS Client</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>SettingsUtil</name>
     <message>
-        <location filename="../host/settings_util.cc" line="386"/>
+        <location filename="../host/settings_util.cc" line="372"/>
         <source>The configuration was successfully imported.</source>
         <translation>A konfiguráció sikeresen importálva.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="435"/>
+        <location filename="../host/settings_util.cc" line="421"/>
         <source>The configuration was successfully exported.</source>
         <translation>A konfiguráció sikeresen exportálva.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="445"/>
+        <location filename="../host/settings_util.cc" line="431"/>
         <source>Warning</source>
         <translation>Figyelmeztetés</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="340"/>
+        <location filename="../host/settings_util.cc" line="327"/>
         <source>Unable to open the source file.</source>
         <translation>Nem lehet megnyitni a forrásfájlt.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="352"/>
+        <location filename="../host/settings_util.cc" line="339"/>
         <source>Unable to read the source file: the file is damaged or has an unknown format.</source>
         <translation>Nem lehet olvasni a forrásfájlt: a fájl sérült vagy ismeretlen formátumú.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="364"/>
-        <source>The source file contains an invalid update server address or public key. Public keys of versions earlier than 3.7.0 are no longer supported.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../host/settings_util.cc" line="381"/>
+        <location filename="../host/settings_util.cc" line="367"/>
         <source>Unable to write the secure database.</source>
         <translation>Nem lehet írni a biztonságos adatbázist.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="401"/>
+        <location filename="../host/settings_util.cc" line="387"/>
         <source>Unable to read the secure database.</source>
         <translation>Nem lehet olvasni a biztonságos adatbázist.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="422"/>
+        <location filename="../host/settings_util.cc" line="408"/>
         <source>Unable to open the target file.</source>
         <translation>Nem lehet megnyitni a célfájlt.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="430"/>
+        <location filename="../host/settings_util.cc" line="416"/>
         <source>Unable to write the target file.</source>
         <translation>Nem lehet írni a célfájlt.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
+        <location filename="../host/settings_util.cc" line="432"/>
         <source>Continue</source>
         <translation>Folytatás</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="458"/>
+        <location filename="../host/settings_util.cc" line="444"/>
         <source>Error</source>
         <translation>Hiba</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="469"/>
+        <location filename="../host/settings_util.cc" line="455"/>
         <source>Aspia</source>
         <translation>Aspia</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="331"/>
+        <location filename="../host/settings_util.cc" line="318"/>
         <source>Source settings file does not exist.</source>
         <translation>A forrás beállításfájl nem létezik.</translation>
     </message>
     <message>
-        <location filename="../host/settings_util.cc" line="446"/>
-        <location filename="../host/settings_util.cc" line="448"/>
+        <location filename="../host/settings_util.cc" line="351"/>
+        <source>The source file contains an invalid update server address.</source>
+        <translation>A forrásfájl érvénytelen frissítési kiszolgálócímet tartalmaz.</translation>
+    </message>
+    <message>
+        <location filename="../host/settings_util.cc" line="432"/>
+        <location filename="../host/settings_util.cc" line="434"/>
         <source>The existing settings will be overwritten. Continue?</source>
         <translation>A meglévő beállítások felül lesznek írva. Folytatja?</translation>
     </message>
@@ -10648,11 +10778,6 @@ Sections: %2. Users in file: %3.</source>
         <translation>Névjegy</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="285"/>
-        <source>Change Database</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../client/android/settings_widget.cc" line="406"/>
         <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
@@ -10680,6 +10805,11 @@ Sections: %2. Users in file: %3.</source>
         <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>Mesterjelszó módosítása</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
+        <source>Change Database</source>
+        <translation>Adatbázis váltása</translation>
     </message>
     <message>
         <location filename="../client/android/settings_widget.cc" line="307"/>
@@ -10820,12 +10950,6 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
-        <source>Local</source>
-        <translation>Helyi</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/management/sidebar.cc" line="261"/>
         <location filename="../client/desktop/management/sidebar.cc" line="316"/>
         <location filename="../client/desktop/management/sidebar.cc" line="377"/>
@@ -10884,60 +11008,66 @@ Sections: %2. Users in file: %3.</source>
         <translation>Nem lehet eltávolítani a csoportot</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1629"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1633"/>
         <source>A group with this name already exists in the selected parent group.</source>
         <translation>A kiválasztott szülőcsoportban már létezik ilyen nevű csoport.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1739"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1743"/>
         <source>%n of the selected hosts were not moved because hosts with the same names already exist in the selected group.</source>
         <translation>
             <numerusform>A kijelölt gazdagépek közül %n nem lett áthelyezve, mert a kiválasztott csoportban már léteznek ilyen nevű gazdagépek.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1747"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1961"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1751"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
         <source>Failed to move %n of the selected hosts.</source>
         <translation>
             <numerusform>A kijelölt gazdagépek közül %n gazdagépet nem sikerült áthelyezni.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1953"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1957"/>
         <source>Failed to remove the host from the space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1954"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1958"/>
         <source>Failed to remove %n of the selected hosts from the space.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1619"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1638"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1842"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1623"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1642"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1846"/>
         <source>Failed to move the group.</source>
         <translation>Nem sikerült áthelyezni a csoportot.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1702"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1706"/>
         <source>Failed to move the hosts to the selected group.</source>
         <translation>Nem sikerült áthelyezni a gazdagépeket a kiválasztott csoportba.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1738"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1742"/>
         <source>A host with this name already exists in the selected group.</source>
         <translation>A kiválasztott csoportban már létezik ilyen nevű gazdagép.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1701"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1746"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1960"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1705"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
         <source>Failed to move the host to the selected group.</source>
         <translation>Nem sikerült áthelyezni a gazdagépet a kiválasztott csoportba.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/search_widget.cc" line="109"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="236"/>
+        <source>Personal</source>
+        <translation>Személyes</translation>
     </message>
 </context>
 <context>
@@ -10975,7 +11105,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterQsHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
         <source>Quick Support</source>
         <translation>Quick Support</translation>
     </message>
@@ -10983,7 +11113,7 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterRelays</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
         <source>Relays</source>
         <translation>Közvetítők</translation>
     </message>
@@ -10991,9 +11121,17 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>SidebarRouterTempHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
         <source>Unapproved Hosts</source>
         <translation>Jóvá nem hagyott gazdagépek</translation>
+    </message>
+</context>
+<context>
+    <name>SidebarRouterUpdates</name>
+    <message>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="209"/>
+        <source>Updates</source>
+        <translation>Frissítések</translation>
     </message>
 </context>
 <context>
@@ -11031,14 +11169,14 @@ Sections: %2. Users in file: %3.</source>
 <context>
     <name>StatusOverlay</name>
     <message>
+        <location filename="../client/desktop/status_overlay.cc" line="51"/>
+        <source>Reconnect</source>
+        <translation>Újracsatlakozás</translation>
+    </message>
+    <message>
         <location filename="../client/desktop/status_overlay.cc" line="54"/>
         <source>Close</source>
         <translation>Bezárás</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/status_overlay.cc" line="51"/>
-        <source>Reconnect</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/status_overlay.cc" line="143"/>
@@ -14985,7 +15123,7 @@ Sections: %2. Users in file: %3.</source>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="165"/>
         <source>The key of the server has changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>A kiszolgáló kulcsa megváltozott.</translation>
     </message>
     <message>
         <location filename="../base/net/tcp_channel.cc" line="175"/>
@@ -15579,172 +15717,172 @@ Törli az adatbázist?</translation>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="173"/>
         <source>Unlock with biometrics</source>
-        <translation type="unfinished">Feloldás biometriával</translation>
+        <translation>Feloldás biometriával</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="188"/>
         <source>Name</source>
-        <translation type="unfinished">Név</translation>
+        <translation>Név</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="190"/>
         <source>Password</source>
-        <translation type="unfinished">Jelszó</translation>
+        <translation>Jelszó</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="192"/>
         <source>Confirm Password</source>
-        <translation type="unfinished">Jelszó megerősítése</translation>
+        <translation>Jelszó megerősítése</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="195"/>
         <source>OK</source>
-        <translation type="unfinished">OK</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="332"/>
         <location filename="../client/android/unlock_widget.cc" line="391"/>
         <source>Unlock</source>
-        <translation type="unfinished">Feloldás</translation>
+        <translation>Feloldás</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="333"/>
         <source>Use password</source>
-        <translation type="unfinished">Jelszó használata</translation>
+        <translation>Jelszó használata</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="350"/>
         <location filename="../client/android/unlock_widget.cc" line="358"/>
         <source>Biometric unlock failed. Enter the master password.</source>
-        <translation type="unfinished">A biometrikus feloldás sikertelen. Adja meg a mesterjelszót.</translation>
+        <translation>A biometrikus feloldás sikertelen. Adja meg a mesterjelszót.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="354"/>
         <source>Biometrics changed. Enter the master password to continue.</source>
-        <translation type="unfinished">A biometrikus adatok megváltoztak. A folytatáshoz adja meg a mesterjelszót.</translation>
+        <translation>A biometrikus adatok megváltoztak. A folytatáshoz adja meg a mesterjelszót.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="398"/>
         <source>Set Master Password</source>
-        <translation type="unfinished">Mesterjelszó beállítása</translation>
+        <translation>Mesterjelszó beállítása</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="399"/>
         <source>Set a master password required to unlock the application.</source>
-        <translation type="unfinished">Állítson be egy mesterjelszót, amely az alkalmazás feloldásához szükséges.</translation>
+        <translation>Állítson be egy mesterjelszót, amely az alkalmazás feloldásához szükséges.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="400"/>
         <source>Database #1</source>
-        <translation type="unfinished">Adatbázis #1</translation>
+        <translation>Adatbázis #1</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="405"/>
         <source>Create Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis létrehozása</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="406"/>
         <source>Enter the name and the master password of the new database.</source>
-        <translation type="unfinished">Adja meg az új adatbázis nevét és mesterjelszavát.</translation>
+        <translation>Adja meg az új adatbázis nevét és mesterjelszavát.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="411"/>
         <source>Rename Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis átnevezése</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="412"/>
         <source>Enter the new name of the database.</source>
-        <translation type="unfinished">Adja meg az adatbázis új nevét.</translation>
+        <translation>Adja meg az adatbázis új nevét.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="463"/>
         <location filename="../client/android/unlock_widget.cc" line="528"/>
         <source>Unnamed database</source>
-        <translation type="unfinished">Névtelen adatbázis</translation>
+        <translation>Névtelen adatbázis</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="482"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Átnevezés</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="483"/>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete</source>
-        <translation type="unfinished">Törlés</translation>
+        <translation>Törlés</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="527"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
-        <translation type="unfinished">A(z) &quot;%1&quot; adatbázis az összes rekordjával és beállításával együtt törlődni fog.
+        <translation>A(z) &quot;%1&quot; adatbázis az összes rekordjával és beállításával együtt törlődni fog.
 Törli az adatbázist?</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="530"/>
         <source>Delete Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Adatbázis törlése</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="542"/>
         <source>Unable to delete the database.</source>
-        <translation type="unfinished">Nem lehet törölni az adatbázist.</translation>
+        <translation>Nem lehet törölni az adatbázist.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="564"/>
         <source>Name cannot be empty.</source>
-        <translation type="unfinished">A név nem lehet üres.</translation>
+        <translation>A név nem lehet üres.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="571"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Túl hosszú név. A név maximális hossza %n karakter.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="580"/>
         <source>A database with this name already exists.</source>
-        <translation type="unfinished">Már létezik ilyen nevű adatbázis.</translation>
+        <translation>Már létezik ilyen nevű adatbázis.</translation>
     </message>
     <message numerus="yes">
         <location filename="../client/android/unlock_widget.cc" line="594"/>
         <source>The password can not be shorter than %n characters.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>A jelszó nem lehet rövidebb %n karakternél.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="602"/>
         <source>The entered passwords do not match.</source>
-        <translation type="unfinished">A megadott jelszavak nem egyeznek.</translation>
+        <translation>A megadott jelszavak nem egyeznek.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="620"/>
         <source>Invalid master password.</source>
-        <translation type="unfinished">Érvénytelen mesterjelszó.</translation>
+        <translation>Érvénytelen mesterjelszó.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="626"/>
         <source>Unable to unlock the database.</source>
-        <translation type="unfinished">Nem lehet feloldani az adatbázist.</translation>
+        <translation>Nem lehet feloldani az adatbázist.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="642"/>
         <source>Unable to set master password.</source>
-        <translation type="unfinished">Nem lehet beállítani a mesterjelszót.</translation>
+        <translation>Nem lehet beállítani a mesterjelszót.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="673"/>
         <source>Unable to create the database.</source>
-        <translation type="unfinished">Nem lehet létrehozni az adatbázist.</translation>
+        <translation>Nem lehet létrehozni az adatbázist.</translation>
     </message>
     <message>
         <location filename="../client/android/unlock_widget.cc" line="705"/>
         <source>Unable to rename the database.</source>
-        <translation type="unfinished">Nem lehet átnevezni az adatbázist.</translation>
+        <translation>Nem lehet átnevezni az adatbázist.</translation>
     </message>
 </context>
 <context>
@@ -15755,7 +15893,7 @@ Törli az adatbázist?</translation>
         <translation>Frissítés</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Checking for updates</source>
         <translation>Frissítések keresése</translation>
     </message>
@@ -15790,7 +15928,7 @@ Törli az adatbázist?</translation>
         <translation>Frissítés most!</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
@@ -15800,75 +15938,75 @@ Törli az adatbázist?</translation>
         <translation>Információk fogadása...</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="159"/>
+        <location filename="../common/desktop/update_dialog.cc" line="157"/>
         <source>Install the update yourself: %1</source>
         <translation>Telepítse a frissítést kézzel: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="165"/>
+        <location filename="../common/desktop/update_dialog.cc" line="163"/>
         <source>An update will be downloaded. After the download is complete, the application will automatically close.</source>
         <translation>A frissítés letöltésre kerül. A letöltés befejezése után az alkalmazás automatikusan bezárul.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="167"/>
+        <location filename="../common/desktop/update_dialog.cc" line="165"/>
         <source>All connected sessions will be terminated. You cannot establish a connection until the update is complete.</source>
         <translation>Minden csatlakoztatott munkamenet megszakad. A frissítés befejezéséig nem létesíthet kapcsolatot.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="169"/>
+        <location filename="../common/desktop/update_dialog.cc" line="167"/>
         <source>All unsaved data will be lost.</source>
         <translation>Minden nem mentett adat elvész.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="170"/>
+        <location filename="../common/desktop/update_dialog.cc" line="168"/>
         <source>Continue?</source>
         <translation>Folytatja?</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="200"/>
-        <location filename="../common/desktop/update_dialog.cc" line="221"/>
-        <location filename="../common/desktop/update_dialog.cc" line="246"/>
-        <location filename="../common/desktop/update_dialog.cc" line="342"/>
+        <location filename="../common/desktop/update_dialog.cc" line="198"/>
+        <location filename="../common/desktop/update_dialog.cc" line="219"/>
+        <location filename="../common/desktop/update_dialog.cc" line="244"/>
+        <location filename="../common/desktop/update_dialog.cc" line="340"/>
         <source>An error occurred while installing the update.</source>
         <translation>Hiba történt a frissítés telepítése közben.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="315"/>
+        <location filename="../common/desktop/update_dialog.cc" line="313"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>Hiba történt a frissítés letöltése közben: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="340"/>
+        <location filename="../common/desktop/update_dialog.cc" line="338"/>
         <source>The downloaded file is damaged.</source>
         <translation>A letöltött fájl sérült.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="375"/>
+        <location filename="../common/desktop/update_dialog.cc" line="373"/>
         <source>Downloading the update</source>
         <translation>Frissítés letöltése</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="380"/>
+        <location filename="../common/desktop/update_dialog.cc" line="378"/>
         <source>Cancel</source>
         <translation>Mégse</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="292"/>
+        <location filename="../common/desktop/update_dialog.cc" line="290"/>
         <source>Unknown</source>
         <translation>Ismeretlen</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="293"/>
+        <location filename="../common/desktop/update_dialog.cc" line="291"/>
         <source>Error retrieving update information.</source>
         <translation>Hiba a frissítési információk lekérésekor.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="350"/>
+        <location filename="../common/desktop/update_dialog.cc" line="348"/>
         <source>Installing the update. Please wait.</source>
         <translation>Frissítés telepítése. Kérjük, várjon.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="268"/>
+        <location filename="../common/desktop/update_dialog.cc" line="266"/>
         <source>No updates available.</source>
         <translation>Nincs elérhető frissítés.</translation>
     </message>
@@ -15886,167 +16024,96 @@ Törli az adatbázist?</translation>
         <translation>Frissítési kiszolgáló:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="45"/>
-        <source>Public key:</source>
-        <translation>Nyilvános kulcs:</translation>
+        <location filename="../client/desktop/update_server_dialog.ui" line="37"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Ha nincs megadva frissítési kiszolgáló, az alkalmazás a hivatalos kiszolgálót használja. Bármely más kiszolgálónak a hivatalos frissítések tükörkiszolgálójának kell lennie.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="57"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation>Ha nincs megadva frissítési kiszolgáló, az alkalmazás az alapértelmezett kiszolgálót használja. Ha nincs megadva nyilvános kulcs, az alkalmazás a beépített kulcsot használja.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="140"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="73"/>
         <source>An invalid update server address was entered.</source>
         <translation>Érvénytelen frissítési kiszolgálócím lett megadva.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="148"/>
-        <source>Enter the update server address.</source>
-        <translation>Adja meg a frissítési kiszolgáló címét.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="158"/>
-        <source>An invalid public key was entered.</source>
-        <translation>Érvénytelen nyilvános kulcs lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="172"/>
+        <location filename="../client/desktop/update_server_dialog.cc" line="87"/>
         <source>Failed to save the update server.</source>
         <translation>Nem sikerült menteni a frissítési kiszolgálót.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="35"/>
-        <source>Server address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="67"/>
-        <source>Original Aspia server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="90"/>
-        <source>Switch to the original update server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="91"/>
-        <source>The client will check for updates at https://aspia.org/updates using the public key of the original Aspia.
-
-Updates from our server will no longer be offered.
-When the original Aspia releases a version newer than the installed one, the client will update to the original build; client settings are kept.
-This is a one-way switch: to return to the mod, the server and key must be entered again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UpdateServerPresets</name>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="147"/>
-        <source>Main server (aspia.kn1ght.ru)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="150"/>
-        <source>GitHub Pages mirror</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/update_server_presets.cc" line="152"/>
-        <source>Custom server...</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>UpdateSettingsWidget</name>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="65"/>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
         <source>Check for updates on startup</source>
-        <translation type="unfinished">Frissítések keresése indításkor</translation>
+        <translation>Frissítések keresése indításkor</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="76"/>
-        <location filename="../host/android/update_settings_widget.cc" line="73"/>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
         <source>Update channel</source>
-        <translation type="unfinished">Frissítési csatorna</translation>
+        <translation>Frissítési csatorna</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="77"/>
-        <location filename="../host/android/update_settings_widget.cc" line="74"/>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
         <source>Stable</source>
-        <translation type="unfinished">Stabil</translation>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>Béta</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>Alfa</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>Frissítési kiszolgáló</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Ha nincs megadva frissítési kiszolgáló, az alkalmazás a hivatalos kiszolgálót használja. Bármely más kiszolgálónak a hivatalos frissítések tükörkiszolgálójának kell lennie.</translation>
     </message>
     <message>
         <location filename="../client/android/update_settings_widget.cc" line="78"/>
         <location filename="../host/android/update_settings_widget.cc" line="75"/>
-        <source>Beta</source>
-        <translation type="unfinished">Béta</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="79"/>
-        <location filename="../host/android/update_settings_widget.cc" line="76"/>
-        <source>Alpha</source>
-        <translation type="unfinished">Alfa</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="81"/>
-        <location filename="../host/android/update_settings_widget.cc" line="78"/>
-        <source>Update server</source>
-        <translation type="unfinished">Frissítési kiszolgáló</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="83"/>
-        <location filename="../host/android/update_settings_widget.cc" line="80"/>
-        <source>Public key</source>
-        <translation type="unfinished">Nyilvános kulcs</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="86"/>
-        <location filename="../host/android/update_settings_widget.cc" line="83"/>
-        <source>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</source>
-        <translation type="unfinished">Ha nincs megadva frissítési kiszolgáló, az alkalmazás az alapértelmezett kiszolgálót használja. Ha nincs megadva nyilvános kulcs, az alkalmazás a beépített kulcsot használja.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="91"/>
-        <location filename="../host/android/update_settings_widget.cc" line="88"/>
         <source>Check for updates</source>
-        <translation type="unfinished">Frissítések keresése</translation>
+        <translation>Frissítések keresése</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>Error</source>
-        <translation type="unfinished">Hiba</translation>
+        <translation>Hiba</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="146"/>
-        <location filename="../host/android/update_settings_widget.cc" line="138"/>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
         <source>An invalid update server address was entered.</source>
-        <translation type="unfinished">Érvénytelen frissítési kiszolgálócím lett megadva.</translation>
+        <translation>Érvénytelen frissítési kiszolgálócím lett megadva.</translation>
     </message>
     <message>
-        <location filename="../client/android/update_settings_widget.cc" line="155"/>
-        <location filename="../host/android/update_settings_widget.cc" line="147"/>
-        <source>An invalid public key was entered.</source>
-        <translation type="unfinished">Érvénytelen nyilvános kulcs lett megadva.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="166"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
         <source>Failed to save the update server.</source>
-        <translation type="unfinished">Nem sikerült menteni a frissítési kiszolgálót.</translation>
+        <translation>Nem sikerült menteni a frissítési kiszolgálót.</translation>
     </message>
 </context>
 <context>
     <name>UpdateWidget</name>
     <message>
         <location filename="../common/android/update_widget.cc" line="76"/>
-        <location filename="../common/android/update_widget.cc" line="273"/>
-        <location filename="../common/android/update_widget.cc" line="282"/>
-        <location filename="../common/android/update_widget.cc" line="292"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
         <source>Update</source>
         <translation>Frissítés</translation>
     </message>
@@ -16061,69 +16128,69 @@ This is a one-way switch: to return to the mod, the server and key must be enter
         <translation>Újdonságok</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="210"/>
-        <location filename="../common/android/update_widget.cc" line="359"/>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
         <source>Installed version: %1</source>
         <translation>Telepített verzió: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="166"/>
+        <location filename="../common/android/update_widget.cc" line="165"/>
         <source>Receiving information...</source>
         <translation>Információk fogadása...</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="192"/>
+        <location filename="../common/android/update_widget.cc" line="189"/>
         <source>No updates available.</source>
         <translation>Nincs elérhető frissítés.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="211"/>
+        <location filename="../common/android/update_widget.cc" line="208"/>
         <source>Error retrieving update information.</source>
         <translation>Hiba a frissítési információk lekérésekor.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="240"/>
+        <location filename="../common/android/update_widget.cc" line="237"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>Hiba történt a frissítés letöltése közben: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="261"/>
+        <location filename="../common/android/update_widget.cc" line="258"/>
         <source>The downloaded file is damaged.</source>
         <translation>A letöltött fájl sérült.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="263"/>
-        <location filename="../common/android/update_widget.cc" line="319"/>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
         <source>An error occurred while installing the update.</source>
         <translation>Hiba történt a frissítés telepítése közben.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="274"/>
+        <location filename="../common/android/update_widget.cc" line="271"/>
         <source>Install the update yourself: %1</source>
         <translation>Telepítse a frissítést kézzel: %1</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="283"/>
+        <location filename="../common/android/update_widget.cc" line="280"/>
         <source>To install the update, allow this application to install unknown apps on the next screen.</source>
         <translation>A frissítés telepítéséhez engedélyezze ennek az alkalmazásnak az ismeretlen alkalmazások telepítését a következő képernyőn.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="284"/>
+        <location filename="../common/android/update_widget.cc" line="281"/>
         <source>Allow</source>
         <translation>Engedélyezés</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="293"/>
+        <location filename="../common/android/update_widget.cc" line="290"/>
         <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
         <translation>A frissítés letöltésre kerül. Minden csatlakoztatott munkamenet megszakad, és minden nem mentett adat elvész.</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="294"/>
+        <location filename="../common/android/update_widget.cc" line="291"/>
         <source>Continue</source>
         <translation>Folytatás</translation>
     </message>
     <message>
-        <location filename="../common/android/update_widget.cc" line="333"/>
+        <location filename="../common/android/update_widget.cc" line="330"/>
         <source>Downloading the update. Please wait.</source>
         <translation>Frissítés letöltése. Kérjük, várjon.</translation>
     </message>
