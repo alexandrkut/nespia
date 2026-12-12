@@ -19,8 +19,11 @@
 #include "base/update/update_info.h"
 
 #include <QString>
+#include <QUrl>
 
 #include <gtest/gtest.h>
+
+#include "base/build_config.h"
 
 namespace {
 
@@ -346,22 +349,34 @@ TEST(UpdateInfoTest, FileOfMirrorIsTakenFromMirror)
 // path the manifest names.
 TEST(UpdateInfoTest, FileOfOfficialServerIsTakenFromPath)
 {
-    const char* const kServers[] =
+    // The official server of this build, written five ways. The rule that tells the official
+    // source from a mirror reads the host and the path of the address, however the scheme and
+    // the port are written, so none of these spellings may turn it into a mirror.
+    const QUrl official(kUpdateServer);
+    const QString host = official.host();
+    const QString path = official.path();
+
+    const QString kServers[] =
     {
-        "https://aspia.org/updates",
-        "https://aspia.org/updates/",
-        "https://ASPIA.org/updates",
-        "http://aspia.org/updates",
-        "https://aspia.org:443/updates"
+        // The address as this build carries it.
+        QString(kUpdateServer),
+        // The same address with a trailing slash.
+        QString(kUpdateServer) + QLatin1Char('/'),
+        // The host written in capitals, the path kept as it is.
+        QStringLiteral("https://%1%2").arg(host.toUpper(), path),
+        // Another scheme.
+        QStringLiteral("http://%1%2").arg(host, path),
+        // An explicit port.
+        QStringLiteral("https://%1:443%2").arg(host, path)
     };
 
-    for (const char* server : kServers)
+    for (const QString& server : kServers)
     {
         std::optional<UpdateInfo> update_info =
             UpdateInfo::fromManifest(manifestJson(), server, "host", "windows", "x86_64", "msi");
 
-        ASSERT_TRUE(update_info.has_value()) << server;
-        EXPECT_EQ(update_info->url(), QString(kUrl)) << server;
+        ASSERT_TRUE(update_info.has_value()) << server.toStdString();
+        EXPECT_EQ(update_info->url(), QString(kUrl)) << server.toStdString();
     }
 }
 
