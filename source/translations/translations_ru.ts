@@ -29,6 +29,11 @@
         <translation>Версия: %1 (%2)</translation>
     </message>
     <message>
+        <location filename="../common/desktop/about_dialog.cc" line="118"/>
+        <source>Nespiа is free software released under GNU General Public License 3.</source>
+        <translation>Nespiа - свободное программное обеспечение, распространяющееся по лицензии GNU General Public License 3.</translation>
+    </message>
+    <message>
         <location filename="../common/desktop/about_dialog.cc" line="119"/>
         <source>You can get a copy of license here:</source>
         <translation>Вы можете получить копию лицензии по адресу:</translation>
@@ -52,11 +57,6 @@
         <location filename="../common/desktop/about_dialog.cc" line="109"/>
         <source>User: %1</source>
         <translation>Пользователь: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/about_dialog.cc" line="118"/>
-        <source>Aspia-mod is free software released under GNU General Public License 3.</source>
-        <translation>Aspia-mod - свободное программное обеспечение, распространяющееся по лицензии GNU General Public License 3.</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="129"/>
@@ -731,8 +731,8 @@
     <name>ChatWidget</name>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="20"/>
-        <source>Aspia-mod Chat</source>
-        <translation>Чат Aspia-mod</translation>
+        <source>Nespiа Chat</source>
+        <translation>Чат Nespiа</translation>
     </message>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="159"/>
@@ -1072,7 +1072,7 @@
     <message>
         <location filename="../client/main.cc" line="102"/>
         <source>There is no database named &quot;%1&quot;.</source>
-        <translation>База данных с именем "%1" не найдена.</translation>
+        <translation>База данных с именем &quot;%1&quot; не найдена.</translation>
     </message>
     <message>
         <location filename="../client/main.cc" line="125"/>
@@ -1200,7 +1200,7 @@
     <message>
         <location filename="../client/connect_request.cc" line="249"/>
         <source>&quot;%1&quot; is neither a host ID nor a host address.</source>
-        <translation>"%1" не является ни ID хоста, ни адресом хоста.</translation>
+        <translation>&quot;%1&quot; не является ни ID хоста, ни адресом хоста.</translation>
     </message>
     <message>
         <location filename="../client/connect_request.cc" line="267"/>
@@ -4403,8 +4403,8 @@ Credentials replaced: %2</source>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="926"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Aspia-mod Host</source>
-        <translation>Хост Aspia-mod</translation>
+        <source>Nespiа Host</source>
+        <translation>Хост Nespiа</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.ui" line="72"/>
@@ -4553,8 +4553,8 @@ Credentials replaced: %2</source>
         <location filename="../host/ui/host_window.cc" line="180"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Aspia-mod Quick Support</source>
-        <translation>Быстрая поддержка Aspia-mod</translation>
+        <source>Nespiа Quick Support</source>
+        <translation>Быстрая поддержка Nespiа</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.cc" line="937"/>
@@ -5274,12 +5274,6 @@ Credentials replaced: %2</source>
         <translation>Помощь</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.ui" line="20"/>
-        <location filename="../client/desktop/main_window.cc" line="909"/>
-        <source>Aspia-mod Client</source>
-        <translation>Клиент Aspia-mod</translation>
-    </message>
-    <message>
         <location filename="../client/desktop/main_window.ui" line="95"/>
         <source>View</source>
         <translation>Вид</translation>
@@ -5293,6 +5287,12 @@ Credentials replaced: %2</source>
         <location filename="../client/desktop/main_window.ui" line="145"/>
         <source>Online Help...</source>
         <translation>Онлайн-справка...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.ui" line="20"/>
+        <location filename="../client/desktop/main_window.cc" line="909"/>
+        <source>Nespiа Client</source>
+        <translation>Клиент Nespiа</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="68"/>
@@ -6323,8 +6323,8 @@ Replace the saved key and connect?</source>
     </message>
     <message>
         <location filename="../host/ui/notifier_window.cc" line="571"/>
-        <source>Aspia-mod Host</source>
-        <translation>Хост Aspia-mod</translation>
+        <source>Nespiа Host</source>
+        <translation>Хост Nespiа</translation>
     </message>
 </context>
 <context>
@@ -7266,7 +7266,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/qs_client_export_dialog.cc" line="200"/>
         <source>A new account is created on the router for this client. The password is stored only in the exported file. The suffix &quot;-qs&quot; is added to the name.</source>
-        <translation>На роутере создаётся новая учётная запись для этого клиента. Пароль сохраняется только в экспортируемом файле. К имени добавляется суффикс "-qs".</translation>
+        <translation>На роутере создаётся новая учётная запись для этого клиента. Пароль сохраняется только в экспортируемом файле. К имени добавляется суффикс &quot;-qs&quot;.</translation>
     </message>
     <message>
         <location filename="../client/desktop/qs_client_export_dialog.cc" line="206"/>
@@ -10852,8 +10852,8 @@ Sections: %2. Users in file: %3.</source>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="455"/>
-        <source>Aspia</source>
-        <translation></translation>
+        <source>Nespiа</source>
+        <translation>Nespiа</translation>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="367"/>

@@ -29,6 +29,11 @@
         <translation>Version: %1 (%2)</translation>
     </message>
     <message>
+        <location filename="../common/desktop/about_dialog.cc" line="118"/>
+        <source>Nespiа is free software released under GNU General Public License 3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../common/desktop/about_dialog.cc" line="119"/>
         <source>You can get a copy of license here:</source>
         <translation>Du kan få en kopia av licensen här:</translation>
@@ -51,11 +56,6 @@
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="109"/>
         <source>User: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../common/desktop/about_dialog.cc" line="118"/>
-        <source>Aspia-mod is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -731,7 +731,7 @@
     <name>ChatWidget</name>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="20"/>
-        <source>Aspia-mod Chat</source>
+        <source>Nespiа Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4388,7 +4388,7 @@ Ersatta inloggningsuppgifter: %2</translation>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="926"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Aspia-mod Host</source>
+        <source>Nespiа Host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4538,7 +4538,7 @@ Ersatta inloggningsuppgifter: %2</translation>
         <location filename="../host/ui/host_window.cc" line="180"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Aspia-mod Quick Support</source>
+        <source>Nespiа Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5256,12 +5256,6 @@ Ersatta inloggningsuppgifter: %2</translation>
         <translation>Hjälp</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.ui" line="20"/>
-        <location filename="../client/desktop/main_window.cc" line="909"/>
-        <source>Aspia-mod Client</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../client/desktop/main_window.ui" line="229"/>
         <source>Exit</source>
         <translation>Avsluta</translation>
@@ -5270,6 +5264,12 @@ Ersatta inloggningsuppgifter: %2</translation>
         <location filename="../client/desktop/main_window.ui" line="145"/>
         <source>Online Help...</source>
         <translation>Onlinehjälp...</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/main_window.ui" line="20"/>
+        <location filename="../client/desktop/main_window.cc" line="909"/>
+        <source>Nespiа Client</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="68"/>
@@ -6291,7 +6291,7 @@ Ersätta den sparade nyckeln och ansluta?</translation>
     </message>
     <message>
         <location filename="../host/ui/notifier_window.cc" line="571"/>
-        <source>Aspia-mod Host</source>
+        <source>Nespiа Host</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10790,8 +10790,8 @@ Sections: %2. Users in file: %3.</source>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="455"/>
-        <source>Aspia</source>
-        <translation>Aspia</translation>
+        <source>Nespiа</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="318"/>
