@@ -218,7 +218,6 @@ struct BulkTeleInfo
     bool ok = false;
     QString channel;
     QString address;
-    QString key;
     bool auto_update = false;
     int frequency = 7;
 };
@@ -268,7 +267,6 @@ QMap<HostId, BulkTeleInfo> fetchBulkTelemetries(
                          info.ok = true;
                          info.channel = update.value("channel").toString();
                          info.address = update.value("address").toString();
-                         info.key = update.value("public_key").toString();
                          info.auto_update = update.value("auto_update").toBool();
                          info.frequency = update.value("check_frequency").toInt(7);
                      }
@@ -646,8 +644,6 @@ void RouterHostsWidget::onHostsUpdateConfig()
     QJsonObject wanted;
     if (input->changeServer())
         wanted["update_server"] = input->server();
-    if (input->changePublicKey())
-        wanted["update_public_key"] = input->publicKey();
     if (input->changeChannel())
         wanted["update_channel"] = input->channel();
     if (input->changeAutoUpdate())
@@ -696,14 +692,6 @@ void RouterHostsWidget::onHostsUpdateConfig()
                 .arg(info.address.isEmpty() ? tr("(default)") : info.address,
                      wanted["update_server"].toString().isEmpty() ?
                          tr("(default)") : wanted["update_server"].toString()));
-        }
-        if (wanted.contains("update_public_key") &&
-            wanted["update_public_key"].toString().toLower() != info.key.toLower())
-        {
-            changes.append(tr("public key: %1 -> %2")
-                .arg(info.key.isEmpty() ? tr("(default)") : tr("(set)"),
-                     wanted["update_public_key"].toString().isEmpty() ?
-                         tr("(default)") : tr("(set)")));
         }
         if (wanted.contains("update_channel") &&
             wanted["update_channel"].toString() != info.channel)

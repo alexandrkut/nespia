@@ -62,9 +62,8 @@ private:
     bool isConfigChanged() const;
     void reloadAll();
     void updateProxyFields();
+    void updateUpdatesTab();
     void reloadUserList();
-    void selectPresetForServer(const QString& server);
-    void selectCustomPreset();
 
     std::unique_ptr<Ui::ConfigDialog> ui;
     Q_DISABLE_COPY_MOVE(ConfigDialog)

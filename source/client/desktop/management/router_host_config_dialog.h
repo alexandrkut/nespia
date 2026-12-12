@@ -28,7 +28,6 @@ class HostTelemetryResult;
 class QComboBox;
 class QLineEdit;
 class QCheckBox;
-class QComboBox;
 class QLabel;
 
 class RouterHostConfigDialog final : public QDialog
@@ -47,16 +46,11 @@ private:
     void requestTelemetry();
     void applyResult(const proto::router::HostResult& result);
     bool validate() const;
-    void applyOriginalServerPreset();
-    void clearServerAndKey();
-    void selectPresetForServer(const QString& server);
-    void selectCustomPreset();
+    void clearServer();
 
     qint64 host_id_ = 0;
 
-    QComboBox* combo_preset_ = nullptr;
     QLineEdit* edit_server_ = nullptr;
-    QLineEdit* edit_public_key_ = nullptr;
     QComboBox* combo_channel_ = nullptr;
     QCheckBox* check_auto_update_ = nullptr;
     QComboBox* combo_frequency_ = nullptr;

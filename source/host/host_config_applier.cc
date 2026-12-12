@@ -134,7 +134,6 @@ QJsonObject HostConfigApplier::snapshotConfig()
         {"auto_update_enabled", settings.isAutoUpdateEnabled()},
         {"update_check_frequency", settings.updateCheckFrequency()},
         {"update_server", settings.updateServer()},
-        {"update_public_key", QString::fromLatin1(settings.updatePublicKey().toHex())},
     };
 
     Database& db = Database::instance();
@@ -194,7 +193,6 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
     SystemSettings settings;
 
     const QString server = params.value("update_server").toString(settings.updateServer()).trimmed();
-    const QString key_hex = params.value("update_public_key").toString(QString::fromLatin1(settings.updatePublicKey().toHex())).trimmed().toLower();
     const QString channel = params.value("update_channel").toString(settings.updateChannel()).trimmed();
     const bool auto_update = params.value("auto_update_enabled").toBool(settings.isAutoUpdateEnabled());
     const int freq = params.value("update_check_frequency").toInt(settings.updateCheckFrequency());
@@ -211,22 +209,10 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
         result.error_code = kInvalidData;
         return result;
     }
-    if (!validateKeyHex(key_hex))
-    {
-        result.error_code = kInvalidData;
-        return result;
-    }
-    if (server.isEmpty() && !key_hex.isEmpty())
-    {
-        result.error_code = kInvalidData;
-        return result;
-    }
 
     // diff
     if (settings.updateServer() != server)
         result.diff["update_server"] = QJsonObject{{"old", settings.updateServer()}, {"new", server}};
-    if (settings.updatePublicKey().toHex() != key_hex.toLatin1())
-        result.diff["update_public_key"] = QJsonObject{{"old", QString::fromLatin1(settings.updatePublicKey().toHex())}, {"new", key_hex}};
     if (settings.updateChannel() != channel)
         result.diff["update_channel"] = QJsonObject{{"old", settings.updateChannel()}, {"new", channel}};
     if (settings.isAutoUpdateEnabled() != auto_update)
@@ -237,7 +223,6 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
     // snapshot
     result.snapshot = QString::fromUtf8(QJsonDocument(QJsonObject{{"system", QJsonObject{
         {"update_server", settings.updateServer()},
-        {"update_public_key", QString::fromLatin1(settings.updatePublicKey().toHex())},
         {"update_channel", settings.updateChannel()},
         {"auto_update_enabled", settings.isAutoUpdateEnabled()},
         {"update_check_frequency", settings.updateCheckFrequency()},
@@ -245,7 +230,6 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
 
     // apply
     settings.setUpdateServer(server);
-    settings.setUpdatePublicKey(QByteArray::fromHex(key_hex.toLatin1()));
     settings.setUpdateChannel(channel);
     settings.setAutoUpdateEnabled(auto_update);
     settings.setUpdateCheckFrequency(freq);
@@ -260,8 +244,7 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
         if (check.updateServer() != server ||
             check.updateChannel() != channel ||
             check.isAutoUpdateEnabled() != auto_update ||
-            check.updateCheckFrequency() != freq ||
-            check.updatePublicKey().toHex() != key_hex.toLatin1())
+            check.updateCheckFrequency() != freq)
         {
             LOG(ERROR) << "Update config read-back mismatch";
             result.error_code = "sync_failed";
@@ -271,7 +254,6 @@ HostConfigApplier::Result HostConfigApplier::applySetUpdateConfig(const QJsonObj
 
     result.applied = QJsonObject{
         {"update_server", server},
-        {"update_public_key", key_hex},
         {"update_channel", channel},
         {"auto_update_enabled", auto_update},
         {"update_check_frequency", freq},
@@ -964,13 +946,8 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
         if (sys.contains("update_server"))
         {
             const QString server = sys["update_server"].toString().trimmed();
-            const QByteArray key = QByteArray::fromHex(sys["update_public_key"].toString().trimmed().toLatin1());
-            if (validateUrl(server) && (sys["update_public_key"].toString().isEmpty() || (key.size() == 32 && key.toHex() == sys["update_public_key"].toString().trimmed().toLower().toLatin1())))
-            {
+            if (validateUrl(server))
                 settings.setUpdateServer(server);
-                if (sys.contains("update_public_key"))
-                    settings.setUpdatePublicKey(key);
-            }
         }
         settings.sync();
     }

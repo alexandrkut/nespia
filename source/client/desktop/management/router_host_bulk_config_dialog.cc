@@ -22,12 +22,10 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QMessageBox>
-#include <QSignalBlocker>
 #include <QUrl>
 #include <QVBoxLayout>
 
 #include "common/desktop/msg_box.h"
-#include "common/desktop/update_server_presets.h"
 
 namespace {
 
@@ -38,14 +36,6 @@ bool isValidUrl(const QString& url)
     const QUrl parsed(url, QUrl::StrictMode);
     return parsed.isValid() && !parsed.host().isEmpty() &&
            (parsed.scheme() == "https" || parsed.scheme() == "http");
-}
-
-bool isValidKeyHex(const QString& hex)
-{
-    if (hex.isEmpty())
-        return true;
-    const QByteArray bytes = QByteArray::fromHex(hex.toLower().toLatin1());
-    return bytes.size() == 32 && bytes.toHex() == hex.toLower().toLatin1();
 }
 
 } // namespace
@@ -68,44 +58,10 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     auto* form = new QFormLayout();
     layout->addLayout(form);
 
-    combo_preset_ = new QComboBox(this);
-    fillUpdateServerPresetCombo(combo_preset_);
-    form->addRow(tr("Update server:"), combo_preset_);
-
     check_server_ = new QCheckBox(tr("Server address:"), this);
     edit_server_ = new QLineEdit(this);
     edit_server_->setPlaceholderText(tr("https://... (empty = default)"));
     form->addRow(check_server_, edit_server_);
-
-    check_key_ = new QCheckBox(tr("Public key:"), this);
-    edit_key_ = new QLineEdit(this);
-    edit_key_->setPlaceholderText(tr("32 bytes hex (empty = default)"));
-    form->addRow(check_key_, edit_key_);
-
-    connect(combo_preset_, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](int index)
-    {
-        if (index == kCustomUpdateServerPreset)
-        {
-            // A custom server is typed from scratch: drop the values of the previous preset.
-            // The "change" checkboxes stay as they are; only the text fields are cleared.
-            QSignalBlocker server_blocker(edit_server_);
-            QSignalBlocker key_blocker(edit_key_);
-            edit_server_->clear();
-            edit_key_->clear();
-            return;
-        }
-
-        QSignalBlocker server_blocker(edit_server_);
-        QSignalBlocker key_blocker(edit_key_);
-        applyUpdateServerPreset(index, edit_server_, edit_key_);
-        check_server_->setChecked(true);
-        check_key_->setChecked(true);
-    });
-
-    // A manually entered address or key is no preset anymore.
-    connect(edit_server_, &QLineEdit::textEdited, this, [this]() { selectCustomPreset(); });
-    connect(edit_key_, &QLineEdit::textEdited, this, [this]() { selectCustomPreset(); });
 
     check_channel_ = new QCheckBox(tr("Channel:"), this);
     combo_channel_ = new QComboBox(this);
@@ -132,41 +88,20 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     hint->setWordWrap(true);
     layout->addWidget(hint);
 
-    auto* button_original = new QPushButton(tr("Use the original aspia.org server"), this);
-    layout->addWidget(button_original);
-
-    connect(button_original, &QPushButton::clicked, this, [this]()
-    {
-        MsgBox box(QMessageBox::Question,
-                   tr("Switch to the original update server"),
-                   tr("Hosts will check for updates at https://aspia.org/updates using the public key "
-               "of the original Aspia.\n\n"
-               "Updates from our server will no longer be offered.\n"
-               "When the original Aspia releases a version newer than the installed one, "
-               "the hosts will update to the original build; host settings and IDs are kept.\n"
-               "This is a one-way switch: to return to the mod, the server and key must be "
-               "entered again, and hosts may need reinstalling.\n\n"
-               "Hosts to be changed: %1.").arg(host_count_),
-                   QMessageBox::Yes | QMessageBox::No, this);
-        box.setDefaultButton(QMessageBox::No);
-        if (box.exec() == QMessageBox::Yes)
-            applyOriginalServerPreset();
-    });
-
-    auto* button_clear = new QPushButton(tr("Clear server and key"), this);
+    auto* button_clear = new QPushButton(tr("Clear server"), this);
     layout->addWidget(button_clear);
 
     connect(button_clear, &QPushButton::clicked, this, [this]()
     {
         MsgBox box(QMessageBox::Question,
-                   tr("Clear update server and key"),
-                   tr("Hosts will use the built-in update server and public key of this build.\n\n"
+                   tr("Clear update server"),
+                   tr("Hosts will use the built-in update server of this build.\n\n"
                "The channel, auto-update setting and check frequency are not changed.\n\n"
                "Hosts to be changed: %1.").arg(host_count_),
                    QMessageBox::Yes | QMessageBox::No, this);
         box.setDefaultButton(QMessageBox::No);
         if (box.exec() == QMessageBox::Yes)
-            clearServerAndKey();
+            clearServer();
     });
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -175,7 +110,7 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     connect(buttons, &QDialogButtonBox::clicked,
             this, &RouterHostBulkConfigDialog::onButtonClicked);
 
-    for (QCheckBox* check : { check_server_, check_key_, check_channel_,
+    for (QCheckBox* check : { check_server_, check_channel_,
                               check_auto_, check_frequency_ })
     {
         connect(check, &QCheckBox::toggled,
@@ -194,8 +129,6 @@ RouterHostBulkConfigDialog::~RouterHostBulkConfigDialog()
 //--------------------------------------------------------------------------------------------------
 bool RouterHostBulkConfigDialog::changeServer() const { return check_server_->isChecked(); }
 QString RouterHostBulkConfigDialog::server() const { return edit_server_->text().trimmed(); }
-bool RouterHostBulkConfigDialog::changePublicKey() const { return check_key_->isChecked(); }
-QString RouterHostBulkConfigDialog::publicKey() const { return edit_key_->text().trimmed(); }
 bool RouterHostBulkConfigDialog::changeChannel() const { return check_channel_->isChecked(); }
 QString RouterHostBulkConfigDialog::channel() const { return combo_channel_->currentText(); }
 bool RouterHostBulkConfigDialog::changeAutoUpdate() const { return check_auto_->isChecked(); }
@@ -220,42 +153,15 @@ void RouterHostBulkConfigDialog::onButtonClicked(QAbstractButton* button)
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterHostBulkConfigDialog::applyOriginalServerPreset()
+void RouterHostBulkConfigDialog::clearServer()
 {
     check_server_->setChecked(true);
-    check_key_->setChecked(true);
-
-    QSignalBlocker server_blocker(edit_server_);
-    QSignalBlocker key_blocker(edit_key_);
-    applyUpdateServerPreset(kOriginalUpdateServerPreset, edit_server_, edit_key_);
-    selectCustomPreset();
-}
-
-//--------------------------------------------------------------------------------------------------
-void RouterHostBulkConfigDialog::clearServerAndKey()
-{
-    check_server_->setChecked(true);
-    check_key_->setChecked(true);
-
-    QSignalBlocker server_blocker(edit_server_);
-    QSignalBlocker key_blocker(edit_key_);
     edit_server_->clear();
-    edit_key_->clear();
-    selectCustomPreset();
 }
-
-//--------------------------------------------------------------------------------------------------
-void RouterHostBulkConfigDialog::selectCustomPreset()
-{
-    QSignalBlocker blocker(combo_preset_);
-    combo_preset_->setCurrentIndex(kCustomUpdateServerPreset);
-}
-
 //--------------------------------------------------------------------------------------------------
 void RouterHostBulkConfigDialog::updateEditors()
 {
     edit_server_->setEnabled(check_server_->isChecked());
-    edit_key_->setEnabled(check_key_->isChecked());
     combo_channel_->setEnabled(check_channel_->isChecked());
     edit_auto_->setEnabled(check_auto_->isChecked());
     combo_frequency_->setEnabled(check_frequency_->isChecked());
@@ -268,20 +174,6 @@ bool RouterHostBulkConfigDialog::validate() const
     {
         MsgBox::warning(const_cast<RouterHostBulkConfigDialog*>(this),
                         tr("Invalid server URL."));
-        return false;
-    }
-    if (changePublicKey() && !isValidKeyHex(publicKey()))
-    {
-        MsgBox::warning(const_cast<RouterHostBulkConfigDialog*>(this),
-                        tr("Invalid public key (must be 32 bytes hex)."));
-        return false;
-    }
-    // A key with no server is rejected by the host. When the server field itself is not
-    // changed, every host keeps its own and judges for itself.
-    if (changePublicKey() && !publicKey().isEmpty() && changeServer() && server().isEmpty())
-    {
-        MsgBox::warning(const_cast<RouterHostBulkConfigDialog*>(this),
-                        tr("A public key without a server is not allowed."));
         return false;
     }
     return true;

@@ -23,6 +23,7 @@
 #include "base/logging.h"
 #include "base/peer/router_user.h"
 #include "base/serialization.h"
+#include "base/version_constants.h"
 #include "client/router/router_controller.h"
 #include "client/storage/router_store.h"
 #include "client/workers/router_worker.h"
@@ -68,22 +69,23 @@ QString parseComment(const std::string& src)
 RouterHost parseHost(const proto::router::Host& src)
 {
     RouterHost dst;
-    dst.host_id       = src.host_id();
-    dst.workspace_id  = src.workspace_id();
-    dst.group_id      = src.group_id();
+    dst.host_id        = src.host_id();
+    dst.workspace_id   = src.workspace_id();
+    dst.group_id       = src.group_id();
     for (const auto& membership : src.memberships())
         dst.memberships.append(qMakePair(membership.workspace_id(), membership.group_id()));
-    dst.display_name  = QString::fromStdString(src.display_name());
-    dst.computer_name = QString::fromStdString(src.computer_name());
-    dst.cpu_arch      = QString::fromStdString(src.cpu_arch());
-    dst.version       = QString::fromStdString(src.version());
-    dst.os_name       = QString::fromStdString(src.os_name());
-    dst.address       = QString::fromStdString(src.address());
-    dst.comment       = parseComment(src.comment());
-    dst.last_connect  = src.last_connect();
-    dst.last_modify   = src.last_modify();
-    dst.online        = src.online();
-    dst.revision      = src.revision();
+    dst.display_name   = QString::fromStdString(src.display_name());
+    dst.computer_name  = QString::fromStdString(src.computer_name());
+    dst.cpu_arch       = QString::fromStdString(src.cpu_arch());
+    dst.version        = QString::fromStdString(src.version());
+    dst.os_name        = QString::fromStdString(src.os_name());
+    dst.address        = QString::fromStdString(src.address());
+    dst.comment        = parseComment(src.comment());
+    dst.last_connect   = src.last_connect();
+    dst.last_modify    = src.last_modify();
+    dst.online         = src.online();
+    dst.revision       = src.revision();
+    dst.update_channel = QString::fromStdString(src.update_channel());
 
     return dst;
 }
@@ -344,6 +346,65 @@ void RouterSession::disconnectPeer(qint64 relay_id, qint64 peer_id,
 }
 
 //--------------------------------------------------------------------------------------------------
+void RouterSession::requestUpdateState(RouterCallback<proto::router::UpdateState> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_update_state_request();
+    request->set_request_id(rpc_.nextRequestId());
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::requestUpdateProgress(RouterCallback<proto::router::UpdateProgress> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_update_progress_request();
+    request->set_request_id(rpc_.nextRequestId());
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::approveUpdate(const QString& version, const QString& channel,
+                                  RouterCallback<proto::router::UpdateResult> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_update_request();
+    request->set_request_id(rpc_.nextRequestId());
+    request->set_command_name(proto::router::kCommandUpdateApprove);
+    request->set_version(version.toStdString());
+    request->set_channel(channel.toStdString());
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::revokeUpdate(const QString& version, const QString& channel,
+                                 RouterCallback<proto::router::UpdateResult> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_update_request();
+    request->set_request_id(rpc_.nextRequestId());
+    request->set_command_name(proto::router::kCommandUpdateRevoke);
+    request->set_version(version.toStdString());
+    request->set_channel(channel.toStdString());
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::checkUpdates(RouterCallback<proto::router::UpdateResult> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_update_request();
+    request->set_request_id(rpc_.nextRequestId());
+    request->set_command_name(proto::router::kCommandUpdateCheck);
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterSession::disconnectHost(HostId host_id, RouterCallback<proto::router::HostResult> callback)
 {
     proto::router::AdminToRouter message;
@@ -402,6 +463,20 @@ void RouterSession::setHostConfig(HostId host_id, const std::string& command_nam
     request->set_command_name(command_name);
     request->mutable_host()->set_host_id(host_id);
     request->set_params(params);
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::changeHostUpdateChannel(HostId host_id, const QString& channel,
+                                            RouterCallback<proto::router::HostResult> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_host_request();
+    request->set_request_id(rpc_.nextRequestId());
+    request->set_command_name(proto::router::kCommandHostChannel);
+    request->mutable_host()->set_host_id(host_id);
+    request->mutable_host()->set_update_channel(channel.toStdString());
     rpc_.registerPending(request, std::move(callback));
     send(proto::router::CHANNEL_ID_ADMIN, message);
 }
@@ -577,6 +652,10 @@ void RouterSession::listGroups(CachePolicy policy, qint64 workspace_id,
 void RouterSession::listHosts(CachePolicy policy, proto::router::HostListRequest request,
                               RouterCallback<RouterHostList> callback)
 {
+    // A router before 3.8 does not know the channel column and refuses the sort by it.
+    if (version_ < kVersion_3_8_0 && request.sort().field() == proto::router::HostSort::FIELD_UPDATE_CHANNEL)
+        request.mutable_sort()->set_field(proto::router::HostSort::FIELD_NAME);
+
     // A router older than the raised page cap refuses a page over 100 with invalid_request.
     // Retry once at the old cap so one client serves both generations.
     static constexpr qint64 kLegacyHostPageSize = 100;
@@ -810,6 +889,18 @@ void RouterSession::onMessageReceived(const proto::router::RouterToAdmin& messag
     else if (message.has_access_log_list())
     {
         rpc_.dispatch(message.access_log_list().request_id(), message.access_log_list());
+    }
+    else if (message.has_update_state())
+    {
+        rpc_.dispatch(message.update_state().request_id(), message.update_state());
+    }
+    else if (message.has_update_progress())
+    {
+        rpc_.dispatch(message.update_progress().request_id(), message.update_progress());
+    }
+    else if (message.has_update_result())
+    {
+        rpc_.dispatch(message.update_result().request_id(), message.update_result());
     }
     else
     {

@@ -101,24 +101,6 @@
            </layout>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="layout_update_preset">
-            <item>
-             <widget class="QLabel" name="label_update_server_preset">
-              <property name="text">
-               <string>Update server:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QComboBox" name="combobox_update_server_preset">
-              <property name="sizeAdjustPolicy">
-               <enum>QComboBox::SizeAdjustPolicy::AdjustToContents</enum>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
            <layout class="QHBoxLayout" name="layout_update_server">
             <item>
              <widget class="QLabel" name="label_update_server">
@@ -140,23 +122,9 @@
            </layout>
           </item>
           <item>
-           <widget class="QLabel" name="label_update_public_key">
-            <property name="text">
-             <string>Public key:</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPlainTextEdit" name="edit_update_public_key">
-            <property name="tabChangesFocus">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QLabel" name="label_update_server_hint">
             <property name="text">
-             <string>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</string>
+             <string>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</string>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
@@ -179,13 +147,6 @@
              </spacer>
             </item>
             <item>
-             <widget class="QPushButton" name="button_original_update_server">
-              <property name="text">
-               <string>Original Aspia server</string>
-              </property>
-             </widget>
-            </item>
-            <item>
              <widget class="QPushButton" name="button_check_updates">
               <property name="text">
                <string>Check for updates</string>
@@ -193,6 +154,34 @@
              </widget>
             </item>
            </layout>
+          </item>
+          <item>
+           <spacer name="spacer_update">
+            <property name="orientation">
+             <enum>Qt::Orientation::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>0</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_update_managed">
+            <property name="font">
+             <font>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Update settings are managed by the router.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>

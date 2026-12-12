@@ -27,6 +27,7 @@
 #include "base/crypto/mlkem_key_pair.h"
 #include "base/crypto/password_generator.h"
 #include "base/crypto/secure_byte_array.h"
+#include "base/net/net_utils.h"
 #include "base/net/tcp_channel_proxy.h"
 #include "base/peer/client_authenticator.h"
 #include "base/peer/relay_peer_manager.h"
@@ -336,8 +337,15 @@ void RouterManager::onTcpMessageReceived(quint8 /* channel_id */, const QByteArr
         }
         else if (command_name == "update")
         {
-            LOG(INFO) << "Update check command received";
-            emit sig_checkUpdates();
+            if (command.params().empty())
+            {
+                LOG(INFO) << "Update check command received";
+                emit sig_checkUpdates();
+            }
+            else
+            {
+                readUpdateCommand(command.params());
+            }
         }
         else if (command_name == "telemetry")
         {
@@ -573,7 +581,6 @@ void RouterManager::sendTelemetry()
     QJsonObject update;
     update.insert("channel", settings.updateChannel());
     update.insert("address", settings.updateServer());
-    update.insert("public_key", QString::fromLatin1(settings.updatePublicKey().toHex()));
 #if !defined(Q_OS_ANDROID)
     // The mobile host checks for updates only on request.
     update.insert("auto_update", settings.isAutoUpdateEnabled());
@@ -684,6 +691,26 @@ void RouterManager::readConnectionOffer(const proto::router::ConnectionOffer& of
     }
 
     peer_manager_->addConnectionOffer(offer, proxy_, authenticator.release());
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterManager::readUpdateCommand(const std::string& params)
+{
+    const QJsonObject object = QJsonDocument::fromJson(QByteArray::fromStdString(params)).object();
+
+    const QVersionNumber version = QVersionNumber::fromString(object.value("version").toString());
+    const quint32 port = static_cast<quint32>(object.value("port").toInt());
+    const QByteArray public_key = QByteArray::fromBase64(object.value("key").toString().toLatin1());
+    const QString update_guid = object.value("guid").toString();
+
+    if (version.isNull() || !NetUtils::isValidPort(port) || public_key.isEmpty())
+    {
+        LOG(ERROR) << "Invalid update command:" << params;
+        return;
+    }
+
+    LOG(INFO) << "Update command received for version" << version;
+    emit sig_updateFromRouter(router_address_.host(), static_cast<quint16>(port), public_key, version, update_guid);
 }
 
 //--------------------------------------------------------------------------------------------------

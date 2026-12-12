@@ -19,21 +19,15 @@
 #include "client/desktop/update_server_dialog.h"
 
 #include <QAbstractButton>
-#include <QComboBox>
-#include <QLineEdit>
-#include <QPushButton>
-#include <QSignalBlocker>
 #include <QTimer>
 #include <QUrl>
 
 #include "base/build_config.h"
 #include "base/logging.h"
 #include "base/time_types.h"
-#include "base/update/update_signatures.h"
 #include "client/desktop/ui_update_server_dialog.h"
 #include "client/storage/system_settings.h"
 #include "common/desktop/msg_box.h"
-#include "common/desktop/update_server_presets.h"
 
 //--------------------------------------------------------------------------------------------------
 UpdateServerDialog::UpdateServerDialog(QWidget* parent)
@@ -47,66 +41,6 @@ UpdateServerDialog::UpdateServerDialog(QWidget* parent)
 
     ui->edit_server->setPlaceholderText(kUpdateServer);
     ui->edit_server->setText(settings.updateServer());
-    ui->edit_public_key->setText(QString::fromLatin1(settings.updatePublicKey().toHex()));
-
-    fillUpdateServerPresetCombo(ui->combobox_update_server_preset);
-    ui->combobox_update_server_preset->setCurrentIndex(
-        presetIndexForServer(settings.updateServer()));
-
-    connect(ui->combobox_update_server_preset, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](int index)
-    {
-        if (index == kCustomUpdateServerPreset)
-        {
-            // A custom server is typed from scratch: drop the values of the previous preset.
-            const QSignalBlocker server_blocker(ui->edit_server);
-            const QSignalBlocker key_blocker(ui->edit_public_key);
-            ui->edit_server->clear();
-            ui->edit_public_key->clear();
-            return;
-        }
-
-        // A preset fills both fields at once; the fields must not report that as a manual edit.
-        const QSignalBlocker server_blocker(ui->edit_server);
-        const QSignalBlocker key_blocker(ui->edit_public_key);
-        applyUpdateServerPreset(index, ui->edit_server, ui->edit_public_key);
-    });
-
-    // A manually entered address or key is no preset anymore.
-    connect(ui->edit_server, &QLineEdit::textEdited, this, [this]()
-    {
-        const QSignalBlocker blocker(ui->combobox_update_server_preset);
-        ui->combobox_update_server_preset->setCurrentIndex(kCustomUpdateServerPreset);
-    });
-    connect(ui->edit_public_key, &QLineEdit::textEdited, this, [this]()
-    {
-        const QSignalBlocker blocker(ui->combobox_update_server_preset);
-        ui->combobox_update_server_preset->setCurrentIndex(kCustomUpdateServerPreset);
-    });
-
-    connect(ui->button_original_update_server, &QPushButton::clicked, this, [this]()
-    {
-        MsgBox box(QMessageBox::Question,
-                   tr("Switch to the original update server"),
-                   tr("The client will check for updates at https://aspia.org/updates using the "
-                      "public key of the original Aspia.\n\n"
-                      "Updates from our server will no longer be offered.\n"
-                      "When the original Aspia releases a version newer than the installed one, "
-                      "the client will update to the original build; client settings are kept.\n"
-                      "This is a one-way switch: to return to the mod, the server and key must be "
-                      "entered again."),
-                   QMessageBox::Yes | QMessageBox::No, this);
-        box.setDefaultButton(QMessageBox::No);
-        if (box.exec() != QMessageBox::Yes)
-            return;
-
-        // The original server is not a preset of the combo; the fields are saved by OK.
-        const QSignalBlocker server_blocker(ui->edit_server);
-        const QSignalBlocker key_blocker(ui->edit_public_key);
-        applyUpdateServerPreset(kOriginalUpdateServerPreset, ui->edit_server, ui->edit_public_key);
-        const QSignalBlocker combo_blocker(ui->combobox_update_server_preset);
-        ui->combobox_update_server_preset->setCurrentIndex(kCustomUpdateServerPreset);
-    });
 
     connect(ui->buttonbox, &QDialogButtonBox::clicked, this, &UpdateServerDialog::onButtonBoxClicked);
 
@@ -129,7 +63,6 @@ void UpdateServerDialog::onButtonBoxClicked(QAbstractButton* button)
     }
 
     const QString server = ui->edit_server->text().trimmed();
-    const QString public_key = ui->edit_public_key->text().simplified().remove(' ');
 
     if (!server.isEmpty())
     {
@@ -143,29 +76,11 @@ void UpdateServerDialog::onButtonBoxClicked(QAbstractButton* button)
             return;
         }
     }
-    else if (!public_key.isEmpty())
-    {
-        MsgBox::warning(this, tr("Enter the update server address."));
-        ui->edit_server->setFocus();
-        return;
-    }
-
-    const QByteArray public_key_hex = public_key.toLower().toLatin1();
-    const QByteArray public_key_bytes = QByteArray::fromHex(public_key_hex);
-    if (!public_key.isEmpty() && (public_key_bytes.toHex() != public_key_hex ||
-                                  !UpdateSignatures::isValidPublicKey(public_key_bytes)))
-    {
-        MsgBox::warning(this, tr("An invalid public key was entered."));
-        ui->edit_public_key->setFocus();
-        ui->edit_public_key->selectAll();
-        return;
-    }
 
     LOG(INFO) << "[ACTION] Update server changed";
 
     SystemSettings settings;
     settings.setUpdateServer(server);
-    settings.setUpdatePublicKey(public_key_bytes);
 
     if (!settings.sync())
     {

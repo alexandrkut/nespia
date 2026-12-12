@@ -28,6 +28,7 @@
 #include "base/auto_qpointer.h"
 #include "base/build_config.h"
 #include "base/logging.h"
+#include "base/version_constants.h"
 #include "base/crypto/secure_string.h"
 #include "base/net/address.h"
 #include "base/peer/host_id.h"
@@ -49,6 +50,7 @@
 #include "client/desktop/management/router_relays_widget.h"
 #include "client/desktop/management/router_status_widget.h"
 #include "client/desktop/management/router_temp_hosts_widget.h"
+#include "client/desktop/management/router_updates_widget.h"
 #include "client/desktop/management/router_users_widget.h"
 #include "client/desktop/management/router_workspace_dialog.h"
 #include "client/desktop/management/search_widget.h"
@@ -78,6 +80,7 @@ const char kRouterUsersKey[] = "router_users";
 const char kRouterClientsKey[] = "router_clients";
 const char kRouterRelaysKey[] = "router_relays";
 const char kRouterAccessLogKey[] = "router_access_log";
+const char kRouterUpdatesKey[] = "router_updates";
 const char kRouterStatusKey[] = "router_status";
 const char kSearchKey[] = "search";
 const char kSplitterKey[] = "splitter";
@@ -160,6 +163,7 @@ ManagementTab::ManagementTab(QWidget* parent)
     router_clients_widget_ = new RouterClientsWidget(this);
     router_relays_widget_ = new RouterRelaysWidget(this);
     router_access_log_widget_ = new RouterAccessLogWidget(this);
+    router_updates_widget_ = new RouterUpdatesWidget(this);
     router_status_widget_ = new RouterStatusWidget(this);
     search_widget_ = new SearchWidget(this);
 
@@ -172,6 +176,7 @@ ManagementTab::ManagementTab(QWidget* parent)
     ui->content_stack->addWidget(router_clients_widget_);
     ui->content_stack->addWidget(router_relays_widget_);
     ui->content_stack->addWidget(router_access_log_widget_);
+    ui->content_stack->addWidget(router_updates_widget_);
     ui->content_stack->addWidget(router_status_widget_);
     ui->content_stack->addWidget(search_widget_);
 
@@ -221,6 +226,11 @@ ManagementTab::ManagementTab(QWidget* parent)
             this, &ManagementTab::updateActionsState);
     connect(router_clients_widget_, &RouterClientsWidget::sig_contextMenu,
             this, &ManagementTab::onClientContextMenu);
+
+    connect(router_updates_widget_, &RouterUpdatesWidget::sig_currentChanged,
+            this, &ManagementTab::updateActionsState);
+    connect(router_updates_widget_, &RouterUpdatesWidget::sig_contextMenu,
+            this, &ManagementTab::onVersionContextMenu);
 
     connect(router_relays_widget_, &RouterRelaysWidget::sig_currentChanged,
             this, &ManagementTab::updateActionsState);
@@ -291,6 +301,8 @@ ManagementTab::ManagementTab(QWidget* parent)
     connect(ui->action_host_approve, &QAction::triggered, this, &ManagementTab::onApproveHostAction);
     connect(ui->action_host_check_updates, &QAction::triggered, this, &ManagementTab::onCheckHostUpdatesAction);
     connect(ui->action_host_telemetry, &QAction::triggered, this, &ManagementTab::onHostTelemetryAction);
+    connect(ui->action_update_approval, &QAction::triggered, this, &ManagementTab::onChangeUpdateApprovalAction);
+    connect(ui->action_update_check, &QAction::triggered, this, &ManagementTab::onCheckUpdatesAction);
     connect(ui->action_online_check, &QAction::toggled, this, &ManagementTab::onOnlineCheckToggled);
     connect(session_connect_group, &QActionGroup::triggered, this, &ManagementTab::onConnectAction);
 
@@ -318,6 +330,7 @@ ManagementTab::ManagementTab(QWidget* parent)
         ui->action_host_check_updates, ui->action_host_telemetry, ui->action_host_approve,
         ui->action_host_remove, ui->action_disconnect
     });
+    addActions(ActionRole::EDIT, { ui->action_update_check, ui->action_update_approval });
     addActions(ActionRole::ACTION,
     {
         ui->action_desktop_connect, ui->action_terminal_connect, ui->action_file_transfer_connect,
@@ -362,6 +375,7 @@ QVariantMap ManagementTab::saveState()
     state.insert(kRouterClientsKey, router_clients_widget_->saveState());
     state.insert(kRouterRelaysKey, router_relays_widget_->saveState());
     state.insert(kRouterAccessLogKey, router_access_log_widget_->saveState());
+    state.insert(kRouterUpdatesKey, router_updates_widget_->saveState());
     state.insert(kRouterStatusKey, router_status_widget_->saveState());
     state.insert(kSearchKey, search_widget_->saveState());
     state.insert(kSplitterKey, ui->splitter->saveState());
@@ -385,6 +399,7 @@ void ManagementTab::restoreState(const QVariantMap& state)
         router_relays_widget_->restoreState(router_relays_state);
 
     router_access_log_widget_->restoreState(state.value(kRouterAccessLogKey).toMap());
+    router_updates_widget_->restoreState(state.value(kRouterUpdatesKey).toMap());
     router_status_widget_->restoreState(state.value(kRouterStatusKey).toMap());
     search_widget_->restoreState(state.value(kSearchKey).toMap());
 
@@ -596,6 +611,17 @@ void ManagementTab::onSwitchContent(SidebarItem::Type type)
 
             switchContent(router_access_log_widget_);
             router_access_log_widget_->showRouter();
+        }
+        break;
+
+        case SidebarItem::ROUTER_UPDATES:
+        {
+            SidebarItem* sidebar_item = ui->sidebar->currentItem();
+            if (!sidebar_item || sidebar_item->itemType() != SidebarItem::ROUTER_UPDATES)
+                break;
+
+            switchContent(router_updates_widget_);
+            router_updates_widget_->showRouter();
         }
         break;
 
@@ -1218,9 +1244,11 @@ void ManagementTab::onHostContextMenu(const QPoint& pos, int column)
 
     if (has_online)
     {
-        menu->addAction(ui->action_host_check_updates);
         menu->addAction(ui->action_disconnect);
+        menu->addAction(ui->action_host_check_updates);
     }
+
+    addUpdateChannelMenu(menu);
 
     if (is_single)
         menu->addAction(ui->action_host_telemetry);
@@ -1461,6 +1489,17 @@ void ManagementTab::onAccessLogContextMenu(const QPoint& pos, int column)
 }
 
 //--------------------------------------------------------------------------------------------------
+void ManagementTab::onVersionContextMenu(const QPoint& pos)
+{
+    if (!router_updates_widget_->canChangeApproval())
+        return;
+
+    AutoQPointer<QMenu> menu(new QMenu(this));
+    menu->addAction(ui->action_update_approval);
+    menu->exec(pos);
+}
+
+//--------------------------------------------------------------------------------------------------
 void ManagementTab::onRouterGroupContextMenu(const QPoint& pos)
 {
     const qsizetype count = router_group_widget_->selectedHosts().size();
@@ -1519,9 +1558,11 @@ void ManagementTab::onRouterGroupContextMenu(const QPoint& pos)
     {
         if (has_online)
         {
-            menu->addAction(ui->action_host_check_updates);
             menu->addAction(ui->action_disconnect);
+            menu->addAction(ui->action_host_check_updates);
         }
+
+        addUpdateChannelMenu(menu);
 
         if (is_single)
             menu->addAction(ui->action_host_telemetry);
@@ -1802,8 +1843,8 @@ void ManagementTab::onExportBookAction()
         lines.append(tr("Router exported"));
 
     lines << tr("Router hosts exported: %1").arg(report.router_hosts)
-          << tr("Local groups exported: %1").arg(report.local_groups)
-          << tr("Local hosts exported: %1").arg(report.local_hosts)
+          << tr("Personal groups exported: %1").arg(report.local_groups)
+          << tr("Personal hosts exported: %1").arg(report.local_hosts)
           << tr("Credentials exported: %1").arg(report.credentials)
           << tr("Profiles exported: %1").arg(report.profiles);
 
@@ -1907,8 +1948,8 @@ void ManagementTab::onImportBookAction()
         lines.append(tr("Router imported"));
 
     lines << tr("Router hosts imported: %1").arg(report.router_hosts)
-          << tr("Local groups imported: %1").arg(report.local_groups)
-          << tr("Local hosts imported: %1").arg(report.local_hosts)
+          << tr("Personal groups imported: %1").arg(report.local_groups)
+          << tr("Personal hosts imported: %1").arg(report.local_hosts)
           << tr("Credentials imported: %1").arg(report.credentials)
           << tr("Profiles imported: %1").arg(report.profiles);
 
@@ -2042,6 +2083,30 @@ void ManagementTab::onCheckHostUpdatesAction()
 }
 
 //--------------------------------------------------------------------------------------------------
+void ManagementTab::onHostUpdateChannelAction(QAction* action)
+{
+    const QList<RouterHost> hosts = selectedRouterHosts();
+    if (hosts.isEmpty())
+    {
+        LOG(INFO) << "No selected host";
+        return;
+    }
+
+    const QString channel = action->data().toString();
+
+    LOG(INFO) << "[ACTION] Update channel" << channel << "set by user for hosts:" << hosts.size();
+    sendHostRequests(hosts, [channel](RouterSession* session, HostId host_id,
+                                      RouterCallback<proto::router::HostResult> callback)
+    {
+        session->changeHostUpdateChannel(host_id, channel, std::move(callback));
+    },
+    [this](int failed)
+    {
+        return tr("Failed to change the update channel of %n of the selected hosts.", "", failed);
+    });
+}
+
+//--------------------------------------------------------------------------------------------------
 void ManagementTab::onHostTelemetryAction()
 {
     const QList<RouterHost> hosts = selectedRouterHosts();
@@ -2056,6 +2121,20 @@ void ManagementTab::onHostTelemetryAction()
     LOG(INFO) << "[ACTION] Host telemetry requested by user";
     AutoQPointer<HostTelemetryDialog> dialog(new HostTelemetryDialog(host, this));
     dialog->exec();
+}
+
+//--------------------------------------------------------------------------------------------------
+void ManagementTab::onChangeUpdateApprovalAction()
+{
+    if (current_content_ == router_updates_widget_)
+        router_updates_widget_->onChangeApproval();
+}
+
+//--------------------------------------------------------------------------------------------------
+void ManagementTab::onCheckUpdatesAction()
+{
+    if (current_content_ == router_updates_widget_)
+        router_updates_widget_->onCheckUpdates();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2213,6 +2292,8 @@ void ManagementTab::updateActionsState()
     ui->action_host_approve->setVisible(false);
     ui->action_host_check_updates->setVisible(false);
     ui->action_host_telemetry->setVisible(false);
+    ui->action_update_approval->setVisible(false);
+    ui->action_update_check->setVisible(false);
     ui->action_online_check->setVisible(false);
     ui->action_desktop_connect->setVisible(false);
     ui->action_file_transfer_connect->setVisible(false);
@@ -2314,6 +2395,11 @@ void ManagementTab::updateActionsState()
         ui->action_host_approve->setVisible(has_hosts);
         ui->action_host_remove->setVisible(has_hosts);
     }
+    else if (sidebar_item && sidebar_item->itemType() == SidebarItem::ROUTER_UPDATES)
+    {
+        ui->action_update_check->setVisible(true);
+        ui->action_update_approval->setVisible(router_updates_widget_->canChangeApproval());
+    }
 
     // The address book is saved and restored as a whole, the router included, so its actions go with
     // every item of the sidebar.
@@ -2376,6 +2462,47 @@ void ManagementTab::updateActionsState()
 
     ui->action_reload->setVisible(current_content_ && current_content_->canReload());
     ui->action_save->setVisible(current_content_ && current_content_->canSave());
+}
+
+//--------------------------------------------------------------------------------------------------
+void ManagementTab::addUpdateChannelMenu(QMenu* menu)
+{
+    RouterSession* session = RouterController::session();
+    if (!session || session->config().sessionType() != proto::router::SESSION_TYPE_ADMIN ||
+        session->version() < kVersion_3_8_0)
+    {
+        return;
+    }
+
+    const QList<RouterHost> hosts = selectedRouterHosts();
+    if (hosts.isEmpty())
+        return;
+
+    QMenu* channel_menu = menu->addMenu(QIcon(":/img/update.svg"), tr("Update Channel"));
+    QActionGroup* channel_group = new QActionGroup(channel_menu);
+
+    // An empty channel takes the host out of the automatic updates of the router.
+    const std::pair<QString, QString> channels[] =
+    {
+        { kStableUpdateChannel, tr("Stable") },
+        { kBetaUpdateChannel, tr("Beta") },
+        { kAlphaUpdateChannel, tr("Alpha") },
+        { QString(), tr("No Automatic Updates") }
+    };
+
+    for (const auto& [channel, name] : channels)
+    {
+        QAction* action = channel_menu->addAction(name);
+        action->setData(channel);
+        action->setCheckable(true);
+        action->setActionGroup(channel_group);
+
+        const bool is_current = std::all_of(hosts.cbegin(), hosts.cend(),
+            [&channel](const RouterHost& host) { return host.update_channel == channel; });
+        action->setChecked(is_current);
+    }
+
+    connect(channel_group, &QActionGroup::triggered, this, &ManagementTab::onHostUpdateChannelAction);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2554,7 +2681,7 @@ bool ManagementTab::consumeViewOnlyPending()
 }
 
 //--------------------------------------------------------------------------------------------------
-void ManagementTab::sendHostRequests(const QList<RouterHost>& hosts, HostRequest request,
+void ManagementTab::sendHostRequests(const QList<RouterHost>& hosts, const HostRequest& request,
                                      const std::function<QString(int)>& error_text)
 {
     RouterSession* session = RouterController::session();
@@ -2580,7 +2707,7 @@ void ManagementTab::sendHostRequests(const QList<RouterHost>& hosts, HostRequest
     {
         const HostId host_id = host.host_id;
 
-        (session->*request)(host_id, { this,
+        request(session, host_id, { this,
             [this, batch, total, error_text, host_id, content](const proto::router::HostResult& result)
         {
             if (result.error_code() != proto::router::kErrorOk)

@@ -69,9 +69,7 @@ collect_sources(SOURCE_COMMON_DESKTOP
     two_factor_enroll_dialog.ui
     update_dialog.cc
     update_dialog.h
-    update_dialog.ui
-    update_server_presets.cc
-    update_server_presets.h)
+    update_dialog.ui)
 
 if (WIN32)
     collect_sources(SOURCE_COMMON_DESKTOP

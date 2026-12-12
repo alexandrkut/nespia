@@ -20,7 +20,6 @@ class QAbstractButton;
 class QCheckBox;
 class QComboBox;
 class QLineEdit;
-class QComboBox;
 
 // Bulk update-server settings: uniform values for the fleet, but every field has its own
 // "change" checkbox. Unchecked fields are omitted from the params, so hosts keep them.
@@ -34,8 +33,6 @@ public:
 
     bool changeServer() const;
     QString server() const;
-    bool changePublicKey() const;
-    QString publicKey() const;
     bool changeChannel() const;
     QString channel() const;
     bool changeAutoUpdate() const;
@@ -49,15 +46,10 @@ private slots:
 
 private:
     bool validate() const;
-    void applyOriginalServerPreset();
-    void clearServerAndKey();
-    void selectCustomPreset();
+    void clearServer();
 
-    QComboBox* combo_preset_ = nullptr;
     QCheckBox* check_server_ = nullptr;
     QLineEdit* edit_server_ = nullptr;
-    QCheckBox* check_key_ = nullptr;
-    QLineEdit* edit_key_ = nullptr;
     QCheckBox* check_channel_ = nullptr;
     QComboBox* combo_channel_ = nullptr;
     QCheckBox* check_auto_ = nullptr;

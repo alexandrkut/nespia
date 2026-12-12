@@ -24,7 +24,6 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QMenu>
-#include <QSignalBlocker>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QTranslator>
@@ -33,18 +32,14 @@
 #include "base/auto_qpointer.h"
 #include "base/build_config.h"
 #include "base/logging.h"
-#include "base/version_constants.h"
 #include "base/crypto/password_generator.h"
 #include "base/crypto/secure_string.h"
 #include "base/net/address.h"
 #include "base/net/curl_util.h"
 #include "base/peer/user.h"
-#include "base/update/update_signatures.h"
 #include "common/desktop/msg_box.h"
 #include "common/desktop/update_dialog.h"
-#include "common/desktop/update_server_presets.h"
 #include "host/database.h"
-#include "host/host_storage.h"
 #include "host/router_manager.h"
 #include "host/screen_capturer.h"
 #include "host/service.h"
@@ -159,62 +154,16 @@ ConfigDialog::ConfigDialog(QWidget* parent)
     ui->combobox_update_channel->addItem(tr("Beta"), kBetaUpdateChannel);
     ui->combobox_update_channel->addItem(tr("Alpha"), kAlphaUpdateChannel);
 
-    fillUpdateServerPresetCombo(ui->combobox_update_server_preset);
-    connect(ui->combobox_update_server_preset,
-            QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, [this](int index)
-    {
-        if (index == kCustomUpdateServerPreset)
-        {
-            // A custom server is typed from scratch: drop the values of the previous preset.
-            QSignalBlocker server_blocker(ui->edit_update_server);
-            QSignalBlocker key_blocker(ui->edit_update_public_key);
-            ui->edit_update_server->clear();
-            ui->edit_update_public_key->clear();
-            return;
-        }
-
-        QSignalBlocker server_blocker(ui->edit_update_server);
-        QSignalBlocker key_blocker(ui->edit_update_public_key);
-        applyUpdateServerPreset(index, ui->edit_update_server, ui->edit_update_public_key);
-    });
-
-    connect(ui->button_original_update_server, &QPushButton::clicked, this, [this]()
-    {
-        MsgBox box(QMessageBox::Question,
-                   tr("Switch to the original update server"),
-                   tr("The host will check for updates at https://aspia.org/updates using the "
-                      "public key of the original Aspia.\n\n"
-                      "Updates from our server will no longer be offered.\n"
-                      "When the original Aspia releases a version newer than the installed one, "
-                      "the host will update to the original build; host settings and ID are kept.\n"
-                      "This is a one-way switch: to return to the mod, the server and key must be "
-                      "entered again, and the host may need reinstalling."),
-                   QMessageBox::Yes | QMessageBox::No, this);
-        box.setDefaultButton(QMessageBox::No);
-        if (box.exec() != QMessageBox::Yes)
-            return;
-
-        QSignalBlocker server_blocker(ui->edit_update_server);
-        QSignalBlocker key_blocker(ui->edit_update_public_key);
-        applyUpdateServerPreset(kOriginalUpdateServerPreset, ui->edit_update_server,
-                                ui->edit_update_public_key);
-        selectCustomPreset();
-        onConfigChanged();
-    });
-
     connect(ui->combobox_update_check_freq, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this](int /* index */)
     {
         setConfigChanged(FROM_HERE, true);
     });
 
-    connect(ui->checkbox_auto_update, &QCheckBox::toggled, this, [this](bool checked)
+    connect(ui->checkbox_auto_update, &QCheckBox::toggled, this, [this]()
     {
         setConfigChanged(FROM_HERE, true);
-
-        ui->label_update_check_freq->setEnabled(checked);
-        ui->combobox_update_check_freq->setEnabled(checked);
+        updateUpdatesTab();
     });
 
     connect(ui->combobox_update_channel, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -223,26 +172,13 @@ ConfigDialog::ConfigDialog(QWidget* parent)
     ui->edit_update_server->setPlaceholderText(kUpdateServer);
 
     connect(ui->edit_update_server, &QLineEdit::textChanged, this, &ConfigDialog::onConfigChanged);
-    connect(ui->edit_update_public_key, &QPlainTextEdit::textChanged, this, &ConfigDialog::onConfigChanged);
-
-    // A manually typed address or key is no preset anymore.
-    connect(ui->edit_update_server, &QLineEdit::textEdited, this, [this]() { selectCustomPreset(); });
-    connect(ui->edit_update_public_key, &QPlainTextEdit::textChanged, this, [this]() { selectCustomPreset(); });
 
     connect(ui->button_check_updates, &QPushButton::clicked, this, [this]()
     {
-        QVersionNumber maximum_version;
-        if (Database::instance().isRouterEnabled())
-        {
-            maximum_version = HostStorage().routerVersion();
-            if (maximum_version.isNull())
-                maximum_version = kCurrentVersion;
-        }
-
         SystemSettings settings;
         AutoQPointer<UpdateDialog> dialog(
-            new UpdateDialog(settings.updateServer(), settings.updatePublicKey(), settings.updateChannel(),
-                             "host", Database::instance().proxySettings(), maximum_version,
+            new UpdateDialog(settings.updateServer(), settings.updateChannel(), "host",
+                             Database::instance().proxySettings(), QVersionNumber(),
                              UpdateDialog::Action::ASK, this));
         dialog->exec();
     });
@@ -393,6 +329,7 @@ ConfigDialog::ConfigDialog(QWidget* parent)
         ui->edit_router_address->setEnabled(checked);
         ui->label_router_public_key->setEnabled(checked);
         ui->edit_router_public_key->setEnabled(checked);
+        updateUpdatesTab();
     });
 
     connect(ui->edit_router_address, &QLineEdit::textEdited, this, &ConfigDialog::onConfigChanged);
@@ -811,7 +748,6 @@ void ConfigDialog::onButtonBoxClicked(QAbstractButton* button)
         }
 
         const QString update_server = ui->edit_update_server->text().trimmed();
-        const QString update_public_key = ui->edit_update_public_key->toPlainText().simplified().remove(' ');
 
         if (!update_server.isEmpty())
         {
@@ -824,25 +760,6 @@ void ConfigDialog::onButtonBoxClicked(QAbstractButton* button)
                 ui->edit_update_server->selectAll();
                 return;
             }
-        }
-        else if (!update_public_key.isEmpty())
-        {
-            MsgBox::warning(this, tr("Enter the update server address."));
-            ui->edit_update_server->setFocus();
-            return;
-        }
-
-        const QByteArray update_public_key_hex = update_public_key.toLower().toLatin1();
-        const QByteArray update_public_key_bytes = QByteArray::fromHex(update_public_key_hex);
-
-        if (!update_public_key.isEmpty() && update_public_key_hex != settings.updatePublicKey().toHex() &&
-            (update_public_key_bytes.toHex() != update_public_key_hex ||
-             !UpdateSignatures::isValidPublicKey(update_public_key_bytes)))
-        {
-            MsgBox::warning(this, tr("An invalid public key was entered."));
-            ui->edit_update_public_key->setFocus();
-            ui->edit_update_public_key->selectAll();
-            return;
         }
 
         const int proxy_type = ui->combo_proxy_type->currentData().toInt();
@@ -903,7 +820,6 @@ void ConfigDialog::onButtonBoxClicked(QAbstractButton* button)
         settings.setUpdateCheckFrequency(ui->combobox_update_check_freq->currentData().toInt());
         settings.setUpdateChannel(ui->combobox_update_channel->currentData().toString());
         settings.setUpdateServer(update_server);
-        settings.setUpdatePublicKey(update_public_key_bytes);
         settings.setPreferredVideoCapturer(ui->combo_video_capturer->currentData().toUInt());
 
         db.setOneTimePassword(ui->checkbox_onetime_password->isChecked());
@@ -922,6 +838,7 @@ void ConfigDialog::onButtonBoxClicked(QAbstractButton* button)
         settings.sync();
 
         setConfigChanged(FROM_HERE, false);
+        updateUpdatesTab();
     }
 
     if (standard_button == QDialogButtonBox::Apply)
@@ -1047,10 +964,6 @@ void ConfigDialog::reloadAll()
     ui->combobox_update_channel->setCurrentIndex(channel_index >= 0 ? channel_index : 0);
 
     ui->edit_update_server->setText(settings.updateServer());
-    ui->edit_update_public_key->setPlainText(
-        QString::fromLatin1(settings.updatePublicKey().toHex()));
-
-    selectPresetForServer(settings.updateServer());
 
     switch (db.passwordProtectionState())
     {
@@ -1072,6 +985,7 @@ void ConfigDialog::reloadAll()
 
     ui->checkbox_disable_shutdown->setChecked(settings.isApplicationShutdownDisabled());
 
+    updateUpdatesTab();
     setConfigChanged(FROM_HERE, false);
 }
 
@@ -1091,6 +1005,31 @@ void ConfigDialog::updateProxyFields()
 }
 
 //--------------------------------------------------------------------------------------------------
+void ConfigDialog::updateUpdatesTab()
+{
+    // A host connected to a router takes updates only from the router.
+    const bool managed = ui->checkbox_enable_router->isChecked();
+
+    const QList<QWidget*> widgets =
+    {
+        ui->checkbox_auto_update, ui->label_update_channel, ui->combobox_update_channel,
+        ui->label_update_server, ui->edit_update_server, ui->label_update_server_hint
+    };
+
+    for (QWidget* widget : widgets)
+        widget->setEnabled(!managed);
+
+    const bool check_freq = !managed && ui->checkbox_auto_update->isChecked();
+    ui->label_update_check_freq->setEnabled(check_freq);
+    ui->combobox_update_check_freq->setEnabled(check_freq);
+
+    // Unchecking the router without saving leaves the host managed until the settings are saved.
+    ui->button_check_updates->setEnabled(!managed && !Database::instance().isRouterEnabled());
+
+    ui->label_update_managed->setVisible(managed);
+}
+
+//--------------------------------------------------------------------------------------------------
 void ConfigDialog::reloadUserList()
 {
     ui->tree_users->clear();
@@ -1104,18 +1043,4 @@ void ConfigDialog::reloadUserList()
 
     ui->action_modify->setEnabled(false);
     ui->action_delete->setEnabled(false);
-}
-
-//--------------------------------------------------------------------------------------------------
-void ConfigDialog::selectPresetForServer(const QString& server)
-{
-    QSignalBlocker blocker(ui->combobox_update_server_preset);
-    ui->combobox_update_server_preset->setCurrentIndex(presetIndexForServer(server));
-}
-
-//--------------------------------------------------------------------------------------------------
-void ConfigDialog::selectCustomPreset()
-{
-    QSignalBlocker blocker(ui->combobox_update_server_preset);
-    ui->combobox_update_server_preset->setCurrentIndex(kCustomUpdateServerPreset);
 }

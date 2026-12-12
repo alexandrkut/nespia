@@ -20,51 +20,24 @@
    <item>
     <layout class="QFormLayout" name="formLayout">
      <item row="0" column="0">
-      <widget class="QLabel" name="label_preset">
+      <widget class="QLabel" name="label_server">
        <property name="text">
         <string>Update server:</string>
        </property>
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QComboBox" name="combobox_update_server_preset"/>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="label_server">
-       <property name="text">
-        <string>Server address:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
       <widget class="QLineEdit" name="edit_server"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="label_public_key">
-       <property name="text">
-        <string>Public key:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QLineEdit" name="edit_public_key"/>
      </item>
     </layout>
    </item>
    <item>
     <widget class="QLabel" name="label_hint">
      <property name="text">
-      <string>If the update server is not specified, the default one is used. If the public key is not specified, the built-in one is used.</string>
+      <string>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QPushButton" name="button_original_update_server">
-     <property name="text">
-      <string>Original Aspia server</string>
      </property>
     </widget>
    </item>

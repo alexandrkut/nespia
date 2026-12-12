@@ -37,7 +37,6 @@ TEST_F(HostConfigApplierTest, SetUpdateConfigAcceptsEmptyServer)
 {
     QJsonObject params;
     params["update_server"] = "";
-    params["update_public_key"] = "";
     params["update_channel"] = "stable";
     params["auto_update_enabled"] = false;
     params["update_check_frequency"] = 7;
@@ -79,17 +78,15 @@ TEST_F(HostConfigApplierTest, AddUserRejectsOneTimeName)
     EXPECT_TRUE(r.error_code == "invalid_data" || r.error_code == "invalid_request");
 }
 
-
 //--------------------------------------------------------------------------------------------------
-TEST_F(HostConfigApplierTest, SetUpdateConfigClearsPublicKey)
+// The public key of the update server is gone in 3.8: the settings carry the address and the
+// channel only, and set_update_config writes what is left of them.
+TEST_F(HostConfigApplierTest, SetUpdateConfigWritesTheServerAndTheChannel)
 {
     SystemSettings settings;
-    settings.setUpdatePublicKey(QByteArray::fromHex(QString("11").repeated(32).toLatin1()));
-    settings.sync();
 
     QJsonObject params;
     params["update_server"] = settings.updateServer().isEmpty() ? "http://example.com" : settings.updateServer();
-    params["update_public_key"] = "";
     params["update_channel"] = settings.updateChannel().isEmpty() ? "stable" : settings.updateChannel();
     params["auto_update_enabled"] = settings.isAutoUpdateEnabled();
     params["update_check_frequency"] = settings.updateCheckFrequency();
@@ -98,27 +95,6 @@ TEST_F(HostConfigApplierTest, SetUpdateConfigClearsPublicKey)
     EXPECT_EQ(r.error_code, "ok");
 
     SystemSettings check;
-    EXPECT_TRUE(check.updatePublicKey().isEmpty());
-}
-
-//--------------------------------------------------------------------------------------------------
-TEST_F(HostConfigApplierTest, SetUpdateConfigOmitsPublicKeyLeavesStoredKey)
-{
-    SystemSettings settings;
-    const QByteArray key = QByteArray::fromHex(QString("22").repeated(32).toLatin1());
-    settings.setUpdatePublicKey(key);
-    settings.sync();
-
-    QJsonObject params;
-    params["update_server"] = settings.updateServer().isEmpty() ? "http://example.com" : settings.updateServer();
-    params["update_channel"] = settings.updateChannel().isEmpty() ? "stable" : settings.updateChannel();
-    params["auto_update_enabled"] = settings.isAutoUpdateEnabled();
-    params["update_check_frequency"] = settings.updateCheckFrequency();
-    // update_public_key intentionally omitted
-
-    HostConfigApplier::Result r = HostConfigApplier::apply("set_update_config", params, "admin");
-    EXPECT_EQ(r.error_code, "ok");
-
-    SystemSettings check;
-    EXPECT_EQ(check.updatePublicKey(), key);
+    EXPECT_EQ(check.updateChannel(),
+              params["update_channel"].toString());
 }

@@ -108,6 +108,8 @@ signals:
     void sig_clientConnected();
     void sig_removeHost();
     void sig_checkUpdates();
+    void sig_updateFromRouter(const QString& address, quint16 port, const QByteArray& public_key,
+        const QVersionNumber& version, const QString& update_guid);
     // Synchronous check (DirectConnection): returns whether any client session is open under
     // the given user name. Used by the host-config applicator active-session guard.
     void sig_checkUserSessions(const QString& username, bool* result);
@@ -128,6 +130,7 @@ private:
     void sendHostConfigResult(const std::string& command_name, const std::string& error_code,
                               const std::string& result);
     void readConnectionOffer(const proto::router::ConnectionOffer& offer);
+    void readUpdateCommand(const std::string& params);
     void renewOneTimePassword();
     User createOneTimeUser() const;
 
