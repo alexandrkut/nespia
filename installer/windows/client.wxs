@@ -67,7 +67,7 @@
             </Directory>
         </Directory>
         <Directory Id="ProgramMenuFolder">
-            <Directory Id="ApplicationMenuFolder" Name="Aspia" />
+            <Directory Id="ApplicationMenuFolder" Name="Nespia" />
         </Directory>
         <Directory Id="DesktopFolder" />
     </Directory>
