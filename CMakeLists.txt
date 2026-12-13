@@ -34,7 +34,7 @@ set(ASPIA_VERSION_MAJOR 3)
 set(ASPIA_VERSION_MINOR 8)
 set(ASPIA_VERSION_PATCH 3)
 set(ASPIA_VERSION_BUILD 1)
-set(ASPIA_VERSION_SUFFIX "-mod")
+set(ASPIA_VERSION_SUFFIX "")
 
 # On CI installed dir could be outside of vcpkg root
 if ("$ENV{VCPKG_INSTALLED_DIR}" STREQUAL "")

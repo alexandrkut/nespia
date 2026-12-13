@@ -133,7 +133,7 @@ $extensions = @(
     '-ext', 'WixFirewallExtension'
 )
 
-$msi = Join-Path $stage "aspia-$Product-$Version$Suffix-$Architecture.msi"
+$msi = Join-Path $stage "nespia-$Product-$Version$Suffix-$Architecture.msi"
 $wxs = "$Product.wxs"
 $wxl = "translations\$Product.$Language.wxl"
 
@@ -141,7 +141,7 @@ Push-Location $srcDir
 try
 {
     Write-Host '##################################################'
-    Write-Host "Aspia $Product MSI"
+    Write-Host "Nespia $Product MSI"
     Write-Host "  Version    : $Version"
     Write-Host "  Language   : $Language ($languageId)"
     Write-Host "  Arch       : $Architecture (candle: $candleArch)"

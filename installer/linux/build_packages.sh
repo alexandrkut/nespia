@@ -209,9 +209,10 @@ deb_depends()
 build_deb()
 {
     local component="$1"
-    local name="aspia-$component"
+    local name="aspia-$component" # The name dpkg installs under: it stays aspia-*.
     local root="$WORK_DIR/deb/$component"
-    local output="$OUTPUT_DIR/$name-$VERSION$VERSION_SUFFIX-$MACHINE.deb"
+    # The file of the package is named after the product, the package itself is not.
+    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$MACHINE.deb"
     local script
 
     stage_payload "$component" "$root"
@@ -262,12 +263,14 @@ append_scriptlet()
 build_rpm()
 {
     local component="$1"
-    local name="aspia-$component"
+    local name="aspia-$component" # The name rpm installs under: it stays aspia-*.
     local root="$WORK_DIR/rpm/$component"
     local spec="$WORK_DIR/$name.spec"
     local top="$WORK_DIR/rpmbuild"
     local log="$WORK_DIR/$name-rpmbuild.log"
-    local output="$OUTPUT_DIR/$name-$VERSION$VERSION_SUFFIX-$MACHINE.rpm"
+    # The file of the package is named after the product, the package itself is not. rpmbuild
+    # writes $name-... (from Name: in the spec) and the file is renamed on the way out.
+    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$MACHINE.rpm"
     local dir
 
     stage_payload "$component" "$root"
