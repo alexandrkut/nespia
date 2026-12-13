@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Host Nespiа</string>
+    <string name="app_name">Host Nespia</string>
     <string name="accessibility_service_description">Pozwala aplikacji Host Aspia wykonywać zdalne dotknięcia, przesunięcia i akcje klawiszy podczas sesji.</string>
     <string name="menu_sync_clipboard">Synchronizuj schowek</string>
     <string name="menu_back">Wstecz</string>

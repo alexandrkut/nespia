@@ -30,7 +30,7 @@
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="118"/>
-        <source>Nespiа is free software released under GNU General Public License 3.</source>
+        <source>Nespia is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -731,7 +731,7 @@
     <name>ChatWidget</name>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="20"/>
-        <source>Nespiа Chat</source>
+        <source>Nespia Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4388,7 +4388,7 @@ Credenziali sostituite: %2</translation>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="926"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Nespiа Host</source>
+        <source>Nespia Host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4538,7 +4538,7 @@ Credenziali sostituite: %2</translation>
         <location filename="../host/ui/host_window.cc" line="180"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Nespiа Quick Support</source>
+        <source>Nespia Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5263,7 +5263,7 @@ Credenziali sostituite: %2</translation>
     <message>
         <location filename="../client/desktop/main_window.ui" line="20"/>
         <location filename="../client/desktop/main_window.cc" line="909"/>
-        <source>Nespiа Client</source>
+        <source>Nespia Client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6291,7 +6291,7 @@ Sostituire la chiave salvata e connettersi?</translation>
     </message>
     <message>
         <location filename="../host/ui/notifier_window.cc" line="571"/>
-        <source>Nespiа Host</source>
+        <source>Nespia Host</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10790,7 +10790,7 @@ Sections: %2. Users in file: %3.</source>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="455"/>
-        <source>Nespiа</source>
+        <source>Nespia</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

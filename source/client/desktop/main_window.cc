@@ -906,7 +906,7 @@ void MainWindow::onHelp()
 void MainWindow::onAbout()
 {
     LOG(INFO) << "[ACTION] About clicked";
-    AutoQPointer<AboutDialog> dialog(new AboutDialog(tr("Nespiа Client"), this));
+    AutoQPointer<AboutDialog> dialog(new AboutDialog(tr("Nespia Client"), this));
     dialog->exec();
 }
 

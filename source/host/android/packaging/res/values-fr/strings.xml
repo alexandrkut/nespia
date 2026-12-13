@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hôte Nespiа</string>
+    <string name="app_name">Hôte Nespia</string>
     <string name="accessibility_service_description">"Permet à Aspia Host d'injecter des touchers, balayages et actions clavier distants pendant une session."</string>
     <string name="menu_sync_clipboard">Synchroniser le presse-papiers</string>
     <string name="menu_back">Retour</string>

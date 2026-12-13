@@ -30,8 +30,8 @@
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="118"/>
-        <source>Nespiа is free software released under GNU General Public License 3.</source>
-        <translation>Nespiа - свободное программное обеспечение, распространяющееся по лицензии GNU General Public License 3.</translation>
+        <source>Nespia is free software released under GNU General Public License 3.</source>
+        <translation>Nespia - свободное программное обеспечение, распространяющееся по лицензии GNU General Public License 3.</translation>
     </message>
     <message>
         <location filename="../common/desktop/about_dialog.cc" line="119"/>
@@ -731,8 +731,8 @@
     <name>ChatWidget</name>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="20"/>
-        <source>Nespiа Chat</source>
-        <translation>Чат Nespiа</translation>
+        <source>Nespia Chat</source>
+        <translation>Чат Nespia</translation>
     </message>
     <message>
         <location filename="../common/desktop/chat_widget.ui" line="159"/>
@@ -4403,8 +4403,8 @@ Credentials replaced: %2</source>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="926"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Nespiа Host</source>
-        <translation>Хост Nespiа</translation>
+        <source>Nespia Host</source>
+        <translation>Хост Nespia</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.ui" line="72"/>
@@ -4553,8 +4553,8 @@ Credentials replaced: %2</source>
         <location filename="../host/ui/host_window.cc" line="180"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
         <location filename="../host/ui/host_window.cc" line="1204"/>
-        <source>Nespiа Quick Support</source>
-        <translation>Быстрая поддержка Nespiа</translation>
+        <source>Nespia Quick Support</source>
+        <translation>Быстрая поддержка Nespia</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.cc" line="937"/>
@@ -5291,8 +5291,8 @@ Credentials replaced: %2</source>
     <message>
         <location filename="../client/desktop/main_window.ui" line="20"/>
         <location filename="../client/desktop/main_window.cc" line="909"/>
-        <source>Nespiа Client</source>
-        <translation>Клиент Nespiа</translation>
+        <source>Nespia Client</source>
+        <translation>Клиент Nespia</translation>
     </message>
     <message>
         <location filename="../client/desktop/main_window.ui" line="68"/>
@@ -6323,8 +6323,8 @@ Replace the saved key and connect?</source>
     </message>
     <message>
         <location filename="../host/ui/notifier_window.cc" line="571"/>
-        <source>Nespiа Host</source>
-        <translation>Хост Nespiа</translation>
+        <source>Nespia Host</source>
+        <translation>Хост Nespia</translation>
     </message>
 </context>
 <context>
@@ -10852,8 +10852,8 @@ Sections: %2. Users in file: %3.</source>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="455"/>
-        <source>Nespiа</source>
-        <translation>Nespiа</translation>
+        <source>Nespia</source>
+        <translation>Nespia</translation>
     </message>
     <message>
         <location filename="../host/settings_util.cc" line="367"/>
