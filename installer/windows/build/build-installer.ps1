@@ -97,6 +97,18 @@ if ($Product -eq 'host')
     $extraFiles += $credentials
 }
 
+# The nespia_ alias of the program goes into the package next to the program it starts: it is
+# built in the same directory as the program, and the .wxs names it, so a package without it does
+# not build.
+$alias = Join-Path $build "nespia_$Product.exe"
+
+if (-not (Test-Path $alias))
+{
+    throw "The nespia_ alias is not built: $alias is missing."
+}
+
+$extraFiles += $alias
+
 foreach ($tool in 'candle.exe', 'light.exe')
 {
     if (-not (Test-Path (Join-Path $wix $tool)))

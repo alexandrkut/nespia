@@ -8,3 +8,8 @@ if [ -d /run/systemd/system ]; then
     systemctl enable aspia-host-service.service >/dev/null 2>&1 || true
     systemctl restart aspia-host-service.service >/dev/null 2>&1 || true
 fi
+
+# The nespia_ name of the brand is an alias next to the program. %post runs on install ($1=1) and
+# on upgrade ($1=2), so the link is made or repaired either way; the service keeps pointing at
+# aspia_host and every path to it keeps the aspia_ name.
+ln -sf aspia_host /usr/bin/nespia_host

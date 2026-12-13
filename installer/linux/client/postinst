@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+# The nespia_ name of the brand is an alias next to the program. It is made again on every
+# configuration, so an upgrade repairs a link an administrator has removed; the program itself and
+# every path to it keep the aspia_ name.
+if [ "$1" = "configure" ]; then
+    ln -sf aspia_client /usr/bin/nespia_client
+fi

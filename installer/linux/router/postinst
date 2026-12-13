@@ -17,3 +17,10 @@ fi
 if [ "$1" = "configure" ] && [ -n "$2" ] && [ -d /run/systemd/system ]; then
     systemctl start aspia-router.service >/dev/null 2>&1 || true
 fi
+
+# The nespia_ name of the brand is an alias next to the program. It is made again on every
+# configuration, so an upgrade repairs a link an administrator has removed; the program itself and
+# every path to it keep the aspia_ name.
+if [ "$1" = "configure" ]; then
+    ln -sf aspia_router /usr/bin/nespia_router
+fi

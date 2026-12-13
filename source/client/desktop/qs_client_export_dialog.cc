@@ -432,8 +432,8 @@ void QsClientExportDialog::onExport()
 
     const QString desktop_path = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
     const QString default_path = desktop_path.isEmpty() ?
-        QLatin1String("aspia-client-qs-mod.exe") :
-        QDir(desktop_path).filePath(QLatin1String("aspia-client-qs-mod.exe"));
+        QLatin1String("nespia-client-qs.exe") :
+        QDir(desktop_path).filePath(QLatin1String("nespia-client-qs.exe"));
 
     QString file_path = QFileDialog::getSaveFileName(
         this, tr("Export Preconfigured QS Client"), default_path, tr("Executable files (*.exe)"));

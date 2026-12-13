@@ -13,3 +13,10 @@ if [ "$1" = "configure" ] && [ -d /run/systemd/system ]; then
     systemctl enable aspia-host-service.service >/dev/null 2>&1 || true
     systemctl restart aspia-host-service.service >/dev/null 2>&1 || true
 fi
+
+# The nespia_ name of the brand is an alias next to the program. It is made again on every
+# configuration, so an upgrade repairs a link an administrator has removed; the service keeps
+# pointing at aspia_host and every path to it keeps the aspia_ name.
+if [ "$1" = "configure" ]; then
+    ln -sf aspia_host /usr/bin/nespia_host
+fi

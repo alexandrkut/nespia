@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+# Remove the alias of the program while the package files are still on disk. The package owns the
+# link and takes it away with the rest of its files; this makes the removal explicit and covers a
+# link an older version left.
+if [ "$1" = "remove" ]; then
+    rm -f /usr/bin/nespia_client
+fi

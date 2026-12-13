@@ -135,6 +135,11 @@ stage_payload()
 
     install -D -m 755 "$BUILD_DIR/aspia_$component" "$root/usr/bin/aspia_$component"
 
+    # The nespia_ name of the brand is an alias next to the program: a symlink in the package, so
+    # that it is listed, owned and removed together with everything else the package installs. The
+    # program itself and every path to it keep the aspia_ name.
+    ln -sf "aspia_$component" "$root/usr/bin/nespia_$component"
+
     case "$component" in
         host)
             install -D -m 644 "$SCRIPT_DIR/host/aspia-host.desktop" \
@@ -309,7 +314,9 @@ build_rpm()
         for dir in $(owned_dirs_of "$component"); do
             echo "%dir $dir"
         done
-        (cd "$root" && find . -type f | sed "s/^\.//" | sort)
+        # Both the programs and the nespia_ symlinks that alias them are package files: a symlink
+        # left out of this list is an unpackaged file and rpmbuild refuses the package.
+        (cd "$root" && find . \( -type f -o -type l \) | sed "s/^\.//" | sort)
         echo
 
         append_scriptlet "$component" rpm_pre "%pre"

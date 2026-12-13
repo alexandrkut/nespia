@@ -75,6 +75,12 @@
         <Component Id ="Applications" DiskId="1" Guid="{A0E3C629-4A61-4ED0-BD9D-FE12C71D7E36}">
             <File Id="aspia_router.exe" Name="aspia_router.exe" KeyPath="yes" />
         </Component>
+        <!-- The nespia_ alias of the program: the same program under the name of the brand, for
+             people and scripts that look for it. The service and the custom actions keep naming
+             aspia_router, so the alias changes nothing they do. -->
+        <Component Id="NespiaAlias" DiskId="1" Guid="{0D5A0C36-A378-41EA-BA46-D16F1B3CE9E2}">
+            <File Id="nespia_router.exe" Name="nespia_router.exe" KeyPath="yes" />
+        </Component>
     </DirectoryRef>
 
     <!-- Deferred actions run as LocalSystem so they can create the service and adjust the access
@@ -102,6 +108,7 @@
     <!-- Product features -->
     <Feature Id="FeatureProduct" Title="$(var.ProductName)" InstallDefault="local" Level="1">
         <ComponentRef Id="Applications" />
+        <ComponentRef Id="NespiaAlias" />
     </Feature>
     <Property Id="INSTALLLEVEL" Value="1" />
 

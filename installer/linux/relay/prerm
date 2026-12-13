@@ -5,3 +5,9 @@ set -e
 if [ "$1" = "remove" ]; then
     /usr/bin/aspia_relay --remove || true
 fi
+
+# Remove the alias of the program as well. The package owns the link and takes it away with the
+# rest of its files; this makes the removal explicit and covers a link an older version left.
+if [ "$1" = "remove" ]; then
+    rm -f /usr/bin/nespia_relay
+fi

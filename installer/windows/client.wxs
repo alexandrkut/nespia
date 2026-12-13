@@ -104,11 +104,18 @@
                                         Scope="any" Protocol="udp" IgnoreFailure="yes" />
             </File>
         </Component>
+        <!-- The nespia_ alias of the program: the same program under the name of the brand, for
+             people and scripts that look for it. The primary file keeps every internal reference,
+             so what the installer closes, reinstalls and removes is that one. -->
+        <Component Id="NespiaAlias" DiskId="1" Guid="{B5C1F01D-1C16-4363-8B80-4167A9936BEC}">
+            <File Id="nespia_client.exe" Name="nespia_client.exe" KeyPath="yes" />
+        </Component>
     </DirectoryRef>
 
     <!-- Product features -->
     <Feature Id="FeatureProduct" Title="$(var.ProductName)" InstallDefault="local" Level="1">
         <ComponentRef Id="Applications" />
+        <ComponentRef Id="NespiaAlias" />
         <ComponentRef Id="ProgramMenuShortcut" />
         <ComponentRef Id="DesktopShortcut" />
     </Feature>

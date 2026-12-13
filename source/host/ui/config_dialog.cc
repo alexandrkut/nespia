@@ -701,7 +701,7 @@ void ConfigDialog::onExportPortable()
     const bool with_users = check_box->isChecked();
 
     QString file_path = QFileDialog::getSaveFileName(
-        this, tr("Export"), desktopPath("aspia-quick-support.exe"), tr("Executable files (*.exe)"));
+        this, tr("Export"), desktopPath("nespia-quick-support.exe"), tr("Executable files (*.exe)"));
     if (file_path.isEmpty())
     {
         LOG(INFO) << "No selected file path";

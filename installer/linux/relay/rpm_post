@@ -11,3 +11,8 @@
 if [ "$1" -ge 2 ] && [ -d /run/systemd/system ]; then
     systemctl start aspia-relay.service >/dev/null 2>&1 || true
 fi
+
+# The nespia_ name of the brand is an alias next to the program. %post runs on install ($1=1) and
+# on upgrade ($1=2), so the link is made or repaired either way; the program itself and every path
+# to it keep the aspia_ name.
+ln -sf aspia_relay /usr/bin/nespia_relay

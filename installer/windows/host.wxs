@@ -127,11 +127,19 @@
                 <RegistryValue Type="string" Value="aspia_credentials" />
             </RegistryKey>
         </Component>
+
+        <!-- The nespia_ alias of the program: the same program under the name of the brand, for
+             people and scripts that look for it. The service keeps pointing at aspia_host, so the
+             alias is not touched by the service and is not its key path. -->
+        <Component Id="NespiaAlias" DiskId="1" Guid="{033763F3-7E96-4302-9A28-7563B0660793}">
+            <File Id="nespia_host.exe" Name="nespia_host.exe" KeyPath="yes" />
+        </Component>
     </DirectoryRef>
 
     <!-- Product features -->
     <Feature Id="FeatureProduct" Title="$(var.ProductName)" InstallDefault="local" Level="1">
         <ComponentRef Id="Applications" />
+        <ComponentRef Id="NespiaAlias" />
         <ComponentRef Id="CredentialProvider" />
         <ComponentRef Id="ProgramMenuShortcut" />
         <ComponentRef Id="DesktopShortcut" />
