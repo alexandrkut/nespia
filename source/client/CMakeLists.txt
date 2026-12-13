@@ -86,6 +86,7 @@ list(APPEND SOURCE_CLIENT_TESTS
     router/router_rpc_unittest.cc
     router/router_session_unittest.cc
     router/router_test_fixture.h
+    router/router_types_unittest.cc
     page_model_unittest.cc
     search_page_model_unittest.cc
     session_state_unittest.cc

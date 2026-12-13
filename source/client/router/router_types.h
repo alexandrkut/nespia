@@ -24,6 +24,7 @@
 #include <QList>
 #include <QMetaType>
 #include <QString>
+#include <QStringList>
 
 #include "base/crypto/secure_string.h"
 #include "base/peer/host_id.h"
@@ -135,6 +136,34 @@ struct RouterGroupList
     qint64 workspace_id = 0; // Echo of the request.
     QList<RouterGroup> groups;
 };
+
+// Whether a version string comes from a build of the mod, which is what tells a host that
+// answers the mod commands from one that does not.
+//
+// Two forms count: the legacy "-mod" mark of the 3.1.x-3.7.1 line, which those builds carried in
+// their version, and a version of four numeric segments - the fourth number is the build of the
+// line of the versions, and only the mod has one: an upstream release is always three-segmented
+// ("3.8.3"), because its sources define no ASPIA_VERSION_BUILD. A string that is not a version at
+// all is not a mod build.
+inline bool isModHostVersion(const QString& version)
+{
+    if (version.contains(QLatin1String("-mod")))
+        return true;
+
+    const QStringList parts = version.split(QLatin1Char('.'));
+    if (parts.size() != 4)
+        return false;
+
+    for (const QString& part : parts)
+    {
+        bool is_number = false;
+        part.toInt(&is_number);
+        if (!is_number)
+            return false;
+    }
+
+    return true;
+}
 
 Q_DECLARE_METATYPE(RouterWorkspace)
 Q_DECLARE_METATYPE(RouterWorkspaceList)

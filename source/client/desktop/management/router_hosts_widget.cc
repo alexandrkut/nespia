@@ -112,16 +112,18 @@ QList<RouterHostBulkTarget> bulkOnlineTargets(const QList<RouterHost>& hosts)
 }
 
 // Hosts without the mod never answer get_host_users: asking only burns the per-host
-// timeout. A mod host is identified by the -mod suffix the router substitutes into
-// hosts.version from its telemetry; before the first telemetry the version is numeric
-// and a fresh mod host counts as "no mod" - it then shows up as unreadable and is
-// served on the next attempt, once the telemetry has landed.
+// timeout. Which hosts those are is decided by the version the router stores from the
+// telemetry (isModHostVersion in router_types.h): a build of the mod carries the build
+// number of the line as its fourth segment, and the builds of the 3.1.x-3.7.1 line still
+// carry the "-mod" mark, while an upstream host is always three-segmented. Before the
+// first telemetry the version is empty and a fresh mod host counts as "no mod" - it then
+// shows up as unreadable and is served on the next attempt, once the telemetry has landed.
 QSet<HostId> noModHosts(const QList<RouterHost>& hosts)
 {
     QSet<HostId> result;
     for (const RouterHost& host : hosts)
     {
-        if (!host.version.isEmpty() && !host.version.contains(QLatin1String("-mod")))
+        if (!host.version.isEmpty() && !isModHostVersion(host.version))
             result.insert(host.host_id);
     }
     return result;
