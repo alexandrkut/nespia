@@ -4,7 +4,7 @@
 <?include version.wxi ?>
 
  <!-- Variables -->
-<?define ProductName="Aspia Relay"?>
+<?define ProductName="Nespia Relay"?>
 <?define InstallLocation="Aspia Relay"?>
 <?define ServiceName="aspia-relay"?>
 <?define ServiceDisplayName="Aspia Relay Service"?>

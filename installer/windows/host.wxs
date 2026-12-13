@@ -4,7 +4,7 @@
 <?include version.wxi ?>
 
  <!-- Variables -->
-<?define ProductName="Aspia Host"?>
+<?define ProductName="Nespia Host"?>
 <?define InstallLocation="Aspia Host"?>
 <?define ServiceName="aspia-host-service"?>
 <?define ServiceDisplayName="Aspia Host Service"?>

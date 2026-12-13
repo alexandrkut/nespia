@@ -4,7 +4,7 @@
 <?include version.wxi ?>
 
  <!-- Variables -->
-<?define ProductName="Aspia Router"?>
+<?define ProductName="Nespia Router"?>
 <?define InstallLocation="Aspia Router"?>
 <?define ServiceName="aspia-router"?>
 <?define ServiceDisplayName="Aspia Router Service"?>

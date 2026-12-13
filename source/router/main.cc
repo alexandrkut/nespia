@@ -453,6 +453,11 @@ int main(int argc, char* argv[])
 
     CoreApplication application(argc, argv);
 
+    // The binary keeps the name aspia_router, but the name Qt prints for "--version" and in the
+    // usage of "--help" is the application name, which otherwise comes from the file name. The
+    // product is Nespia, so the printed name is set here, before the parser reads it.
+    application.setApplicationName(QStringLiteral("nespia_router"));
+
     QCommandLineOption install_option("install", "Install service.");
     QCommandLineOption remove_option("remove", "Remove service.");
     QCommandLineOption start_option("start", "Start service.");

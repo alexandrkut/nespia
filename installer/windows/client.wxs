@@ -4,7 +4,7 @@
 <?include version.wxi ?>
 
 <!-- Variables -->
-<?define ProductName="Aspia Client"?>
+<?define ProductName="Nespia Client"?>
 <?define InstallLocation="Aspia Client"?>
 <?define Executable="aspia_client.exe"?>
 
