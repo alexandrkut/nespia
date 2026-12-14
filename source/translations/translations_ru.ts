@@ -8178,7 +8178,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="68"/>
         <source>Profile: %1 (v%2)</source>
-        <translation>Профиль: %1 (v%2)</translation>
+        <translation>Профиль хоста: %1 (v%2)</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="82"/>
@@ -8785,7 +8785,7 @@ Clear the server?</source>
     <message>
         <location filename="../client/desktop/management/router_host_user_dialog.cc" line="86"/>
         <source>From Profile</source>
-        <translation>Из профиля</translation>
+        <translation>Из профиля хоста</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_user_dialog.cc" line="87"/>
@@ -8795,7 +8795,7 @@ Clear the server?</source>
     <message>
         <location filename="../client/desktop/management/router_host_user_dialog.cc" line="90"/>
         <source>Profile:</source>
-        <translation>Профиль:</translation>
+        <translation>Профиль хоста:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_user_dialog.cc" line="104"/>
@@ -9225,7 +9225,7 @@ Clear the server?</source>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="1113"/>
         <source>Profile: %1 (v%2)</source>
-        <translation>Профиль: %1 (v%2)</translation>
+        <translation>Профиль хоста: %1 (v%2)</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="1119"/>
@@ -9240,7 +9240,7 @@ Clear the server?</source>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="1130"/>
         <source>profile &quot;%1&quot;</source>
-        <translation>профиль &quot;%1&quot;</translation>
+        <translation>профиль хоста &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="1137"/>
