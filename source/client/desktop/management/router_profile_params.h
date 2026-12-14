@@ -118,12 +118,49 @@ QJsonObject fullConfigParams(const QJsonValue& payload);
 // default.
 QJsonArray usersFromRecords(const QList<CredentialConfig>& records);
 
+// The letters of a session mask: D for desktop, F for file transfer, I for system info, C for
+// chat, T for terminal, joined by commas - the notation the host user list and the profile user
+// list both show instead of the bare mask number. An empty mask gives an empty string.
+QString sessionsToString(quint32 mask);
+
+// The line of a user in a user list: the name, and its session rights as letters in brackets
+// when it has any - "alice (D,F,C)", or plain "alice" for a user with no session at all.
+QString userListLabel(const QJsonObject& user);
+
 // The users of a profile with the pair of |user_name| recomputed from |password|: how the password
 // of one user of a profile is changed. The pair is rebuilt for the group the user already has, so
 // the change is a change of password and nothing else; the rest of the list is left as it is.
 // An empty array is what comes back when the profile holds no such user.
 QJsonArray usersWithPassword(const QJsonArray& users, const QString& user_name,
                              const SecureString& password);
+
+//--------------------------------------------------------------------------------------------------
+// The host_config form of the profile edit dialog, as a flat map of settings: presence of a key
+// means the field is included in the profile, absence means the host keeps its own value. The
+// keys are the leaf names of the payload (update_channel, update_server,
+// update_check_frequency, auto_update_enabled in "system"; one_time_password,
+// one_time_password_length, one_time_password_characters, one_time_password_expire,
+// connect_confirmation, no_user_action, auto_confirmation_interval in "database"), with one
+// unit change: auto_confirmation_interval stands in the map in seconds, as the form shows it,
+// and in the payload in milliseconds, as the host stores it.
+//
+// The two settings the form does not offer - application_shutdown_disabled and
+// preferred_video_capturer - are never written by the builder: a profile must not touch what
+// the host has already configured there. The JSON mode of the dialog remains the place that
+// can write them.
+
+// The payload of a host_config profile built from the flat settings of the form. Sections with
+// nothing in them are omitted; a settings map with nothing in it gives an empty object.
+QJsonObject hostConfigFromSettings(const QJsonObject& settings);
+
+// The flat settings of the form read out of a host_config payload. Keys the form does not offer
+// are not carried over - the form writes what it shows. False when the payload is not an object.
+bool hostConfigToSettings(const QJsonObject& payload, QJsonObject* settings);
+
+// Whether the flat settings can go out as a profile: at least one field, the check frequency
+// one of the values the host accepts (1, 7 or 30 days), every number non-negative, and the
+// one-time password lifetime - when included - positive.
+bool hostConfigSettingsValid(const QJsonObject& settings);
 
 } // namespace RouterProfileParams
 

@@ -27,24 +27,29 @@
 #include "base/crypto/secure_string.h"
 
 class QAbstractButton;
+class QCheckBox;
 class QComboBox;
 class QLineEdit;
 class QListWidget;
 class QPlainTextEdit;
+class QSpinBox;
 class QStackedWidget;
 
 class RouterProfileEditDialogTestPeer;
 
 // The editor of one host profile of the router: its name and, by kind, either the list of its
-// users or its configuration as JSON text. The dialog sends nothing itself - the caller reads
+// users or its settings. The dialog sends nothing itself - the caller reads
 // profileName() and profilePayload() back and writes them with profile_add or profile_modify,
 // the latter built on the version the edit started from.
 //
 // A credentials profile is edited user by user: a user is added with a typed account (the pair
 // is computed from the entered password, which is never stored), removed, or given a new
 // password by re-entering it - the pair is recomputed for the group the user already has and
-// the old password is not needed. A host_config profile is edited as JSON, with the file of a
-// host configuration loadable into it and saveable from it.
+// the old password is not needed. A host_config profile is edited either as a form - the update
+// and login settings, each with its own "include" checkbox, only the checked fields go into
+// the payload and the host keeps the rest - or as raw JSON, with the file of a host
+// configuration loadable into it and saveable from it. The two settings the form does not offer
+// (application_shutdown_disabled, preferred_video_capturer) are written by the JSON mode only.
 class RouterProfileEditDialog final : public QDialog
 {
     Q_OBJECT
@@ -69,6 +74,7 @@ private slots:
     void onAddUserPressed();
     void onRemoveUserPressed();
     void onChangePasswordPressed();
+    void onConfigModeChanged(int index);
     void onLoadConfigPressed();
     void onSaveConfigPressed();
     void onButtonBoxClicked(QAbstractButton* button);
@@ -80,6 +86,12 @@ private:
     void rebuildUsersList();
     QStringList userNames() const;
 
+    // The form mode of the host_config page.
+    QJsonObject settingsFromForm() const;
+    void applySettingsToForm(const QJsonObject& settings);
+    void updateFormEditors();
+    QString formValidationError() const;
+
     bool create_mode_ = false;
 
     QComboBox* combo_kind_ = nullptr;
@@ -89,7 +101,35 @@ private:
     QListWidget* list_users_ = nullptr;
     QJsonArray users_;
 
+    QComboBox* combo_config_mode_ = nullptr;
+    QStackedWidget* config_stack_ = nullptr;
     QPlainTextEdit* edit_config_ = nullptr;
+
+    // The "include" checkboxes of the form fields, one per key of the payload.
+    QCheckBox* check_update_channel_ = nullptr;
+    QCheckBox* check_update_server_ = nullptr;
+    QCheckBox* check_update_frequency_ = nullptr;
+    QCheckBox* check_auto_update_ = nullptr;
+    QCheckBox* check_one_time_password_ = nullptr;
+    QCheckBox* check_one_time_length_ = nullptr;
+    QCheckBox* check_one_time_characters_ = nullptr;
+    QCheckBox* check_one_time_expire_ = nullptr;
+    QCheckBox* check_connect_confirmation_ = nullptr;
+    QCheckBox* check_no_user_action_ = nullptr;
+    QCheckBox* check_auto_confirmation_ = nullptr;
+
+    // The value editors beside them.
+    QComboBox* combo_update_channel_ = nullptr;
+    QLineEdit* edit_update_server_ = nullptr;
+    QComboBox* combo_update_frequency_ = nullptr;
+    QCheckBox* checkbox_auto_update_ = nullptr;
+    QCheckBox* checkbox_one_time_password_ = nullptr;
+    QSpinBox* spin_one_time_length_ = nullptr;
+    QSpinBox* spin_one_time_characters_ = nullptr;
+    QSpinBox* spin_one_time_expire_ = nullptr;
+    QCheckBox* checkbox_connect_confirmation_ = nullptr;
+    QCheckBox* checkbox_no_user_action_ = nullptr;
+    QSpinBox* spin_auto_confirmation_ = nullptr;
 
     friend class RouterProfileEditDialogTestPeer;
 

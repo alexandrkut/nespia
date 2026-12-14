@@ -18,10 +18,12 @@
 
 #include "client/desktop/management/router_profile_edit_dialog.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPlainTextEdit>
+#include <QSpinBox>
 
 #include <gtest/gtest.h>
 
@@ -33,6 +35,7 @@ class RouterProfileEditDialogTestPeer
 {
 public:
     static QComboBox* kindBox(RouterProfileEditDialog& dialog) { return dialog.combo_kind_; }
+    static QComboBox* modeBox(RouterProfileEditDialog& dialog) { return dialog.combo_config_mode_; }
     static QPlainTextEdit* configEdit(RouterProfileEditDialog& dialog)
     {
         return dialog.edit_config_;
@@ -118,7 +121,9 @@ TEST(RouterProfileEditDialogTest, AHostConfigProfileIsValidatedAsAConfiguration)
 
     EXPECT_EQ(dialog.profileKind(), "host_config");
     EXPECT_TRUE(RouterProfileEditDialogTestPeer::kindBox(dialog)->isEnabled());
-    EXPECT_TRUE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    // The JSON text is checked in the advanced mode - the dialog opens on the form.
+    RouterProfileEditDialogTestPeer::modeBox(dialog)->setCurrentIndex(1);
 
     QPlainTextEdit* edit = RouterProfileEditDialogTestPeer::configEdit(dialog);
 
@@ -133,4 +138,123 @@ TEST(RouterProfileEditDialogTest, AHostConfigProfileIsValidatedAsAConfiguration)
     EXPECT_EQ(dialog.profilePayload().toObject().value("database").toObject().value("tcp_port")
                   .toInteger(),
               8060);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The form opens filled from the payload of an existing profile - the keys it carries stand
+// checked with their values - and writes back only the fields of the form: the two settings
+// the form does not offer never reach the payload it builds.
+TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndDropsTheExcludedKeys)
+{
+    const QJsonObject payload{
+        { "system",
+          QJsonObject{ { "update_channel", "beta" },
+                       { "update_check_frequency", 30 },
+                       { "auto_update_enabled", true },
+                       { "application_shutdown_disabled", true } } },
+        { "database",
+          QJsonObject{ { "one_time_password", true },
+                       { "one_time_password_length", 10 },
+                       { "connect_confirmation", true },
+                       { "auto_confirmation_interval", 45000 },
+                       { "preferred_video_capturer", 2 } } }
+    };
+
+    RouterProfileEditDialog dialog(false, "host_config", "servers", payload, nullptr);
+
+    const auto check = [&dialog](const char* name)
+    { return dialog.findChild<QCheckBox*>(QLatin1String(name)); };
+    const auto combo = [&dialog](const char* name)
+    { return dialog.findChild<QComboBox*>(QLatin1String(name)); };
+    const auto spin = [&dialog](const char* name)
+    { return dialog.findChild<QSpinBox*>(QLatin1String(name)); };
+
+    EXPECT_TRUE(check("include_update_channel")->isChecked());
+    EXPECT_EQ(combo("editor_update_channel")->currentData().toString(), "beta");
+    EXPECT_TRUE(check("include_update_check_frequency")->isChecked());
+    EXPECT_EQ(combo("editor_update_check_frequency")->currentData().toInt(), 30);
+    EXPECT_TRUE(check("include_auto_update_enabled")->isChecked());
+    EXPECT_TRUE(check("editor_auto_update_enabled")->isChecked());
+    EXPECT_FALSE(check("include_update_server")->isChecked());
+
+    EXPECT_TRUE(check("include_one_time_password")->isChecked());
+    EXPECT_TRUE(check("editor_one_time_password")->isChecked());
+    EXPECT_EQ(spin("editor_one_time_password_length")->value(), 10);
+    EXPECT_FALSE(check("include_one_time_password_expire")->isChecked());
+    EXPECT_TRUE(check("include_connect_confirmation")->isChecked());
+    EXPECT_EQ(spin("editor_auto_confirmation_interval")->value(), 45);
+
+    const QJsonObject built = dialog.profilePayload().toObject();
+    const QJsonObject system = built.value("system").toObject();
+    const QJsonObject database = built.value("database").toObject();
+
+    EXPECT_EQ(system.value("update_channel").toString(), "beta");
+    EXPECT_EQ(system.value("update_check_frequency").toInteger(), 30);
+    EXPECT_TRUE(system.value("auto_update_enabled").toBool());
+    EXPECT_FALSE(system.contains("application_shutdown_disabled"));
+
+    EXPECT_TRUE(database.value("one_time_password").toBool());
+    EXPECT_EQ(database.value("one_time_password_length").toInteger(), 10);
+    EXPECT_EQ(database.value("auto_confirmation_interval").toInteger(), 45000);
+    EXPECT_FALSE(database.contains("one_time_password_expire"));
+    EXPECT_FALSE(database.contains("preferred_video_capturer"));
+    EXPECT_FALSE(system.contains("preferred_video_capturer"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// Only the checked fields go into the payload, and the form refuses what the host would refuse:
+// a lifetime of zero included, a check frequency outside 1/7/30 loaded from a payload.
+TEST(RouterProfileEditDialogTest, TheFormBuildsItsPayloadFromTheCheckedFieldsOnly)
+{
+    RouterProfileEditDialog dialog(true, "host_config", QString(), QJsonValue(QJsonObject()),
+                                   nullptr);
+
+    const auto check = [&dialog](const char* name)
+    { return dialog.findChild<QCheckBox*>(QLatin1String(name)); };
+    const auto combo = [&dialog](const char* name)
+    { return dialog.findChild<QComboBox*>(QLatin1String(name)); };
+    const auto spin = [&dialog](const char* name)
+    { return dialog.findChild<QSpinBox*>(QLatin1String(name)); };
+
+    // Nothing checked: no payload worth sending.
+    EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    check("include_update_channel")->setChecked(true);
+    combo("editor_update_channel")->setCurrentIndex(1); // beta
+    check("include_one_time_password")->setChecked(true);
+    check("editor_one_time_password")->setChecked(true);
+    check("include_one_time_password_length")->setChecked(true);
+    spin("editor_one_time_password_length")->setValue(14);
+    check("include_one_time_password_expire")->setChecked(true);
+    spin("editor_one_time_password_expire")->setValue(0);
+
+    // A lifetime of zero is refused at the dialog, not by the host later.
+    EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    spin("editor_one_time_password_expire")->setValue(60000);
+    EXPECT_TRUE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    const QJsonObject built = dialog.profilePayload().toObject();
+    EXPECT_EQ(built.value("system").toObject().value("update_channel").toString(), "beta");
+    EXPECT_FALSE(built.value("system").toObject().contains("update_server"));
+
+    const QJsonObject database = built.value("database").toObject();
+    EXPECT_TRUE(database.value("one_time_password").toBool());
+    EXPECT_EQ(database.value("one_time_password_length").toInteger(), 14);
+    EXPECT_EQ(database.value("one_time_password_expire").toInteger(), 60000);
+    EXPECT_FALSE(database.contains("one_time_password_characters"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A check frequency the host does not accept, loaded from an existing payload, is shown in the
+// form as it stands - and the form refuses to save it back.
+TEST(RouterProfileEditDialogTest, AnInvalidFrequencyFromAPayloadIsRefused)
+{
+    const QJsonObject payload{
+        { "system", QJsonObject{ { "update_check_frequency", 5 } } }
+    };
+
+    RouterProfileEditDialog dialog(false, "host_config", "servers", payload, nullptr);
+
+    EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
 }

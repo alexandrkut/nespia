@@ -27,6 +27,7 @@
 #include "base/logging.h"
 #include "base/peer/router_user.h"
 #include "client/desktop/management/router_host_user_dialog.h"
+#include "client/desktop/management/router_profile_params.h"
 #include "client/router/router_controller.h"
 #include "client/router/router_session.h"
 #include "common/desktop/msg_box.h"
@@ -34,17 +35,6 @@
 #include "proto/peer.h"
 
 namespace {
-
-QString sessionsToString(quint32 mask)
-{
-    QStringList parts;
-    if (mask & 1) parts << "D";
-    if (mask & 4) parts << "F";
-    if (mask & 8) parts << "I";
-    if (mask & 16) parts << "C";
-    if (mask & 32) parts << "T";
-    return parts.join(",");
-}
 
 QStringList existingNames(const QList<RouterHostUsersDialog::UserInfo>& users)
 {
@@ -144,7 +134,7 @@ void RouterHostUsersDialog::onUsersReceived(const proto::router::HostResult& res
         QString label = info.name;
         if (!(info.flags & 1))
             label += tr(" (disabled)");
-        label += " [" + sessionsToString(info.sessions) + "]";
+        label += " [" + RouterProfileParams::sessionsToString(info.sessions) + "]";
         list_->addItem(label);
     }
 }

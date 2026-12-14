@@ -38,6 +38,16 @@ namespace {
 // The size of the SRP salt in bytes, the one the host asks for.
 constexpr int kSaltSize = 64;
 
+// The two sections of a host_config payload and the leaf keys the form offers in each. A key
+// not listed here (application_shutdown_disabled, preferred_video_capturer, tcp_port, the
+// users) is never written by the form.
+const char* const kSystemKeys[] = { "update_channel", "update_server", "update_check_frequency",
+                                    "auto_update_enabled" };
+const char* const kDatabaseKeys[] = { "one_time_password", "one_time_password_length",
+                                      "one_time_password_characters", "one_time_password_expire",
+                                      "connect_confirmation", "no_user_action",
+                                      "auto_confirmation_interval" };
+
 //--------------------------------------------------------------------------------------------------
 // The pair of |password| for |name| in the group |group|. The same rule User::create follows,
 // with the group the user already has instead of the default one: the verifier belongs to the
@@ -464,6 +474,139 @@ QJsonArray usersWithPassword(const QJsonArray& users, const QString& user_name,
     // A profile that holds no such user has nothing to change, and an empty answer tells the
     // caller so instead of writing back a list that looks unchanged.
     return found ? result : QJsonArray();
+}
+
+//--------------------------------------------------------------------------------------------------
+QString sessionsToString(quint32 mask)
+{
+    QStringList parts;
+    if (mask & 1) parts << "D";
+    if (mask & 4) parts << "F";
+    if (mask & 8) parts << "I";
+    if (mask & 16) parts << "C";
+    if (mask & 32) parts << "T";
+    return parts.join(",");
+}
+
+//--------------------------------------------------------------------------------------------------
+QString userListLabel(const QJsonObject& user)
+{
+    const QString letters =
+        sessionsToString(static_cast<quint32>(user.value("sessions").toInteger()));
+
+    if (letters.isEmpty())
+        return user.value("name").toString();
+
+    return QStringLiteral("%1 (%2)").arg(user.value("name").toString(), letters);
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject hostConfigFromSettings(const QJsonObject& settings)
+{
+    QJsonObject system;
+    QJsonObject database;
+
+    for (const char* key : kSystemKeys)
+    {
+        if (settings.contains(key))
+            system.insert(key, settings.value(key));
+    }
+
+    for (const char* key : kDatabaseKeys)
+    {
+        if (!settings.contains(key))
+            continue;
+
+        QJsonValue value = settings.value(key);
+
+        // The form shows the automatic confirmation interval in seconds; the host stores the
+        // setting in milliseconds.
+        if (QLatin1String(key) == QLatin1String("auto_confirmation_interval"))
+            value = QJsonValue(value.toInteger() * 1000);
+
+        database.insert(key, value);
+    }
+
+    QJsonObject config;
+    if (!system.isEmpty())
+        config.insert("system", system);
+    if (!database.isEmpty())
+        config.insert("database", database);
+    return config;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool hostConfigToSettings(const QJsonObject& payload, QJsonObject* settings)
+{
+    if (!settings)
+        return false;
+
+    *settings = QJsonObject();
+
+    if (!payload.isEmpty() && !payload.contains("system") && !payload.contains("database"))
+    {
+        // An object with neither section is not a host configuration - nothing to fill.
+        // (An empty object is the blank form of a new profile and fills to no settings.)
+        return false;
+    }
+
+    const QJsonObject system = payload.value("system").toObject();
+    const QJsonObject database = payload.value("database").toObject();
+
+    for (const char* key : kSystemKeys)
+    {
+        if (system.contains(key))
+            settings->insert(key, system.value(key));
+    }
+
+    for (const char* key : kDatabaseKeys)
+    {
+        if (!database.contains(key))
+            continue;
+
+        QJsonValue value = database.value(key);
+
+        if (QLatin1String(key) == QLatin1String("auto_confirmation_interval"))
+            value = QJsonValue(value.toInteger() / 1000);
+
+        settings->insert(key, value);
+    }
+
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool hostConfigSettingsValid(const QJsonObject& settings)
+{
+    if (settings.isEmpty())
+        return false;
+
+    if (settings.contains("update_check_frequency"))
+    {
+        const qint64 frequency = settings.value("update_check_frequency").toInteger();
+        if (frequency != 1 && frequency != 7 && frequency != 30)
+            return false;
+    }
+
+    const char* const numeric_keys[] = { "update_check_frequency", "one_time_password_length",
+                                         "one_time_password_characters",
+                                         "one_time_password_expire",
+                                         "auto_confirmation_interval" };
+    for (const char* key : numeric_keys)
+    {
+        if (settings.contains(key) && settings.value(key).toInteger() < 0)
+            return false;
+    }
+
+    // A one-time password that expires at once is not a password: included, its lifetime has
+    // to be positive.
+    if (settings.contains("one_time_password_expire") &&
+        settings.value("one_time_password_expire").toInteger() <= 0)
+    {
+        return false;
+    }
+
+    return true;
 }
 
 } // namespace RouterProfileParams

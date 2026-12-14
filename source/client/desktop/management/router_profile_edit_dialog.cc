@@ -19,10 +19,12 @@
 #include "client/desktop/management/router_profile_edit_dialog.h"
 
 #include <QAbstractButton>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QGroupBox>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QJsonDocument>
@@ -32,9 +34,14 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QSignalBlocker>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QStandardPaths>
+#include <QUrl>
 #include <QVBoxLayout>
+
+#include <climits>
 
 #include "base/auto_qpointer.h"
 #include "base/logging.h"
@@ -59,6 +66,19 @@ QJsonObject emptyConfig()
     return QJsonObject{ { "system", QJsonObject() } };
 }
 
+//--------------------------------------------------------------------------------------------------
+// Whether an update server address is one the host would store: empty (the built-in server) or
+// a valid http(s) URL. The same rule the host applies in apply_full_config.
+bool isValidUrl(const QString& url)
+{
+    if (url.isEmpty())
+        return true;
+
+    const QUrl parsed(url, QUrl::StrictMode);
+    return parsed.isValid() && !parsed.host().isEmpty() &&
+           (parsed.scheme() == "https" || parsed.scheme() == "http");
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -71,7 +91,7 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
       create_mode_(create_mode)
 {
     setWindowTitle(create_mode_ ? tr("New Host Profile") : tr("Host Profile"));
-    setMinimumSize(520, 420);
+    setMinimumSize(560, 600);
 
     auto* layout = new QVBoxLayout(this);
 
@@ -111,20 +131,146 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
 
     stack_->addWidget(credentials_page);
 
-    // The host_config page: the configuration as JSON text, loadable and saveable as a file.
+    // The host_config page: a form of the settings the profile carries, or the configuration as
+    // JSON text - the mode combo on top switches between the two stacked pages. The JSON page
+    // is the full form of the configuration, loadable and saveable as a file.
     auto* config_page = new QWidget(this);
     auto* config_layout = new QVBoxLayout(config_page);
 
-    edit_config_ = new QPlainTextEdit(config_page);
-    config_layout->addWidget(edit_config_);
+    combo_config_mode_ = new QComboBox(config_page);
+    combo_config_mode_->setObjectName(QStringLiteral("combo_config_mode"));
+    combo_config_mode_->addItem(tr("Form"));
+    combo_config_mode_->addItem(tr("Advanced mode (JSON)"));
+    config_layout->addWidget(combo_config_mode_);
+
+    config_stack_ = new QStackedWidget(config_page);
+    config_layout->addWidget(config_stack_);
+
+    // The form page.
+    auto* form_page = new QWidget(config_page);
+    auto* form_layout = new QVBoxLayout(form_page);
+
+    auto* updates_group = new QGroupBox(tr("Updates"), form_page);
+    auto* updates_form = new QFormLayout(updates_group);
+
+    check_update_channel_ = new QCheckBox(tr("Update channel:"), updates_group);
+    check_update_channel_->setObjectName(QStringLiteral("include_update_channel"));
+    combo_update_channel_ = new QComboBox(updates_group);
+    combo_update_channel_->setObjectName(QStringLiteral("editor_update_channel"));
+    combo_update_channel_->addItem("stable", QStringLiteral("stable"));
+    combo_update_channel_->addItem("beta", QStringLiteral("beta"));
+    combo_update_channel_->addItem("alpha", QStringLiteral("alpha"));
+    updates_form->addRow(check_update_channel_, combo_update_channel_);
+
+    check_update_server_ = new QCheckBox(tr("Update server address:"), updates_group);
+    check_update_server_->setObjectName(QStringLiteral("include_update_server"));
+    edit_update_server_ = new QLineEdit(updates_group);
+    edit_update_server_->setObjectName(QStringLiteral("editor_update_server"));
+    edit_update_server_->setPlaceholderText(tr("https://... (empty = built-in)"));
+    updates_form->addRow(check_update_server_, edit_update_server_);
+
+    check_update_frequency_ = new QCheckBox(tr("Check updates every (days):"), updates_group);
+    check_update_frequency_->setObjectName(QStringLiteral("include_update_check_frequency"));
+    combo_update_frequency_ = new QComboBox(updates_group);
+    combo_update_frequency_->setObjectName(QStringLiteral("editor_update_check_frequency"));
+    combo_update_frequency_->addItem(tr("Once a day"), 1);
+    combo_update_frequency_->addItem(tr("Once a week"), 7);
+    combo_update_frequency_->addItem(tr("Once a month"), 30);
+    combo_update_frequency_->setCurrentIndex(1);
+    updates_form->addRow(check_update_frequency_, combo_update_frequency_);
+
+    check_auto_update_ = new QCheckBox(tr("Auto-update:"), updates_group);
+    check_auto_update_->setObjectName(QStringLiteral("include_auto_update_enabled"));
+    checkbox_auto_update_ = new QCheckBox(tr("Enabled"), updates_group);
+    checkbox_auto_update_->setObjectName(QStringLiteral("editor_auto_update_enabled"));
+    updates_form->addRow(check_auto_update_, checkbox_auto_update_);
+
+    form_layout->addWidget(updates_group);
+
+    auto* login_group = new QGroupBox(tr("Login"), form_page);
+    auto* login_form = new QFormLayout(login_group);
+
+    check_one_time_password_ = new QCheckBox(tr("One-time password:"), login_group);
+    check_one_time_password_->setObjectName(QStringLiteral("include_one_time_password"));
+    checkbox_one_time_password_ = new QCheckBox(tr("Enabled"), login_group);
+    checkbox_one_time_password_->setObjectName(QStringLiteral("editor_one_time_password"));
+    login_form->addRow(check_one_time_password_, checkbox_one_time_password_);
+
+    check_one_time_length_ = new QCheckBox(tr("Password length:"), login_group);
+    check_one_time_length_->setObjectName(QStringLiteral("include_one_time_password_length"));
+    spin_one_time_length_ = new QSpinBox(login_group);
+    spin_one_time_length_->setObjectName(QStringLiteral("editor_one_time_password_length"));
+    spin_one_time_length_->setRange(0, 1000);
+    spin_one_time_length_->setValue(12);
+    login_form->addRow(check_one_time_length_, spin_one_time_length_);
+
+    check_one_time_characters_ =
+        new QCheckBox(tr("Characters:"), login_group);
+    check_one_time_characters_->setObjectName(
+        QStringLiteral("include_one_time_password_characters"));
+    spin_one_time_characters_ = new QSpinBox(login_group);
+    spin_one_time_characters_->setObjectName(
+        QStringLiteral("editor_one_time_password_characters"));
+    spin_one_time_characters_->setRange(0, INT_MAX);
+    login_form->addRow(check_one_time_characters_, spin_one_time_characters_);
+
+    check_one_time_expire_ = new QCheckBox(tr("Password lifetime (ms):"), login_group);
+    check_one_time_expire_->setObjectName(QStringLiteral("include_one_time_password_expire"));
+    spin_one_time_expire_ = new QSpinBox(login_group);
+    spin_one_time_expire_->setObjectName(QStringLiteral("editor_one_time_password_expire"));
+    spin_one_time_expire_->setRange(0, INT_MAX);
+    login_form->addRow(check_one_time_expire_, spin_one_time_expire_);
+
+    check_connect_confirmation_ = new QCheckBox(tr("Connection confirmation:"), login_group);
+    check_connect_confirmation_->setObjectName(QStringLiteral("include_connect_confirmation"));
+    checkbox_connect_confirmation_ = new QCheckBox(tr("Require confirmation"), login_group);
+    checkbox_connect_confirmation_->setObjectName(
+        QStringLiteral("editor_connect_confirmation"));
+    login_form->addRow(check_connect_confirmation_, checkbox_connect_confirmation_);
+
+    check_no_user_action_ = new QCheckBox(tr("No user action:"), login_group);
+    check_no_user_action_->setObjectName(QStringLiteral("include_no_user_action"));
+    checkbox_no_user_action_ = new QCheckBox(tr("Reject connection"), login_group);
+    checkbox_no_user_action_->setObjectName(QStringLiteral("editor_no_user_action"));
+    login_form->addRow(check_no_user_action_, checkbox_no_user_action_);
+
+    check_auto_confirmation_ =
+        new QCheckBox(tr("Auto-confirmation (sec):"), login_group);
+    check_auto_confirmation_->setObjectName(
+        QStringLiteral("include_auto_confirmation_interval"));
+    spin_auto_confirmation_ = new QSpinBox(login_group);
+    spin_auto_confirmation_->setObjectName(
+        QStringLiteral("editor_auto_confirmation_interval"));
+    spin_auto_confirmation_->setRange(0, INT_MAX / 1000);
+    login_form->addRow(check_auto_confirmation_, spin_auto_confirmation_);
+
+    form_layout->addWidget(login_group);
+
+    auto* form_hint = new QLabel(
+        tr("Fields not listed here are not written by the form. Use the advanced mode (JSON) "
+           "for them."),
+        form_page);
+    form_hint->setWordWrap(true);
+    form_layout->addWidget(form_hint);
+
+    config_stack_->addWidget(form_page);
+
+    // The JSON page.
+    auto* json_page = new QWidget(config_page);
+    auto* json_layout = new QVBoxLayout(json_page);
+
+    edit_config_ = new QPlainTextEdit(json_page);
+    json_layout->addWidget(edit_config_);
 
     auto* config_buttons = new QHBoxLayout();
-    auto* button_load_config = new QPushButton(tr("Load from File..."), config_page);
-    auto* button_save_config = new QPushButton(tr("Save to File..."), config_page);
+    auto* button_load_config = new QPushButton(tr("Load from File..."), json_page);
+    auto* button_save_config = new QPushButton(tr("Save to File..."), json_page);
     config_buttons->addWidget(button_load_config);
     config_buttons->addWidget(button_save_config);
     config_buttons->addStretch();
-    config_layout->addLayout(config_buttons);
+    json_layout->addLayout(config_buttons);
+
+    config_stack_->addWidget(json_page);
 
     stack_->addWidget(config_page);
 
@@ -137,6 +283,11 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
         const QJsonObject config = payload.isObject() ? payload.toObject() : emptyConfig();
         edit_config_->setPlainText(
             QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Indented)));
+
+        // The form opens filled from the payload: the keys it carries stand checked.
+        QJsonObject settings;
+        if (RouterProfileParams::hostConfigToSettings(config, &settings))
+            applySettingsToForm(settings);
     }
     else
     {
@@ -152,6 +303,19 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
 
     connect(combo_kind_, &QComboBox::currentIndexChanged,
             this, &RouterProfileEditDialog::onKindChanged);
+    connect(combo_config_mode_, &QComboBox::currentIndexChanged,
+            this, &RouterProfileEditDialog::onConfigModeChanged);
+    for (QCheckBox* check : { check_update_channel_, check_update_server_,
+                              check_update_frequency_, check_auto_update_,
+                              check_one_time_password_, check_one_time_length_,
+                              check_one_time_characters_, check_one_time_expire_,
+                              check_connect_confirmation_, check_no_user_action_,
+                              check_auto_confirmation_, checkbox_one_time_password_,
+                              checkbox_connect_confirmation_ })
+    {
+        connect(check, &QCheckBox::toggled, this, &RouterProfileEditDialog::updateFormEditors);
+    }
+    updateFormEditors();
     connect(button_add_user, &QPushButton::clicked, this, &RouterProfileEditDialog::onAddUserPressed);
     connect(button_remove_user, &QPushButton::clicked,
             this, &RouterProfileEditDialog::onRemoveUserPressed);
@@ -189,6 +353,9 @@ QJsonValue RouterProfileEditDialog::profilePayload() const
     if (profileKind() == QLatin1String(kKindCredentials))
         return QJsonValue(users_);
 
+    if (combo_config_mode_->currentIndex() == 0)
+        return QJsonValue(RouterProfileParams::hostConfigFromSettings(settingsFromForm()));
+
     return QJsonValue(configObject());
 }
 
@@ -203,6 +370,7 @@ void RouterProfileEditDialog::onKindChanged(int /* index */)
     {
         edit_config_->setPlainText(
             QString::fromUtf8(QJsonDocument(emptyConfig()).toJson(QJsonDocument::Indented)));
+        applySettingsToForm(QJsonObject());
     }
 }
 
@@ -365,6 +533,15 @@ void RouterProfileEditDialog::onButtonBoxClicked(QAbstractButton* button)
             return;
         }
     }
+    else if (combo_config_mode_->currentIndex() == 0)
+    {
+        const QString error = formValidationError();
+        if (!error.isEmpty())
+        {
+            MsgBox::warning(this, error);
+            return;
+        }
+    }
     else if (!configIsValid())
     {
         MsgBox::warning(this, tr("Not a host configuration (no system/database sections)."));
@@ -392,6 +569,9 @@ bool RouterProfileEditDialog::applyUserPassword(const QString& user_name,
 //--------------------------------------------------------------------------------------------------
 bool RouterProfileEditDialog::configIsValid() const
 {
+    if (combo_config_mode_ && combo_config_mode_->currentIndex() == 0)
+        return formValidationError().isEmpty();
+
     const QJsonObject config = configObject();
     return !config.isEmpty() && (config.contains("system") || config.contains("database"));
 }
@@ -405,16 +585,246 @@ QJsonObject RouterProfileEditDialog::configObject() const
 }
 
 //--------------------------------------------------------------------------------------------------
+QJsonObject RouterProfileEditDialog::settingsFromForm() const
+{
+    QJsonObject settings;
+
+    if (check_update_channel_->isChecked())
+        settings.insert("update_channel", combo_update_channel_->currentData().toString());
+    if (check_update_server_->isChecked())
+        settings.insert("update_server", edit_update_server_->text().trimmed());
+    if (check_update_frequency_->isChecked())
+    {
+        settings.insert("update_check_frequency",
+                        combo_update_frequency_->currentData().toInt());
+    }
+    if (check_auto_update_->isChecked())
+        settings.insert("auto_update_enabled", checkbox_auto_update_->isChecked());
+
+    if (check_one_time_password_->isChecked())
+        settings.insert("one_time_password", checkbox_one_time_password_->isChecked());
+
+    // The fields of the one-time password stand only while it is enabled - the same gating the
+    // host's own dialog applies to its editors.
+    if (checkbox_one_time_password_->isChecked())
+    {
+        if (check_one_time_length_->isChecked())
+            settings.insert("one_time_password_length", spin_one_time_length_->value());
+        if (check_one_time_characters_->isChecked())
+        {
+            settings.insert("one_time_password_characters",
+                            spin_one_time_characters_->value());
+        }
+        if (check_one_time_expire_->isChecked())
+            settings.insert("one_time_password_expire", spin_one_time_expire_->value());
+    }
+
+    if (check_connect_confirmation_->isChecked())
+    {
+        settings.insert("connect_confirmation", checkbox_connect_confirmation_->isChecked());
+    }
+
+    if (check_no_user_action_->isChecked())
+    {
+        settings.insert("no_user_action", checkbox_no_user_action_->isChecked() ? 1 : 0);
+    }
+
+    if (checkbox_connect_confirmation_->isChecked() && check_auto_confirmation_->isChecked())
+        settings.insert("auto_confirmation_interval", spin_auto_confirmation_->value());
+
+    return settings;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileEditDialog::applySettingsToForm(const QJsonObject& settings)
+{
+    const auto present = [&settings](const char* key) { return settings.contains(key); };
+
+    check_update_channel_->setChecked(present("update_channel"));
+    if (present("update_channel"))
+    {
+        const QString channel = settings.value("update_channel").toString();
+        int index = combo_update_channel_->findData(channel);
+        if (index < 0)
+        {
+            combo_update_channel_->addItem(channel, channel);
+            index = combo_update_channel_->count() - 1;
+        }
+        combo_update_channel_->setCurrentIndex(index);
+    }
+
+    check_update_server_->setChecked(present("update_server"));
+    if (present("update_server"))
+        edit_update_server_->setText(settings.value("update_server").toString());
+
+    check_update_frequency_->setChecked(present("update_check_frequency"));
+    if (present("update_check_frequency"))
+    {
+        const int frequency = settings.value("update_check_frequency").toInt();
+        int index = combo_update_frequency_->findData(frequency);
+        if (index < 0)
+        {
+            // A value the host would refuse: keep it visible so the validation can say so
+            // instead of silently changing it to a valid one.
+            combo_update_frequency_->addItem(QString::number(frequency), frequency);
+            index = combo_update_frequency_->count() - 1;
+        }
+        combo_update_frequency_->setCurrentIndex(index);
+    }
+
+    check_auto_update_->setChecked(present("auto_update_enabled"));
+    if (present("auto_update_enabled"))
+        checkbox_auto_update_->setChecked(settings.value("auto_update_enabled").toBool());
+
+    check_one_time_password_->setChecked(present("one_time_password"));
+    if (present("one_time_password"))
+        checkbox_one_time_password_->setChecked(settings.value("one_time_password").toBool());
+
+    check_one_time_length_->setChecked(present("one_time_password_length"));
+    if (present("one_time_password_length"))
+    {
+        spin_one_time_length_->setValue(
+            static_cast<int>(settings.value("one_time_password_length").toInteger()));
+    }
+
+    check_one_time_characters_->setChecked(present("one_time_password_characters"));
+    if (present("one_time_password_characters"))
+    {
+        spin_one_time_characters_->setValue(
+            static_cast<int>(settings.value("one_time_password_characters").toInteger()));
+    }
+
+    check_one_time_expire_->setChecked(present("one_time_password_expire"));
+    if (present("one_time_password_expire"))
+    {
+        spin_one_time_expire_->setValue(
+            static_cast<int>(settings.value("one_time_password_expire").toInteger()));
+    }
+
+    check_connect_confirmation_->setChecked(present("connect_confirmation"));
+    if (present("connect_confirmation"))
+    {
+        checkbox_connect_confirmation_->setChecked(
+            settings.value("connect_confirmation").toBool());
+    }
+
+    check_no_user_action_->setChecked(present("no_user_action"));
+    if (present("no_user_action"))
+        checkbox_no_user_action_->setChecked(settings.value("no_user_action").toInt() == 1);
+
+    check_auto_confirmation_->setChecked(present("auto_confirmation_interval"));
+    if (present("auto_confirmation_interval"))
+    {
+        spin_auto_confirmation_->setValue(
+            static_cast<int>(settings.value("auto_confirmation_interval").toInteger()));
+    }
+
+    updateFormEditors();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileEditDialog::updateFormEditors()
+{
+    combo_update_channel_->setEnabled(check_update_channel_->isChecked());
+    edit_update_server_->setEnabled(check_update_server_->isChecked());
+    combo_update_frequency_->setEnabled(check_update_frequency_->isChecked());
+    checkbox_auto_update_->setEnabled(check_auto_update_->isChecked());
+    checkbox_one_time_password_->setEnabled(check_one_time_password_->isChecked());
+
+    const bool one_time_enabled = check_one_time_password_->isChecked() &&
+                                  checkbox_one_time_password_->isChecked();
+    check_one_time_length_->setEnabled(one_time_enabled);
+    check_one_time_characters_->setEnabled(one_time_enabled);
+    check_one_time_expire_->setEnabled(one_time_enabled);
+    spin_one_time_length_->setEnabled(one_time_enabled && check_one_time_length_->isChecked());
+    spin_one_time_characters_->setEnabled(one_time_enabled &&
+                                          check_one_time_characters_->isChecked());
+    spin_one_time_expire_->setEnabled(one_time_enabled && check_one_time_expire_->isChecked());
+
+    checkbox_connect_confirmation_->setEnabled(check_connect_confirmation_->isChecked());
+    checkbox_no_user_action_->setEnabled(check_no_user_action_->isChecked());
+
+    const bool confirmation_enabled = check_connect_confirmation_->isChecked() &&
+                                      checkbox_connect_confirmation_->isChecked();
+    check_auto_confirmation_->setEnabled(confirmation_enabled);
+    spin_auto_confirmation_->setEnabled(confirmation_enabled &&
+                                        check_auto_confirmation_->isChecked());
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfileEditDialog::formValidationError() const
+{
+    const QJsonObject settings = settingsFromForm();
+
+    if (settings.isEmpty())
+        return tr("Select at least one field to include in the host profile.");
+
+    if (!RouterProfileParams::hostConfigSettingsValid(settings))
+    {
+        if (settings.contains("one_time_password_expire") &&
+            settings.value("one_time_password_expire").toInteger() <= 0)
+        {
+            return tr("The one-time password lifetime must be greater than zero.");
+        }
+
+        return tr("The check frequency can be 1, 7 or 30 days.");
+    }
+
+    if (settings.contains("update_server") &&
+        !isValidUrl(settings.value("update_server").toString()))
+    {
+        return tr("Invalid update server URL.");
+    }
+
+    return QString();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileEditDialog::onConfigModeChanged(int index)
+{
+    if (index == 1)
+    {
+        // To the JSON: show exactly what the form would write.
+        const QJsonObject config =
+            RouterProfileParams::hostConfigFromSettings(settingsFromForm());
+        edit_config_->setPlainText(
+            QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Indented)));
+        config_stack_->setCurrentIndex(1);
+        return;
+    }
+
+    // To the form: parse the text first; what does not parse stays in the JSON mode.
+    const QJsonDocument doc =
+        QJsonDocument::fromJson(edit_config_->toPlainText().toUtf8());
+    if (!doc.isObject())
+    {
+        MsgBox::warning(this, tr("Not a host configuration (no system/database sections)."));
+        const QSignalBlocker blocker(combo_config_mode_);
+        combo_config_mode_->setCurrentIndex(1);
+        return;
+    }
+
+    QJsonObject settings;
+    if (!RouterProfileParams::hostConfigToSettings(doc.object(), &settings))
+    {
+        MsgBox::warning(this, tr("Not a host configuration (no system/database sections)."));
+        const QSignalBlocker blocker(combo_config_mode_);
+        combo_config_mode_->setCurrentIndex(1);
+        return;
+    }
+
+    applySettingsToForm(settings);
+    config_stack_->setCurrentIndex(0);
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterProfileEditDialog::rebuildUsersList()
 {
     list_users_->clear();
 
     for (const QJsonValue& value : users_)
     {
-        const QJsonObject user = value.toObject();
-        list_users_->addItem(QStringLiteral("%1 (%2)")
-                                 .arg(user.value("name").toString(),
-                                      user.value("group").toString()));
+        list_users_->addItem(RouterProfileParams::userListLabel(value.toObject()));
     }
 }
 

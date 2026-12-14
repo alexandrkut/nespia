@@ -490,3 +490,100 @@ TEST(RouterProfileParamsTest, ResultErrorTextComesFromTheAnswer)
     EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData, QString()),
               QStringLiteral("The router refused the data."));
 }
+
+//--------------------------------------------------------------------------------------------------
+// The session mask as letters: every known bit in its order, combinations, and the empty mask
+// that shows no brackets in a user list.
+TEST(RouterProfileParamsTest, SessionLettersCoverEveryBit)
+{
+    EXPECT_EQ(RouterProfileParams::sessionsToString(0), "");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(1), "D");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(4), "F");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(8), "I");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(16), "C");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(32), "T");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(63), "D,F,I,C,T");
+    EXPECT_EQ(RouterProfileParams::sessionsToString(1 | 16 | 32), "D,C,T");
+
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
+                                                              { "sessions", 25 } }),
+              "alice (D,I,C)");
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
+                                                              { "sessions", 0 } }),
+              "alice");
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" } }), "alice");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The flat settings of the form build the two sections of the payload - only the keys present,
+// the interval converted from seconds to the milliseconds the host stores - and read back the
+// same way. The settings the form does not offer never appear, even when handed in.
+TEST(RouterProfileParamsTest, FormSettingsBuildAndReadThePayload)
+{
+    QJsonObject settings;
+    settings.insert("update_channel", "beta");
+    settings.insert("update_check_frequency", 30);
+    settings.insert("auto_update_enabled", true);
+    settings.insert("one_time_password", true);
+    settings.insert("one_time_password_expire", 3600000);
+    settings.insert("auto_confirmation_interval", 45);
+    settings.insert("application_shutdown_disabled", true);
+    settings.insert("preferred_video_capturer", 2);
+
+    const QJsonObject payload = RouterProfileParams::hostConfigFromSettings(settings);
+
+    const QJsonObject system = payload.value("system").toObject();
+    EXPECT_EQ(system.value("update_channel").toString(), "beta");
+    EXPECT_EQ(system.value("update_check_frequency").toInteger(), 30);
+    EXPECT_TRUE(system.value("auto_update_enabled").toBool());
+    EXPECT_FALSE(system.contains("update_server"));
+    EXPECT_FALSE(system.contains("application_shutdown_disabled"));
+    EXPECT_FALSE(system.contains("preferred_video_capturer"));
+
+    const QJsonObject database = payload.value("database").toObject();
+    EXPECT_TRUE(database.value("one_time_password").toBool());
+    EXPECT_EQ(database.value("one_time_password_expire").toInteger(), 3600000);
+    EXPECT_EQ(database.value("auto_confirmation_interval").toInteger(), 45000);
+    EXPECT_FALSE(database.contains("one_time_password_length"));
+
+    QJsonObject read_back;
+    ASSERT_TRUE(RouterProfileParams::hostConfigToSettings(payload, &read_back));
+    EXPECT_EQ(read_back.value("auto_confirmation_interval").toInteger(), 45);
+    EXPECT_EQ(read_back.value("update_channel").toString(), "beta");
+    EXPECT_FALSE(read_back.contains("application_shutdown_disabled"));
+
+    // Nothing checked - nothing to send; and no section of the payload is invented.
+    EXPECT_TRUE(RouterProfileParams::hostConfigFromSettings(QJsonObject()).isEmpty());
+
+    QJsonObject only_system;
+    only_system.insert("update_server", "https://example.invalid");
+    const QJsonObject system_payload = RouterProfileParams::hostConfigFromSettings(only_system);
+    EXPECT_TRUE(system_payload.contains("system"));
+    EXPECT_FALSE(system_payload.contains("database"));
+
+    EXPECT_FALSE(RouterProfileParams::hostConfigToSettings(
+        QJsonObject{ { "other", 1 } }, &read_back));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The validation of the form settings mirrors the host: the frequency only 1/7/30, numbers
+// non-negative, a lifetime included at zero refused.
+TEST(RouterProfileParamsTest, FormSettingsValidationMirrorsTheHost)
+{
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(QJsonObject()));
+
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "update_check_frequency", 1 } }));
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "update_check_frequency", 7 } }));
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "update_check_frequency", 30 } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "update_check_frequency", 5 } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "one_time_password_length", -1 } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "one_time_password_expire", 0 } }));
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "one_time_password_expire", 1 } }));
+}
