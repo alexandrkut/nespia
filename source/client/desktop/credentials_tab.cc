@@ -339,8 +339,15 @@ void CredentialsTab::onSaveProfileAction()
             }
             else
             {
-                MsgBox::warning(this, tr("Failed to save the profile: %1")
-                    .arg(QString::fromStdString(result.error_code())));
+                // A refused user name comes back with the reason and the profile that holds the
+                // name - shown as the router wrote it, not as a bare code.
+                const QString text = RouterProfileParams::profileErrorText(
+                    QString::fromStdString(result.error_code()),
+                    QString::fromStdString(result.result()));
+                MsgBox::warning(this, text.isEmpty()
+                    ? tr("Failed to save the profile: %1")
+                          .arg(QString::fromStdString(result.error_code()))
+                    : text);
             }
         }});
 }

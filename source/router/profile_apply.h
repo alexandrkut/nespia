@@ -51,13 +51,31 @@ public:
         const std::function<void(const std::string& error_code, const std::string& detail)>&
             answer)>;
 
-    ProfileApply(ProfileStorage& storage, SendFn send);
+    // The credentials profiles that apply to a host, in the order their users are assembled into
+    // the union (explicit assignments first, then the folders in the order of the memberships).
+    // The application run asks for them when the first queued credentials row comes up: the
+    // users of the host are the union of all of them, applied with one replace_users, and every
+    // row that took part is marked with its own version. Nullopt keeps the queue-only behaviour
+    // (the queued credentials profiles in the order of the queue), which is what the tests that
+    // know one profile use.
+    using CredentialsSourcesFn =
+        std::function<QList<ProfileStorage::Profile>(const std::string& host_id)>;
+
+    ProfileApply(ProfileStorage& storage, SendFn send,
+                 CredentialsSourcesFn credentials_sources = nullptr);
     ~ProfileApply() = default;
 
     // The command that applies a profile, or nothing when its kind is not one this build knows
     // how to apply. The author of the profile goes into the params as "initiator", so the log of
     // the host names the administrator the change is attributed to and not the router.
     static std::optional<Command> commandFor(const ProfileStorage::Profile& profile);
+
+    // The one replace_users command for the union of the users of |credentials_profiles|, in the
+    // order given. A user name met twice - profiles made before the uniqueness rule - keeps the
+    // first occurrence and is logged as a warning; a payload that is not a list of users refuses
+    // the whole command, because sending half a union would drop the rest of the users.
+    static std::optional<Command> commandForUnion(
+        const QList<ProfileStorage::Profile>& credentials_profiles);
 
     // Sends the queued profiles of |host_id| one after another, in the order of the queue. Does
     // nothing when a run for the host is already going: the transport of the router takes one
@@ -72,10 +90,12 @@ private:
     {
         QList<ProfileStorage::ApplyState> queue;
         int index = 0;
+        bool credentials_sent = false;
     };
 
-    // What the host answered for one row of the queue: records it and carries the run on.
-    void onAnswer(const std::string& host_id, const ProfileStorage::ApplyState& state,
+    // What the host answered for one command of the run: records it on every row the command
+    // applied (one for a host_config, every source of a credentials union) and carries the run on.
+    void onAnswer(const std::string& host_id, const QList<ProfileStorage::ApplyState>& states,
                   const std::string& error_code, const std::string& detail);
 
     void sendNext(const std::string& host_id);
@@ -83,6 +103,7 @@ private:
 
     ProfileStorage& storage_;
     SendFn send_;
+    CredentialsSourcesFn credentials_sources_;
     std::map<std::string, Run> runs_;
 
     Q_DISABLE_COPY_MOVE(ProfileApply)

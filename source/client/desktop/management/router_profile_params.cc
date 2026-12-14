@@ -269,6 +269,27 @@ QString profileErrorText(const QString& error_code)
 }
 
 //--------------------------------------------------------------------------------------------------
+QString profileErrorText(const QString& error_code, const QString& result_json)
+{
+    const QJsonObject answer =
+        QJsonDocument::fromJson(result_json.toUtf8()).object();
+    const QString text = answer.value("error").toString();
+    const QString conflicting = answer.value("conflicting_profile").toString();
+
+    if (!text.isEmpty())
+    {
+        // The router writes the whole sentence (the name, the conflicting profile); append the
+        // profile only when the text somehow does not carry it.
+        if (!conflicting.isEmpty() && !text.contains(conflicting))
+            return QStringLiteral("%1 (%2)").arg(text, conflicting);
+
+        return text;
+    }
+
+    return profileErrorText(error_code);
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disabled)
 {
     QJsonArray result;

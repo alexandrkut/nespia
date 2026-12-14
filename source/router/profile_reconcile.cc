@@ -187,6 +187,41 @@ QList<HostId> ProfileReconcile::hostsOfProfile(const std::string& profile_id) co
 }
 
 //--------------------------------------------------------------------------------------------------
+QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId host_id) const
+{
+    QList<ProfileStorage::Profile> result;
+
+    if (!isValid() || host_id == kInvalidHostId)
+        return result;
+
+    QList<ProfileStorage::Profile> profiles;
+    if (storage_.list(&profiles) != proto::router::kErrorOk)
+        return result;
+
+    QList<ProfileStorage::Assignment> assignments;
+    if (storage_.assignments(&assignments) != proto::router::kErrorOk)
+        return result;
+
+    const QList<std::string> ids = ProfileStorage::resolveAll(
+        profiles, assignments, hostIdToString(host_id).toStdString(), spaceChain(host_id),
+        ProfileStorage::kKindCredentials);
+
+    for (const std::string& id : ids)
+    {
+        for (const ProfileStorage::Profile& profile : std::as_const(profiles))
+        {
+            if (profile.id == id && profile.version >= 1)
+            {
+                result.append(profile);
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
 void ProfileReconcile::reconcileHost(HostId host_id)
 {
     const QString host = hostIdToString(host_id);
@@ -205,31 +240,30 @@ void ProfileReconcile::reconcileHost(HostId host_id)
 
     const QStringList chain = spaceChain(host_id);
 
-    // What the host owes now: at most one profile of each kind.
-    const char* kinds[] = { ProfileStorage::kKindHostConfig, ProfileStorage::kKindCredentials };
-    std::string wanted[2];
-    qint64 versions[2] = { 0, 0 };
+    // What the host owes now. A host_config is one profile - the winner of the resolution, as
+    // before. The credentials are every profile that applies to the host: the users of the host
+    // are the union of all of them, so a change of any one of them - also of a profile that
+    // never "won" anything - re-queues the union.
+    QHash<std::string, qint64> version_of;
+    for (const ProfileStorage::Profile& profile : std::as_const(profiles))
+        version_of.insert(profile.id, profile.version);
 
-    for (int i = 0; i < 2; ++i)
+    QList<std::string> wanted;
+    const auto want = [&wanted, &version_of](const std::string& profile_id)
     {
-        wanted[i] =
-            ProfileStorage::resolve(profiles, assignments, host_id_text, chain, kinds[i]);
+        // A profile the list does not carry (or carries at no version) cannot be applied, so it
+        // is not owed either.
+        if (version_of.value(profile_id, 0) >= 1 && !wanted.contains(profile_id))
+            wanted.append(profile_id);
+    };
 
-        if (wanted[i].empty())
-            continue;
+    want(ProfileStorage::resolve(profiles, assignments, host_id_text, chain,
+                                 ProfileStorage::kKindHostConfig));
 
-        for (const ProfileStorage::Profile& profile : std::as_const(profiles))
-        {
-            if (profile.id == wanted[i])
-            {
-                versions[i] = profile.version;
-                break;
-            }
-        }
-
-        // A profile the list does not carry cannot be applied, so it is not owed either.
-        if (versions[i] < 1)
-            wanted[i].clear();
+    for (const std::string& profile_id : ProfileStorage::resolveAll(
+             profiles, assignments, host_id_text, chain, ProfileStorage::kKindCredentials))
+    {
+        want(profile_id);
     }
 
     QList<ProfileStorage::ApplyState> rows;
@@ -244,26 +278,25 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     // dropped or the profile was deleted.
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
     {
-        if (row.profile_id != wanted[0] && row.profile_id != wanted[1])
+        if (!wanted.contains(row.profile_id))
             storage_.dequeue(host_id_text, row.profile_id);
     }
 
-    for (int i = 0; i < 2; ++i)
+    for (const std::string& profile_id : wanted)
     {
-        if (wanted[i].empty())
-            continue;
+        const qint64 version = version_of.value(profile_id, 0);
 
-        const auto it = known.constFind(wanted[i]);
+        const auto it = known.constFind(profile_id);
         if (it != known.constEnd() && it->state == ProfileStorage::kStateApplied &&
-            it->version == versions[i])
+            it->version == version)
         {
             // The host has this very version already: nothing is queued and nothing is logged.
             continue;
         }
 
-        if (storage_.enqueue(host_id_text, wanted[i], versions[i]) == proto::router::kErrorOk)
+        if (storage_.enqueue(host_id_text, profile_id, version) == proto::router::kErrorOk)
         {
-            LOG(INFO) << "Profile" << wanted[i] << "v" << versions[i] << "queued for host"
+            LOG(INFO) << "Profile" << profile_id << "v" << version << "queued for host"
                       << host_id;
         }
     }

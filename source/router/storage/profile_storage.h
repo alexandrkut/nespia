@@ -158,6 +158,27 @@ public:
     std::string_view markError(const std::string& host_id, const std::string& profile_id,
                                qint64 version, const std::string& detail);
 
+    // Every profile of |kind| that |host_id| takes, in the order the union of a credentials
+    // application is assembled in: explicit assignments of the host first (in the ascending order
+    // of the profile id), then the defaults of the spaces in the order of |space_chain|, each
+    // space's candidates again in the ascending order of the profile id. A profile the host has
+    // excluded (scope "host", excluded) is never taken, a profile reached twice - explicitly and
+    // by a space, or by two spaces of the chain - appears once, at its first place.
+    //
+    // For credentials this is the set of sources of the union the host is sent. For host_config
+    // the caller takes at most the first one (resolve below): a host takes one config, and the
+    // merging of configs would be meaningless.
+    static QList<std::string> resolveAll(const QList<Profile>& profiles,
+                                         const QList<Assignment>& assignments,
+                                         const std::string& host_id,
+                                         const QStringList& space_chain,
+                                         const std::string& kind);
+
+    // The same, read from the database.
+    QList<std::string> resolveAllForHost(const std::string& host_id,
+                                         const QStringList& space_chain,
+                                         const std::string& kind) const;
+
     // The profile of |kind| that |host_id| resolves to, or an empty string when it resolves to
     // none. The rules, in the order they are applied:
     //   1. a profile this host has an assignment for (scope "host") wins over every space;

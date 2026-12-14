@@ -53,6 +53,8 @@
 #include "base/net/tcp_channel_native.h"
 #include "base/peer/client_authenticator.h"
 #include "base/peer/user.h"
+#include "base/sql/sql_database.h"
+#include "base/sql/sql_query.h"
 #include "client/config.h"
 #include "client/desktop/management/router_profile_params.h"
 #include "proto/key_exchange.h"
@@ -64,6 +66,10 @@ namespace {
 
 const char kProfileName[] = "client live check";
 const char kSnapshotName[] = "client live check snapshot";
+const char kUnionProfileName[] = "client live check union";
+const char kUnionUser[] = "live-union-user";
+const QString kUnionPassword = QStringLiteral("UnionPass1234!");
+const QString kUnionNewPassword = QStringLiteral("UnionNewPass1234!");
 const char kAlice[] = "live-check-alice";
 const QString kOldPassword = QStringLiteral("Password1234!");
 const QString kNewPassword = QStringLiteral("NewPassword1234!");
@@ -318,6 +324,7 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
     // A run that was cut short leaves its profile behind; this one starts from a clean slate.
     dropProfilesNamed(admin, QLatin1String(kProfileName));
     dropProfilesNamed(admin, QLatin1String(kSnapshotName));
+    dropProfilesNamed(admin, QLatin1String(kUnionProfileName));
 
     // --- [1] the export: the records of the address book into a profile ------------------------
     std::cout << "[1] the address book becomes a profile" << std::endl;
@@ -368,9 +375,6 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
         EXPECT_TRUE(kind_ok) << "the profile is not listed as a credentials profile";
     }
 
-    // --- [2] the bulk path: one add_user per user of the profile ------------------------------
-    std::cout << "[2] the profile goes onto the host" << std::endl;
-
     const QJsonArray before = users_of_host("user list before");
     ASSERT_FALSE(before.isEmpty()) << "the host did not answer with its user list";
 
@@ -393,6 +397,71 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
                       .error_code,
                   proto::router::kErrorOk) << "unable to remove " << name.toStdString();
     }
+
+    // --- [2] the snapshot: the users the host reports become a profile ------------------------
+    // Before the bulk add below, on purpose: once the users of the profile are on the host, a
+    // snapshot of them would be refused by the uniqueness rule - their names are taken by that
+    // very profile. As found (the leftovers of a cut run removed above), the host holds its own
+    // users only, and those are the snapshot.
+    std::cout << "[2] a snapshot of the host users becomes a profile" << std::endl;
+
+    {
+        const QJsonArray as_found = users_of_host("user list as found");
+
+        int skipped_disabled = 0;
+        const QJsonArray snapshot =
+            RouterProfileParams::usersFromHostUsers(QJsonValue(as_found), &skipped_disabled);
+        ASSERT_FALSE(snapshot.isEmpty())
+            << "the host did not report the salt/verifier of its users, there is no snapshot";
+
+        // Every pair of the snapshot is the pair the host itself reported for that user.
+        for (const QJsonValue& snap_value : snapshot)
+        {
+            const QJsonObject snap_user = snap_value.toObject();
+            const QString name = snap_user.value("name").toString();
+            bool found = false;
+
+            for (const QJsonValue& value : as_found)
+            {
+                const QJsonObject reported = value.toObject();
+                if (reported.value("name").toString() != name)
+                    continue;
+
+                found = true;
+                EXPECT_EQ(snap_user.value("salt").toString(), reported.value("salt").toString());
+                EXPECT_EQ(snap_user.value("verifier").toString(),
+                          reported.value("verifier").toString());
+            }
+
+            EXPECT_TRUE(found) << "the snapshot has a user the host does not report: "
+                               << name.toStdString();
+        }
+
+        QJsonObject snap_add;
+        snap_add.insert("kind", QLatin1String("credentials"));
+        snap_add.insert("name", QLatin1String(kSnapshotName));
+        snap_add.insert("payload", snapshot);
+
+        const LiveAdmin::Answer snap_added = admin.profile("profile_add", snap_add);
+        ASSERT_EQ(snap_added.error_code, proto::router::kErrorOk) << snap_added.result;
+
+        const std::string snap_id =
+            QJsonDocument::fromJson(QByteArray::fromStdString(snap_added.result))
+                .object().value("profile_id").toString().toStdString();
+        ASSERT_FALSE(snap_id.empty());
+
+        const QJsonObject snap_stored = findProfile(admin, snap_id);
+        ASSERT_FALSE(snap_stored.isEmpty());
+        EXPECT_EQ(snap_stored.value("payload").toArray().size(), snapshot.size());
+
+        QJsonObject snap_delete;
+        snap_delete.insert("id", QLatin1String(snap_id.c_str()));
+        EXPECT_EQ(admin.profile("profile_delete", snap_delete).error_code,
+                  proto::router::kErrorOk);
+    }
+
+    // --- [3] the bulk path: one add_user per user of the profile ------------------------------
+    std::cout << "[3] the profile goes onto the host" << std::endl;
 
     int sent = 0;
     for (const QJsonValue& value : from_profile)
@@ -419,63 +488,188 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
         EXPECT_TRUE(hasUser(after, value.toObject().value("name").toString()))
             << "the host does not have the user of the profile";
 
-    // --- [3] the snapshot: the users the host reports become a profile ------------------------
-    std::cout << "[3] a snapshot of the host users becomes a profile" << std::endl;
+    // --- [4] the union: a second space, its profile, and the refusal of a taken name ----------
+    std::cout << "[4] the union of the profiles of two spaces reaches the host" << std::endl;
 
     {
-        int skipped_disabled = 0;
-        const QJsonArray snapshot =
-            RouterProfileParams::usersFromHostUsers(QJsonValue(after), &skipped_disabled);
-        ASSERT_FALSE(snapshot.isEmpty())
-            << "the host did not report the salt/verifier of its users, there is no snapshot";
+        // The host joins a second workspace with a folder of its own. The membership is written
+        // straight into the database of the copy (the router reads the same tables for its
+        // reconcile, and the copy is thrown away with the run) - what is under test is the
+        // union the router then applies, not the dialog that would have put the host there.
+        const QString db_path = qEnvironmentVariable("ASPIA_LIVE_DB");
+        ASSERT_FALSE(db_path.isEmpty());
 
-        // The pairs of the users this check put on the host are the pairs of the profile they
-        // came from: the snapshot carries exactly what the host holds.
-        for (const QJsonValue& value : from_profile)
+        SqlDatabase live_db;
+        ASSERT_TRUE(live_db.open(db_path));
+
+        SqlQuery insert_workspace(live_db,
+                                  "INSERT INTO workspaces (name, comment) VALUES (?, ?)");
+        insert_workspace.addText(QStringLiteral("live second ws"));
+        insert_workspace.addText(QStringLiteral(""));
+        ASSERT_TRUE(insert_workspace.exec()) << live_db.lastError().toStdString();
+        const qint64 second_workspace = live_db.lastInsertRowId();
+
+        SqlQuery insert_group(live_db,
+                              "INSERT INTO host_groups (workspace_id, parent_id, name, comment) "
+                              "VALUES (?, ?, ?, ?)");
+        insert_group.addInt64(second_workspace);
+        insert_group.addNull();
+        insert_group.addText(QStringLiteral("live second folder"));
+        insert_group.addText(QStringLiteral(""));
+        ASSERT_TRUE(insert_group.exec()) << live_db.lastError().toStdString();
+        const qint64 second_group = live_db.lastInsertRowId();
+
+        const qint64 host_number =
+            static_cast<qint64>(stringToHostId(QString::fromStdString(host_id)));
+
+        SqlQuery insert_membership(
+            live_db,
+            "INSERT INTO host_workspaces (host_id, workspace_id, group_id) VALUES (?, ?, ?)");
+        insert_membership.addInt64(host_number);
+        insert_membership.addInt64(second_workspace);
+        insert_membership.addInt64(second_group);
+        ASSERT_TRUE(insert_membership.exec()) << live_db.lastError().toStdString();
+
+        // The credentials profile of the second folder, with a user of its own.
+        CredentialConfig union_record;
+        union_record.setUsername(QLatin1String(kUnionUser));
+        union_record.setDisplayName(QStringLiteral("Union"));
+        union_record.setPassword(SecureString(kUnionPassword));
+
+        const QJsonArray union_users =
+            RouterProfileParams::usersFromRecords({ union_record });
+        ASSERT_EQ(union_users.size(), 1);
+
+        QJsonObject union_add;
+        union_add.insert("kind", QLatin1String("credentials"));
+        union_add.insert("name", QLatin1String(kUnionProfileName));
+        union_add.insert("payload", union_users);
+
+        const LiveAdmin::Answer union_added = admin.profile("profile_add", union_add);
+        ASSERT_EQ(union_added.error_code, proto::router::kErrorOk) << union_added.result;
+
+        const std::string union_id =
+            QJsonDocument::fromJson(QByteArray::fromStdString(union_added.result))
+                .object().value("profile_id").toString().toStdString();
+        ASSERT_FALSE(union_id.empty());
+
+        // The profile of the folder as its default, and the profile of step [1] assigned to the
+        // host by name: both apply, and the host is sent their union, not one of them.
+        QJsonObject assign_union;
+        assign_union.insert("profile_id", QLatin1String(union_id.c_str()));
+        assign_union.insert("scope", QLatin1String("space"));
+        assign_union.insert("scope_id", QString::number(second_group));
+        assign_union.insert("is_default", true);
+        assign_union.insert("excluded", false);
+        EXPECT_EQ(admin.profile("profile_assign", assign_union).error_code,
+                  proto::router::kErrorOk);
+
+        QJsonObject assign_own;
+        assign_own.insert("profile_id", QLatin1String(profile_id.c_str()));
+        assign_own.insert("scope", QLatin1String("host"));
+        assign_own.insert("scope_id", QLatin1String(host_id.c_str()));
+        assign_own.insert("is_default", false);
+        assign_own.insert("excluded", false);
+        EXPECT_EQ(admin.profile("profile_assign", assign_own).error_code,
+                  proto::router::kErrorOk);
+
+        // Wait until both rows say applied - through the journal of the router, not by asking
+        // the host: while the union is on its way the transport takes no second command, and a
+        // get_host_users in that window only starves the very run being waited for.
+        ASSERT_TRUE(admin.waitForState(host_id, profile_id, "applied", 60))
+            << "the explicit profile never applied";
+        ASSERT_TRUE(admin.waitForState(host_id, union_id, "applied", 60))
+            << "the folder profile never applied";
+
+        const QJsonArray union_users_on_host = users_of_host("user list after the union");
+        EXPECT_TRUE(hasUser(union_users_on_host, QLatin1String(kAlice)));
+        EXPECT_TRUE(hasUser(union_users_on_host, QStringLiteral("live-check-bob")));
+        EXPECT_TRUE(hasUser(union_users_on_host, QLatin1String(kUnionUser)));
+
+        // A change of the second folder's profile re-applies the union with the new pair.
+        const QJsonObject union_stored = findProfile(admin, union_id);
+        ASSERT_FALSE(union_stored.isEmpty());
+
+        const QJsonArray union_changed = RouterProfileParams::usersWithPassword(
+            union_stored.value("payload").toArray(), QLatin1String(kUnionUser),
+            SecureString(kUnionNewPassword));
+        ASSERT_EQ(union_changed.size(), 1);
+
+        QJsonObject union_modify;
+        union_modify.insert("id", QLatin1String(union_id.c_str()));
+        union_modify.insert("base_version", 1);
+        union_modify.insert("payload", union_changed);
+        EXPECT_EQ(admin.profile("profile_modify", union_modify).error_code,
+                  proto::router::kErrorOk);
+
+        const QString expected_salt =
+            union_changed.first().toObject().value("salt").toString();
+
+        ASSERT_TRUE(admin.waitForState(host_id, union_id, "applied", 60))
+            << "the changed profile never re-applied";
+
+        QString reported_salt;
+        for (const QJsonValue& value : users_of_host("user list after the union change"))
         {
-            const QJsonObject expected = value.toObject();
-            bool found = false;
+            const QJsonObject user = value.toObject();
+            if (user.value("name").toString() == QLatin1String(kUnionUser))
+                reported_salt = user.value("salt").toString();
+        }
+        EXPECT_EQ(reported_salt, expected_salt)
+            << "the changed profile was not re-applied as a union";
 
-            for (const QJsonValue& snap_value : snapshot)
-            {
-                const QJsonObject snap_user = snap_value.toObject();
-                if (snap_user.value("name").toString() != expected.value("name").toString())
-                    continue;
+        // A name another profile already holds is refused, with that profile named.
+        QJsonObject clash;
+        clash.insert("kind", QLatin1String("credentials"));
+        clash.insert("name", QStringLiteral("client live check clash"));
+        clash.insert("payload",
+                     RouterProfileParams::usersFromRecords({ liveRecords().at(0) }));
 
-                found = true;
-                EXPECT_EQ(snap_user.value("salt").toString(), expected.value("salt").toString());
-                EXPECT_EQ(snap_user.value("verifier").toString(),
-                          expected.value("verifier").toString());
-            }
+        const LiveAdmin::Answer refused_clash = admin.profile("profile_add", clash);
+        EXPECT_EQ(refused_clash.error_code, proto::router::kErrorInvalidData);
+        const QJsonObject clash_answer =
+            QJsonDocument::fromJson(QByteArray::fromStdString(refused_clash.result)).object();
+        EXPECT_EQ(clash_answer.value("conflicting_profile").toString(),
+                  QLatin1String(kProfileName));
+        EXPECT_TRUE(clash_answer.value("error").toString().contains(QLatin1String(kAlice)));
 
-            EXPECT_TRUE(found) << "the snapshot has no user " << expected.value("name").toString().toStdString();
+        // Cleanup of this step: the profile, its user on the host, and the membership rows in
+        // the copy that this step put there.
+        QJsonObject union_delete;
+        union_delete.insert("id", QLatin1String(union_id.c_str()));
+        EXPECT_EQ(admin.profile("profile_delete", union_delete).error_code,
+                  proto::router::kErrorOk);
+
+        const QJsonArray before_cleanup = users_of_host("user list before the union cleanup");
+        const qint64 union_entry = entryOf(before_cleanup, QLatin1String(kUnionUser));
+        if (union_entry > 0)
+        {
+            QJsonObject remove_params;
+            remove_params.insert("entry_id", union_entry);
+            EXPECT_EQ(admin.hostCommand(proto::router::kCommandHostRemoveUser, host_id,
+                                        remove_params)
+                          .error_code,
+                      proto::router::kErrorOk);
         }
 
-        QJsonObject snap_add;
-        snap_add.insert("kind", QLatin1String("credentials"));
-        snap_add.insert("name", QLatin1String(kSnapshotName));
-        snap_add.insert("payload", snapshot);
+        SqlQuery delete_membership(
+            live_db,
+            "DELETE FROM host_workspaces WHERE host_id=? AND workspace_id=?");
+        delete_membership.addInt64(host_number);
+        delete_membership.addInt64(second_workspace);
+        EXPECT_TRUE(delete_membership.exec()) << live_db.lastError().toStdString();
 
-        const LiveAdmin::Answer snap_added = admin.profile("profile_add", snap_add);
-        ASSERT_EQ(snap_added.error_code, proto::router::kErrorOk) << snap_added.result;
+        SqlQuery delete_group(live_db, "DELETE FROM host_groups WHERE id=?");
+        delete_group.addInt64(second_group);
+        EXPECT_TRUE(delete_group.exec()) << live_db.lastError().toStdString();
 
-        const std::string snap_id =
-            QJsonDocument::fromJson(QByteArray::fromStdString(snap_added.result))
-                .object().value("profile_id").toString().toStdString();
-        ASSERT_FALSE(snap_id.empty());
-
-        const QJsonObject snap_stored = findProfile(admin, snap_id);
-        ASSERT_FALSE(snap_stored.isEmpty());
-        EXPECT_EQ(snap_stored.value("payload").toArray().size(), snapshot.size());
-
-        QJsonObject snap_delete;
-        snap_delete.insert("id", QLatin1String(snap_id.c_str()));
-        EXPECT_EQ(admin.profile("profile_delete", snap_delete).error_code,
-                  proto::router::kErrorOk);
+        SqlQuery delete_workspace(live_db, "DELETE FROM workspaces WHERE id=?");
+        delete_workspace.addInt64(second_workspace);
+        EXPECT_TRUE(delete_workspace.exec()) << live_db.lastError().toStdString();
     }
 
-    // --- [4] the password change: the pair recomputed, the profile written back ---------------
-    std::cout << "[4] the password of one user of the profile is changed" << std::endl;
+    // --- [5] the password change: the pair recomputed, the profile written back ---------------
+    std::cout << "[5] the password of one user of the profile is changed" << std::endl;
 
     const QJsonArray stored_users = stored.value("payload").toArray();
     const QJsonArray changed = RouterProfileParams::usersWithPassword(
@@ -507,8 +701,14 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
     EXPECT_EQ(stored.value("payload").toArray().at(0), changed.at(0));
     EXPECT_EQ(stored.value("payload").toArray().at(1), changed.at(1));
 
-    // --- [5] the host takes the new pair, and answers a login with the new password -----------
-    std::cout << "[5] the host takes the new pair" << std::endl;
+    // The profile is assigned to this host, so the change is on its way to it: wait for the
+    // journal to say applied before touching the host ourselves below - the transport takes
+    // one configuration command at a time, and the run must not be starved by our own reads.
+    ASSERT_TRUE(admin.waitForState(host_id, profile_id, "applied", 60))
+        << "the changed profile never applied to the host";
+
+    // --- [6] the host takes the new pair, and answers a login with the new password -----------
+    std::cout << "[6] the host takes the new pair" << std::endl;
 
     const QJsonArray with_entry = users_of_host("user list for the entry id");
     const qint64 entry_id = entryOf(with_entry, QLatin1String(kAlice));
@@ -541,8 +741,8 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
             << "the host still accepts the password that was changed";
     }
 
-    // --- [6] cleanup: the profile and the users this check put on the host -------------------
-    std::cout << "[6] cleanup" << std::endl;
+    // --- [7] cleanup: the profile and the users this check put on the host -------------------
+    std::cout << "[7] cleanup" << std::endl;
 
     {
         QJsonObject params;
@@ -551,6 +751,40 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
     }
 
     const QJsonArray final_users = users_of_host("user list before the cleanup");
+
+    // The union replaced the whole list of the host, its own user included: put the user of the
+    // export back first, so taking ours away does not leave the host with no enabled user -
+    // the host refuses that, and rightly.
+    {
+        const QString export_path = qEnvironmentVariable("ASPIA_LIVE_HOST_EXPORT");
+        if (!export_path.isEmpty())
+        {
+            QFile export_file(export_path);
+            if (export_file.open(QFile::ReadOnly))
+            {
+                const QJsonArray originals =
+                    QJsonDocument::fromJson(export_file.readAll())
+                        .object()
+                        .value("database")
+                        .toObject()
+                        .value("users")
+                        .toArray();
+
+                for (const QJsonValue& value : originals)
+                {
+                    const QJsonObject original = value.toObject();
+                    if (hasUser(final_users, original.value("name").toString()))
+                        continue;
+
+                    EXPECT_EQ(admin.hostCommand(proto::router::kCommandHostAddUser, host_id,
+                                                  original)
+                                  .error_code,
+                              proto::router::kErrorOk);
+                }
+            }
+        }
+    }
+
     for (const QJsonValue& value : from_profile)
     {
         const QString name = value.toObject().value("name").toString();

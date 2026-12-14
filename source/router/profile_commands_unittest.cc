@@ -65,6 +65,22 @@ QJsonArray credentialsPayload()
     return array;
 }
 
+//--------------------------------------------------------------------------------------------------
+// One user entry of a credentials payload, with a real pair for |password|.
+QJsonObject credentialsEntry(const QString& name, const QString& password)
+{
+    const User user = User::create(name, SecureString(password));
+
+    QJsonObject entry;
+    entry.insert("name", user.name);
+    entry.insert("group", user.group);
+    entry.insert("salt", QString::fromLatin1(user.salt.toHex()));
+    entry.insert("verifier", QString::fromLatin1(user.verifier.toHex()));
+    entry.insert("sessions", 31);
+    entry.insert("flags", User::ENABLED);
+    return entry;
+}
+
 } // namespace
 
 class ProfileCommandsTest : public testing::Test
@@ -534,4 +550,115 @@ TEST_F(ProfileCommandsTest, ListCarriesTheApplyStates)
     EXPECT_EQ(pending.value("host_id").toString(), "h2");
     EXPECT_EQ(pending.value("state").toString(), "pending");
     EXPECT_EQ(pending.value("last_attempt").toInteger(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A user name repeated inside one profile is refused while the profile is made - the list a
+// host would take must not carry the same name twice.
+TEST_F(ProfileCommandsTest, DuplicateNameInsideAProfileIsRefused)
+{
+    QJsonArray payload;
+    payload.append(credentialsEntry("alice", "Password1234!"));
+    payload.append(credentialsEntry("alice", "AnotherPass1!"));
+
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindCredentials);
+    add.insert("name", "users");
+    add.insert("payload", payload);
+
+    const ProfileCommands::Result result = run(proto::router::kCommandProfileAdd, add);
+    EXPECT_EQ(result.error_code, proto::router::kErrorInvalidData);
+
+    const QJsonObject answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(result.result)).object();
+    EXPECT_TRUE(answer.value("error").toString().contains(QLatin1String("alice")));
+    EXPECT_TRUE(profiles().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// A user name that another credentials profile already holds is refused on add and on modify,
+// and the answer names the profile that holds it. The own names of a profile are not a
+// conflict: changing the password of its own user goes through.
+TEST_F(ProfileCommandsTest, NameOfAnotherProfileIsRefusedWithItsName)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindCredentials);
+    add.insert("name", "office");
+    add.insert("payload", credentialsPayload()); // alice
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const std::string office_id = profiles().constFirst().id;
+
+    // The same name in a second profile, spelled with a capital letter even.
+    QJsonArray taken;
+    taken.append(credentialsEntry("Alice", "AnotherPass1!"));
+    QJsonObject second;
+    second.insert("kind", ProfileStorage::kKindCredentials);
+    second.insert("name", "servers");
+    second.insert("payload", taken);
+
+    const ProfileCommands::Result refused = run(proto::router::kCommandProfileAdd, second);
+    EXPECT_EQ(refused.error_code, proto::router::kErrorInvalidData);
+
+    const QJsonObject answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(refused.result)).object();
+    EXPECT_EQ(answer.value("conflicting_profile").toString(), "office");
+    EXPECT_TRUE(answer.value("error").toString().contains(QLatin1String("office")));
+    EXPECT_EQ(profiles().size(), 1);
+
+    // Its own user with a new password is no conflict - the rotation of phase 3 works.
+    QJsonObject modify;
+    modify.insert("id", QString::fromStdString(office_id));
+    modify.insert("base_version", 1);
+    QJsonArray rotated;
+    rotated.append(credentialsEntry("alice", "NewPassword1234!"));
+    modify.insert("payload", rotated);
+    EXPECT_EQ(run(proto::router::kCommandProfileModify, modify).error_code,
+              proto::router::kErrorOk);
+
+    // And a second profile, once made with a name of its own, may not be modified onto a name
+    // the first profile holds.
+    QJsonObject third;
+    third.insert("kind", ProfileStorage::kKindCredentials);
+    third.insert("name", "servers");
+    QJsonArray own;
+    own.append(credentialsEntry("bob", "AnotherPass1!"));
+    third.insert("payload", own);
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, third).error_code, proto::router::kErrorOk);
+
+    std::string servers_id;
+    for (const ProfileStorage::Profile& profile : profiles())
+    {
+        if (profile.name == "servers")
+            servers_id = profile.id;
+    }
+    ASSERT_FALSE(servers_id.empty());
+
+    QJsonObject steal;
+    steal.insert("id", QString::fromStdString(servers_id));
+    steal.insert("base_version", 1);
+    QJsonArray stolen;
+    stolen.append(credentialsEntry("alice", "AnotherPass1!"));
+    steal.insert("payload", stolen);
+
+    const ProfileCommands::Result refused_modify =
+        run(proto::router::kCommandProfileModify, steal);
+    EXPECT_EQ(refused_modify.error_code, proto::router::kErrorInvalidData);
+    EXPECT_EQ(QJsonDocument::fromJson(QByteArray::fromStdString(refused_modify.result))
+                  .object()
+                  .value("conflicting_profile")
+                  .toString(),
+              "office");
+
+    // The name of a profile that went away is free again.
+    QJsonObject remove;
+    remove.insert("id", QString::fromStdString(office_id));
+    ASSERT_EQ(run(proto::router::kCommandProfileDelete, remove).error_code,
+              proto::router::kErrorOk);
+
+    QJsonObject reuse;
+    reuse.insert("kind", ProfileStorage::kKindCredentials);
+    reuse.insert("name", "branch");
+    reuse.insert("payload", credentialsPayload());
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, reuse).error_code, proto::router::kErrorOk);
 }

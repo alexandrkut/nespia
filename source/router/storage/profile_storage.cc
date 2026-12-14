@@ -1013,13 +1013,16 @@ std::string_view ProfileStorage::markError(const std::string& host_id, const std
 
 //--------------------------------------------------------------------------------------------------
 // static
-std::string ProfileStorage::resolve(const QList<Profile>& profiles,
-                                    const QList<Assignment>& assignments,
-                                    const std::string& host_id, const QStringList& space_chain,
-                                    const std::string& kind)
+QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
+                                              const QList<Assignment>& assignments,
+                                              const std::string& host_id,
+                                              const QStringList& space_chain,
+                                              const std::string& kind)
 {
+    QList<std::string> result;
+
     if (host_id.empty() || !isKnownKind(kind))
-        return std::string();
+        return result;
 
     // The profiles of the kind asked for, and the ones this host refuses to take. A host has at
     // most one row per profile (the primary key), so an assignment and an exclusion of the same
@@ -1044,7 +1047,24 @@ std::string ProfileStorage::resolve(const QList<Profile>& profiles,
         return of_kind.contains(id) && !refused.contains(id);
     };
 
-    // An explicit assignment on the host beats every space.
+    QSet<QString> taken;
+    const auto append_candidates = [&result, &taken](QStringList candidates)
+    {
+        // Candidates of one step in the ascending order of the profile id: two assignments of
+        // the same step resolve the same way every time.
+        candidates.sort();
+
+        for (const QString& candidate : candidates)
+        {
+            if (!taken.contains(candidate))
+            {
+                taken.insert(candidate);
+                result.append(candidate.toStdString());
+            }
+        }
+    };
+
+    // An explicit assignment on the host comes before every space.
     QStringList candidates;
     for (const Assignment& assignment : assignments)
     {
@@ -1054,17 +1074,11 @@ std::string ProfileStorage::resolve(const QList<Profile>& profiles,
             candidates.append(QString::fromStdString(assignment.profile_id));
         }
     }
+    append_candidates(candidates);
 
-    if (!candidates.isEmpty())
-    {
-        candidates.sort();
-        return candidates.constFirst().toStdString();
-    }
-
-    // Otherwise the spaces are walked in the order the caller gave them - the chain of the
-    // memberships of the host - and the first one with a default profile wins. Two defaults of
-    // one space fall back to the order of the profile id, so the choice never depends on the
-    // order the rows happen to be read in.
+    // Then the spaces in the order the caller gave them - the chain of the memberships of the
+    // host: a default of an earlier space stands before a default of a later one, and a profile
+    // already taken (explicitly or by an earlier space) is not repeated.
     for (const QString& space : space_chain)
     {
         candidates.clear();
@@ -1078,14 +1092,21 @@ std::string ProfileStorage::resolve(const QList<Profile>& profiles,
             }
         }
 
-        if (!candidates.isEmpty())
-        {
-            candidates.sort();
-            return candidates.constFirst().toStdString();
-        }
+        append_candidates(candidates);
     }
 
-    return std::string();
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+// static
+std::string ProfileStorage::resolve(const QList<Profile>& profiles,
+                                    const QList<Assignment>& assignments,
+                                    const std::string& host_id, const QStringList& space_chain,
+                                    const std::string& kind)
+{
+    const QList<std::string> all = resolveAll(profiles, assignments, host_id, space_chain, kind);
+    return all.isEmpty() ? std::string() : all.constFirst();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1103,4 +1124,22 @@ std::string ProfileStorage::resolveForHost(const std::string& host_id, const QSt
         return std::string();
 
     return resolve(profile_list, assignment_list, host_id, space_chain, kind);
+}
+
+//--------------------------------------------------------------------------------------------------
+QList<std::string> ProfileStorage::resolveAllForHost(const std::string& host_id,
+                                                     const QStringList& space_chain,
+                                                     const std::string& kind) const
+{
+    QList<Profile> profile_list;
+    const std::string_view listed = list(&profile_list);
+    if (listed != proto::router::kErrorOk)
+        return QList<std::string>();
+
+    QList<Assignment> assignment_list;
+    const std::string_view read = assignments(&assignment_list);
+    if (read != proto::router::kErrorOk)
+        return QList<std::string>();
+
+    return resolveAll(profile_list, assignment_list, host_id, space_chain, kind);
 }

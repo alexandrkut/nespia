@@ -92,6 +92,11 @@ QJsonObject modifyParams(const QString& profile_id, qint64 base_version, const Q
 // built on a version somebody else has already changed.
 QString profileErrorText(const QString& error_code);
 
+// The same, with the JSON answer of the command in hand: an answer that carries an "error" text
+// (a refused user name uniqueness check, with the conflicting profile named beside it) is shown
+// as the router wrote it, and the code is only the fallback for answers that carry no text.
+QString profileErrorText(const QString& error_code, const QString& result_json);
+
 // The users of a profile built out of the answer of get_host_users - the snapshot of the users a
 // host already has. Only enabled users whose SRP pair the host reported go in, each in the shape
 // add_user takes; disabled users are counted into |skipped_disabled| when it is given, because a

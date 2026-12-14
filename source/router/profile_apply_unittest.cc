@@ -287,7 +287,8 @@ TEST_F(ProfileApplyTest, AFailedProfileIsRecordedAndTheRunCarriesOn)
 
 //--------------------------------------------------------------------------------------------------
 // The profile is changed while its command is on its way: the answer of the older version says
-// nothing about the version the queue waits for now, so it is dropped and the row stays pending.
+// nothing about the version the queue waits for now, so it is dropped - and the new version,
+// queued under the run, is sent by the same run when its snapshot is spent.
 TEST_F(ProfileApplyTest, AnAnswerOfAnOlderVersionIsDropped)
 {
     const std::string id = addProfile();
@@ -312,10 +313,18 @@ TEST_F(ProfileApplyTest, AnAnswerOfAnOlderVersionIsDropped)
 
     transport.waiting(proto::router::kErrorOk, "{}");
 
+    // The dropped answer left the new version queued - and the run picks it up on its own
+    // instead of waiting for the next event, because the queue is re-read when the snapshot
+    // this run started from is spent.
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_TRUE(apply.isRunning("h1"));
+
+    transport.waiting(proto::router::kErrorOk, "{}");
+
     const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
     ASSERT_EQ(rows.size(), 1);
     EXPECT_EQ(rows.constFirst().version, 2);
-    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
     EXPECT_FALSE(apply.isRunning("h1"));
 }
 
@@ -335,4 +344,168 @@ TEST_F(ProfileApplyTest, AProfileThatWentAwayLeavesNothingToSend)
 
     EXPECT_TRUE(transport.sent.isEmpty());
     EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The union command: the users of every profile in the order given, a name met twice kept from
+// the first occurrence (the data predates the uniqueness rule), and no command at all for an
+// empty list or a payload that is not a list of users.
+TEST_F(ProfileApplyTest, CommandForUnionAssemblesTheUsersInOrder)
+{
+    const std::string first = addProfile(ProfileStorage::kKindCredentials, "a",
+        R"([{"name":"alice","salt":"a1"},{"name":"bob","salt":"b1"}])");
+    const std::string second = addProfile(ProfileStorage::kKindCredentials, "b",
+        R"([{"name":"bob","salt":"b2"},{"name":"carol","salt":"c1"}])");
+
+    ProfileStorage::Profile first_profile;
+    ProfileStorage::Profile second_profile;
+    ASSERT_EQ(storage_.find(first, &first_profile), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.find(second, &second_profile), proto::router::kErrorOk);
+
+    const std::optional<ProfileApply::Command> command =
+        ProfileApply::commandForUnion({ first_profile, second_profile });
+    ASSERT_TRUE(command.has_value());
+    EXPECT_EQ(command->command_name, proto::router::kCommandHostReplaceUsers);
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(command->params)).object();
+    const QJsonArray users = params.value("users").toArray();
+
+    ASSERT_EQ(users.size(), 3);
+    EXPECT_EQ(users.at(0).toObject().value("name").toString(), "alice");
+    EXPECT_EQ(users.at(1).toObject().value("salt").toString(), "b1");
+    EXPECT_EQ(users.at(2).toObject().value("name").toString(), "carol");
+    EXPECT_EQ(params.value("initiator").toString().toStdString(), "admin");
+
+    ProfileStorage::Profile broken;
+    broken.kind = ProfileStorage::kKindCredentials;
+    broken.payload = R"({"name":"alice"})";
+    EXPECT_FALSE(ProfileApply::commandForUnion({ broken }).has_value());
+    EXPECT_FALSE(ProfileApply::commandForUnion({}).has_value());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Two credentials profiles queued for one host go out as one replace_users with the union - in
+// the order the sources are given (the explicit assignment first) - and the one answer marks
+// every participating row applied at its own version.
+TEST_F(ProfileApplyTest, AUnionIsSentOnceAndMarksEverySource)
+{
+    const std::string first = addProfile(ProfileStorage::kKindCredentials, "a",
+                                         R"([{"name":"alice"}])");
+    const std::string second = addProfile(ProfileStorage::kKindCredentials, "b",
+                                          R"([{"name":"bob"}])");
+
+    enqueue("h1", first, 1);
+    enqueue("h1", second, 1);
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn(),
+        [this, first, second](const std::string&)
+    {
+        QList<ProfileStorage::Profile> sources;
+        for (const std::string& id : { second, first })
+        {
+            ProfileStorage::Profile profile;
+            EXPECT_EQ(storage_.find(id, &profile), proto::router::kErrorOk);
+            sources.append(profile);
+        }
+        return sources;
+    });
+
+    apply.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 1);
+    EXPECT_EQ(transport.sent.constFirst().command_name, proto::router::kCommandHostReplaceUsers);
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.constFirst().params))
+            .object();
+    const QJsonArray users = params.value("users").toArray();
+    ASSERT_EQ(users.size(), 2);
+    EXPECT_EQ(users.at(0).toObject().value("name").toString(), "bob");
+    EXPECT_EQ(users.at(1).toObject().value("name").toString(), "alice");
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 2);
+    for (const ProfileStorage::ApplyState& row : rows)
+        EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The second profile of the union changes while the first stays applied: the re-application
+// carries the whole union again - the new user of the changed profile and the unchanged users
+// of the other - because replace_users replaces the list, it does not add to it.
+TEST_F(ProfileApplyTest, AChangedSourceResendsTheWholeUnion)
+{
+    const std::string first = addProfile(ProfileStorage::kKindCredentials, "a",
+                                         R"([{"name":"alice"}])");
+    const std::string second = addProfile(ProfileStorage::kKindCredentials, "b",
+                                          R"([{"name":"bob"}])");
+
+    enqueue("h1", first, 1);
+    enqueue("h1", second, 1);
+
+    Transport transport;
+    const auto sources_of = [this, first, second]()
+    {
+        QList<ProfileStorage::Profile> sources;
+        for (const std::string& id : { first, second })
+        {
+            ProfileStorage::Profile profile;
+            EXPECT_EQ(storage_.find(id, &profile), proto::router::kErrorOk);
+            sources.append(profile);
+        }
+        return sources;
+    };
+    ProfileApply apply(storage_, transport.fn(),
+                       [&sources_of](const std::string&) { return sources_of(); });
+
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(second, 1, std::nullopt,
+                              std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    enqueue("h1", second, version);
+
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 2);
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(1).params)).object();
+    const QJsonArray users = params.value("users").toArray();
+    ASSERT_EQ(users.size(), 2);
+    EXPECT_EQ(users.at(0).toObject().value("name").toString(), "alice");
+    EXPECT_EQ(users.at(1).toObject().value("name").toString(), "robert");
+
+    for (const ProfileStorage::ApplyState& row : statesOf("h1"))
+    {
+        EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+        EXPECT_EQ(row.version, row.profile_id == second ? 2 : 1);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// A union the host refuses marks every source row with the error, and a run another command
+// holds up leaves every source row pending - the same answers as for one profile, per row.
+TEST_F(ProfileApplyTest, ARefusedUnionMarksEverySource)
+{
+    const std::string first = addProfile(ProfileStorage::kKindCredentials, "a",
+                                         R"([{"name":"alice"}])");
+    const std::string second = addProfile(ProfileStorage::kKindCredentials, "b",
+                                          R"([{"name":"bob"}])");
+
+    enqueue("h1", first, 1);
+    enqueue("h1", second, 1);
+
+    Transport transport;
+    transport.replies.append(Reply{ proto::router::kErrorInvalidData, "no" });
+
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+
+    EXPECT_EQ(transport.sent.size(), 1);
+    for (const ProfileStorage::ApplyState& row : statesOf("h1"))
+        EXPECT_EQ(row.state, ProfileStorage::kStateError);
 }

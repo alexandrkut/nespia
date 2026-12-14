@@ -26,6 +26,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QSet>
+#include <QStringList>
 
 #include "base/crypto/srp_math.h"
 #include "base/logging.h"
@@ -192,6 +194,88 @@ ProfileCommands::Result failure(std::string_view error_code)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The user names of a credentials payload, as they stand in it (trimmed, case kept).
+QStringList userNamesOf(const std::string& payload)
+{
+    QStringList names;
+
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
+    if (!doc.isArray())
+        return names;
+
+    for (const QJsonValue& entry : doc.array())
+        names.append(entry.toObject().value("name").toString().trimmed());
+
+    return names;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The names of the users of a credentials profile are unique on the whole router: the union a
+// host takes from several profiles must never meet the same name twice, so a name is refused
+// when it repeats inside the profile itself or when another credentials profile already holds
+// it. |exclude_id| is the profile a modify writes into - its own names are not a conflict, they
+// are the profile being edited. On a refusal *failure carries the invalid_data answer with the
+// name of the conflicting profile in its JSON, which is what the client shows.
+bool checkUserNameUniqueness(ProfileStorage& storage, const std::string& exclude_id,
+                             const std::string& payload, ProfileCommands::Result* failure_result)
+{
+    const QStringList names = userNamesOf(payload);
+
+    QSet<QString> seen;
+    for (const QString& name : names)
+    {
+        if (seen.contains(name.toLower()))
+        {
+            failure_result->error_code = proto::router::kErrorInvalidData;
+            failure_result->result = toJson(QJsonObject{
+                { "error", QStringLiteral("The user name \"%1\" appears twice in the profile.")
+                               .arg(name) } });
+            return false;
+        }
+
+        seen.insert(name.toLower());
+    }
+
+    QList<ProfileStorage::Profile> profiles;
+    const std::string_view listed = storage.list(&profiles);
+    if (listed != proto::router::kErrorOk)
+    {
+        *failure_result = failure(listed);
+        return false;
+    }
+
+    for (const ProfileStorage::Profile& profile : std::as_const(profiles))
+    {
+        if (profile.id == exclude_id || profile.kind != ProfileStorage::kKindCredentials)
+            continue;
+
+        for (const QString& other : userNamesOf(profile.payload))
+        {
+            if (!seen.contains(other.toLower()))
+                continue;
+
+            const QString owner = QString::fromStdString(profile.name);
+            QString taken = other;
+            for (const QString& name : names)
+            {
+                if (name.compare(other, Qt::CaseInsensitive) == 0)
+                    taken = name;
+            }
+
+            failure_result->error_code = proto::router::kErrorInvalidData;
+            failure_result->result = toJson(QJsonObject{
+                { "error", QStringLiteral("The user name \"%1\" is already used in the host "
+                                           "profile \"%2\".")
+                               .arg(taken, owner) },
+                { "conflicting_profile", owner } });
+            return false;
+        }
+    }
+
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
 ProfileCommands::Result addProfile(ProfileStorage& storage, const QJsonObject& params,
                                    const std::string& initiator)
 {
@@ -220,6 +304,13 @@ ProfileCommands::Result addProfile(ProfileStorage& storage, const QJsonObject& p
         return failure(proto::router::kErrorInvalidData);
     }
     profile.payload = std::move(payload);
+
+    if (profile.kind == ProfileStorage::kKindCredentials)
+    {
+        ProfileCommands::Result conflict;
+        if (!checkUserNameUniqueness(storage, std::string(), profile.payload, &conflict))
+            return conflict;
+    }
 
     const std::string_view error = storage.add(&profile);
     if (error != proto::router::kErrorOk)
@@ -282,6 +373,14 @@ ProfileCommands::Result modifyProfile(ProfileStorage& storage, const QJsonObject
             LOG(ERROR) << "Payload of profile" << id << "does not match the kind" << stored.kind;
             return failure(proto::router::kErrorInvalidData);
         }
+
+        if (stored.kind == ProfileStorage::kKindCredentials)
+        {
+            ProfileCommands::Result conflict;
+            if (!checkUserNameUniqueness(storage, id, normalized, &conflict))
+                return conflict;
+        }
+
         payload = std::move(normalized);
     }
 

@@ -371,7 +371,8 @@ void RouterProfilesWidget::sendProfileCommand(
         if (result.error_code() != proto::router::kErrorOk)
         {
             const QString code = QString::fromStdString(result.error_code());
-            const QString text = RouterProfileParams::profileErrorText(code);
+            const QString text = RouterProfileParams::profileErrorText(
+                code, QString::fromStdString(result.result()));
             MsgBox::warning(this, text.isEmpty() ? failure_title.arg(code) : text);
             return;
         }

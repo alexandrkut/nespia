@@ -471,3 +471,22 @@ TEST(RouterProfileParamsTest, ModifyParamsCarryTheBaseVersionAndConflictsAreSaid
                     .isEmpty());
     EXPECT_TRUE(RouterProfileParams::profileErrorText(proto::router::kErrorOk).isEmpty());
 }
+
+//--------------------------------------------------------------------------------------------------
+// An answer that carries its own text - the refused user name, with the profile that holds it -
+// is shown as the router wrote it; without the text the code reading is the fallback.
+TEST(RouterProfileParamsTest, ResultErrorTextComesFromTheAnswer)
+{
+    const QString result = QStringLiteral(
+        R"({"error":"The user name \"alice\" is already used in the host profile \"office\".","conflicting_profile":"office"})");
+
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData, result),
+              QStringLiteral("The user name \"alice\" is already used in the host profile "
+                             "\"office\"."));
+
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData,
+                                                    QStringLiteral("{}")),
+              QStringLiteral("The router refused the data."));
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData, QString()),
+              QStringLiteral("The router refused the data."));
+}

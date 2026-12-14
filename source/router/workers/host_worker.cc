@@ -33,6 +33,7 @@
 #include "proto/router.h"
 #include "proto/router_constants.h"
 #include "router/host.h"
+#include "router/profile_reconcile.h"
 #include "router/settings.h"
 #include "router/shared_hosts.h"
 #include "router/storage/host_store.h"
@@ -66,6 +67,15 @@ HostWorker::HostWorker()
           {
               answer(std::string(error_code), result);
           });
+      },
+      [this](const std::string& host_id)
+      {
+          // The sources of the credentials union of the host, in the order their users are
+          // assembled: what applies to the host right now, read from the tree of the router
+          // database the same way the reconcile reads it. The run happens in this worker
+          // thread, so the per-thread database connection is the one the worker already uses.
+          ProfileReconcile reconcile(Database::instance(), profile_storage_);
+          return reconcile.credentialsProfilesOf(stringToHostId(QString::fromStdString(host_id)));
       })
 {
     LOG(INFO) << "Ctor";

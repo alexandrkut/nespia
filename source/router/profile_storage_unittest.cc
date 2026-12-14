@@ -274,6 +274,62 @@ TEST_F(ProfileStorageTest, TwoDefaultsOfOneSpaceResolveByProfileId)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The union of a credentials application: every profile that applies to the host, explicit
+// assignment first, then the folders in the order of the chain - and an excluded profile never,
+// not even the one of a folder in the chain.
+TEST_F(ProfileStorageTest, ResolveAllCollectsTheUnionInOrder)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindCredentials, "a", "[]", "cred-a"),
+        makeProfile(ProfileStorage::kKindCredentials, "b", "[]", "cred-b"),
+        makeProfile(ProfileStorage::kKindCredentials, "own", "[]", "cred-own"),
+        makeProfile(ProfileStorage::kKindCredentials, "off", "[]", "cred-off"),
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg", kConfigPayload, "cfg-a")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("cred-b", ProfileStorage::kScopeSpace, "g2", true),
+        makeAssignment("cred-a", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cred-own", ProfileStorage::kScopeHost, "h1"),
+        makeAssignment("cred-off", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cred-off", ProfileStorage::kScopeHost, "h1", false, true),
+        makeAssignment("cfg-a", ProfileStorage::kScopeSpace, "g1", true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g1", "g2" },
+                                         ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-own", "cred-a", "cred-b" }));
+
+    // The order follows the chain: with the memberships the other way round the folders swap.
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g2", "g1" },
+                                         ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-own", "cred-b", "cred-a" }));
+
+    // Without the explicit assignment the union is the folders alone - still without the
+    // profile h1 excluded, which for h2 takes its place in the first folder as usual.
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", { "g1", "g2" },
+                                         ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-a", "cred-off", "cred-b" }));
+
+    // One profile reached twice - explicitly and by its folder - stands once, at the explicit
+    // place.
+    const QList<ProfileStorage::Assignment> twice = {
+        makeAssignment("cred-a", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cred-a", ProfileStorage::kScopeHost, "h1")
+    };
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, twice, "h1", { "g1" },
+                                         ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-a" }));
+
+    // The single-winner resolution is the head of the same list - what host_config keeps taking.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+                                      ProfileStorage::kKindCredentials),
+              "cred-own");
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg-a");
+}
+
+//--------------------------------------------------------------------------------------------------
 // Deleting a profile takes its assignments with it: an assignment pointing at nothing would make
 // a later profile with the same id inherit somebody else's folder.
 TEST_F(ProfileStorageTest, DeletingAProfileDropsItsAssignments)

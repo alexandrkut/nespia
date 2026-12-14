@@ -27,8 +27,7 @@
 
 #include "base/peer/host_id.h"
 #include "router/storage/database_store.h"
-
-class ProfileStorage;
+#include "router/storage/profile_storage.h"
 
 // Works out which hosts a change to the profiles reaches, and what each of them owes after it.
 // The tree of the hosts comes from the router database (host_workspaces and host_groups), the
@@ -42,8 +41,9 @@ public:
     // The spaces of |host_id|: one chain per membership, in the order the memberships were added,
     // each chain running from the group of the host up through its parents to the root of the
     // tree. A host at the root of a workspace sits in no group, so that chain is empty. The order
-    // of the chain is what decides which of several default profiles a host takes - the nearest
-    // ancestor is the first one of the chain with a default.
+    // of the chain is what decides which of several host_config profiles a host takes - the
+    // nearest ancestor is the first one of the chain with a default - and the order the users of
+    // the credentials profiles are assembled into their union in.
     QStringList spaceChain(HostId host_id) const;
 
     // The hosts a profile reaches: the ones assigned to it by name, and the ones of the spaces it
@@ -53,6 +53,12 @@ public:
     // The hosts of one place: a space brings the hosts of the group and of every group below it,
     // a host brings itself.
     QList<HostId> hostsOfScope(const std::string& scope, const std::string& scope_id) const;
+
+    // The credentials profiles that apply to |host_id|, in the order their users are assembled
+    // into the union the host is sent: explicit assignments first, then the defaults of the
+    // folders in the order of the memberships, an excluded profile never. This is the source
+    // list of the one replace_users of the application run.
+    QList<ProfileStorage::Profile> credentialsProfilesOf(HostId host_id) const;
 
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the
     // profiles it no longer resolves to. Idempotent: a host that already has the right version

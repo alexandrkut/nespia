@@ -312,3 +312,109 @@ TEST_F(ProfileReconcileTest, EveryKindIsReconciledOnItsOwn)
     EXPECT_TRUE(ids.contains(QString::fromStdString(config)));
     EXPECT_TRUE(ids.contains(QString::fromStdString(users)));
 }
+
+//--------------------------------------------------------------------------------------------------
+// The credentials of a host in two folders are the union of both folder profiles - and of its
+// own explicit assignment - not the winner of one folder alone. A change of the second folder's
+// profile re-queues that profile (the applied rows of the others stay), and excluding a profile
+// on the host drops its row and its users from the union.
+TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 other_workspace = addWorkspace("ws2");
+    ASSERT_GT(other_workspace, 0);
+    const qint64 first_folder = addGroup(workspace, 0, "first");
+    const qint64 second_folder = addGroup(other_workspace, 0, "second");
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, first_folder), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.addMembership(host, other_workspace, second_folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string first_users = addProfile(ProfileStorage::kKindCredentials, "first-users",
+                                               R"([{"name":"alice"}])");
+    const std::string second_users = addProfile(ProfileStorage::kKindCredentials, "second-users",
+                                                R"([{"name":"bob"}])");
+    const std::string own_users = addProfile(ProfileStorage::kKindCredentials, "own-users",
+                                             R"([{"name":"carol"}])");
+    const std::string config = addProfile();
+
+    assign(first_users, ProfileStorage::kScopeSpace, std::to_string(first_folder), true);
+    assign(second_users, ProfileStorage::kScopeSpace, std::to_string(second_folder), true);
+    assign(config, ProfileStorage::kScopeSpace, std::to_string(first_folder), true);
+    reconcile().reconcileHost(host);
+
+    // Both folder profiles are queued - the union takes both, where the resolution alone would
+    // have kept only the first folder's. The config is still a single row.
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 3);
+
+    QSet<QString> pending;
+    for (const ProfileStorage::ApplyState& row : rows)
+        pending.insert(QString::fromStdString(row.profile_id));
+    EXPECT_TRUE(pending.contains(QString::fromStdString(first_users)));
+    EXPECT_TRUE(pending.contains(QString::fromStdString(second_users)));
+    EXPECT_TRUE(pending.contains(QString::fromStdString(config)));
+
+    // The union was applied: both credential rows say so at version 1, and a reconcile right
+    // after queues nothing new - the config row is spent by the same token.
+    ASSERT_EQ(profiles_.markApplied(host_text, first_users, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, second_users, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+
+    // A change of the second folder's profile - the profile that never "won" - re-queues the
+    // host: its new version waits pending while the first folder's stays applied.
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(second_users, 1, std::nullopt,
+                               std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    reconcile().reconcileHost(host);
+
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 3);
+    for (const ProfileStorage::ApplyState& row : rows)
+    {
+        if (row.profile_id == second_users)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+            EXPECT_EQ(row.version, 2);
+        }
+        else
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+        }
+    }
+
+    // Its own explicit assignment joins the union ahead of the folders.
+    assign(own_users, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 3);
+    EXPECT_EQ(sources.at(0).id, own_users);
+    EXPECT_EQ(sources.at(1).id, first_users);
+    EXPECT_EQ(sources.at(2).id, second_users);
+
+    // Excluding the second folder's profile on this host takes it out of the union: its row
+    // goes and the sources of the union no longer carry it.
+    ProfileStorage::Assignment exclusion;
+    exclusion.profile_id = second_users;
+    exclusion.scope = ProfileStorage::kScopeHost;
+    exclusion.scope_id = host_text;
+    exclusion.excluded = true;
+    ASSERT_EQ(profiles_.assign(exclusion), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        EXPECT_NE(row.profile_id, second_users);
+
+    const QList<ProfileStorage::Profile> after_exclusion = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(after_exclusion.size(), 2);
+    EXPECT_EQ(after_exclusion.at(0).id, own_users);
+    EXPECT_EQ(after_exclusion.at(1).id, first_users);
+}
