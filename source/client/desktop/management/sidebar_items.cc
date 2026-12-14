@@ -211,6 +211,14 @@ SidebarRouterUpdates::SidebarRouterUpdates(QTreeWidgetItem* parent)
 }
 
 //--------------------------------------------------------------------------------------------------
+SidebarRouterProfiles::SidebarRouterProfiles(QTreeWidgetItem* parent)
+    : SidebarItem(ROUTER_PROFILES, /*group_id=*/-1, parent)
+{
+    setText(0, tr("Host Profiles"));
+    setIcon(0, QIcon(":/img/feature.svg"));
+}
+
+//--------------------------------------------------------------------------------------------------
 SidebarRouterRelays::SidebarRouterRelays(QTreeWidgetItem* parent)
     : SidebarItem(ROUTER_RELAYS, /*group_id=*/-1, parent)
 {

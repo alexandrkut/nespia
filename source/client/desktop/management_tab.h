@@ -49,6 +49,7 @@ class RouterAccessLogWidget;
 class RouterClientsWidget;
 class RouterGroupWidget;
 class RouterHostsWidget;
+class RouterProfilesWidget;
 class RouterRelaysWidget;
 class RouterSession;
 class RouterStatusWidget;
@@ -177,6 +178,7 @@ private:
     RouterRelaysWidget* router_relays_widget_ = nullptr;
     RouterAccessLogWidget* router_access_log_widget_ = nullptr;
     RouterUpdatesWidget* router_updates_widget_ = nullptr;
+    RouterProfilesWidget* router_profiles_widget_ = nullptr;
     RouterStatusWidget* router_status_widget_ = nullptr;
     SearchWidget* search_widget_ = nullptr;
 

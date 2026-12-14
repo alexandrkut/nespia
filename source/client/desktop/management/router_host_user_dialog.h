@@ -27,7 +27,6 @@ class QComboBox;
 class QFormLayout;
 class QLayout;
 class QLineEdit;
-class QPushButton;
 class QTreeWidget;
 class PasswordEdit;
 
@@ -71,13 +70,6 @@ public:
     qint64 profileVersion() const;
     QJsonValue profilePayload() const;
 
-    // Filled when the user asked to change the password of one user of the selected profile: the
-    // name of that user and the new password. The dialog never sends anything itself - the caller
-    // recomputes the pair and edits the profile.
-    bool profilePasswordChangeRequested() const;
-    QString profilePasswordUser() const;
-    SecureString profilePassword() const;
-
 protected:
     // QDialog implementation.
     bool eventFilter(QObject* object, QEvent* event) final;
@@ -87,12 +79,10 @@ private slots:
     void onCheckNoneButtonPressed();
     void onButtonBoxClicked(QAbstractButton* button);
     void onSourceChanged(int index);
-    void onChangePasswordPressed();
 
 private:
     void setAccountChanged(bool changed);
     void setProfileMode(bool enabled);
-    void clearPasswordChange();
 
     qint64 entry_id_ = 0;
     QString original_name_;
@@ -109,13 +99,8 @@ private:
 
     QComboBox* combo_source_ = nullptr;
     QComboBox* combo_profile_ = nullptr;
-    QPushButton* button_change_password_ = nullptr;
     QFormLayout* form_layout_ = nullptr;
     QLayout* sessions_row_ = nullptr;
-
-    bool profile_password_change_requested_ = false;
-    QString profile_password_user_;
-    SecureString profile_password_;
 
     Q_DISABLE_COPY_MOVE(RouterHostUserDialog)
 

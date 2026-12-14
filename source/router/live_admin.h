@@ -254,7 +254,8 @@ public:
     }
 
     //------------------------------------------------------------------------------------------------
-    // The users of the host as the host reports them: names, session masks and flags, no secrets.
+    // The users of the host as the host reports them: names, session masks, flags and the SRP
+    // salt/verifier, which an administrator snapshot of the users is built from.
     Answer hostUsers(const std::string& host_id)
     {
         return hostCommand(proto::router::kCommandHostGetUsers, host_id);

@@ -438,67 +438,6 @@ void bulkAddProfileUsers(RouterHostsWidget* self,
     dialog->execBulk(runner, preview);
 }
 
-// The password of one user of a credentials profile: the pair is recomputed from the new password
-// and the profile is written back with a bumped version, which is what the queue of phase 2 then
-// carries to every host the profile is assigned to. The old password is not needed, and the new
-// one never leaves this function - only the pair it was computed into goes out.
-void changeProfilePassword(RouterHostsWidget* self,
-                           const QString& profile_id,
-                           qint64 base_version,
-                           const QJsonValue& payload,
-                           const QString& user_name,
-                           const SecureString& password)
-{
-    const QJsonArray users = RouterProfileParams::usersOfProfile(payload);
-    const QJsonArray changed =
-        RouterProfileParams::usersWithPassword(users, user_name, password);
-    if (changed.isEmpty())
-    {
-        MsgBox::warning(self, RouterHostsWidget::tr(
-            "The profile holds no user named \"%1\".").arg(user_name));
-        return;
-    }
-
-    RouterSession* session = RouterController::session();
-    if (!session)
-    {
-        MsgBox::warning(self, RouterHostsWidget::tr("No session to router."));
-        return;
-    }
-
-    QJsonObject params;
-    params["id"] = profile_id;
-    params["base_version"] = base_version;
-    params["payload"] = changed;
-
-    session->profileCommand(
-        proto::router::kCommandProfileModify,
-        QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact)).toStdString(),
-        {self, [self, user_name, profile_id](const proto::router::ProfileResult& result)
-        {
-            if (result.error_code() == proto::router::kErrorOk)
-            {
-                MsgBox::information(self, RouterHostsWidget::tr(
-                    "The password of \"%1\" in profile \"%2\" was changed.").arg(
-                        user_name, profile_id));
-                return;
-            }
-
-            if (result.error_code() == proto::router::kErrorConflict)
-            {
-                MsgBox::warning(self, RouterHostsWidget::tr(
-                    "The profile has changed on the router since it was read. "
-                    "Close the dialog and try again."));
-            }
-            else
-            {
-                MsgBox::warning(self, RouterHostsWidget::tr(
-                    "Failed to change the password: %1")
-                    .arg(QString::fromStdString(result.error_code())));
-            }
-        }});
-}
-
 // Dry run, preview and apply of one configuration on the online hosts of a selection. Every
 // "full config" bulk runs these three steps, whatever the configuration came from: a file of
 // this machine or a host_config profile of the router.
@@ -1758,17 +1697,8 @@ void RouterHostsWidget::onHostsAddUser()
 
     if (input->fromProfile())
     {
-        // A password asked for in the dialog is what OK saves: the pair of that one user is
-        // recomputed and the profile is written back. Otherwise the users of the profile go to
-        // the hosts of this run.
-        if (input->profilePasswordChangeRequested())
-        {
-            changeProfilePassword(this, input->profileId(), input->profileVersion(),
-                                  input->profilePayload(), input->profilePasswordUser(),
-                                  input->profilePassword());
-            return;
-        }
-
+        // The users of the profile go to the hosts of this run. Changing the password of a user
+        // of the profile lives in the Host Profiles section, in the edit dialog of the profile.
         bulkAddProfileUsers(this, hosts, input->profilePayload(), bulk_id);
         return;
     }

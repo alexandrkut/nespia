@@ -1,0 +1,99 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#ifndef CLIENT_DESKTOP_MANAGEMENT_ROUTER_PROFILE_EDIT_DIALOG_H
+#define CLIENT_DESKTOP_MANAGEMENT_ROUTER_PROFILE_EDIT_DIALOG_H
+
+#include <QDialog>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonValue>
+
+#include "base/crypto/secure_string.h"
+
+class QAbstractButton;
+class QComboBox;
+class QLineEdit;
+class QListWidget;
+class QPlainTextEdit;
+class QStackedWidget;
+
+class RouterProfileEditDialogTestPeer;
+
+// The editor of one host profile of the router: its name and, by kind, either the list of its
+// users or its configuration as JSON text. The dialog sends nothing itself - the caller reads
+// profileName() and profilePayload() back and writes them with profile_add or profile_modify,
+// the latter built on the version the edit started from.
+//
+// A credentials profile is edited user by user: a user is added with a typed account (the pair
+// is computed from the entered password, which is never stored), removed, or given a new
+// password by re-entering it - the pair is recomputed for the group the user already has and
+// the old password is not needed. A host_config profile is edited as JSON, with the file of a
+// host configuration loadable into it and saveable from it.
+class RouterProfileEditDialog final : public QDialog
+{
+    Q_OBJECT
+
+public:
+    // |kind| is "credentials" or "host_config"; changing it is offered only in create mode.
+    // |payload| is the payload of the profile in the shape RouterProfileParams::profilesOf
+    // gives it (a users array for credentials, a config object for host_config).
+    RouterProfileEditDialog(bool create_mode,
+                            const QString& kind,
+                            const QString& name,
+                            const QJsonValue& payload,
+                            QWidget* parent);
+    ~RouterProfileEditDialog() final;
+
+    QString profileKind() const;
+    QString profileName() const;
+    QJsonValue profilePayload() const;
+
+private slots:
+    void onKindChanged(int index);
+    void onAddUserPressed();
+    void onRemoveUserPressed();
+    void onChangePasswordPressed();
+    void onLoadConfigPressed();
+    void onSaveConfigPressed();
+    void onButtonBoxClicked(QAbstractButton* button);
+
+private:
+    bool applyUserPassword(const QString& user_name, const SecureString& password);
+    bool configIsValid() const;
+    QJsonObject configObject() const;
+    void rebuildUsersList();
+    QStringList userNames() const;
+
+    bool create_mode_ = false;
+
+    QComboBox* combo_kind_ = nullptr;
+    QLineEdit* edit_name_ = nullptr;
+    QStackedWidget* stack_ = nullptr;
+
+    QListWidget* list_users_ = nullptr;
+    QJsonArray users_;
+
+    QPlainTextEdit* edit_config_ = nullptr;
+
+    friend class RouterProfileEditDialogTestPeer;
+
+    Q_DISABLE_COPY_MOVE(RouterProfileEditDialog)
+};
+
+#endif // CLIENT_DESKTOP_MANAGEMENT_ROUTER_PROFILE_EDIT_DIALOG_H

@@ -91,7 +91,6 @@ TEST(RouterHostUserDialogTest, WithoutProfilesTheSourceIsNotBuilt)
     EXPECT_TRUE(dialog.profileId().isEmpty());
     EXPECT_EQ(dialog.profileVersion(), 0);
     EXPECT_FALSE(dialog.profilePayload().isObject());
-    EXPECT_FALSE(dialog.profilePasswordChangeRequested());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -130,5 +129,4 @@ TEST(RouterHostUserDialogTest, TheChosenProfileIsWhatTheDialogAnswersWith)
     EXPECT_FALSE(dialog.fromProfile());
     EXPECT_TRUE(dialog.profileId().isEmpty());
     EXPECT_EQ(dialog.profileVersion(), 0);
-    EXPECT_FALSE(dialog.profilePasswordChangeRequested());
 }

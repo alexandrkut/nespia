@@ -43,11 +43,62 @@ namespace RouterProfileParams {
 // that holds no list of users gives; the caller treats that as an error.
 QJsonArray usersOfProfile(const QJsonValue& payload);
 
-// The profiles of |list| - the "profiles" array of the answer of profile_list - that carry
-// |kind|, each as {id, name, version, payload}. An empty array is what an empty list or a list
-// of other kinds gives, and it is what the dialogs read as "no profile to offer here", which
-// leaves them in the mode they had before.
+// The profiles of a kind: see RouterProfileParams::profilesOf.
 QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind);
+
+// Every profile of |list| - the "profiles" array of the answer of profile_list - each as
+// {id, kind, name, version, updated_by, updated_at, payload}, with the payload handed on parsed
+// rather than as the string of JSON the router stores it as. This is the full record the Host
+// Profiles section works with; profilesOfKind above is the subset the bulk dialogs offer.
+QJsonArray profilesOf(const QJsonValue& list);
+
+// The assignments of the answer of profile_list - its "assignments" array - each as
+// {profile_id, scope, scope_id, is_default, excluded} with the flags read as booleans.
+QJsonArray assignmentsOf(const QJsonObject& root);
+
+// The rows of the application journal of the answer of profile_list - its "apply" array - each
+// as {host_id, profile_id, version, state, last_attempt, detail}: what every host owes a profile
+// and what became of it.
+QJsonArray applyStatesOf(const QJsonObject& root);
+
+// How one profile is attached to one place, for the tree of the Host Profiles section.
+enum class AssignmentKind
+{
+    NONE,     // No row for this profile and place.
+    SPACE,    // The profile is the default of this space (a folder).
+    HOST,     // The profile is assigned to this host explicitly.
+    EXCLUDED  // The host takes this profile from nobody.
+};
+
+// The kind of the assignment of |profile_id| to the place (scope, scope_id), NONE when there is
+// no such row. The router keeps at most one row per profile and place, so an excluded host can
+// never also carry an explicit assignment of the same profile.
+AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& profile_id,
+                              const QString& scope, const QString& scope_id);
+
+// The params of profile_assign and of profile_unassign for one place.
+QJsonObject assignParams(const QString& profile_id, const QString& scope,
+                         const QString& scope_id, bool is_default, bool excluded);
+QJsonObject unassignParams(const QString& profile_id, const QString& scope,
+                           const QString& scope_id);
+
+// The params of profile_modify built on the version the edit started from. A version the router
+// has moved past answers a conflict and writes nothing, see profileErrorText below.
+QJsonObject modifyParams(const QString& profile_id, qint64 base_version, const QString& name,
+                         const QJsonValue& payload);
+
+// A human-readable reading of a profile command error code, or an empty string when the caller
+// is to show the code itself. The conflict is the one that has to be said in words: the edit was
+// built on a version somebody else has already changed.
+QString profileErrorText(const QString& error_code);
+
+// The users of a profile built out of the answer of get_host_users - the snapshot of the users a
+// host already has. Only enabled users whose SRP pair the host reported go in, each in the shape
+// add_user takes; disabled users are counted into |skipped_disabled| when it is given, because a
+// credentials profile carries enabled users only. An empty array is what a list that is not an
+// array, holds no enabled user, or holds an enabled user without a pair gives - an old host that
+// does not report the pair refuses the snapshot instead of silently leaving a user out.
+QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disabled = nullptr);
 
 // The params of add_user for one user of a profile: the same shape, one record deep.
 QJsonObject addUserParams(const QJsonObject& user);

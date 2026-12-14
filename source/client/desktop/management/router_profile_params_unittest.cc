@@ -31,6 +31,7 @@
 #include "base/peer/user.h"
 #include "client/config.h"
 #include "proto/peer.h"
+#include "proto/router_constants.h"
 
 namespace {
 
@@ -263,4 +264,210 @@ TEST(RouterProfileParamsTest, ChangingAPasswordRecomputesOnlyThatPair)
     EXPECT_TRUE(
         RouterProfileParams::usersWithPassword(before, "nobody", SecureString("NewPass5678!"))
             .isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The section reads every profile with the author and the time of its last edit, and the payload
+// parsed out of the string the router stores it as.
+TEST(RouterProfileParamsTest, EveryProfileCarriesItsKindAndAuthor)
+{
+    QJsonArray list;
+    list.append(QJsonObject{ { "id", "1" },
+                             { "kind", "credentials" },
+                             { "name", "office" },
+                             { "version", 3 },
+                             { "updated_by", "root" },
+                             { "updated_at", 1734000000 },
+                             { "payload", QString::fromUtf8(
+                                 QJsonDocument(credentialsPayload()).toJson(
+                                     QJsonDocument::Compact)) } });
+
+    const QJsonArray all = RouterProfileParams::profilesOf(QJsonValue(list));
+    ASSERT_EQ(all.size(), 1);
+
+    const QJsonObject profile = all.first().toObject();
+    EXPECT_EQ(profile.value("kind").toString(), "credentials");
+    EXPECT_EQ(profile.value("updated_by").toString(), "root");
+    EXPECT_EQ(profile.value("updated_at").toInteger(), 1734000000);
+    EXPECT_TRUE(profile.value("payload").isArray());
+
+    // None of it is an array gives nothing, and the kind filter goes through the same reader.
+    EXPECT_TRUE(RouterProfileParams::profilesOf(QJsonValue(QJsonObject())).isEmpty());
+    EXPECT_EQ(RouterProfileParams::profilesOfKind(QJsonValue(list), "credentials").size(), 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The assignments and the application journal parse out of the answer of profile_list, with the
+// flags read as booleans and rows that are not objects skipped.
+TEST(RouterProfileParamsTest, AssignmentsAndApplyStatesAreReadFromTheList)
+{
+    QJsonArray assignments;
+    assignments.append(QJsonObject{ { "profile_id", "p1" },
+                                    { "scope", "space" },
+                                    { "scope_id", "10" },
+                                    { "is_default", true },
+                                    { "excluded", false } });
+    assignments.append(QJsonObject{ { "profile_id", "p1" },
+                                    { "scope", "host" },
+                                    { "scope_id", "42" },
+                                    { "is_default", false },
+                                    { "excluded", true } });
+    assignments.append(QJsonValue(QString("not an assignment")));
+
+    QJsonArray apply;
+    apply.append(QJsonObject{ { "host_id", "42" },
+                              { "profile_id", "p1" },
+                              { "version", 2 },
+                              { "state", "error" },
+                              { "last_attempt", 1734000100 },
+                              { "detail", "invalid_data {...}" } });
+
+    QJsonObject root;
+    root.insert("assignments", assignments);
+    root.insert("apply", apply);
+
+    const QJsonArray parsed_assignments = RouterProfileParams::assignmentsOf(root);
+    ASSERT_EQ(parsed_assignments.size(), 2);
+    EXPECT_TRUE(parsed_assignments.at(0).toObject().value("is_default").toBool());
+    EXPECT_FALSE(parsed_assignments.at(0).toObject().value("excluded").toBool());
+    EXPECT_TRUE(parsed_assignments.at(1).toObject().value("excluded").toBool());
+
+    const QJsonArray parsed_apply = RouterProfileParams::applyStatesOf(root);
+    ASSERT_EQ(parsed_apply.size(), 1);
+    EXPECT_EQ(parsed_apply.at(0).toObject().value("state").toString(), "error");
+    EXPECT_EQ(parsed_apply.at(0).toObject().value("version").toInteger(), 2);
+    EXPECT_EQ(parsed_apply.at(0).toObject().value("last_attempt").toInteger(), 1734000100);
+
+    // An answer without the arrays gives empty lists, not a crash.
+    EXPECT_TRUE(RouterProfileParams::assignmentsOf(QJsonObject()).isEmpty());
+    EXPECT_TRUE(RouterProfileParams::applyStatesOf(QJsonObject()).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The tree of the section maps to the params of profile_assign: a folder checked is the default
+// of the space, a host checked is an explicit assignment, an excluded host is the same row with
+// the other flag - and the reading back of a row says which of the three it is.
+TEST(RouterProfileParamsTest, AssignmentParamsMapTheTreePlaces)
+{
+    const QJsonObject folder_default =
+        RouterProfileParams::assignParams("p1", "space", "10", true, false);
+    EXPECT_EQ(folder_default.value("profile_id").toString(), "p1");
+    EXPECT_EQ(folder_default.value("scope").toString(), "space");
+    EXPECT_EQ(folder_default.value("scope_id").toString(), "10");
+    EXPECT_TRUE(folder_default.value("is_default").toBool());
+    EXPECT_FALSE(folder_default.value("excluded").toBool());
+
+    const QJsonObject host_explicit =
+        RouterProfileParams::assignParams("p1", "host", "42", false, false);
+    EXPECT_EQ(host_explicit.value("scope").toString(), "host");
+    EXPECT_FALSE(host_explicit.value("is_default").toBool());
+    EXPECT_FALSE(host_explicit.value("excluded").toBool());
+
+    const QJsonObject host_excluded =
+        RouterProfileParams::assignParams("p1", "host", "42", false, true);
+    EXPECT_TRUE(host_excluded.value("excluded").toBool());
+
+    const QJsonObject unassign = RouterProfileParams::unassignParams("p1", "host", "42");
+    EXPECT_EQ(unassign.keys().size(), 3);
+    EXPECT_EQ(unassign.value("scope_id").toString(), "42");
+
+    QJsonArray assignments;
+    assignments.append(folder_default);
+    assignments.append(host_explicit);
+
+    EXPECT_EQ(RouterProfileParams::assignmentKind(assignments, "p1", "space", "10"),
+              RouterProfileParams::AssignmentKind::SPACE);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(assignments, "p1", "host", "42"),
+              RouterProfileParams::AssignmentKind::HOST);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(assignments, "p1", "host", "43"),
+              RouterProfileParams::AssignmentKind::NONE);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(assignments, "p2", "space", "10"),
+              RouterProfileParams::AssignmentKind::NONE);
+
+    // The excluded row replaces the explicit one: one row per profile and host, read as excluded.
+    QJsonArray excluded;
+    excluded.append(host_excluded);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(excluded, "p1", "host", "42"),
+              RouterProfileParams::AssignmentKind::EXCLUDED);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The snapshot of the users of a host: the enabled users with the pair the host reported, in the
+// shape of add_user and with the entry id left behind.
+TEST(RouterProfileParamsTest, SnapshotTakesTheEnabledUsersWithTheirPairs)
+{
+    const QJsonArray exported = RouterProfileParams::usersFromRecords(
+        { makeRecord("alice", "Password1234!"), makeRecord("bob", "AnotherPass1!") });
+    ASSERT_EQ(exported.size(), 2);
+
+    QJsonArray host_users;
+    for (int i = 0; i < exported.size(); ++i)
+    {
+        QJsonObject user = exported.at(i).toObject();
+        user.insert("entry_id", i + 1);
+        host_users.append(user);
+    }
+
+    // A disabled user of the host is left out and counted: a credentials profile carries
+    // enabled users only, and the router refuses a disabled one.
+    QJsonObject disabled = exported.at(0).toObject();
+    disabled.insert("name", "carol");
+    disabled.insert("flags", 0);
+    host_users.append(disabled);
+
+    int skipped = -1;
+    const QJsonArray snapshot =
+        RouterProfileParams::usersFromHostUsers(QJsonValue(host_users), &skipped);
+    ASSERT_EQ(snapshot.size(), 2);
+    EXPECT_EQ(skipped, 1);
+
+    EXPECT_EQ(snapshot.at(0).toObject().value("name").toString(), "alice");
+    EXPECT_TRUE(pairIsValid(snapshot.at(0).toObject()));
+    EXPECT_EQ(snapshot.at(0).toObject().value("flags").toInteger(), User::ENABLED);
+    EXPECT_FALSE(snapshot.at(0).toObject().contains("entry_id"));
+
+    // A host that does not report the pair - an old build - refuses the whole snapshot rather
+    // than quietly leaving an enabled user out of it.
+    QJsonArray without_pairs;
+    for (const QJsonValue& value : exported)
+    {
+        QJsonObject user = value.toObject();
+        user.remove("salt");
+        user.remove("verifier");
+        without_pairs.append(user);
+    }
+
+    int skipped_without = -1;
+    EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(without_pairs),
+                                                        &skipped_without)
+                    .isEmpty());
+
+    EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(QJsonObject())).isEmpty());
+    EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(QJsonArray())).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The params of profile_modify carry the version the edit was built on, and a conflict - the
+// answer to a stale version - is the one error said in words.
+TEST(RouterProfileParamsTest, ModifyParamsCarryTheBaseVersionAndConflictsAreSaid)
+{
+    const QJsonObject params =
+        RouterProfileParams::modifyParams("p1", 3, "office", credentialsPayload());
+
+    EXPECT_EQ(params.value("id").toString(), "p1");
+    EXPECT_EQ(params.value("base_version").toInteger(), 3);
+    EXPECT_EQ(params.value("name").toString(), "office");
+    EXPECT_TRUE(params.value("payload").isArray());
+
+    EXPECT_FALSE(RouterProfileParams::profileErrorText(proto::router::kErrorConflict).isEmpty());
+    EXPECT_FALSE(
+        RouterProfileParams::profileErrorText(proto::router::kErrorAlreadyExists).isEmpty());
+    EXPECT_FALSE(RouterProfileParams::profileErrorText(proto::router::kErrorNotFound).isEmpty());
+    EXPECT_FALSE(
+        RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData).isEmpty());
+
+    // Any other code is shown by the caller as itself.
+    EXPECT_TRUE(RouterProfileParams::profileErrorText(proto::router::kErrorInternalError)
+                    .isEmpty());
+    EXPECT_TRUE(RouterProfileParams::profileErrorText(proto::router::kErrorOk).isEmpty());
 }

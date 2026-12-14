@@ -5505,7 +5505,7 @@ Credentials replaced: %2</source>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="110"/>
-        <location filename="../client/desktop/management_tab.cc" line="2271"/>
+        <location filename="../client/desktop/management_tab.cc" line="2288"/>
         <source>Delete Host</source>
         <translation>호스트 삭제</translation>
     </message>
@@ -5648,360 +5648,360 @@ Credentials replaced: %2</source>
         <translation>상태 자동 새로 고침</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1077"/>
-        <location filename="../client/desktop/management_tab.cc" line="1156"/>
-        <location filename="../client/desktop/management_tab.cc" line="2573"/>
+        <location filename="../client/desktop/management_tab.cc" line="1094"/>
+        <location filename="../client/desktop/management_tab.cc" line="1173"/>
+        <location filename="../client/desktop/management_tab.cc" line="2590"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>로컬 데이터베이스에서 호스트 정보를 가져오지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1107"/>
+        <location filename="../client/desktop/management_tab.cc" line="1124"/>
         <source>(copy)</source>
         <translation>(복사본)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1112"/>
+        <location filename="../client/desktop/management_tab.cc" line="1129"/>
         <source>Failed to add the host to the local database.</source>
         <translation>로컬 데이터베이스에 호스트를 추가하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1174"/>
+        <location filename="../client/desktop/management_tab.cc" line="1191"/>
         <source>Are you sure you want to delete host &quot;%1&quot;?</source>
         <translation>&quot;%1&quot; 호스트를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1205"/>
+        <location filename="../client/desktop/management_tab.cc" line="1222"/>
         <source>Unable to remove host</source>
         <translation>호스트를 제거할 수 없음</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1341"/>
-        <location filename="../client/desktop/management_tab.cc" line="1421"/>
-        <location filename="../client/desktop/management_tab.cc" line="1454"/>
-        <location filename="../client/desktop/management_tab.cc" line="1477"/>
+        <location filename="../client/desktop/management_tab.cc" line="1358"/>
+        <location filename="../client/desktop/management_tab.cc" line="1438"/>
+        <location filename="../client/desktop/management_tab.cc" line="1471"/>
+        <location filename="../client/desktop/management_tab.cc" line="1494"/>
         <source>Copy Row</source>
         <translation>행 복사</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1342"/>
-        <location filename="../client/desktop/management_tab.cc" line="1422"/>
-        <location filename="../client/desktop/management_tab.cc" line="1455"/>
-        <location filename="../client/desktop/management_tab.cc" line="1478"/>
+        <location filename="../client/desktop/management_tab.cc" line="1359"/>
+        <location filename="../client/desktop/management_tab.cc" line="1439"/>
+        <location filename="../client/desktop/management_tab.cc" line="1472"/>
+        <location filename="../client/desktop/management_tab.cc" line="1495"/>
         <source>Copy Value</source>
         <translation>값 복사</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1767"/>
+        <location filename="../client/desktop/management_tab.cc" line="1784"/>
         <source>Failed to delete the group.</source>
         <translation>그룹을 삭제하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1805"/>
-        <location filename="../client/desktop/management_tab.cc" line="1861"/>
+        <location filename="../client/desktop/management_tab.cc" line="1822"/>
+        <location filename="../client/desktop/management_tab.cc" line="1878"/>
         <source>The database is not available.</source>
         <translation>데이터베이스를 사용할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1811"/>
+        <location filename="../client/desktop/management_tab.cc" line="1828"/>
         <source>Create Backup</source>
         <translation>백업 만들기</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1843"/>
+        <location filename="../client/desktop/management_tab.cc" line="1860"/>
         <source>Router exported</source>
         <translation>라우터를 내보냈습니다</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1846"/>
+        <location filename="../client/desktop/management_tab.cc" line="1863"/>
         <source>Personal groups exported: %1</source>
         <translation>내보낸 개인 그룹: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1847"/>
+        <location filename="../client/desktop/management_tab.cc" line="1864"/>
         <source>Personal hosts exported: %1</source>
         <translation>내보낸 개인 호스트: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1948"/>
+        <location filename="../client/desktop/management_tab.cc" line="1965"/>
         <source>Router imported</source>
         <translation>라우터를 가져왔습니다</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1951"/>
+        <location filename="../client/desktop/management_tab.cc" line="1968"/>
         <source>Personal groups imported: %1</source>
         <translation>가져온 개인 그룹: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1952"/>
+        <location filename="../client/desktop/management_tab.cc" line="1969"/>
         <source>Personal hosts imported: %1</source>
         <translation>가져온 개인 호스트: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2568"/>
+        <location filename="../client/desktop/management_tab.cc" line="2585"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>호스트의 데이터가 손상되었습니다. 호스트를 편집하여 다시 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2588"/>
+        <location filename="../client/desktop/management_tab.cc" line="2605"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>라우터의 데이터가 손상되었습니다. 라우터를 편집하여 다시 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2594"/>
+        <location filename="../client/desktop/management_tab.cc" line="2611"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>호스트에 라우터를 통해 연결하도록 되어 있지만 라우터가 설정되지 않았습니다. 라우터를 추가하거나 ID 대신 호스트 주소를 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2601"/>
+        <location filename="../client/desktop/management_tab.cc" line="2618"/>
         <source>Failed to read the router.</source>
         <translation>라우터를 읽지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2607"/>
+        <location filename="../client/desktop/management_tab.cc" line="2624"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>라우터가 꺼져 있습니다. 이 호스트에 연결하려면 라우터 설정에서 라우터를 켜십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1836"/>
+        <location filename="../client/desktop/management_tab.cc" line="1853"/>
         <source>Failed to create the backup.</source>
         <translation>백업을 만들지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1867"/>
-        <location filename="../client/desktop/management_tab.cc" line="1902"/>
+        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1919"/>
         <source>Restore from Backup</source>
         <translation>백업에서 복원</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1901"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. Continue?</source>
         <translation>현재 저장된 모든 내용이 삭제되고 백업에 있는 내용으로 바뀝니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1904"/>
+        <location filename="../client/desktop/management_tab.cc" line="1921"/>
         <source>The backup was made on another installation. Enter the master password used there.</source>
         <translation>백업이 다른 설치본에서 만들어졌습니다. 해당 설치본의 마스터 암호를 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1929"/>
+        <location filename="../client/desktop/management_tab.cc" line="1946"/>
         <source>The backup carries no data, so nothing was changed.</source>
         <translation>백업에 데이터가 없으므로 아무것도 변경되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1937"/>
+        <location filename="../client/desktop/management_tab.cc" line="1954"/>
         <source>The file is not a valid backup.</source>
         <translation>파일이 올바른 백업이 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1941"/>
+        <location filename="../client/desktop/management_tab.cc" line="1958"/>
         <source>Failed to restore from the backup.</source>
         <translation>백업에서 복원하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1812"/>
-        <location filename="../client/desktop/management_tab.cc" line="1868"/>
+        <location filename="../client/desktop/management_tab.cc" line="1829"/>
+        <location filename="../client/desktop/management_tab.cc" line="1885"/>
         <source>Aspia Backup (*.aspia-backup);;All files (*)</source>
         <translation>Aspia 백업 (*.aspia-backup);;모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1828"/>
+        <location filename="../client/desktop/management_tab.cc" line="1845"/>
         <source>Unable to write the file.</source>
         <translation>파일을 쓸 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1933"/>
+        <location filename="../client/desktop/management_tab.cc" line="1950"/>
         <source>Unable to read the file.</source>
         <translation>파일을 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="909"/>
+        <location filename="../client/desktop/management_tab.cc" line="926"/>
         <source>The &quot;%1&quot; session type is not available for Quick Support.</source>
         <translation>&quot;%1&quot; 세션 유형은 빠른 지원에서 사용할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1176"/>
+        <location filename="../client/desktop/management_tab.cc" line="1193"/>
         <source>Are you sure you want to delete %n hosts?</source>
         <translation>
             <numerusform>호스트 %n개를 삭제하시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1207"/>
+        <location filename="../client/desktop/management_tab.cc" line="1224"/>
         <source>Failed to delete %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개를 삭제하지 못했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1260"/>
+        <location filename="../client/desktop/management_tab.cc" line="1277"/>
         <source>Host update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1266"/>
+        <location filename="../client/desktop/management_tab.cc" line="1283"/>
         <source>Host users...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1273"/>
+        <location filename="../client/desktop/management_tab.cc" line="1290"/>
         <source>Host full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1284"/>
+        <location filename="../client/desktop/management_tab.cc" line="1301"/>
         <source>Bulk add user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1290"/>
+        <location filename="../client/desktop/management_tab.cc" line="1307"/>
         <source>Bulk remove user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1297"/>
+        <location filename="../client/desktop/management_tab.cc" line="1314"/>
         <source>Bulk update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1304"/>
+        <location filename="../client/desktop/management_tab.cc" line="1321"/>
         <source>Bulk full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1329"/>
-        <location filename="../client/desktop/management_tab.cc" line="1541"/>
+        <location filename="../client/desktop/management_tab.cc" line="1346"/>
+        <location filename="../client/desktop/management_tab.cc" line="1558"/>
         <source>Connect for viewing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1632"/>
+        <location filename="../client/desktop/management_tab.cc" line="1649"/>
         <source>Are you sure you want to delete space &quot;%1&quot;?</source>
         <translation>&quot;%1&quot; 스페이스를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1652"/>
+        <location filename="../client/desktop/management_tab.cc" line="1669"/>
         <source>Failed to delete the space.</source>
         <translation>스페이스를 삭제하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1749"/>
+        <location filename="../client/desktop/management_tab.cc" line="1766"/>
         <source>Are you sure you want to delete the group &quot;%1&quot;? Hosts assigned to this group or its subgroups will be moved to the space root.</source>
         <translation>&quot;%1&quot; 그룹을 삭제하시겠습니까? 이 그룹 또는 하위 그룹에 할당된 호스트는 스페이스 루트로 이동됩니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1832"/>
+        <location filename="../client/desktop/management_tab.cc" line="1849"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>데이터베이스의 일부 레코드가 손상되었습니다. 해당 레코드를 수정하거나 삭제한 후 다시 시도하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1840"/>
+        <location filename="../client/desktop/management_tab.cc" line="1857"/>
         <source>Export completed successfully.</source>
         <translation>내보내기가 완료되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1845"/>
+        <location filename="../client/desktop/management_tab.cc" line="1862"/>
         <source>Router hosts exported: %1</source>
         <translation>내보낸 라우터 호스트: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1848"/>
+        <location filename="../client/desktop/management_tab.cc" line="1865"/>
         <source>Credentials exported: %1</source>
         <translation>내보낸 자격 증명: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1849"/>
+        <location filename="../client/desktop/management_tab.cc" line="1866"/>
         <source>Profiles exported: %1</source>
         <translation>내보낸 프로필: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1881"/>
+        <location filename="../client/desktop/management_tab.cc" line="1898"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. The synchronized data on the router and on the other devices of the account saved in the backup will be replaced as well. Continue?</source>
         <translation>현재 저장된 모든 내용이 삭제되고 백업에 있는 내용으로 바뀝니다. 라우터와, 백업에 저장된 계정의 다른 장치에 있는 동기화된 데이터도 바뀝니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1921"/>
+        <location filename="../client/desktop/management_tab.cc" line="1938"/>
         <source>Unable to decrypt the file with the specified password.</source>
         <translation>지정한 암호로 파일의 암호를 해독할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1925"/>
+        <location filename="../client/desktop/management_tab.cc" line="1942"/>
         <source>Unsupported file format version.</source>
         <translation>지원되지 않는 파일 형식 버전입니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1945"/>
+        <location filename="../client/desktop/management_tab.cc" line="1962"/>
         <source>Import completed successfully.</source>
         <translation>가져오기가 완료되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1950"/>
+        <location filename="../client/desktop/management_tab.cc" line="1967"/>
         <source>Router hosts imported: %1</source>
         <translation>가져온 라우터 호스트: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1953"/>
+        <location filename="../client/desktop/management_tab.cc" line="1970"/>
         <source>Credentials imported: %1</source>
         <translation>가져온 자격 증명: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1954"/>
+        <location filename="../client/desktop/management_tab.cc" line="1971"/>
         <source>Profiles imported: %1</source>
         <translation>가져온 프로필: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2006"/>
+        <location filename="../client/desktop/management_tab.cc" line="2023"/>
         <source>Are you sure you want to disconnect host &quot;%1&quot;?</source>
         <translation>&quot;%1&quot; 호스트의 연결을 끊으시겠습니까?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2008"/>
+        <location filename="../client/desktop/management_tab.cc" line="2025"/>
         <source>Are you sure you want to disconnect %n hosts?</source>
         <translation>
             <numerusform>호스트 %n개의 연결을 끊으시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2019"/>
+        <location filename="../client/desktop/management_tab.cc" line="2036"/>
         <source>Failed to disconnect %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개의 연결을 끊지 못했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2041"/>
+        <location filename="../client/desktop/management_tab.cc" line="2058"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
         <translation>호스트를 삭제하면 라우터 연결에 대한 모든 구성이 삭제되고 호스트에서 응용 프로그램이 제거됩니다. 이 작업은 되돌릴 수 없습니다. 정말로 계속하시겠습니까?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2046"/>
+        <location filename="../client/desktop/management_tab.cc" line="2063"/>
         <source>%n hosts will be deleted.</source>
         <translation>
             <numerusform>호스트 %n개가 삭제됩니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2057"/>
+        <location filename="../client/desktop/management_tab.cc" line="2074"/>
         <source>Failed to remove %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개를 삭제하지 못했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2081"/>
+        <location filename="../client/desktop/management_tab.cc" line="2098"/>
         <source>Failed to check for updates on %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개에서 업데이트를 확인하지 못했습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2105"/>
+        <location filename="../client/desktop/management_tab.cc" line="2122"/>
         <source>Failed to change the update channel of %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개의 업데이트 채널을 변경하지 못했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2151"/>
+        <location filename="../client/desktop/management_tab.cc" line="2168"/>
         <source>The key of router %1 does not match the key saved at the first connection.
 
 This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
@@ -6014,47 +6014,47 @@ Replace the saved key and connect?</source>
 저장된 키를 바꾸고 연결하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2165"/>
+        <location filename="../client/desktop/management_tab.cc" line="2182"/>
         <source>Failed to save the router.</source>
         <translation>라우터를 저장하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2332"/>
+        <location filename="../client/desktop/management_tab.cc" line="2349"/>
         <source>Delete Hosts</source>
         <translation>호스트 삭제</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2481"/>
+        <location filename="../client/desktop/management_tab.cc" line="2498"/>
         <source>Update Channel</source>
         <translation>업데이트 채널</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <location filename="../client/desktop/management_tab.cc" line="2504"/>
         <source>Stable</source>
         <translation>안정 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2488"/>
+        <location filename="../client/desktop/management_tab.cc" line="2505"/>
         <source>Beta</source>
         <translation>베타 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2489"/>
+        <location filename="../client/desktop/management_tab.cc" line="2506"/>
         <source>Alpha</source>
         <translation>알파 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2490"/>
+        <location filename="../client/desktop/management_tab.cc" line="2507"/>
         <source>No Automatic Updates</source>
         <translation>자동 업데이트 없음</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2614"/>
+        <location filename="../client/desktop/management_tab.cc" line="2631"/>
         <source>The host has an invalid host ID.</source>
         <translation>호스트의 호스트 ID가 잘못되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2623"/>
+        <location filename="../client/desktop/management_tab.cc" line="2640"/>
         <source>The host has an incorrect address.</source>
         <translation>호스트의 주소가 잘못되었습니다.</translation>
     </message>
@@ -8680,150 +8680,118 @@ Clear the server?</source>
 <context>
     <name>RouterHostUserDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="76"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="74"/>
         <source>User Properties</source>
         <translation type="unfinished">사용자 속성</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="85"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="83"/>
         <source>Manually</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="86"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="84"/>
         <source>From Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="87"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="85"/>
         <source>Source:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="90"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="88"/>
         <source>Profile:</source>
         <translation type="unfinished">프로필:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="104"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="102"/>
         <source>User Name:</source>
         <translation type="unfinished">사용자 이름:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="107"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="105"/>
         <source>Password:</source>
         <translation type="unfinished">암호:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="110"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="108"/>
         <source>Password (repeat):</source>
         <translation type="unfinished">암호 (다시 입력):</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="112"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="110"/>
         <source>Disable User Account</source>
         <translation type="unfinished">사용자 계정 사용 안 함</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="118"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="116"/>
         <source>Allowed Session Types:</source>
         <translation type="unfinished">허용된 세션 유형:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="122"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="120"/>
         <source>Check all</source>
         <translation type="unfinished">모두 선택</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="123"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="121"/>
         <source>Uncheck all</source>
         <translation type="unfinished">모두 선택 해제</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="141"/>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="490"/>
-        <source>Change Password...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="300"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="285"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, ., @ characters. It can not consist of digits only.</source>
         <translation type="unfinished">사용자 이름은 비워 둘 수 없으며 영문자, 숫자 및 _, -, ., @ 문자만 사용할 수 있습니다. 숫자로만 구성할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="317"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="302"/>
         <source>The username you entered already exists.</source>
         <translation type="unfinished">입력한 사용자 이름이 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="325"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="310"/>
         <source>The passwords you entered do not match.</source>
         <translation type="unfinished">입력한 암호가 일치하지 않습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="334"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="319"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="336"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="321"/>
         <source>The password can not be longer than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 %n자를 초과할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="348"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="333"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation type="unfinished">입력한 암호가 보안 요구 사항을 충족하지 않습니다!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="351"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="336"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 대문자와 소문자, 숫자를 포함해야 하며 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="355"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="340"/>
         <source>Do you want to enter a different password?</source>
         <translation type="unfinished">다른 암호를 입력하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="358"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="343"/>
         <source>Warning</source>
         <translation type="unfinished">경고</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="444"/>
-        <source>The selected profile holds no users.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="457"/>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="465"/>
-        <source>Change Password</source>
-        <translation type="unfinished">암호 변경</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="457"/>
-        <source>User:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="466"/>
-        <source>New password for &quot;%1&quot;:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="479"/>
-        <source>Password of &quot;%1&quot; set — OK saves it</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="527"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="433"/>
         <source>Double-click to change</source>
         <translation type="unfinished">두 번 클릭하여 변경</translation>
     </message>
@@ -8962,12 +8930,12 @@ Clear the server?</source>
         <translation>다음</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="689"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="628"/>
         <source>All spaces</source>
         <translation>모든 스페이스</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="690"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="629"/>
         <source>Not in any space</source>
         <translation>스페이스 없음</translation>
     </message>
@@ -8978,45 +8946,45 @@ Clear the server?</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="171"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="532"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="471"/>
         <source>Cancel</source>
         <translation type="unfinished">취소</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="944"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="962"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="963"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="965"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="883"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="901"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="902"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="904"/>
         <source>(unknown)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="945"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1040"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1042"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="884"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="979"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="981"/>
         <source>(default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="959"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="898"/>
         <source>Hosts in run: %1. Channels: %2. Servers: %3. Auto-update on: %4 of %5. Frequencies (days): %6.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1004"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="943"/>
         <source>No fields selected, nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1019"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="958"/>
         <source>Set selected fields.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="373"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="561"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1020"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1809"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="500"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="959"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1739"/>
         <source>Host is offline.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9037,271 +9005,649 @@ Clear the server?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="457"/>
-        <source>The profile holds no user named &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="481"/>
-        <source>The password of &quot;%1&quot; in profile &quot;%2&quot; was changed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="489"/>
-        <source>The profile has changed on the router since it was read. Close the dialog and try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="495"/>
-        <source>Failed to change the password: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="983"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="922"/>
         <source>The selected profile holds no configuration.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="988"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="927"/>
         <source>Apply profile configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1029"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="968"/>
         <source>Set selected fields (current settings unknown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1039"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="978"/>
         <source>server: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1047"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="986"/>
         <source>channel: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1052"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="991"/>
         <source>auto-update: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1053"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1054"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="992"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="993"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1053"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1054"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="992"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="993"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1059"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="998"/>
         <source>frequency: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1066"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1005"/>
         <source>No changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1067"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1006"/>
         <source>Already matching, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1088"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1027"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1109"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1048"/>
         <source>Configuration file...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1113"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1052"/>
         <source>Profile: %1 (v%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1119"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1058"/>
         <source>Host Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1120"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1059"/>
         <source>Take the configuration from:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1130"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1069"/>
         <source>profile &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1137"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1692"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1076"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1631"/>
         <source>Open host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1139"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1694"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1078"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1633"/>
         <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1146"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1701"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1085"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1640"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1156"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1712"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1095"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1651"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1165"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1104"/>
         <source>Not a host configuration file (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1184"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1123"/>
         <source>(kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="470"/>
         <source>Dry run on hosts...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="560"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="499"/>
         <source>Apply full config.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="572"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="511"/>
         <source>Apply full config (dry run %1, will try anyway).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="586"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="525"/>
         <source>users: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="531"/>
         <source>system: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="598"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="537"/>
         <source>Apply full config (no visible diff).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1182"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1121"/>
         <source>Source: %1
 Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1198"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1137"/>
         <source>Full configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1558"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1497"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1599"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1538"/>
         <source>Save File</source>
         <translation>파일 저장</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1599"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1538"/>
         <source>JSON files (*.json)</source>
         <translation>JSON 파일 (*.json)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1610"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1549"/>
         <source>Could not open file for writing.</source>
         <translation>쓰기 위해 파일을 열 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1657"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1596"/>
         <source>Unable to write file.</source>
         <translation>파일을 쓸 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="465"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1719"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1658"/>
         <source>No session to router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1733"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1672"/>
         <source>Configuration applied successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1735"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1674"/>
         <source>Failed to apply: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1779"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1709"/>
         <source>Failed to create user credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="401"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1805"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1735"/>
         <source>Add user &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="414"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1821"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1751"/>
         <source>List unreadable (%1), will try anyway.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="406"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1843"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1773"/>
         <source>Already exists, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1859"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1789"/>
         <source>Add user on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1935"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1865"/>
         <source>Remove user &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1954"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1884"/>
         <source>Last enabled user, the host will refuse.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1985"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1915"/>
         <source>Remove user from hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RouterProfileEditDialog</name>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="73"/>
+        <source>New Host Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="73"/>
+        <source>Host Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="82"/>
+        <source>Credentials</source>
+        <translation type="unfinished">자격 증명</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="83"/>
+        <source>Host settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="87"/>
+        <source>Kind:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="90"/>
+        <source>Name:</source>
+        <translation type="unfinished">이름:</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="103"/>
+        <source>Add User...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="104"/>
+        <source>Remove User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="105"/>
+        <source>Change Password...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="122"/>
+        <source>Load from File...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="123"/>
+        <source>Save to File...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="221"/>
+        <source>A user of a host profile must be enabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="228"/>
+        <source>Failed to create user credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="251"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="265"/>
+        <source>Select a user first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="273"/>
+        <source>Change Password</source>
+        <translation type="unfinished">암호 변경</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="274"/>
+        <source>New password for &quot;%1&quot;:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="282"/>
+        <source>The profile holds no user named &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="295"/>
+        <source>Open host configuration file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="297"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="325"/>
+        <source>JSON files (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="304"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="332"/>
+        <source>Cannot open file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="312"/>
+        <source>Invalid JSON: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="323"/>
+        <source>Save host configuration file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="338"/>
+        <source>Cannot write file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="355"/>
+        <source>The profile name can not be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="364"/>
+        <source>A credentials profile must hold at least one user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="370"/>
+        <source>Not a host configuration (no system/database sections).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RouterProfilesWidget</name>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="39"/>
+        <source>Host Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="59"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="136"/>
+        <source>Name</source>
+        <translation type="unfinished">이름</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="64"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="244"/>
+        <source>Version</source>
+        <translation type="unfinished">버전</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="72"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="233"/>
+        <source>No host profiles yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="81"/>
+        <source>New</source>
+        <translation type="unfinished">신규</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="88"/>
+        <source>Edit</source>
+        <translation type="unfinished">편집</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="95"/>
+        <source>Delete</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="859"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="907"/>
+        <source>Save current host users as profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="122"/>
+        <source>Assignments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="141"/>
+        <source>Assignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="151"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1054"/>
+        <source>Assign</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="158"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1057"/>
+        <source>Exclude host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="165"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1058"/>
+        <source>Remove assignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="177"/>
+        <source>Checking a folder makes the selected host profile its default; checking a host assigns it to that host. A host is assigned explicitly or excluded, never both. A host in the root of a workspace takes no folder profile - only an explicit assignment reaches it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="190"/>
+        <source>Apply state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="210"/>
+        <source>Refresh</source>
+        <translation type="unfinished">새로 고침</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="229"/>
+        <source>Host</source>
+        <translation type="unfinished">호스트</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="234"/>
+        <source>Profile</source>
+        <translation type="unfinished">프로필</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="239"/>
+        <source>Status</source>
+        <translation type="unfinished">상태</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="249"/>
+        <source>Attempt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="254"/>
+        <source>Details</source>
+        <translation type="unfinished">자세히</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="94"/>
+        <source>Default</source>
+        <translation type="unfinished">기본값</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="96"/>
+        <source>Assigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="98"/>
+        <source>Excluded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="105"/>
+        <source>explicit assignment only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="221"/>
+        <source>Unable to load host profiles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="362"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="850"/>
+        <source>No session to the router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="414"/>
+        <source>Credentials</source>
+        <translation type="unfinished">자격 증명</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="415"/>
+        <source>Host settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="416"/>
+        <source>by %1
+%2
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="483"/>
+        <source>No workspace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="575"/>
+        <source>This host sits in the root of its workspace: only an explicit assignment reaches it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="649"/>
+        <source>Applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="655"/>
+        <source>Error</source>
+        <translation type="unfinished">오류</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="661"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="748"/>
+        <source>Failed to assign the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="764"/>
+        <source>Failed to remove the assignment: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="793"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="814"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="939"/>
+        <source>Failed to save the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="825"/>
+        <source>Delete host profile &quot;%1&quot;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="835"/>
+        <source>Failed to delete the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="843"/>
+        <source>No host is known to the router yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="860"/>
+        <source>Host:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="876"/>
+        <source>The host did not answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="891"/>
+        <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="898"/>
+        <source>%n user(s) of the host are disabled and are not part of a credentials profile.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="907"/>
+        <source>Profile name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="915"/>
+        <source>The profile name can not be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="931"/>
+        <source>Assign the new host profile &quot;%1&quot; to %2 now?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1015"/>
+        <source>Exclude %1 from the selected host profile? An excluded host is also not assigned explicitly - the two can not stand together.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11203,58 +11549,58 @@ Sections: %2. Users: %3.</source>
         <translation>그룹을 제거할 수 없음</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1633"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1640"/>
         <source>A group with this name already exists in the selected parent group.</source>
         <translation>선택한 상위 그룹에 같은 이름의 그룹이 이미 있습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1743"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
         <source>%n of the selected hosts were not moved because hosts with the same names already exist in the selected group.</source>
         <translation>
             <numerusform>선택한 그룹에 같은 이름의 호스트가 이미 있어 선택한 호스트 중 %n개를 이동하지 않았습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1751"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1758"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1972"/>
         <source>Failed to move %n of the selected hosts.</source>
         <translation>
             <numerusform>선택한 호스트 중 %n개를 이동하지 못했습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1957"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
         <source>Failed to remove the host from the space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1958"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
         <source>Failed to remove %n of the selected hosts from the space.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1623"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1642"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1846"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1630"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1649"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1853"/>
         <source>Failed to move the group.</source>
         <translation>그룹을 이동하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1706"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1713"/>
         <source>Failed to move the hosts to the selected group.</source>
         <translation>호스트를 선택한 그룹으로 이동하지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1742"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1749"/>
         <source>A host with this name already exists in the selected group.</source>
         <translation>선택한 그룹에 같은 이름의 호스트가 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1705"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1712"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1757"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1971"/>
         <source>Failed to move the host to the selected group.</source>
         <translation>호스트를 선택한 그룹으로 이동하지 못했습니다.</translation>
     </message>
@@ -11298,9 +11644,17 @@ Sections: %2. Users: %3.</source>
     </message>
 </context>
 <context>
+    <name>SidebarRouterProfiles</name>
+    <message>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <source>Host Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SidebarRouterQsHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="241"/>
         <source>Quick Support</source>
         <translation>빠른 지원</translation>
     </message>
@@ -11308,7 +11662,7 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SidebarRouterRelays</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
         <source>Relays</source>
         <translation>릴레이</translation>
     </message>
@@ -11316,7 +11670,7 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SidebarRouterTempHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
         <source>Unapproved Hosts</source>
         <translation>미승인 호스트</translation>
     </message>

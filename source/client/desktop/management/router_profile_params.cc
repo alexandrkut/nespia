@@ -29,6 +29,7 @@
 #include "base/peer/user.h"
 #include "client/config.h"
 #include "proto/peer.h"
+#include "proto/router_constants.h"
 
 namespace RouterProfileParams {
 
@@ -80,7 +81,7 @@ QJsonArray usersOfProfile(const QJsonValue& payload)
 }
 
 //--------------------------------------------------------------------------------------------------
-QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind)
+QJsonArray profilesOf(const QJsonValue& list)
 {
     QJsonArray result;
 
@@ -93,13 +94,14 @@ QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind)
             continue;
 
         const QJsonObject profile = value.toObject();
-        if (profile.value("kind").toString() != kind)
-            continue;
 
         QJsonObject entry;
         entry.insert("id", profile.value("id"));
+        entry.insert("kind", profile.value("kind"));
         entry.insert("name", profile.value("name"));
         entry.insert("version", profile.value("version"));
+        entry.insert("updated_by", profile.value("updated_by"));
+        entry.insert("updated_at", profile.value("updated_at"));
 
         // The router stores the payload as a string of JSON; the dialogs want the value itself,
         // so a payload that parses is handed on parsed and one that does not stays a string.
@@ -116,6 +118,226 @@ QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind)
     }
 
     return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind)
+{
+    QJsonArray result;
+
+    for (const QJsonValue& value : profilesOf(list))
+    {
+        const QJsonObject profile = value.toObject();
+        if (profile.value("kind").toString() == kind)
+            result.append(profile);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonArray assignmentsOf(const QJsonObject& root)
+{
+    QJsonArray result;
+
+    for (const QJsonValue& value : root.value("assignments").toArray())
+    {
+        if (!value.isObject())
+            continue;
+
+        const QJsonObject assignment = value.toObject();
+
+        QJsonObject entry;
+        entry.insert("profile_id", assignment.value("profile_id"));
+        entry.insert("scope", assignment.value("scope"));
+        entry.insert("scope_id", assignment.value("scope_id"));
+        entry.insert("is_default", assignment.value("is_default").toBool());
+        entry.insert("excluded", assignment.value("excluded").toBool());
+        result.append(entry);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonArray applyStatesOf(const QJsonObject& root)
+{
+    QJsonArray result;
+
+    for (const QJsonValue& value : root.value("apply").toArray())
+    {
+        if (!value.isObject())
+            continue;
+
+        const QJsonObject state = value.toObject();
+
+        QJsonObject entry;
+        entry.insert("host_id", state.value("host_id"));
+        entry.insert("profile_id", state.value("profile_id"));
+        entry.insert("version", state.value("version"));
+        entry.insert("state", state.value("state"));
+        entry.insert("last_attempt", state.value("last_attempt"));
+        entry.insert("detail", state.value("detail"));
+        result.append(entry);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& profile_id,
+                              const QString& scope, const QString& scope_id)
+{
+    for (const QJsonValue& value : assignments)
+    {
+        if (!value.isObject())
+            continue;
+
+        const QJsonObject assignment = value.toObject();
+        if (assignment.value("profile_id").toString() != profile_id ||
+            assignment.value("scope").toString() != scope ||
+            assignment.value("scope_id").toString() != scope_id)
+        {
+            continue;
+        }
+
+        if (assignment.value("excluded").toBool())
+            return AssignmentKind::EXCLUDED;
+
+        return assignment.value("is_default").toBool() ? AssignmentKind::SPACE
+                                                       : AssignmentKind::HOST;
+    }
+
+    return AssignmentKind::NONE;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject assignParams(const QString& profile_id, const QString& scope,
+                         const QString& scope_id, bool is_default, bool excluded)
+{
+    QJsonObject params;
+    params.insert("profile_id", profile_id);
+    params.insert("scope", scope);
+    params.insert("scope_id", scope_id);
+    params.insert("is_default", is_default);
+    params.insert("excluded", excluded);
+    return params;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject unassignParams(const QString& profile_id, const QString& scope,
+                           const QString& scope_id)
+{
+    QJsonObject params;
+    params.insert("profile_id", profile_id);
+    params.insert("scope", scope);
+    params.insert("scope_id", scope_id);
+    return params;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject modifyParams(const QString& profile_id, qint64 base_version, const QString& name,
+                         const QJsonValue& payload)
+{
+    QJsonObject params;
+    params.insert("id", profile_id);
+    params.insert("base_version", base_version);
+    params.insert("name", name);
+    params.insert("payload", payload);
+    return params;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString profileErrorText(const QString& error_code)
+{
+    if (error_code == QLatin1String(proto::router::kErrorConflict))
+    {
+        return QStringLiteral("The host profile was changed by someone else. "
+                              "Refresh the list and try again.");
+    }
+
+    if (error_code == QLatin1String(proto::router::kErrorAlreadyExists))
+        return QStringLiteral("A host profile with this name already exists on the router.");
+
+    if (error_code == QLatin1String(proto::router::kErrorNotFound))
+        return QStringLiteral("The host profile is no longer on the router.");
+
+    if (error_code == QLatin1String(proto::router::kErrorInvalidData))
+        return QStringLiteral("The router refused the data.");
+
+    return QString();
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disabled)
+{
+    QJsonArray result;
+    int skipped = 0;
+
+    if (!host_users.isArray())
+    {
+        if (skipped_disabled)
+            *skipped_disabled = 0;
+
+        return QJsonArray();
+    }
+
+    for (const QJsonValue& value : host_users.toArray())
+    {
+        if (!value.isObject())
+        {
+            if (skipped_disabled)
+                *skipped_disabled = skipped;
+
+            return QJsonArray();
+        }
+
+        const QJsonObject user = value.toObject();
+
+        // A credentials profile carries enabled users only - the router refuses a disabled one -
+        // so a disabled user of the host is left out of the snapshot and counted for the caller.
+        if (!(user.value("flags").toInteger() & User::ENABLED))
+        {
+            ++skipped;
+            continue;
+        }
+
+        const QString name = user.value("name").toString();
+        const QString group = user.value("group").toString();
+        const QString salt_hex = user.value("salt").toString().trimmed().toLower();
+        const QString verifier_hex = user.value("verifier").toString().trimmed().toLower();
+
+        const QByteArray salt = QByteArray::fromHex(salt_hex.toLatin1());
+        const QByteArray verifier = QByteArray::fromHex(verifier_hex.toLatin1());
+
+        // An enabled user without a pair - a host that does not report salt and verifier - makes
+        // the whole snapshot fail rather than quietly leave the user out of the profile.
+        if (name.isEmpty() || !SrpMath::pairByGroup(group).has_value() || salt.isEmpty() ||
+            verifier.isEmpty() || salt.toHex() != salt_hex.toLatin1() ||
+            verifier.toHex() != verifier_hex.toLatin1())
+        {
+            if (skipped_disabled)
+                *skipped_disabled = skipped;
+
+            return QJsonArray();
+        }
+
+        QJsonObject entry;
+        entry.insert("name", name);
+        entry.insert("group", group);
+        entry.insert("salt", salt_hex);
+        entry.insert("verifier", verifier_hex);
+        entry.insert("sessions", user.value("sessions").toInteger(
+                                     static_cast<qint64>(proto::peer::SESSION_TYPE_ALL)));
+        entry.insert("flags", static_cast<qint64>(User::ENABLED));
+        result.append(entry);
+    }
+
+    if (skipped_disabled)
+        *skipped_disabled = skipped;
+
+    // No enabled user at all is not a snapshot either - a credentials profile holds at least one.
+    return result.isEmpty() ? QJsonArray() : result;
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -1011,6 +1011,7 @@ void Sidebar::onCurrentItemChanged(QTreeWidgetItem* current, QTreeWidgetItem* pr
         case SidebarItem::ROUTER_QS_HOSTS:
         case SidebarItem::ROUTER_ACCESS_LOG:
         case SidebarItem::ROUTER_UPDATES:
+        case SidebarItem::ROUTER_PROFILES:
             // Nothing
             break;
 
@@ -1242,6 +1243,11 @@ void Sidebar::buildRouterSections()
     RouterSession* session = RouterController::session();
     if (session && session->config().sessionType() == proto::router::SESSION_TYPE_ADMIN)
     {
+        // The host profiles are a command of this line of the router; an older router has no
+        // section to show for them, the way the updates section needs its version.
+        if (session->version() >= kVersion_3_8_0)
+            move_to_top(new SidebarRouterProfiles(router));
+
         if (session->version() >= kVersion_3_8_0)
             move_to_top(new SidebarRouterUpdates(router));
 
@@ -1273,7 +1279,8 @@ void Sidebar::removeRouterSections()
         if (type == SidebarItem::ROUTER_HOSTS || type == SidebarItem::ROUTER_USERS ||
             type == SidebarItem::ROUTER_CLIENTS || type == SidebarItem::ROUTER_RELAYS ||
             type == SidebarItem::ROUTER_TEMP_HOSTS || type == SidebarItem::ROUTER_QS_HOSTS ||
-            type == SidebarItem::ROUTER_ACCESS_LOG || type == SidebarItem::ROUTER_UPDATES)
+            type == SidebarItem::ROUTER_ACCESS_LOG || type == SidebarItem::ROUTER_UPDATES ||
+            type == SidebarItem::ROUTER_PROFILES)
         {
             delete router->takeChild(i);
         }

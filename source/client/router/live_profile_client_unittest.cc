@@ -63,6 +63,7 @@
 namespace {
 
 const char kProfileName[] = "client live check";
+const char kSnapshotName[] = "client live check snapshot";
 const char kAlice[] = "live-check-alice";
 const QString kOldPassword = QStringLiteral("Password1234!");
 const QString kNewPassword = QStringLiteral("NewPassword1234!");
@@ -316,6 +317,7 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
 
     // A run that was cut short leaves its profile behind; this one starts from a clean slate.
     dropProfilesNamed(admin, QLatin1String(kProfileName));
+    dropProfilesNamed(admin, QLatin1String(kSnapshotName));
 
     // --- [1] the export: the records of the address book into a profile ------------------------
     std::cout << "[1] the address book becomes a profile" << std::endl;
@@ -417,8 +419,63 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
         EXPECT_TRUE(hasUser(after, value.toObject().value("name").toString()))
             << "the host does not have the user of the profile";
 
-    // --- [3] the password change: the pair recomputed, the profile written back ---------------
-    std::cout << "[3] the password of one user of the profile is changed" << std::endl;
+    // --- [3] the snapshot: the users the host reports become a profile ------------------------
+    std::cout << "[3] a snapshot of the host users becomes a profile" << std::endl;
+
+    {
+        int skipped_disabled = 0;
+        const QJsonArray snapshot =
+            RouterProfileParams::usersFromHostUsers(QJsonValue(after), &skipped_disabled);
+        ASSERT_FALSE(snapshot.isEmpty())
+            << "the host did not report the salt/verifier of its users, there is no snapshot";
+
+        // The pairs of the users this check put on the host are the pairs of the profile they
+        // came from: the snapshot carries exactly what the host holds.
+        for (const QJsonValue& value : from_profile)
+        {
+            const QJsonObject expected = value.toObject();
+            bool found = false;
+
+            for (const QJsonValue& snap_value : snapshot)
+            {
+                const QJsonObject snap_user = snap_value.toObject();
+                if (snap_user.value("name").toString() != expected.value("name").toString())
+                    continue;
+
+                found = true;
+                EXPECT_EQ(snap_user.value("salt").toString(), expected.value("salt").toString());
+                EXPECT_EQ(snap_user.value("verifier").toString(),
+                          expected.value("verifier").toString());
+            }
+
+            EXPECT_TRUE(found) << "the snapshot has no user " << expected.value("name").toString().toStdString();
+        }
+
+        QJsonObject snap_add;
+        snap_add.insert("kind", QLatin1String("credentials"));
+        snap_add.insert("name", QLatin1String(kSnapshotName));
+        snap_add.insert("payload", snapshot);
+
+        const LiveAdmin::Answer snap_added = admin.profile("profile_add", snap_add);
+        ASSERT_EQ(snap_added.error_code, proto::router::kErrorOk) << snap_added.result;
+
+        const std::string snap_id =
+            QJsonDocument::fromJson(QByteArray::fromStdString(snap_added.result))
+                .object().value("profile_id").toString().toStdString();
+        ASSERT_FALSE(snap_id.empty());
+
+        const QJsonObject snap_stored = findProfile(admin, snap_id);
+        ASSERT_FALSE(snap_stored.isEmpty());
+        EXPECT_EQ(snap_stored.value("payload").toArray().size(), snapshot.size());
+
+        QJsonObject snap_delete;
+        snap_delete.insert("id", QLatin1String(snap_id.c_str()));
+        EXPECT_EQ(admin.profile("profile_delete", snap_delete).error_code,
+                  proto::router::kErrorOk);
+    }
+
+    // --- [4] the password change: the pair recomputed, the profile written back ---------------
+    std::cout << "[4] the password of one user of the profile is changed" << std::endl;
 
     const QJsonArray stored_users = stored.value("payload").toArray();
     const QJsonArray changed = RouterProfileParams::usersWithPassword(
@@ -450,8 +507,8 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
     EXPECT_EQ(stored.value("payload").toArray().at(0), changed.at(0));
     EXPECT_EQ(stored.value("payload").toArray().at(1), changed.at(1));
 
-    // --- [4] the host takes the new pair, and answers a login with the new password -----------
-    std::cout << "[4] the host takes the new pair" << std::endl;
+    // --- [5] the host takes the new pair, and answers a login with the new password -----------
+    std::cout << "[5] the host takes the new pair" << std::endl;
 
     const QJsonArray with_entry = users_of_host("user list for the entry id");
     const qint64 entry_id = entryOf(with_entry, QLatin1String(kAlice));
@@ -484,8 +541,8 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
             << "the host still accepts the password that was changed";
     }
 
-    // --- [5] cleanup: the profile and the users this check put on the host -------------------
-    std::cout << "[5] cleanup" << std::endl;
+    // --- [6] cleanup: the profile and the users this check put on the host -------------------
+    std::cout << "[6] cleanup" << std::endl;
 
     {
         QJsonObject params;

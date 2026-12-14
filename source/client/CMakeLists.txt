@@ -75,6 +75,7 @@ list(APPEND SOURCE_CLIENT_TESTS
     desktop/management/relay_list_model_unittest.cc
     desktop/management/router_host_dialog_unittest.cc
     desktop/management/router_host_user_dialog_unittest.cc
+    desktop/management/router_profile_edit_dialog_unittest.cc
     desktop/management/router_profile_params_unittest.cc
     desktop/management/router_status_widget_unittest.cc
     desktop/management/router_user_dialog_unittest.cc

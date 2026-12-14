@@ -1,0 +1,1075 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#include "client/desktop/management/router_profiles_widget.h"
+
+#include <QBrush>
+#include <QColor>
+#include <QDateTime>
+#include <QHash>
+#include <QIcon>
+#include <QInputDialog>
+#include <QJsonDocument>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMenu>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QTreeWidget>
+#include <QTreeWidgetItem>
+
+#include <utility>
+
+#include "base/auto_qpointer.h"
+#include "base/logging.h"
+#include "base/peer/host_id.h"
+#include "client/desktop/management/router_profile_edit_dialog.h"
+#include "client/desktop/management/router_profile_params.h"
+#include "client/desktop/management/ui_router_profiles_widget.h"
+#include "client/router/router_controller.h"
+#include "common/desktop/msg_box.h"
+#include "proto/router_admin.h"
+#include "proto/router_constants.h"
+
+namespace {
+
+const char kColumnsKey[] = "columns";
+const char kAssignmentsColumnsKey[] = "assignments_columns";
+const char kApplyColumnsKey[] = "apply_columns";
+const char kSplitterKey[] = "splitter";
+const char kRightSplitterKey[] = "splitter_right";
+
+// The kinds of a host profile, as the router keeps them.
+const char kKindCredentials[] = "credentials";
+const char kKindHostConfig[] = "host_config";
+
+// The scopes of an assignment, as the router keeps them.
+const char kScopeSpace[] = "space";
+const char kScopeHost[] = "host";
+
+//--------------------------------------------------------------------------------------------------
+// The label of a host in the lists of this section: its display name when it has one, else its
+// computer name, else the id the router knows it by.
+QString hostLabel(const RouterHost& host)
+{
+    if (!host.display_name.isEmpty())
+        return host.display_name;
+
+    if (!host.computer_name.isEmpty())
+        return host.computer_name;
+
+    return hostIdToString(host.host_id);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The icon of a profile by its kind: the users for credentials, the settings for host_config.
+QIcon profileIcon(const QString& kind)
+{
+    return QIcon(kind == QLatin1String(kKindCredentials) ? QStringLiteral(":/img/user-account.svg")
+                                                         : QStringLiteral(":/img/gear.svg"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The text of the state column for the assignment of one place.
+QString stateText(RouterProfileParams::AssignmentKind kind, bool workspace_root)
+{
+    switch (kind)
+    {
+        case RouterProfileParams::AssignmentKind::SPACE:
+            return RouterProfilesWidget::tr("Default");
+        case RouterProfileParams::AssignmentKind::HOST:
+            return RouterProfilesWidget::tr("Assigned");
+        case RouterProfileParams::AssignmentKind::EXCLUDED:
+            return RouterProfilesWidget::tr("Excluded");
+        case RouterProfileParams::AssignmentKind::NONE:     break;
+    }
+
+    // A host in the root of a workspace sits in no folder: no default of any folder reaches it,
+    // and only an assignment of its own does. Say so instead of a blank the user reads as a
+    // broken assignment.
+    return workspace_root ? RouterProfilesWidget::tr("explicit assignment only")
+                          : QStringLiteral("—");
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
+    : ContentWidget(Type::ROUTER_PROFILES, parent),
+      ui(std::make_unique<Ui::RouterProfilesWidget>())
+{
+    LOG(INFO) << "Ctor";
+    ui->setupUi(this);
+
+    ui->tree_profiles->setContextMenuPolicy(Qt::NoContextMenu);
+    ui->tree_assignments->setContextMenuPolicy(Qt::CustomContextMenu);
+    ui->tree_apply->setContextMenuPolicy(Qt::NoContextMenu);
+
+    connect(ui->tree_profiles, &QTreeWidget::currentItemChanged,
+            this, &RouterProfilesWidget::onProfileCurrentChanged);
+    connect(ui->button_new_profile, &QPushButton::clicked, this, &RouterProfilesWidget::onNewProfile);
+    connect(ui->button_edit_profile, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onEditProfile);
+    connect(ui->button_delete_profile, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onDeleteProfile);
+    connect(ui->button_snapshot, &QPushButton::clicked, this, &RouterProfilesWidget::onSnapshotPressed);
+
+    connect(ui->tree_assignments, &QTreeWidget::currentItemChanged,
+            this, &RouterProfilesWidget::onAssignmentCurrentChanged);
+    connect(ui->tree_assignments, &QTreeWidget::itemChanged,
+            this, &RouterProfilesWidget::onAssignmentItemChanged);
+    connect(ui->tree_assignments, &QWidget::customContextMenuRequested,
+            this, &RouterProfilesWidget::onAssignmentContextMenu);
+    connect(ui->button_assign, &QPushButton::clicked, this, &RouterProfilesWidget::onAssignPressed);
+    connect(ui->button_exclude, &QPushButton::clicked, this, &RouterProfilesWidget::onExcludePressed);
+    connect(ui->button_unassign, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onRemoveAssignmentPressed);
+
+    connect(ui->button_refresh, &QPushButton::clicked, this, &RouterProfilesWidget::onRefreshPressed);
+}
+
+//--------------------------------------------------------------------------------------------------
+RouterProfilesWidget::~RouterProfilesWidget()
+{
+    LOG(INFO) << "Dtor";
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::showRouter()
+{
+    shown_ = true;
+    fetchProfileList();
+    fetchTreeData();
+}
+
+//--------------------------------------------------------------------------------------------------
+QVariantMap RouterProfilesWidget::saveState()
+{
+    QVariantMap state;
+    state.insert(kSplitterKey, ui->splitter->saveState());
+    state.insert(kRightSplitterKey, ui->splitter_right->saveState());
+    state.insert(kColumnsKey, ui->tree_profiles->header()->saveState());
+    state.insert(kAssignmentsColumnsKey, ui->tree_assignments->header()->saveState());
+    state.insert(kApplyColumnsKey, ui->tree_apply->header()->saveState());
+    return state;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::restoreState(const QVariantMap& state)
+{
+    const QByteArray splitter_state = state.value(kSplitterKey).toByteArray();
+    if (!splitter_state.isEmpty())
+        ui->splitter->restoreState(splitter_state);
+
+    const QByteArray right_splitter_state = state.value(kRightSplitterKey).toByteArray();
+    if (!right_splitter_state.isEmpty())
+        ui->splitter_right->restoreState(right_splitter_state);
+
+    const QByteArray columns_state = state.value(kColumnsKey).toByteArray();
+    if (!columns_state.isEmpty())
+        ui->tree_profiles->header()->restoreState(columns_state);
+
+    const QByteArray assignments_columns_state =
+        state.value(kAssignmentsColumnsKey).toByteArray();
+    if (!assignments_columns_state.isEmpty())
+        ui->tree_assignments->header()->restoreState(assignments_columns_state);
+
+    const QByteArray apply_columns_state = state.value(kApplyColumnsKey).toByteArray();
+    if (!apply_columns_state.isEmpty())
+        ui->tree_apply->header()->restoreState(apply_columns_state);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::reload()
+{
+    fetchProfileList();
+    fetchTreeData();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::fetchProfileList()
+{
+    RouterSession* session = RouterController::session();
+    if (!session)
+        return;
+
+    const int generation = ++profiles_generation_;
+
+    session->listProfiles({ this, [this, generation](const proto::router::ProfileResult& result)
+    {
+        if (generation != profiles_generation_)
+            return;
+
+        if (result.error_code() != proto::router::kErrorOk)
+        {
+            LOG(ERROR) << "Unable to get the host profiles:" << result.error_code();
+            ui->label_profiles_empty->setText(tr("Unable to load host profiles."));
+            ui->label_profiles_empty->setVisible(profiles_.isEmpty());
+            return;
+        }
+
+        const QJsonObject root =
+            QJsonDocument::fromJson(QString::fromStdString(result.result()).toUtf8()).object();
+
+        profiles_ = RouterProfileParams::profilesOf(root.value("profiles"));
+        assignments_ = RouterProfileParams::assignmentsOf(root);
+        apply_ = RouterProfileParams::applyStatesOf(root);
+
+        ui->label_profiles_empty->setText(tr("No host profiles yet."));
+        rebuildProfilesList();
+        rebuildAssignments();
+        rebuildApply();
+    } });
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::fetchTreeData()
+{
+    RouterSession* session = RouterController::session();
+    if (!session)
+        return;
+
+    const int generation = ++tree_generation_;
+
+    workspaces_.clear();
+    groups_.clear();
+    hosts_.clear();
+    rebuildAssignments();
+
+    session->listWorkspaces(RouterSession::CachePolicy::RELOAD, 0,
+        { this, [this, generation](const RouterWorkspaceList& list)
+    {
+        if (generation != tree_generation_)
+            return;
+
+        if (list.error_code != proto::router::kErrorOk)
+        {
+            LOG(ERROR) << "Unable to get the list of the workspaces:" << list.error_code;
+            return;
+        }
+
+        workspaces_ = list.workspaces;
+        rebuildAssignments();
+
+        // The folders of every workspace, one fetch per workspace - the same fan-out the sidebar
+        // tree uses, so the two never read the router differently.
+        const auto next_workspace = std::make_shared<std::function<void(size_t)>>(
+            [this, generation](size_t index) { /* replaced below */ });
+        *next_workspace = [this, generation, next_workspace](size_t index)
+        {
+            if (generation != tree_generation_)
+                return;
+
+            if (index >= static_cast<size_t>(workspaces_.size()))
+            {
+                fetchHostsPage(generation, 0);
+                return;
+            }
+
+            RouterSession* session = RouterController::session();
+            if (!session)
+                return;
+
+            const qint64 workspace_id = workspaces_.at(static_cast<int>(index)).entry_id;
+            session->listGroups(RouterSession::CachePolicy::RELOAD, workspace_id,
+                { this, [this, generation, index, next_workspace](const RouterGroupList& result)
+            {
+                if (generation != tree_generation_)
+                    return;
+
+                if (result.error_code != proto::router::kErrorOk)
+                {
+                    LOG(ERROR) << "Unable to get the list of the groups:" << result.error_code;
+                }
+                else
+                {
+                    groups_.append(result.groups);
+                }
+
+                rebuildAssignments();
+                (*next_workspace)(index + 1);
+            } });
+        };
+        (*next_workspace)(0);
+    } });
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::fetchHostsPage(int generation, qint64 offset)
+{
+    RouterSession* session = RouterController::session();
+    if (!session)
+        return;
+
+    // The hosts are read in pages of the size the router accepts; the section works with the
+    // whole list, so the pages are walked until the list is complete.
+    qint64 page_size = session->hostPageLimit() > 0 ? session->hostPageLimit() : 100;
+    page_size = qMin(page_size, static_cast<qint64>(proto::router::kMaxHostPageSize));
+    if (page_size <= 0)
+        page_size = 100;
+
+    proto::router::HostListRequest request;
+    request.set_mode(proto::router::HostListRequest::MODE_ALL);
+    request.set_offset(offset);
+    request.set_count(page_size);
+
+    session->listHosts(RouterSession::CachePolicy::RELOAD, std::move(request),
+        { this, [this, generation, offset](const RouterHostList& list)
+    {
+        if (generation != tree_generation_)
+            return;
+
+        if (list.error_code != proto::router::kErrorOk)
+        {
+            LOG(ERROR) << "Unable to get the list of the hosts:" << list.error_code;
+            return;
+        }
+
+        hosts_.append(list.hosts);
+        rebuildAssignments();
+
+        const qint64 received = list.hosts.size();
+        if (received > 0 && offset + received < list.total_count)
+            fetchHostsPage(generation, offset + received);
+    } });
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::sendProfileCommand(
+    const char* command_name,
+    const QJsonObject& params,
+    const std::function<void(const QJsonObject&)>& on_ok,
+    const QString& failure_title)
+{
+    RouterSession* session = RouterController::session();
+    if (!session)
+    {
+        MsgBox::warning(this, tr("No session to the router."));
+        return;
+    }
+
+    session->profileCommand(
+        command_name,
+        QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact)).toStdString(),
+        { this, [this, on_ok, failure_title](const proto::router::ProfileResult& result)
+    {
+        if (result.error_code() != proto::router::kErrorOk)
+        {
+            const QString code = QString::fromStdString(result.error_code());
+            const QString text = RouterProfileParams::profileErrorText(code);
+            MsgBox::warning(this, text.isEmpty() ? failure_title.arg(code) : text);
+            return;
+        }
+
+        if (on_ok)
+        {
+            const QJsonObject root = QJsonDocument::fromJson(
+                                         QString::fromStdString(result.result()).toUtf8())
+                                         .object();
+            on_ok(root);
+        }
+
+        fetchProfileList();
+    } });
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::rebuildProfilesList()
+{
+    const QSignalBlocker blocker(ui->tree_profiles);
+    ui->tree_profiles->clear();
+
+    for (const QJsonValue& value : profiles_)
+    {
+        const QJsonObject profile = value.toObject();
+
+        auto* item = new QTreeWidgetItem(ui->tree_profiles);
+        item->setIcon(0, profileIcon(profile.value("kind").toString()));
+        item->setText(0, profile.value("name").toString());
+        item->setText(1, QStringLiteral("v%1").arg(profile.value("version").toInteger()));
+        item->setData(0, Qt::UserRole, profile.value("id"));
+
+        const qint64 updated_at = profile.value("updated_at").toInteger();
+        const QString when = updated_at > 0
+                                 ? QDateTime::fromSecsSinceEpoch(updated_at, Qt::LocalTime)
+                                       .toString(QStringLiteral("yyyy-MM-dd HH:mm"))
+                                 : QStringLiteral("—");
+        const QString kind_text =
+            profile.value("kind").toString() == QLatin1String(kKindCredentials)
+                ? tr("Credentials")
+                : tr("Host settings");
+        item->setToolTip(0, tr("by %1\n%2\n%3")
+                                .arg(profile.value("updated_by").toString(), when, kind_text));
+        item->setToolTip(1, item->toolTip(0));
+    }
+
+    ui->tree_profiles->sortItems(0, Qt::AscendingOrder);
+    ui->label_profiles_empty->setVisible(profiles_.isEmpty());
+
+    // Keep the profile that was selected, or select the first one - the assignments column is
+    // about the selected profile, and an empty selection says nothing.
+    QTreeWidgetItem* restore = nullptr;
+    for (int i = 0; i < ui->tree_profiles->topLevelItemCount(); ++i)
+    {
+        QTreeWidgetItem* item = ui->tree_profiles->topLevelItem(i);
+        if (item->data(0, Qt::UserRole).toString() == selected_profile_id_)
+        {
+            restore = item;
+            break;
+        }
+    }
+    if (!restore && ui->tree_profiles->topLevelItemCount() > 0)
+        restore = ui->tree_profiles->topLevelItem(0);
+
+    if (restore)
+        ui->tree_profiles->setCurrentItem(restore);
+
+    // The current-item signal is blocked above while the tree is rebuilt, so the selection the
+    // assignments column works with is synced here instead of in the handler.
+    selected_profile_id_ = restore ? restore->data(0, Qt::UserRole).toString() : QString();
+
+    const bool has_profile = restore != nullptr;
+    ui->button_edit_profile->setEnabled(has_profile);
+    ui->button_delete_profile->setEnabled(has_profile);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::rebuildAssignments()
+{
+    const QSignalBlocker blocker(ui->tree_assignments);
+    rebuilding_assignments_ = true;
+
+    ui->tree_assignments->clear();
+
+    const QString profile_id = selectedProfileId();
+
+    QHash<qint64, QTreeWidgetItem*> workspace_items;
+    QHash<qint64, QTreeWidgetItem*> group_items;
+
+    const auto workspace_item_for = [this, &workspace_items](qint64 workspace_id)
+    {
+        auto* item = workspace_items.value(workspace_id);
+        if (item)
+            return item;
+
+        item = new QTreeWidgetItem(ui->tree_assignments);
+
+        QString name;
+        for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        {
+            if (workspace.entry_id == workspace_id)
+            {
+                name = workspace.name;
+                break;
+            }
+        }
+
+        item->setIcon(0, QIcon(QStringLiteral(":/img/workspace.svg")));
+        item->setText(0, name.isEmpty() ? tr("No workspace") : name);
+        item->setText(1, QStringLiteral("—"));
+        item->setData(0, Qt::UserRole,
+                      QJsonObject{ { "node", "workspace" },
+                                   { "workspace_id", workspace_id } });
+        workspace_items.insert(workspace_id, item);
+        return item;
+    };
+
+    for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        workspace_item_for(workspace.entry_id);
+
+    // The folders under their workspace first, then nested by parent - a folder the user reads
+    // is the folder it sits in, and the default of a folder reaches the folders inside it.
+    for (const RouterGroup& group : std::as_const(groups_))
+    {
+        QTreeWidgetItem* root = workspace_item_for(group.workspace_id);
+
+        auto* item = new QTreeWidgetItem(root);
+        item->setIcon(0, QIcon(QStringLiteral(":/img/folder.svg")));
+        item->setText(0, group.name);
+        item->setData(0, Qt::UserRole,
+                      QJsonObject{ { "node", "group" },
+                                   { "workspace_id", group.workspace_id },
+                                   { "group_id", group.entry_id } });
+        group_items.insert(group.entry_id, item);
+    }
+
+    for (const RouterGroup& group : std::as_const(groups_))
+    {
+        QTreeWidgetItem* item = group_items.value(group.entry_id);
+        QTreeWidgetItem* parent_item = group_items.value(group.parent_id);
+        if (item && parent_item)
+        {
+            item->parent()->removeChild(item);
+            parent_item->addChild(item);
+        }
+    }
+
+    for (auto* item : group_items)
+    {
+        const qint64 group_id = item->data(0, Qt::UserRole)
+                                    .toJsonObject()
+                                    .value("group_id")
+                                    .toInteger();
+        const RouterProfileParams::AssignmentKind kind = RouterProfileParams::assignmentKind(
+            assignments_, profile_id, QLatin1String(kScopeSpace), QString::number(group_id));
+
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+        item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::SPACE
+                                   ? Qt::Checked
+                                   : Qt::Unchecked);
+        item->setText(1, stateText(kind, false));
+    }
+
+    // The hosts under every folder they sit in. A host of several folders appears under each of
+    // them: the assignment belongs to the host, not to the place it is shown at.
+    for (const RouterHost& host : std::as_const(hosts_))
+    {
+        const QString host_id = hostIdToString(host.host_id);
+
+        const auto add_host_item = [&](QTreeWidgetItem* parent, qint64 workspace_id,
+                                       qint64 group_id, bool workspace_root)
+        {
+            auto* item = new QTreeWidgetItem(parent);
+            item->setIcon(0, QIcon(host.online ? QStringLiteral(":/img/computer-online.svg")
+                                               : QStringLiteral(":/img/computer-offline.svg")));
+            item->setText(0, hostLabel(host));
+            item->setData(0, Qt::UserRole,
+                          QJsonObject{ { "node", "host" },
+                                       { "host_id", host_id },
+                                       { "workspace_id", workspace_id },
+                                       { "group_id", group_id } });
+
+            const RouterProfileParams::AssignmentKind kind =
+                RouterProfileParams::assignmentKind(assignments_, profile_id,
+                                                    QLatin1String(kScopeHost), host_id);
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::HOST
+                                       ? Qt::Checked
+                                       : Qt::Unchecked);
+            item->setText(1, stateText(kind, workspace_root));
+
+            if (kind == RouterProfileParams::AssignmentKind::EXCLUDED)
+            {
+                const QBrush brush(QColor(QStringLiteral("#9e9e9e")));
+                item->setForeground(0, brush);
+                item->setForeground(1, brush);
+            }
+
+            if (workspace_root)
+            {
+                item->setToolTip(0, tr("This host sits in the root of its workspace: only an "
+                                       "explicit assignment reaches it."));
+                item->setToolTip(1, item->toolTip(0));
+            }
+        };
+
+        if (host.memberships.isEmpty())
+        {
+            add_host_item(workspace_item_for(host.workspace_id), host.workspace_id, 0, true);
+        }
+        else
+        {
+            for (const QPair<qint64, qint64>& membership : host.memberships)
+            {
+                const qint64 workspace_id = membership.first;
+                const qint64 group_id = membership.second;
+
+                QTreeWidgetItem* parent = group_items.value(group_id);
+                if (!parent)
+                    parent = workspace_item_for(workspace_id);
+
+                add_host_item(parent, workspace_id, group_id, false);
+            }
+        }
+    }
+
+    ui->tree_assignments->expandAll();
+    rebuilding_assignments_ = false;
+
+    updateAssignmentButtons();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::rebuildApply()
+{
+    const QSignalBlocker blocker(ui->tree_apply);
+    ui->tree_apply->clear();
+
+    QHash<QString, QString> host_labels;
+    for (const RouterHost& host : std::as_const(hosts_))
+        host_labels.insert(hostIdToString(host.host_id), hostLabel(host));
+
+    QHash<QString, QString> profile_names;
+    for (const QJsonValue& value : profiles_)
+    {
+        const QJsonObject profile = value.toObject();
+        profile_names.insert(profile.value("id").toString(),
+                             profile.value("name").toString());
+    }
+
+    for (const QJsonValue& value : apply_)
+    {
+        const QJsonObject row = value.toObject();
+        const QString host_id = row.value("host_id").toString();
+        const QString profile_id = row.value("profile_id").toString();
+        const QString state = row.value("state").toString();
+        const QString detail = row.value("detail").toString();
+
+        auto* item = new QTreeWidgetItem(ui->tree_apply);
+        item->setText(0, host_labels.value(host_id, host_id));
+        item->setText(1, profile_names.value(profile_id, profile_id));
+        item->setText(3, QStringLiteral("v%1").arg(row.value("version").toInteger()));
+
+        const qint64 last_attempt = row.value("last_attempt").toInteger();
+        item->setText(4, last_attempt > 0
+                             ? QDateTime::fromSecsSinceEpoch(last_attempt, Qt::LocalTime)
+                                   .toString(QStringLiteral("yyyy-MM-dd HH:mm"))
+                             : QStringLiteral("—"));
+
+        item->setText(5, detail);
+
+        if (state == QLatin1String("applied"))
+        {
+            item->setIcon(2, QIcon(QStringLiteral(":/img/done.svg")));
+            item->setText(2, tr("Applied"));
+            item->setForeground(2, QBrush(QColor(QStringLiteral("#2e7d32"))));
+        }
+        else if (state == QLatin1String("error"))
+        {
+            item->setIcon(2, QIcon(QStringLiteral(":/img/cancel.svg")));
+            item->setText(2, tr("Error"));
+            item->setForeground(2, QBrush(QColor(QStringLiteral("#c62828"))));
+        }
+        else
+        {
+            // "pending" - and anything else the journal may grow - is waiting to be sent.
+            item->setText(2, tr("Pending"));
+            item->setForeground(2, QBrush(QColor(QStringLiteral("#b58900"))));
+        }
+
+        if (!detail.isEmpty())
+        {
+            item->setToolTip(2, detail);
+            item->setToolTip(5, detail);
+        }
+        item->setToolTip(0, host_id);
+        item->setToolTip(1, profile_id);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject RouterProfilesWidget::selectedProfile() const
+{
+    for (const QJsonValue& value : profiles_)
+    {
+        const QJsonObject profile = value.toObject();
+        if (profile.value("id").toString() == selected_profile_id_)
+            return profile;
+    }
+
+    return QJsonObject();
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::selectedProfileId() const
+{
+    return selected_profile_id_;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject RouterProfilesWidget::nodeData(const QTreeWidgetItem* item) const
+{
+    if (!item)
+        return QJsonObject();
+
+    return item->data(0, Qt::UserRole).toJsonObject();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::updateAssignmentButtons()
+{
+    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
+    const QString node_kind = node.value("node").toString();
+    const bool has_profile = !selected_profile_id_.isEmpty();
+    const bool is_group = node_kind == QLatin1String("group");
+    const bool is_host = node_kind == QLatin1String("host");
+
+    ui->button_assign->setEnabled(has_profile && (is_group || is_host));
+    ui->button_exclude->setEnabled(has_profile && is_host);
+
+    bool assigned = false;
+    if (is_group)
+    {
+        assigned = RouterProfileParams::assignmentKind(
+                       assignments_, selected_profile_id_, QLatin1String(kScopeSpace),
+                       QString::number(node.value("group_id").toInteger())) !=
+                   RouterProfileParams::AssignmentKind::NONE;
+    }
+    else if (is_host)
+    {
+        assigned = RouterProfileParams::assignmentKind(
+                       assignments_, selected_profile_id_, QLatin1String(kScopeHost),
+                       node.value("host_id").toString()) !=
+                   RouterProfileParams::AssignmentKind::NONE;
+    }
+
+    ui->button_unassign->setEnabled(has_profile && assigned);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::assignNode(const QJsonObject& node, bool is_default, bool excluded)
+{
+    if (selected_profile_id_.isEmpty())
+        return;
+
+    const bool is_group = node.value("node").toString() == QLatin1String("group");
+    const QJsonObject params = RouterProfileParams::assignParams(
+        selected_profile_id_, QLatin1String(is_group ? kScopeSpace : kScopeHost),
+        is_group ? QString::number(node.value("group_id").toInteger())
+                 : node.value("host_id").toString(),
+        is_default, excluded);
+
+    sendProfileCommand(proto::router::kCommandProfileAssign, params, nullptr,
+                       tr("Failed to assign the host profile: %1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::unassignNode(const QJsonObject& node)
+{
+    if (selected_profile_id_.isEmpty())
+        return;
+
+    const bool is_group = node.value("node").toString() == QLatin1String("group");
+    const QJsonObject params = RouterProfileParams::unassignParams(
+        selected_profile_id_, QLatin1String(is_group ? kScopeSpace : kScopeHost),
+        is_group ? QString::number(node.value("group_id").toInteger())
+                 : node.value("host_id").toString());
+
+    sendProfileCommand(proto::router::kCommandProfileUnassign, params, nullptr,
+                       tr("Failed to remove the assignment: %1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onProfileCurrentChanged(QTreeWidgetItem* current,
+                                                   QTreeWidgetItem* /* previous */)
+{
+    selected_profile_id_ = current ? current->data(0, Qt::UserRole).toString() : QString();
+    rebuildAssignments();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onNewProfile()
+{
+    AutoQPointer<RouterProfileEditDialog> dialog(new RouterProfileEditDialog(
+        true, QLatin1String(kKindCredentials), QString(), QJsonArray(), this));
+    if (dialog->exec() != QDialog::Accepted)
+        return;
+
+    QJsonObject params;
+    params.insert("kind", dialog->profileKind());
+    params.insert("name", dialog->profileName());
+    params.insert("payload", dialog->profilePayload());
+
+    sendProfileCommand(proto::router::kCommandProfileAdd, params,
+        [this](const QJsonObject& root)
+    {
+        selected_profile_id_ = root.value("profile_id").toString();
+    },
+        tr("Failed to save the host profile: %1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onEditProfile()
+{
+    const QJsonObject profile = selectedProfile();
+    if (profile.isEmpty())
+        return;
+
+    AutoQPointer<RouterProfileEditDialog> dialog(new RouterProfileEditDialog(
+        false, profile.value("kind").toString(), profile.value("name").toString(),
+        profile.value("payload"), this));
+    if (dialog->exec() != QDialog::Accepted)
+        return;
+
+    const QJsonObject params = RouterProfileParams::modifyParams(
+        profile.value("id").toString(), profile.value("version").toInteger(),
+        dialog->profileName(), dialog->profilePayload());
+
+    sendProfileCommand(proto::router::kCommandProfileModify, params, nullptr,
+                       tr("Failed to save the host profile: %1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onDeleteProfile()
+{
+    const QJsonObject profile = selectedProfile();
+    if (profile.isEmpty())
+        return;
+
+    if (MsgBox::question(this,
+            tr("Delete host profile \"%1\"?").arg(profile.value("name").toString())) !=
+        MsgBox::Yes)
+    {
+        return;
+    }
+
+    QJsonObject params;
+    params.insert("id", profile.value("id"));
+
+    sendProfileCommand(proto::router::kCommandProfileDelete, params, nullptr,
+                       tr("Failed to delete the host profile: %1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onSnapshotPressed()
+{
+    if (hosts_.isEmpty())
+    {
+        MsgBox::warning(this, tr("No host is known to the router yet."));
+        return;
+    }
+
+    RouterSession* session = RouterController::session();
+    if (!session)
+    {
+        MsgBox::warning(this, tr("No session to the router."));
+        return;
+    }
+
+    QStringList labels;
+    for (const RouterHost& host : std::as_const(hosts_))
+        labels.append(hostLabel(host));
+
+    bool ok = false;
+    const QString choice = QInputDialog::getItem(this, tr("Save current host users as profile"),
+                                                 tr("Host:"), labels, 0, false, &ok);
+    if (!ok)
+        return;
+
+    const int index = labels.indexOf(choice);
+    if (index < 0)
+        return;
+
+    const RouterHost host = hosts_.at(index);
+    const QString label = hostLabel(host);
+
+    session->setHostConfig(host.host_id, proto::router::kCommandHostGetUsers, "{}",
+        { this, [this, host, label](const proto::router::HostResult& result)
+    {
+        if (result.error_code() != proto::router::kErrorOk)
+        {
+            MsgBox::warning(this, tr("The host did not answer: %1")
+                .arg(QString::fromStdString(result.error_code())));
+            return;
+        }
+
+        const QJsonDocument doc =
+            QJsonDocument::fromJson(QString::fromStdString(result.result()).toUtf8());
+
+        int skipped_disabled = 0;
+        const QJsonArray users =
+            RouterProfileParams::usersFromHostUsers(QJsonValue(doc.array()), &skipped_disabled);
+        if (users.isEmpty())
+        {
+            // An old host does not report the salt and verifier of its users, and without them
+            // there is nothing a credentials profile could be built from.
+            MsgBox::warning(this, tr("The host did not report its users with their credentials. "
+                                     "A snapshot needs a host that reports them."));
+            return;
+        }
+
+        if (skipped_disabled > 0)
+        {
+            MsgBox::information(this, tr("%n user(s) of the host are disabled and are not part "
+                                         "of a credentials profile.", "", skipped_disabled));
+        }
+
+        const QString default_name = !host.display_name.isEmpty() ? host.display_name
+                                                                  : label;
+
+        bool name_ok = false;
+        const QString name = QInputDialog::getText(
+            this, tr("Save current host users as profile"), tr("Profile name:"),
+            QLineEdit::Normal, default_name, &name_ok);
+        if (!name_ok)
+            return;
+
+        const QString trimmed_name = name.trimmed();
+        if (trimmed_name.isEmpty())
+        {
+            MsgBox::warning(this, tr("The profile name can not be empty."));
+            return;
+        }
+
+        QJsonObject params;
+        params.insert("kind", QLatin1String(kKindCredentials));
+        params.insert("name", trimmed_name);
+        params.insert("payload", users);
+
+        sendProfileCommand(proto::router::kCommandProfileAdd, params,
+            [this, host, label, trimmed_name](const QJsonObject& root)
+        {
+            const QString profile_id = root.value("profile_id").toString();
+            selected_profile_id_ = profile_id;
+
+            if (MsgBox::question(this,
+                    tr("Assign the new host profile \"%1\" to %2 now?")
+                        .arg(trimmed_name, label)) == MsgBox::Yes)
+            {
+                const QJsonObject node{ { "node", "host" },
+                                        { "host_id", hostIdToString(host.host_id) } };
+                assignNode(node, false, false);
+            }
+        },
+            tr("Failed to save the host profile: %1"));
+    } });
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onAssignmentCurrentChanged(QTreeWidgetItem* /* current */,
+                                                      QTreeWidgetItem* /* previous */)
+{
+    updateAssignmentButtons();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onAssignmentItemChanged(QTreeWidgetItem* item, int column)
+{
+    if (rebuilding_assignments_ || column != 0 || selected_profile_id_.isEmpty())
+        return;
+
+    const QJsonObject node = nodeData(item);
+    const QString node_kind = node.value("node").toString();
+    const bool checked = item->checkState(0) == Qt::Checked;
+
+    if (node_kind == QLatin1String("group"))
+    {
+        if (checked)
+            assignNode(node, true, false);
+        else
+            unassignNode(node);
+    }
+    else if (node_kind == QLatin1String("host"))
+    {
+        if (checked)
+        {
+            assignNode(node, false, false);
+        }
+        else if (RouterProfileParams::assignmentKind(
+                     assignments_, selected_profile_id_, QLatin1String(kScopeHost),
+                     node.value("host_id").toString()) ==
+                 RouterProfileParams::AssignmentKind::HOST)
+        {
+            unassignNode(node);
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onAssignPressed()
+{
+    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
+    const QString node_kind = node.value("node").toString();
+
+    if (node_kind == QLatin1String("group"))
+        assignNode(node, true, false);
+    else if (node_kind == QLatin1String("host"))
+        assignNode(node, false, false);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onExcludePressed()
+{
+    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
+    if (node.value("node").toString() != QLatin1String("host"))
+        return;
+
+    const RouterHost* host = nullptr;
+    for (const RouterHost& candidate : std::as_const(hosts_))
+    {
+        if (hostIdToString(candidate.host_id) == node.value("host_id").toString())
+        {
+            host = &candidate;
+            break;
+        }
+    }
+
+    // One row per profile and host on the router: excluding the host replaces an explicit
+    // assignment of the same profile, and the two can never stand together.
+    if (MsgBox::question(this,
+            tr("Exclude %1 from the selected host profile? An excluded host is also not "
+               "assigned explicitly - the two can not stand together.")
+                .arg(host ? hostLabel(*host) : node.value("host_id").toString())) != MsgBox::Yes)
+    {
+        return;
+    }
+
+    assignNode(node, false, true);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onRemoveAssignmentPressed()
+{
+    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
+    const QString node_kind = node.value("node").toString();
+
+    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("host"))
+        unassignNode(node);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
+{
+    QTreeWidgetItem* item = ui->tree_assignments->itemAt(pos);
+    if (!item)
+        return;
+
+    ui->tree_assignments->setCurrentItem(item);
+
+    const QJsonObject node = nodeData(item);
+    const QString node_kind = node.value("node").toString();
+    if (selected_profile_id_.isEmpty() ||
+        (node_kind != QLatin1String("group") && node_kind != QLatin1String("host")))
+    {
+        return;
+    }
+
+    AutoQPointer<QMenu> menu(new QMenu(this));
+
+    QAction* action_assign = menu->addAction(tr("Assign"));
+    QAction* action_exclude = nullptr;
+    if (node_kind == QLatin1String("host"))
+        action_exclude = menu->addAction(tr("Exclude host"));
+    QAction* action_remove = menu->addAction(tr("Remove assignment"));
+    action_remove->setEnabled(ui->button_unassign->isEnabled());
+
+    QAction* chosen = menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos));
+    if (chosen == action_assign)
+        onAssignPressed();
+    else if (chosen == action_exclude)
+        onExcludePressed();
+    else if (chosen == action_remove)
+        onRemoveAssignmentPressed();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onRefreshPressed()
+{
+    fetchProfileList();
+    fetchTreeData();
+}

@@ -5529,7 +5529,7 @@ Identifiants remplacés: %2</translation>
     </message>
     <message>
         <location filename="../client/desktop/management_tab.ui" line="110"/>
-        <location filename="../client/desktop/management_tab.cc" line="2271"/>
+        <location filename="../client/desktop/management_tab.cc" line="2288"/>
         <source>Delete Host</source>
         <translation>Supprimer l&apos;hôte</translation>
     </message>
@@ -5672,34 +5672,34 @@ Identifiants remplacés: %2</translation>
         <translation>Actualisation automatique de l&apos;état</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1107"/>
+        <location filename="../client/desktop/management_tab.cc" line="1124"/>
         <source>(copy)</source>
         <translation>(copie)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1077"/>
-        <location filename="../client/desktop/management_tab.cc" line="1156"/>
-        <location filename="../client/desktop/management_tab.cc" line="2573"/>
+        <location filename="../client/desktop/management_tab.cc" line="1094"/>
+        <location filename="../client/desktop/management_tab.cc" line="1173"/>
+        <location filename="../client/desktop/management_tab.cc" line="2590"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Impossible de récupérer les informations de l&apos;hôte depuis la base de données locale.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="909"/>
+        <location filename="../client/desktop/management_tab.cc" line="926"/>
         <source>The &quot;%1&quot; session type is not available for Quick Support.</source>
         <translation>Le type de session &quot;%1&quot; n&apos;est pas disponible pour l&apos;Assistance rapide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1112"/>
+        <location filename="../client/desktop/management_tab.cc" line="1129"/>
         <source>Failed to add the host to the local database.</source>
         <translation>Impossible d&apos;ajouter l&apos;hôte à la base de données locale.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1174"/>
+        <location filename="../client/desktop/management_tab.cc" line="1191"/>
         <source>Are you sure you want to delete host &quot;%1&quot;?</source>
         <translation>Voulez-vous vraiment supprimer l&apos;hôte &quot;%1&quot;?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1176"/>
+        <location filename="../client/desktop/management_tab.cc" line="1193"/>
         <source>Are you sure you want to delete %n hosts?</source>
         <translation>
             <numerusform>Voulez-vous vraiment supprimer %n hôte?</numerusform>
@@ -5707,12 +5707,12 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1205"/>
+        <location filename="../client/desktop/management_tab.cc" line="1222"/>
         <source>Unable to remove host</source>
         <translation>Impossible de supprimer l&apos;hôte</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="1207"/>
+        <location filename="../client/desktop/management_tab.cc" line="1224"/>
         <source>Failed to delete %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de supprimer %n des hôtes sélectionnés.</numerusform>
@@ -5720,120 +5720,120 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1260"/>
+        <location filename="../client/desktop/management_tab.cc" line="1277"/>
         <source>Host update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1266"/>
+        <location filename="../client/desktop/management_tab.cc" line="1283"/>
         <source>Host users...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1273"/>
+        <location filename="../client/desktop/management_tab.cc" line="1290"/>
         <source>Host full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1284"/>
+        <location filename="../client/desktop/management_tab.cc" line="1301"/>
         <source>Bulk add user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1290"/>
+        <location filename="../client/desktop/management_tab.cc" line="1307"/>
         <source>Bulk remove user...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1297"/>
+        <location filename="../client/desktop/management_tab.cc" line="1314"/>
         <source>Bulk update configuration...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1304"/>
+        <location filename="../client/desktop/management_tab.cc" line="1321"/>
         <source>Bulk full configuration (from file)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1329"/>
-        <location filename="../client/desktop/management_tab.cc" line="1541"/>
+        <location filename="../client/desktop/management_tab.cc" line="1346"/>
+        <location filename="../client/desktop/management_tab.cc" line="1558"/>
         <source>Connect for viewing...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1341"/>
-        <location filename="../client/desktop/management_tab.cc" line="1421"/>
-        <location filename="../client/desktop/management_tab.cc" line="1454"/>
-        <location filename="../client/desktop/management_tab.cc" line="1477"/>
+        <location filename="../client/desktop/management_tab.cc" line="1358"/>
+        <location filename="../client/desktop/management_tab.cc" line="1438"/>
+        <location filename="../client/desktop/management_tab.cc" line="1471"/>
+        <location filename="../client/desktop/management_tab.cc" line="1494"/>
         <source>Copy Row</source>
         <translation>Copier la ligne</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1342"/>
-        <location filename="../client/desktop/management_tab.cc" line="1422"/>
-        <location filename="../client/desktop/management_tab.cc" line="1455"/>
-        <location filename="../client/desktop/management_tab.cc" line="1478"/>
+        <location filename="../client/desktop/management_tab.cc" line="1359"/>
+        <location filename="../client/desktop/management_tab.cc" line="1439"/>
+        <location filename="../client/desktop/management_tab.cc" line="1472"/>
+        <location filename="../client/desktop/management_tab.cc" line="1495"/>
         <source>Copy Value</source>
         <translation>Copier la valeur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1767"/>
+        <location filename="../client/desktop/management_tab.cc" line="1784"/>
         <source>Failed to delete the group.</source>
         <translation>Impossible de supprimer le groupe.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1805"/>
-        <location filename="../client/desktop/management_tab.cc" line="1861"/>
+        <location filename="../client/desktop/management_tab.cc" line="1822"/>
+        <location filename="../client/desktop/management_tab.cc" line="1878"/>
         <source>The database is not available.</source>
         <translation>La base de données n&apos;est pas disponible.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1811"/>
+        <location filename="../client/desktop/management_tab.cc" line="1828"/>
         <source>Create Backup</source>
         <translation>Créer une sauvegarde</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1843"/>
+        <location filename="../client/desktop/management_tab.cc" line="1860"/>
         <source>Router exported</source>
         <translation>Routeur exporté</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1846"/>
+        <location filename="../client/desktop/management_tab.cc" line="1863"/>
         <source>Personal groups exported: %1</source>
         <translation>Groupes personnels exportés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1847"/>
+        <location filename="../client/desktop/management_tab.cc" line="1864"/>
         <source>Personal hosts exported: %1</source>
         <translation>Hôtes personnels exportés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1881"/>
+        <location filename="../client/desktop/management_tab.cc" line="1898"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. The synchronized data on the router and on the other devices of the account saved in the backup will be replaced as well. Continue?</source>
         <translation>Tout ce qui est actuellement enregistré sera supprimé et remplacé par le contenu de la sauvegarde. Les données synchronisées sur le routeur et sur les autres appareils du compte enregistré dans la sauvegarde seront également remplacées. Continuer?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1948"/>
+        <location filename="../client/desktop/management_tab.cc" line="1965"/>
         <source>Router imported</source>
         <translation>Routeur importé</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1951"/>
+        <location filename="../client/desktop/management_tab.cc" line="1968"/>
         <source>Personal groups imported: %1</source>
         <translation>Groupes personnels importés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1952"/>
+        <location filename="../client/desktop/management_tab.cc" line="1969"/>
         <source>Personal hosts imported: %1</source>
         <translation>Hôtes personnels importés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2006"/>
+        <location filename="../client/desktop/management_tab.cc" line="2023"/>
         <source>Are you sure you want to disconnect host &quot;%1&quot;?</source>
         <translation>Voulez-vous vraiment déconnecter l&apos;hôte &quot;%1&quot;?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2008"/>
+        <location filename="../client/desktop/management_tab.cc" line="2025"/>
         <source>Are you sure you want to disconnect %n hosts?</source>
         <translation>
             <numerusform>Voulez-vous vraiment déconnecter %n hôte?</numerusform>
@@ -5841,7 +5841,7 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2019"/>
+        <location filename="../client/desktop/management_tab.cc" line="2036"/>
         <source>Failed to disconnect %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de déconnecter %n des hôtes sélectionnés.</numerusform>
@@ -5849,12 +5849,12 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2041"/>
+        <location filename="../client/desktop/management_tab.cc" line="2058"/>
         <source>Deleting a host will result in all its configuration for connecting to the router being deleted, and the application will be uninstalled on the host. This operation is irreversible. Are you sure you want to do this?</source>
         <translation>La suppression d&apos;un hôte entraînera la suppression de toute sa configuration de connexion au routeur, et l&apos;application sera désinstallée sur l&apos;hôte. Cette opération est irréversible. Voulez-vous vraiment le faire?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2046"/>
+        <location filename="../client/desktop/management_tab.cc" line="2063"/>
         <source>%n hosts will be deleted.</source>
         <translation>
             <numerusform>%n hôte sera supprimé.</numerusform>
@@ -5862,7 +5862,7 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2057"/>
+        <location filename="../client/desktop/management_tab.cc" line="2074"/>
         <source>Failed to remove %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de supprimer %n des hôtes sélectionnés.</numerusform>
@@ -5870,7 +5870,7 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2081"/>
+        <location filename="../client/desktop/management_tab.cc" line="2098"/>
         <source>Failed to check for updates on %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de vérifier les mises à jour sur %n des hôtes sélectionnés.</numerusform>
@@ -5878,7 +5878,7 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management_tab.cc" line="2105"/>
+        <location filename="../client/desktop/management_tab.cc" line="2122"/>
         <source>Failed to change the update channel of %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de changer le canal de mise à jour de %n des hôtes sélectionnés.</numerusform>
@@ -5886,7 +5886,7 @@ Identifiants remplacés: %2</translation>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2151"/>
+        <location filename="../client/desktop/management_tab.cc" line="2168"/>
         <source>The key of router %1 does not match the key saved at the first connection.
 
 This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
@@ -5899,194 +5899,194 @@ Cela se produit lorsque le routeur est réinstallé ou que ses clés sont recré
 Remplacer la clé enregistrée et se connecter?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2165"/>
+        <location filename="../client/desktop/management_tab.cc" line="2182"/>
         <source>Failed to save the router.</source>
         <translation>Impossible d&apos;enregistrer le routeur.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2332"/>
+        <location filename="../client/desktop/management_tab.cc" line="2349"/>
         <source>Delete Hosts</source>
         <translation>Supprimer les hôtes</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2481"/>
+        <location filename="../client/desktop/management_tab.cc" line="2498"/>
         <source>Update Channel</source>
         <translation>Canal de mise à jour</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2487"/>
+        <location filename="../client/desktop/management_tab.cc" line="2504"/>
         <source>Stable</source>
         <translation>Stable</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2488"/>
+        <location filename="../client/desktop/management_tab.cc" line="2505"/>
         <source>Beta</source>
         <translation>Bêta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2489"/>
+        <location filename="../client/desktop/management_tab.cc" line="2506"/>
         <source>Alpha</source>
         <translation>Alpha</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2490"/>
+        <location filename="../client/desktop/management_tab.cc" line="2507"/>
         <source>No Automatic Updates</source>
         <translation>Sans mise à jour automatique</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2568"/>
+        <location filename="../client/desktop/management_tab.cc" line="2585"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Les données de l&apos;hôte sont endommagées. Modifiez l&apos;hôte et saisissez-les à nouveau.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2588"/>
+        <location filename="../client/desktop/management_tab.cc" line="2605"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Les données du routeur sont endommagées. Modifiez le routeur et saisissez-les à nouveau.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2594"/>
+        <location filename="../client/desktop/management_tab.cc" line="2611"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>La connexion à l&apos;hôte passe par un routeur, mais aucun routeur n&apos;est défini. Ajoutez un routeur ou saisissez l&apos;adresse de l&apos;hôte au lieu de son ID.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2601"/>
+        <location filename="../client/desktop/management_tab.cc" line="2618"/>
         <source>Failed to read the router.</source>
         <translation>Impossible de lire le routeur.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2607"/>
+        <location filename="../client/desktop/management_tab.cc" line="2624"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Le routeur est désactivé. Activez-le dans les paramètres du routeur pour vous connecter à cet hôte.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1836"/>
+        <location filename="../client/desktop/management_tab.cc" line="1853"/>
         <source>Failed to create the backup.</source>
         <translation>Impossible de créer la sauvegarde.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1840"/>
+        <location filename="../client/desktop/management_tab.cc" line="1857"/>
         <source>Export completed successfully.</source>
         <translation>Exportation terminée avec succès.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1845"/>
+        <location filename="../client/desktop/management_tab.cc" line="1862"/>
         <source>Router hosts exported: %1</source>
         <translation>Hôtes de routeurs exportés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1848"/>
+        <location filename="../client/desktop/management_tab.cc" line="1865"/>
         <source>Credentials exported: %1</source>
         <translation>Identifiants exportés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1849"/>
+        <location filename="../client/desktop/management_tab.cc" line="1866"/>
         <source>Profiles exported: %1</source>
         <translation>Profils exportés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1867"/>
-        <location filename="../client/desktop/management_tab.cc" line="1902"/>
+        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1919"/>
         <source>Restore from Backup</source>
         <translation>Restaurer depuis une sauvegarde</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1884"/>
+        <location filename="../client/desktop/management_tab.cc" line="1901"/>
         <source>Everything stored now is deleted and replaced with what the backup holds. Continue?</source>
         <translation>Tout ce qui est actuellement enregistré sera supprimé et remplacé par le contenu de la sauvegarde. Continuer?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1904"/>
+        <location filename="../client/desktop/management_tab.cc" line="1921"/>
         <source>The backup was made on another installation. Enter the master password used there.</source>
         <translation>La sauvegarde a été créée sur une autre installation. Saisissez le mot de passe principal qui y est utilisé.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1929"/>
+        <location filename="../client/desktop/management_tab.cc" line="1946"/>
         <source>The backup carries no data, so nothing was changed.</source>
         <translation>La sauvegarde ne contient aucune donnée, rien n&apos;a donc été modifié.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1937"/>
+        <location filename="../client/desktop/management_tab.cc" line="1954"/>
         <source>The file is not a valid backup.</source>
         <translation>Le fichier n&apos;est pas une sauvegarde valide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1941"/>
+        <location filename="../client/desktop/management_tab.cc" line="1958"/>
         <source>Failed to restore from the backup.</source>
         <translation>Impossible de restaurer depuis la sauvegarde.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1945"/>
+        <location filename="../client/desktop/management_tab.cc" line="1962"/>
         <source>Import completed successfully.</source>
         <translation>Importation terminée avec succès.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1950"/>
+        <location filename="../client/desktop/management_tab.cc" line="1967"/>
         <source>Router hosts imported: %1</source>
         <translation>Hôtes de routeurs importés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1953"/>
+        <location filename="../client/desktop/management_tab.cc" line="1970"/>
         <source>Credentials imported: %1</source>
         <translation>Identifiants importés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1954"/>
+        <location filename="../client/desktop/management_tab.cc" line="1971"/>
         <source>Profiles imported: %1</source>
         <translation>Profils importés: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1812"/>
-        <location filename="../client/desktop/management_tab.cc" line="1868"/>
+        <location filename="../client/desktop/management_tab.cc" line="1829"/>
+        <location filename="../client/desktop/management_tab.cc" line="1885"/>
         <source>Aspia Backup (*.aspia-backup);;All files (*)</source>
         <translation>Sauvegarde Aspia (*.aspia-backup);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1828"/>
+        <location filename="../client/desktop/management_tab.cc" line="1845"/>
         <source>Unable to write the file.</source>
         <translation>Impossible d&apos;écrire le fichier.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1933"/>
+        <location filename="../client/desktop/management_tab.cc" line="1950"/>
         <source>Unable to read the file.</source>
         <translation>Impossible de lire le fichier.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1632"/>
+        <location filename="../client/desktop/management_tab.cc" line="1649"/>
         <source>Are you sure you want to delete space &quot;%1&quot;?</source>
         <translation>Voulez-vous vraiment supprimer l&apos;espace &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1652"/>
+        <location filename="../client/desktop/management_tab.cc" line="1669"/>
         <source>Failed to delete the space.</source>
         <translation>Impossible de supprimer l&apos;espace.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1749"/>
+        <location filename="../client/desktop/management_tab.cc" line="1766"/>
         <source>Are you sure you want to delete the group &quot;%1&quot;? Hosts assigned to this group or its subgroups will be moved to the space root.</source>
         <translation>Voulez-vous vraiment supprimer le groupe &quot;%1&quot;? Les hôtes affectés à ce groupe ou à ses sous-groupes seront déplacés à la racine de l&apos;espace.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1832"/>
+        <location filename="../client/desktop/management_tab.cc" line="1849"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>Certains enregistrements de la base de données sont endommagés. Corrigez-les ou supprimez-les, puis réessayez.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1921"/>
+        <location filename="../client/desktop/management_tab.cc" line="1938"/>
         <source>Unable to decrypt the file with the specified password.</source>
         <translation>Impossible de déchiffrer le fichier avec le mot de passe spécifié.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="1925"/>
+        <location filename="../client/desktop/management_tab.cc" line="1942"/>
         <source>Unsupported file format version.</source>
         <translation>Version de format de fichier non prise en charge.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2614"/>
+        <location filename="../client/desktop/management_tab.cc" line="2631"/>
         <source>The host has an invalid host ID.</source>
         <translation>L&apos;hôte a un ID d&apos;hôte non valide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management_tab.cc" line="2623"/>
+        <location filename="../client/desktop/management_tab.cc" line="2640"/>
         <source>The host has an incorrect address.</source>
         <translation>L&apos;hôte a une adresse incorrecte.</translation>
     </message>
@@ -8721,88 +8721,82 @@ Clear the server?</source>
 <context>
     <name>RouterHostUserDialog</name>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="76"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="74"/>
         <source>User Properties</source>
         <translation type="unfinished">Propriétés de l&apos;utilisateur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="85"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="83"/>
         <source>Manually</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="86"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="84"/>
         <source>From Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="87"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="85"/>
         <source>Source:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="90"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="88"/>
         <source>Profile:</source>
         <translation type="unfinished">Profil:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="104"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="102"/>
         <source>User Name:</source>
         <translation type="unfinished">Nom d&apos;utilisateur:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="107"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="105"/>
         <source>Password:</source>
         <translation type="unfinished">Mot de passe:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="110"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="108"/>
         <source>Password (repeat):</source>
         <translation type="unfinished">Mot de passe (répéter):</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="112"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="110"/>
         <source>Disable User Account</source>
         <translation type="unfinished">Désactiver le compte utilisateur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="118"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="116"/>
         <source>Allowed Session Types:</source>
         <translation type="unfinished">Types de session autorisés:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="122"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="120"/>
         <source>Check all</source>
         <translation type="unfinished">Tout cocher</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="123"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="121"/>
         <source>Uncheck all</source>
         <translation type="unfinished">Tout décocher</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="141"/>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="490"/>
-        <source>Change Password...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="300"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="285"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, ., @ characters. It can not consist of digits only.</source>
         <translation type="unfinished">Le nom d&apos;utilisateur ne peut pas être vide et ne peut contenir que des lettres, des chiffres et les caractères _, -, ., @. Il ne peut pas être composé uniquement de chiffres.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="317"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="302"/>
         <source>The username you entered already exists.</source>
         <translation type="unfinished">Le nom d&apos;utilisateur saisi existe déjà.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="325"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="310"/>
         <source>The passwords you entered do not match.</source>
         <translation type="unfinished">Les mots de passe saisis ne correspondent pas.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="334"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="319"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Le mot de passe ne doit pas comporter moins de %n caractère.</numerusform>
@@ -8810,7 +8804,7 @@ Clear the server?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="336"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="321"/>
         <source>The password can not be longer than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Le mot de passe ne doit pas dépasser %n caractère.</numerusform>
@@ -8818,12 +8812,12 @@ Clear the server?</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="348"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="333"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation type="unfinished">Le mot de passe saisi ne répond pas aux exigences de sécurité!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="351"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="336"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Le mot de passe doit contenir des lettres minuscules et majuscules, des chiffres et ne doit pas comporter moins de %n caractère.</numerusform>
@@ -8831,43 +8825,17 @@ Clear the server?</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="355"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="340"/>
         <source>Do you want to enter a different password?</source>
         <translation type="unfinished">Voulez-vous saisir un autre mot de passe?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="358"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="343"/>
         <source>Warning</source>
         <translation type="unfinished">Attention</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="444"/>
-        <source>The selected profile holds no users.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="457"/>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="465"/>
-        <source>Change Password</source>
-        <translation type="unfinished">Changer le mot de passe</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="457"/>
-        <source>User:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="466"/>
-        <source>New password for &quot;%1&quot;:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="479"/>
-        <source>Password of &quot;%1&quot; set — OK saves it</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="527"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="433"/>
         <source>Double-click to change</source>
         <translation type="unfinished">Double-cliquez pour modifier</translation>
     </message>
@@ -9006,12 +8974,12 @@ Clear the server?</source>
         <translation>Suivant</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="689"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="628"/>
         <source>All spaces</source>
         <translation>Tous les espaces</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="690"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="629"/>
         <source>Not in any space</source>
         <translation>Dans aucun espace</translation>
     </message>
@@ -9022,45 +8990,45 @@ Clear the server?</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="171"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="532"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="471"/>
         <source>Cancel</source>
         <translation type="unfinished">Annuler</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="944"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="962"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="963"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="965"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="883"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="901"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="902"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="904"/>
         <source>(unknown)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="945"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1040"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1042"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="884"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="979"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="981"/>
         <source>(default)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="959"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="898"/>
         <source>Hosts in run: %1. Channels: %2. Servers: %3. Auto-update on: %4 of %5. Frequencies (days): %6.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1004"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="943"/>
         <source>No fields selected, nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1019"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="958"/>
         <source>Set selected fields.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="373"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="561"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1020"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1809"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="500"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="959"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1739"/>
         <source>Host is offline.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9081,189 +9049,169 @@ Clear the server?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="457"/>
-        <source>The profile holds no user named &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="481"/>
-        <source>The password of &quot;%1&quot; in profile &quot;%2&quot; was changed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="489"/>
-        <source>The profile has changed on the router since it was read. Close the dialog and try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="495"/>
-        <source>Failed to change the password: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="983"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="922"/>
         <source>The selected profile holds no configuration.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="988"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="927"/>
         <source>Apply profile configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1029"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="968"/>
         <source>Set selected fields (current settings unknown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1039"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="978"/>
         <source>server: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1047"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="986"/>
         <source>channel: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1052"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="991"/>
         <source>auto-update: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1053"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1054"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="992"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="993"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1053"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1054"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="992"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="993"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1059"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="998"/>
         <source>frequency: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1066"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1005"/>
         <source>No changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1067"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1006"/>
         <source>Already matching, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1088"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1027"/>
         <source>Update configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1109"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1048"/>
         <source>Configuration file...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1113"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1052"/>
         <source>Profile: %1 (v%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1119"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1058"/>
         <source>Host Configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1120"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1059"/>
         <source>Take the configuration from:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1130"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1069"/>
         <source>profile &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1137"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1692"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1076"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1631"/>
         <source>Open host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1139"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1694"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1078"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1633"/>
         <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1146"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1701"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1085"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1640"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1156"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1712"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1095"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1651"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1165"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1104"/>
         <source>Not a host configuration file (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1184"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1123"/>
         <source>(kept)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="470"/>
         <source>Dry run on hosts...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="560"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="499"/>
         <source>Apply full config.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="572"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="511"/>
         <source>Apply full config (dry run %1, will try anyway).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="586"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="525"/>
         <source>users: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="531"/>
         <source>system: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="598"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="537"/>
         <source>Apply full config (no visible diff).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1182"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1121"/>
         <source>Source: %1
 Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1198"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1137"/>
         <source>Full configuration on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1558"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1497"/>
         <source>%n host(s) (%1 online)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -9271,82 +9219,481 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1599"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1538"/>
         <source>Save File</source>
         <translation>Enregistrer le fichier</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1599"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1538"/>
         <source>JSON files (*.json)</source>
         <translation>Fichiers JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1610"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1549"/>
         <source>Could not open file for writing.</source>
         <translation>Impossible d&apos;ouvrir le fichier en écriture.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1657"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1596"/>
         <source>Unable to write file.</source>
         <translation>Impossible d&apos;écrire le fichier.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="465"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1719"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1658"/>
         <source>No session to router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1733"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1672"/>
         <source>Configuration applied successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1735"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1674"/>
         <source>Failed to apply: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1779"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1709"/>
         <source>Failed to create user credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="401"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1805"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1735"/>
         <source>Add user &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="414"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1821"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1751"/>
         <source>List unreadable (%1), will try anyway.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_hosts_widget.cc" line="406"/>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1843"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1773"/>
         <source>Already exists, skipped.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1859"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1789"/>
         <source>Add user on hosts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1935"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1865"/>
         <source>Remove user &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1954"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1884"/>
         <source>Last enabled user, the host will refuse.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1985"/>
+        <location filename="../client/desktop/management/router_hosts_widget.cc" line="1915"/>
         <source>Remove user from hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RouterProfileEditDialog</name>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="73"/>
+        <source>New Host Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="73"/>
+        <source>Host Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="82"/>
+        <source>Credentials</source>
+        <translation type="unfinished">Identifiants</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="83"/>
+        <source>Host settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="87"/>
+        <source>Kind:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="90"/>
+        <source>Name:</source>
+        <translation type="unfinished">Nom:</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="103"/>
+        <source>Add User...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="104"/>
+        <source>Remove User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="105"/>
+        <source>Change Password...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="122"/>
+        <source>Load from File...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="123"/>
+        <source>Save to File...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="221"/>
+        <source>A user of a host profile must be enabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="228"/>
+        <source>Failed to create user credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="251"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="265"/>
+        <source>Select a user first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="273"/>
+        <source>Change Password</source>
+        <translation type="unfinished">Changer le mot de passe</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="274"/>
+        <source>New password for &quot;%1&quot;:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="282"/>
+        <source>The profile holds no user named &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="295"/>
+        <source>Open host configuration file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="297"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="325"/>
+        <source>JSON files (*.json);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="304"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="332"/>
+        <source>Cannot open file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="312"/>
+        <source>Invalid JSON: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="323"/>
+        <source>Save host configuration file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="338"/>
+        <source>Cannot write file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="355"/>
+        <source>The profile name can not be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="364"/>
+        <source>A credentials profile must hold at least one user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="370"/>
+        <source>Not a host configuration (no system/database sections).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RouterProfilesWidget</name>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="39"/>
+        <source>Host Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="59"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="136"/>
+        <source>Name</source>
+        <translation type="unfinished">Nom</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="64"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="244"/>
+        <source>Version</source>
+        <translation type="unfinished">Version</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="72"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="233"/>
+        <source>No host profiles yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="81"/>
+        <source>New</source>
+        <translation type="unfinished">Nouveau</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="88"/>
+        <source>Edit</source>
+        <translation type="unfinished">Édition</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="95"/>
+        <source>Delete</source>
+        <translation type="unfinished">Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="859"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="907"/>
+        <source>Save current host users as profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="122"/>
+        <source>Assignments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="141"/>
+        <source>Assignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="151"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1054"/>
+        <source>Assign</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="158"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1057"/>
+        <source>Exclude host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="165"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1058"/>
+        <source>Remove assignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="177"/>
+        <source>Checking a folder makes the selected host profile its default; checking a host assigns it to that host. A host is assigned explicitly or excluded, never both. A host in the root of a workspace takes no folder profile - only an explicit assignment reaches it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="190"/>
+        <source>Apply state</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="210"/>
+        <source>Refresh</source>
+        <translation type="unfinished">Actualiser</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="229"/>
+        <source>Host</source>
+        <translation type="unfinished">Hôte</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="234"/>
+        <source>Profile</source>
+        <translation type="unfinished">Profil</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="239"/>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="249"/>
+        <source>Attempt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="254"/>
+        <source>Details</source>
+        <translation type="unfinished">Détails</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="94"/>
+        <source>Default</source>
+        <translation type="unfinished">Par défaut</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="96"/>
+        <source>Assigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="98"/>
+        <source>Excluded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="105"/>
+        <source>explicit assignment only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="221"/>
+        <source>Unable to load host profiles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="362"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="850"/>
+        <source>No session to the router.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="414"/>
+        <source>Credentials</source>
+        <translation type="unfinished">Identifiants</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="415"/>
+        <source>Host settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="416"/>
+        <source>by %1
+%2
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="483"/>
+        <source>No workspace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="575"/>
+        <source>This host sits in the root of its workspace: only an explicit assignment reaches it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="649"/>
+        <source>Applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="655"/>
+        <source>Error</source>
+        <translation type="unfinished">Erreur</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="661"/>
+        <source>Pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="748"/>
+        <source>Failed to assign the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="764"/>
+        <source>Failed to remove the assignment: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="793"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="814"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="939"/>
+        <source>Failed to save the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="825"/>
+        <source>Delete host profile &quot;%1&quot;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="835"/>
+        <source>Failed to delete the host profile: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="843"/>
+        <source>No host is known to the router yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="860"/>
+        <source>Host:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="876"/>
+        <source>The host did not answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="891"/>
+        <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="898"/>
+        <source>%n user(s) of the host are disabled and are not part of a credentials profile.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="907"/>
+        <source>Profile name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="915"/>
+        <source>The profile name can not be empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="931"/>
+        <source>Assign the new host profile &quot;%1&quot; to %2 now?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1015"/>
+        <source>Exclude %1 from the selected host profile? An excluded host is also not assigned explicitly - the two can not stand together.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11266,12 +11613,12 @@ Sections: %2. Users: %3.</source>
         <translation>Impossible de supprimer le groupe</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1633"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1640"/>
         <source>A group with this name already exists in the selected parent group.</source>
         <translation>Un groupe portant ce nom existe déjà dans le groupe parent sélectionné.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1743"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
         <source>%n of the selected hosts were not moved because hosts with the same names already exist in the selected group.</source>
         <translation>
             <numerusform>%n des hôtes sélectionnés n&apos;a pas été déplacé, car un hôte portant le même nom existe déjà dans le groupe sélectionné.</numerusform>
@@ -11279,8 +11626,8 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1751"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1758"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1972"/>
         <source>Failed to move %n of the selected hosts.</source>
         <translation>
             <numerusform>Impossible de déplacer %n des hôtes sélectionnés.</numerusform>
@@ -11288,12 +11635,12 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1957"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
         <source>Failed to remove the host from the space.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/sidebar.cc" line="1958"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1965"/>
         <source>Failed to remove %n of the selected hosts from the space.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -11301,26 +11648,26 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1623"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1642"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1846"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1630"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1649"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1853"/>
         <source>Failed to move the group.</source>
         <translation>Impossible de déplacer le groupe.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1706"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1713"/>
         <source>Failed to move the hosts to the selected group.</source>
         <translation>Impossible de déplacer les hôtes vers le groupe sélectionné.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1742"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1749"/>
         <source>A host with this name already exists in the selected group.</source>
         <translation>Un hôte portant ce nom existe déjà dans le groupe sélectionné.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/sidebar.cc" line="1705"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1750"/>
-        <location filename="../client/desktop/management/sidebar.cc" line="1964"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1712"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1757"/>
+        <location filename="../client/desktop/management/sidebar.cc" line="1971"/>
         <source>Failed to move the host to the selected group.</source>
         <translation>Impossible de déplacer l&apos;hôte vers le groupe sélectionné.</translation>
     </message>
@@ -11364,9 +11711,17 @@ Sections: %2. Users: %3.</source>
     </message>
 </context>
 <context>
+    <name>SidebarRouterProfiles</name>
+    <message>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <source>Host Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SidebarRouterQsHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="241"/>
         <source>Quick Support</source>
         <translation>Assistance rapide</translation>
     </message>
@@ -11374,7 +11729,7 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SidebarRouterRelays</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="217"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
         <source>Relays</source>
         <translation>Relais</translation>
     </message>
@@ -11382,7 +11737,7 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SidebarRouterTempHosts</name>
     <message>
-        <location filename="../client/desktop/management/sidebar_items.cc" line="225"/>
+        <location filename="../client/desktop/management/sidebar_items.cc" line="233"/>
         <source>Unapproved Hosts</source>
         <translation>Hôtes non approuvés</translation>
     </message>

@@ -616,6 +616,8 @@ HostConfigApplier::Result HostConfigApplier::applyGetHostUsers(const QJsonObject
         o["entry_id"] = u.entry_id;
         o["name"] = u.name;
         o["group"] = u.group;
+        o["salt"] = QString::fromLatin1(u.salt.toHex());
+        o["verifier"] = QString::fromLatin1(u.verifier.toHex());
         o["sessions"] = static_cast<qint64>(u.sessions);
         o["flags"] = static_cast<qint64>(u.flags);
         arr.append(o);

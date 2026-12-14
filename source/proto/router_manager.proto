@@ -48,8 +48,9 @@ message HostRequest
     //                params carries a JSON object with the new values (and, for user commands,
     //                the pre-built SRP salt/verifier). The host answers with HostResult.result
     //                (JSON: applied values, diff or a snapshot for rollback). Admin-only.
-    // "get_host_users" - Return the host's user list (names, session masks, flags; no secrets).
-    //                    Admin-only.
+    // "get_host_users" - Return the host's user list (names, session masks, flags, and the SRP
+    //                    salt/verifier of every user, hex, for an administrator snapshot of the
+    //                    users into a credentials profile). Admin-only.
     int64 request_id    = 1;
     string command_name = 2;
     Host host           = 3;

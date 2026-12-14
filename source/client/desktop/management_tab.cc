@@ -47,6 +47,7 @@
 #include "client/desktop/management/router_group_widget.h"
 #include "client/desktop/management/router_host_dialog.h"
 #include "client/desktop/management/router_hosts_widget.h"
+#include "client/desktop/management/router_profiles_widget.h"
 #include "client/desktop/management/router_relays_widget.h"
 #include "client/desktop/management/router_status_widget.h"
 #include "client/desktop/management/router_temp_hosts_widget.h"
@@ -81,6 +82,7 @@ const char kRouterClientsKey[] = "router_clients";
 const char kRouterRelaysKey[] = "router_relays";
 const char kRouterAccessLogKey[] = "router_access_log";
 const char kRouterUpdatesKey[] = "router_updates";
+const char kRouterProfilesKey[] = "router_profiles";
 const char kRouterStatusKey[] = "router_status";
 const char kSearchKey[] = "search";
 const char kSplitterKey[] = "splitter";
@@ -164,6 +166,7 @@ ManagementTab::ManagementTab(QWidget* parent)
     router_relays_widget_ = new RouterRelaysWidget(this);
     router_access_log_widget_ = new RouterAccessLogWidget(this);
     router_updates_widget_ = new RouterUpdatesWidget(this);
+    router_profiles_widget_ = new RouterProfilesWidget(this);
     router_status_widget_ = new RouterStatusWidget(this);
     search_widget_ = new SearchWidget(this);
 
@@ -177,6 +180,7 @@ ManagementTab::ManagementTab(QWidget* parent)
     ui->content_stack->addWidget(router_relays_widget_);
     ui->content_stack->addWidget(router_access_log_widget_);
     ui->content_stack->addWidget(router_updates_widget_);
+    ui->content_stack->addWidget(router_profiles_widget_);
     ui->content_stack->addWidget(router_status_widget_);
     ui->content_stack->addWidget(search_widget_);
 
@@ -376,6 +380,7 @@ QVariantMap ManagementTab::saveState()
     state.insert(kRouterRelaysKey, router_relays_widget_->saveState());
     state.insert(kRouterAccessLogKey, router_access_log_widget_->saveState());
     state.insert(kRouterUpdatesKey, router_updates_widget_->saveState());
+    state.insert(kRouterProfilesKey, router_profiles_widget_->saveState());
     state.insert(kRouterStatusKey, router_status_widget_->saveState());
     state.insert(kSearchKey, search_widget_->saveState());
     state.insert(kSplitterKey, ui->splitter->saveState());
@@ -400,6 +405,7 @@ void ManagementTab::restoreState(const QVariantMap& state)
 
     router_access_log_widget_->restoreState(state.value(kRouterAccessLogKey).toMap());
     router_updates_widget_->restoreState(state.value(kRouterUpdatesKey).toMap());
+    router_profiles_widget_->restoreState(state.value(kRouterProfilesKey).toMap());
     router_status_widget_->restoreState(state.value(kRouterStatusKey).toMap());
     search_widget_->restoreState(state.value(kSearchKey).toMap());
 
@@ -622,6 +628,17 @@ void ManagementTab::onSwitchContent(SidebarItem::Type type)
 
             switchContent(router_updates_widget_);
             router_updates_widget_->showRouter();
+        }
+        break;
+
+        case SidebarItem::ROUTER_PROFILES:
+        {
+            SidebarItem* sidebar_item = ui->sidebar->currentItem();
+            if (!sidebar_item || sidebar_item->itemType() != SidebarItem::ROUTER_PROFILES)
+                break;
+
+            switchContent(router_profiles_widget_);
+            router_profiles_widget_->showRouter();
         }
         break;
 
