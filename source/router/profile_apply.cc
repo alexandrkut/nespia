@@ -215,7 +215,18 @@ void ProfileApply::onAnswer(const std::string& host_id, const ProfileStorage::Ap
     }
     else
     {
-        const std::string answer = detail.empty() ? error_code : detail;
+        // The answer of a refused command carries the snapshot of the configuration of the host -
+        // the whole of it, the users included. What the row has to say is the reason, so the code
+        // is always kept and the payload is cut short after it.
+        std::string answer = error_code;
+        if (!detail.empty())
+        {
+            answer += ": ";
+            answer += detail.substr(0, 256);
+            if (detail.size() > 256)
+                answer += "...";
+        }
+
         const std::string_view marked =
             storage_.markError(host_id, state.profile_id, state.version, answer);
 

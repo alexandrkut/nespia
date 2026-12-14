@@ -266,7 +266,8 @@ TEST_F(ProfileApplyTest, AFailedProfileIsRecordedAndTheRunCarriesOn)
     enqueue("h1", second, 1);
 
     Transport transport;
-    transport.replies.append(Reply{ proto::router::kErrorInvalidData, "invalid_data" });
+    transport.replies.append(
+        Reply{ proto::router::kErrorInvalidData, "the value is out of range" });
 
     ProfileApply apply(storage_, transport.fn());
     apply.run("h1");
@@ -277,7 +278,10 @@ TEST_F(ProfileApplyTest, AFailedProfileIsRecordedAndTheRunCarriesOn)
     ASSERT_EQ(rows.size(), 2);
     EXPECT_EQ(rows.at(0).profile_id, order[0]);
     EXPECT_EQ(rows.at(0).state, ProfileStorage::kStateError);
-    EXPECT_EQ(rows.at(0).detail, "invalid_data");
+    // The reason of the host is kept with the code of the answer, cut short after it: the answer
+    // of a refused command is the snapshot of the configuration of the host, which is both long
+    // and carries the credential material of the host.
+    EXPECT_EQ(rows.at(0).detail, "invalid_data: the value is out of range");
     EXPECT_EQ(rows.at(1).state, ProfileStorage::kStateApplied);
 }
 

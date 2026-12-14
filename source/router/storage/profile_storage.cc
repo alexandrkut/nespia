@@ -149,6 +149,13 @@ bool ProfileStorage::isKnownKind(const std::string& kind)
 // static
 QString ProfileStorage::filePath()
 {
+    // The router names its own files through the environment (ASPIA_ROUTER_CONFIG_FILE,
+    // ASPIA_ROUTER_DB_FILE), and the profiles go with them: a test or a second router on the
+    // same machine must not write into the data directory of the one that is installed.
+    const QString file_path = qEnvironmentVariable("ASPIA_ROUTER_PROFILES_FILE");
+    if (!file_path.isEmpty())
+        return file_path;
+
     return BasePaths::appDataDir() + "/profiles.db3";
 }
 

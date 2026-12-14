@@ -68,6 +68,7 @@ list(APPEND SOURCE_ROUTER_TESTS
     host_unittest.cc
     loopback_channel.h
     migration_utils_unittest.cc
+    live_profile_check_unittest.cc
     profile_apply_unittest.cc
     profile_commands_unittest.cc
     profile_reconcile_unittest.cc
