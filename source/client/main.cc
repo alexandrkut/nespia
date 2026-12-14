@@ -416,7 +416,7 @@ int main(int argc, char* argv[])
         QApplication::translate("Client", "Print the ID and the name of every database and exit."));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QApplication::translate("Client", "Aspia Client"));
+    parser.setApplicationDescription(QApplication::translate("Client", "Nespia Client"));
     parser.addHelpOption();
     parser.addVersionOption();
     parser.addOption(select_database_option);
