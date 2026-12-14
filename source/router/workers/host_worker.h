@@ -35,6 +35,8 @@
 #include "proto/router_client.h"
 #include "proto/router_host.h"
 #include "proto/router_peer.h"
+#include "router/profile_apply.h"
+#include "router/storage/profile_storage.h"
 
 class Host;
 class TcpServer;
@@ -101,6 +103,11 @@ public:
     // Fire-and-forget: if the host has disconnected, the offer is dropped.
     void sendConnectionOffer(HostId host_id, const proto::router::ConnectionOffer& offer);
 
+    // Sends the profiles queued for |host_id|, one after the other, through setHostConfig. May be
+    // called from any thread: the work happens in the worker thread. A host that is not connected
+    // gets nothing and its rows stay pending until it connects.
+    void applyProfiles(HostId host_id);
+
 public slots:
     // Sends the update command with |params| to the host |host_id|. If the host has disconnected,
     // the command is dropped.
@@ -131,6 +138,7 @@ private:
     Host* hostByHostId(HostId host_id);
     void publishHostState(HostId host_id);
     void flushOfflineHosts();
+    void applyProfilesNow(HostId host_id);
     proto::router::TempHostList doTempHostList(bool portable, qint64 offset, qint64 count) const;
     bool doDisconnectHost(HostId host_id);
     RemoveHostResult doRemoveHost(HostId host_id);
@@ -155,6 +163,11 @@ private:
     // When the queue of unacknowledged removals is swept next. Starts at the epoch, so the first
     // tick after the router comes up does it.
     TimePoint next_removal_sweep_;
+
+    // The profiles of the router, opened on the first host that connects, and the run that sends
+    // them. Both are used from the worker thread only.
+    ProfileStorage profile_storage_;
+    ProfileApply profile_apply_;
 
     friend class HostWorkerTestPeer;
     Q_DISABLE_COPY_MOVE(HostWorker)

@@ -62,6 +62,12 @@ bool validateCredentials(const QJsonValue& value, std::string* payload)
 
     const QJsonArray array = value.toArray();
 
+    // An empty list would be applied as "the users of the host are these none", which the host
+    // refuses anyway (it keeps at least one enabled user). A profile that can never be applied is
+    // refused while it is made instead of failing on every host it reaches.
+    if (array.isEmpty())
+        return false;
+
     for (const QJsonValue& entry : array)
     {
         if (!entry.isObject())
@@ -344,11 +350,31 @@ ProfileCommands::Result listProfiles(ProfileStorage& storage)
             { "excluded", assignment.excluded } });
     }
 
+    // What every host owes and what became of it: the queue and the journal in one list, which is
+    // what the client shows as the state of the rollout.
+    QList<ProfileStorage::ApplyState> states;
+    const std::string_view read_states = storage.applyStates(&states);
+    if (read_states != proto::router::kErrorOk)
+        return failure(read_states);
+
+    QJsonArray state_array;
+    for (const ProfileStorage::ApplyState& state : std::as_const(states))
+    {
+        state_array.append(QJsonObject{
+            { "host_id", QString::fromStdString(state.host_id) },
+            { "profile_id", QString::fromStdString(state.profile_id) },
+            { "version", state.version },
+            { "state", QString::fromStdString(state.state) },
+            { "last_attempt", state.last_attempt },
+            { "detail", QString::fromStdString(state.detail) } });
+    }
+
     ProfileCommands::Result result;
     result.error_code = proto::router::kErrorOk;
     result.result = toJson(QJsonObject{
         { "profiles", profile_array },
-        { "assignments", assignment_array } });
+        { "assignments", assignment_array },
+        { "apply", state_array } });
     return result;
 }
 

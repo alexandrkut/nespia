@@ -1,0 +1,314 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#include "router/profile_reconcile.h"
+
+#include <QSet>
+#include <QTemporaryDir>
+#include <QString>
+
+#include <gtest/gtest.h>
+
+#include "proto/router_constants.h"
+#include "router/router_test_base.h"
+#include "router/storage/profile_storage.h"
+
+class ProfileReconcileTest : public RouterTestBase
+{
+protected:
+    void SetUp() override
+    {
+        RouterTestBase::SetUp();
+
+        ASSERT_TRUE(profile_temp_.isValid());
+        ASSERT_TRUE(profiles_.open(profile_temp_.path() + "/profiles.db3"));
+    }
+
+    // A profile in the storage, the way the command layer stores one.
+    std::string addProfile(const char* kind = ProfileStorage::kKindHostConfig,
+                           const char* name = "cfg",
+                           const char* payload = R"({"system":{"update_channel":"stable"}})")
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = kind;
+        profile.name = name;
+        profile.payload = payload;
+        EXPECT_EQ(profiles_.add(&profile), proto::router::kErrorOk);
+        return profile.id;
+    }
+
+    void assign(const std::string& profile_id, const char* scope, const std::string& scope_id,
+                bool is_default = false)
+    {
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = profile_id;
+        assignment.scope = scope;
+        assignment.scope_id = scope_id;
+        assignment.is_default = is_default;
+        EXPECT_EQ(profiles_.assign(assignment), proto::router::kErrorOk);
+    }
+
+    void unassign(const std::string& profile_id, const char* scope, const std::string& scope_id)
+    {
+        EXPECT_EQ(profiles_.unassign(profile_id, scope, scope_id), proto::router::kErrorOk);
+    }
+
+    QList<ProfileStorage::ApplyState> statesOf(const std::string& host_id)
+    {
+        QList<ProfileStorage::ApplyState> rows;
+        EXPECT_EQ(profiles_.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        return rows;
+    }
+
+    // A group of |parent_id| (0 - at the root of the workspace) with its own id out.
+    qint64 addGroup(qint64 workspace_id, qint64 parent_id, const char* name)
+    {
+        qint64 entry_id = -1;
+        EXPECT_EQ(groups_.add(workspace_id, parent_id, name, std::string_view(), &entry_id),
+                  proto::router::kErrorOk);
+        return entry_id;
+    }
+
+    ProfileReconcile& reconcile() { return reconcile_; }
+
+    QTemporaryDir profile_temp_;
+    ProfileStorage profiles_;
+    ProfileReconcile reconcile_ { db_, profiles_ };
+};
+
+//--------------------------------------------------------------------------------------------------
+// The chain the resolution walks: the group of the host first, then its parents to the root, one
+// chain per membership in the order the memberships were added. A host at the root of a
+// workspace sits in no group, so it has no chain and is reached by an assignment of its own only.
+TEST_F(ProfileReconcileTest, SpaceChainWalksTheParentsInTheMembershipOrder)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const qint64 parent = addGroup(workspace, 0, "parent");
+    const qint64 child = addGroup(workspace, parent, "child");
+
+    const HostId host = addHost("key-1");
+    ASSERT_NE(host, kInvalidHostId);
+    ASSERT_EQ(moveHost(host, workspace, child), proto::router::kErrorOk);
+
+    EXPECT_EQ(reconcile().spaceChain(host),
+              (QStringList{ QString::number(child), QString::number(parent) }));
+
+    // A host at the root of the workspace is in no group.
+    const HostId root_host = addHost("key-2");
+    ASSERT_NE(root_host, kInvalidHostId);
+    ASSERT_EQ(moveHost(root_host, workspace, 0), proto::router::kErrorOk);
+    EXPECT_TRUE(reconcile().spaceChain(root_host).isEmpty());
+
+    // A host in two workspaces gets one chain per membership, in the order they were added: the
+    // chain of the first membership is walked first, so the nearest folder of the first one wins.
+    const qint64 other_workspace = addWorkspace("ws2");
+    ASSERT_GT(other_workspace, 0);
+    const qint64 other_group = addGroup(other_workspace, 0, "other");
+
+    ASSERT_TRUE(hosts_.addMembership(host, other_workspace, other_group) == proto::router::kErrorOk);
+
+    EXPECT_EQ(reconcile().spaceChain(host),
+              (QStringList{ QString::number(child), QString::number(parent),
+                            QString::number(other_group) }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A profile of a folder reaches the hosts of the folders inside it as well - which is what makes
+// "a folder inside the hierarchy" work - and the hosts assigned to it by name.
+TEST_F(ProfileReconcileTest, HostsOfProfileReachTheSubGroupsAndTheNamedHosts)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const qint64 parent = addGroup(workspace, 0, "parent");
+    const qint64 child = addGroup(workspace, parent, "child");
+
+    const HostId in_child = addHost("key-1");
+    const HostId in_parent = addHost("key-2");
+    const HostId at_root = addHost("key-3");
+    ASSERT_EQ(moveHost(in_child, workspace, child), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(in_parent, workspace, parent), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(at_root, workspace, 0), proto::router::kErrorOk);
+
+    const std::string profile_id = addProfile();
+    assign(profile_id, ProfileStorage::kScopeSpace, std::to_string(parent), true);
+
+    const QList<HostId> reached = reconcile().hostsOfProfile(profile_id);
+    EXPECT_TRUE(reached.contains(in_child));
+    EXPECT_TRUE(reached.contains(in_parent));
+    // The host at the root of the workspace is in no group of the chain, so a folder does not
+    // reach it: it is reached by an assignment of its own.
+    EXPECT_FALSE(reached.contains(at_root));
+
+    assign(profile_id, ProfileStorage::kScopeHost, hostIdToString(at_root).toStdString());
+    EXPECT_TRUE(reconcile().hostsOfProfile(profile_id).contains(at_root));
+}
+
+//--------------------------------------------------------------------------------------------------
+// What a mutation does to the queue: a change of the profile queues the new version, an
+// assignment queues the hosts it reaches, taking it away drops the rows, and a version that is
+// already applied stays applied instead of being sent again.
+TEST_F(ProfileReconcileTest, ReconcileQueuesDropsAndKeepsTheRows)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 group = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, group), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string profile_id = addProfile();
+
+    // Nothing is assigned yet, so nothing is owed.
+    reconcile().reconcileHost(host);
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+
+    // An assignment of the folder queues the host of it.
+    assign(profile_id, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    reconcile().reconcileHost(host);
+
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().version, 1);
+
+    // The answer of the host arrives and the version stays applied through the next reconcile -
+    // this is what keeps a profile from being sent again on every change elsewhere.
+    ASSERT_EQ(profiles_.markApplied(host_text, profile_id, 1, "{}"), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+
+    // A change of the profile queues the new version for the same host.
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(profile_id, 1, std::nullopt,
+                               std::string(R"({"system":{"update_channel":"beta"}})"), "admin",
+                               &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+
+    reconcile().reconcileHost(host);
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().version, 2);
+
+    // Taking the assignment away drops the row: nothing is owed and nothing is rolled back.
+    unassign(profile_id, ProfileStorage::kScopeSpace, std::to_string(group));
+    reconcile().reconcileHost(host);
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// An assignment on the host itself wins over the folder, and the queue follows the winner: when
+// the assignment of the host goes, the host falls back to the folder and owes it again.
+TEST_F(ProfileReconcileTest, ReconcileFollowsTheWinnerOfTheResolution)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 group = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, group), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string folder_profile = addProfile(ProfileStorage::kKindHostConfig, "folder");
+    const std::string own_profile = addProfile(ProfileStorage::kKindHostConfig, "own");
+
+    assign(folder_profile, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    assign(own_profile, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, own_profile);
+
+    // The assignment of the host goes: the folder is what is left, and it takes over.
+    unassign(own_profile, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, folder_profile);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a profile is read for the hosts it reaches before it goes, and the reconcile of those
+// hosts is what clears their rows - the assignments that would tell them apart are gone by then.
+TEST_F(ProfileReconcileTest, DeletingAProfileClearsTheRowsOfItsHosts)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 group = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, group), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string profile_id = addProfile();
+    assign(profile_id, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(statesOf(host_text).size(), 1);
+
+    // The order the command layer uses: the hosts first, then the delete, then the reconcile.
+    const QList<HostId> affected = reconcile().hostsOfProfile(profile_id);
+    ASSERT_EQ(affected.size(), 1);
+
+    ASSERT_EQ(profiles_.remove(profile_id), proto::router::kErrorOk);
+    reconcile().reconcileHosts(affected);
+
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The kinds do not stand in each other's way: a host can owe a config of one kind and the users
+// of another at the same time, and losing one leaves the other alone.
+TEST_F(ProfileReconcileTest, EveryKindIsReconciledOnItsOwn)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 group = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, group), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string config = addProfile(ProfileStorage::kKindHostConfig, "cfg");
+    const std::string users =
+        addProfile(ProfileStorage::kKindCredentials, "users", R"([{"name":"alice"}])");
+
+    assign(config, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    assign(users, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    reconcile().reconcileHost(host);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 2);
+
+    // The queue is ordered by profile id, not by the order the profiles were made in.
+    QSet<QString> ids;
+    for (const ProfileStorage::ApplyState& row : rows)
+        ids.insert(QString::fromStdString(row.profile_id));
+
+    EXPECT_TRUE(ids.contains(QString::fromStdString(config)));
+    EXPECT_TRUE(ids.contains(QString::fromStdString(users)));
+}

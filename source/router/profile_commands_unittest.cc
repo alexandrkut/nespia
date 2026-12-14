@@ -457,3 +457,81 @@ TEST_F(ProfileCommandsTest, UnknownCommandAndBrokenParamsAreRefused)
 
     EXPECT_TRUE(profiles().isEmpty());
 }
+
+//--------------------------------------------------------------------------------------------------
+// An empty list of users can never be applied - the host keeps at least one enabled user - so a
+// profile carrying one is refused while it is made, and a modify cannot empty an existing one.
+TEST_F(ProfileCommandsTest, EmptyCredentialsAreRefused)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindCredentials);
+    add.insert("name", "users");
+    add.insert("payload", QJsonArray());
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // A real one goes in, and the empty list is refused as a change of it. The payload is made
+    // once: the salt of a record is random, so a second call would build a different one.
+    const QJsonArray payload = credentialsPayload();
+    const std::string stored_payload =
+        QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)).toStdString();
+
+    add.insert("payload", payload);
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+    ASSERT_EQ(profiles().size(), 1);
+
+    const std::string id = profiles().constFirst().id;
+
+    QJsonObject modify;
+    modify.insert("id", QString::fromStdString(id));
+    modify.insert("base_version", 1);
+    modify.insert("payload", QJsonArray());
+    EXPECT_EQ(run(proto::router::kCommandProfileModify, modify).error_code,
+              proto::router::kErrorInvalidData);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().version, 1); // nothing was written
+    EXPECT_EQ(stored.constFirst().payload, stored_payload);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The answer of "profile_list" carries the queue and the journal of the rollout, which is what
+// the client shows as the state of the application.
+TEST_F(ProfileCommandsTest, ListCarriesTheApplyStates)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "cfg");
+    add.insert("payload", configPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const std::string id = profiles().constFirst().id;
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueue("h2", id, 1), proto::router::kErrorOk);
+
+    const ProfileCommands::Result result =
+        ProfileCommands::apply(storage_, proto::router::kCommandProfileList, std::string());
+    ASSERT_EQ(result.error_code, proto::router::kErrorOk);
+
+    const QJsonObject answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(result.result)).object();
+    const QJsonArray states = answer.value("apply").toArray();
+
+    ASSERT_EQ(states.size(), 2);
+
+    const QJsonObject applied = states.at(0).toObject();
+    EXPECT_EQ(applied.value("host_id").toString(), "h1");
+    EXPECT_EQ(applied.value("profile_id").toString(), QString::fromStdString(id));
+    EXPECT_EQ(applied.value("version").toInteger(), 1);
+    EXPECT_EQ(applied.value("state").toString(), "applied");
+    EXPECT_EQ(applied.value("detail").toString(), "{}");
+    EXPECT_GT(applied.value("last_attempt").toInteger(), 0);
+
+    const QJsonObject pending = states.at(1).toObject();
+    EXPECT_EQ(pending.value("host_id").toString(), "h2");
+    EXPECT_EQ(pending.value("state").toString(), "pending");
+    EXPECT_EQ(pending.value("last_attempt").toInteger(), 0);
+}

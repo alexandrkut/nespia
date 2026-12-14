@@ -52,7 +52,21 @@ constexpr Seconds kIdentifyTimeout{ 30 };
 
 //--------------------------------------------------------------------------------------------------
 HostWorker::HostWorker()
-    : Worker(Thread::AsioDispatcher, Seconds(1))
+    : Worker(Thread::AsioDispatcher, Seconds(1)),
+      profile_apply_(profile_storage_,
+                     [this](const std::string& host_id, const ProfileApply::Command& command,
+                            const std::function<void(const std::string&, const std::string&)>&
+                                answer)
+      {
+          // The transport takes one configuration command at a time, so the run sends the next
+          // profile only when this answer has come back.
+          setHostConfig(stringToHostId(QString::fromStdString(host_id)), command.command_name,
+                        command.params, this,
+                        [answer](std::string_view error_code, const std::string& result)
+          {
+              answer(std::string(error_code), result);
+          });
+      })
 {
     LOG(INFO) << "Ctor";
 }
@@ -137,6 +151,33 @@ void HostWorker::setHostConfig(HostId host_id, const std::string& command_name, 
 
         host->sendConfigCommand(command_name, params);
     });
+}
+
+//--------------------------------------------------------------------------------------------------
+void HostWorker::applyProfiles(HostId host_id)
+{
+    post([this, host_id]() { applyProfilesNow(host_id); });
+}
+
+//--------------------------------------------------------------------------------------------------
+void HostWorker::applyProfilesNow(HostId host_id)
+{
+    if (host_id == kInvalidHostId)
+        return;
+
+    // A host that is not connected gets nothing: its rows stay pending and the run happens when
+    // it comes back, which is what makes an offline host catch up on the change it missed.
+    if (!hostByHostId(host_id))
+        return;
+
+    if (!profile_storage_.isValid() && !profile_storage_.open())
+    {
+        LOG(ERROR) << "Unable to open the profile storage; the profiles of host" << host_id
+                   << "stay queued";
+        return;
+    }
+
+    profile_apply_.run(hostIdToString(host_id).toStdString());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -366,6 +407,10 @@ void HostWorker::onHostIdAssigned(HostId host_id)
     }
 
     publishHostState(host_id);
+
+    // Whatever this host owes from the changes it was offline for is sent now, before anything
+    // else gets to it.
+    applyProfiles(host_id);
 }
 
 //--------------------------------------------------------------------------------------------------

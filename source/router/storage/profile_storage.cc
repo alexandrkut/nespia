@@ -71,6 +71,22 @@ bool ensureSchema(SqlDatabase& db)
         return false;
     }
 
+    // What every host owes every profile: the queue of the commands still to send and the journal
+    // of the answers, in one row per pair. The primary key reads by host, which is the way the
+    // queue is drained.
+    if (!db.exec("CREATE TABLE IF NOT EXISTS \"profile_apply_state\" ("
+                 "\"host_id\" TEXT NOT NULL,"
+                 "\"profile_id\" TEXT NOT NULL,"
+                 "\"version\" INTEGER NOT NULL,"
+                 "\"state\" TEXT NOT NULL,"
+                 "\"last_attempt\" INTEGER NOT NULL,"
+                 "\"detail\" TEXT NOT NULL,"
+                 "PRIMARY KEY (\"host_id\", \"profile_id\"))"))
+    {
+        LOG(ERROR) << "Unable to create the profile apply state table:" << db.lastError();
+        return false;
+    }
+
     return true;
 }
 
@@ -78,6 +94,33 @@ bool ensureSchema(SqlDatabase& db)
 bool isKnownScope(const std::string& scope)
 {
     return scope == ProfileStorage::kScopeSpace || scope == ProfileStorage::kScopeHost;
+}
+
+// Fills |out| from the rows the query is standing on. Returns false when the query failed, which
+// leaves |out| empty - the caller turns it into the error it owes its own caller.
+bool readAssignmentRows(SqlQuery& query, QList<ProfileStorage::Assignment>* out)
+{
+    while (true)
+    {
+        const SqlQuery::StepResult step = query.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            out->clear();
+            return false;
+        }
+        if (step == SqlQuery::StepResult::DONE)
+            break;
+
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = query.columnText(0).toStdString();
+        assignment.scope = query.columnText(1).toStdString();
+        assignment.scope_id = query.columnText(2).toStdString();
+        assignment.is_default = query.columnInt64(3) != 0;
+        assignment.excluded = query.columnInt64(4) != 0;
+        out->emplaceBack(std::move(assignment));
+    }
+
+    return true;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -349,7 +392,8 @@ std::string_view ProfileStorage::remove(const std::string& id)
 
     // The assignments go with the profile. They are dropped here rather than by a foreign key
     // with ON DELETE CASCADE: foreign keys are off in SQLite unless every connection turns them
-    // on, and a half-applied cascade would leave assignments pointing at nothing.
+    // on, and a half-applied cascade would leave assignments pointing at nothing. The queue rows
+    // go with them: a profile nothing points at is not owed by anybody.
     {
         SqlQuery assignments_query(db_, "DELETE FROM profile_assignments WHERE profile_id=?");
         assignments_query.addText(id);
@@ -357,6 +401,17 @@ std::string_view ProfileStorage::remove(const std::string& id)
         if (!assignments_query.exec())
         {
             LOG(ERROR) << "Unable to drop the assignments of the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+
+    {
+        SqlQuery state_query(db_, "DELETE FROM profile_apply_state WHERE profile_id=?");
+        state_query.addText(id);
+
+        if (!state_query.exec())
+        {
+            LOG(ERROR) << "Unable to drop the queue rows of the profile:" << db_.lastError();
             return proto::router::kErrorInternalError;
         }
     }
@@ -463,25 +518,40 @@ std::string_view ProfileStorage::assignments(QList<Assignment>* out) const
     SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default, excluded "
                         "FROM profile_assignments ORDER BY profile_id, scope, scope_id");
 
-    while (true)
+    if (!readAssignmentRows(query, out))
     {
-        const SqlQuery::StepResult step = query.next();
-        if (step == SqlQuery::StepResult::FAILED)
-        {
-            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
-            out->clear();
-            return proto::router::kErrorInternalError;
-        }
-        if (step == SqlQuery::StepResult::DONE)
-            break;
+        LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
 
-        Assignment assignment;
-        assignment.profile_id = query.columnText(0).toStdString();
-        assignment.scope = query.columnText(1).toStdString();
-        assignment.scope_id = query.columnText(2).toStdString();
-        assignment.is_default = query.columnInt64(3) != 0;
-        assignment.excluded = query.columnInt64(4) != 0;
-        out->emplaceBack(std::move(assignment));
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::assignmentsOfProfile(const std::string& profile_id,
+                                                      QList<Assignment>* out) const
+{
+    CHECK(out);
+
+    out->clear();
+
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (profile_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default, excluded "
+                        "FROM profile_assignments WHERE profile_id=? ORDER BY scope, scope_id");
+    query.addText(profile_id);
+
+    if (!readAssignmentRows(query, out))
+    {
+        LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+        return proto::router::kErrorInternalError;
     }
 
     return proto::router::kErrorOk;
@@ -586,6 +656,352 @@ std::string_view ProfileStorage::unassign(const std::string& profile_id, const s
     }
 
     return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::enqueue(const std::string& host_id, const std::string& profile_id,
+                                         qint64 version)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty() || profile_id.empty() || version < 1)
+        return proto::router::kErrorInvalidData;
+
+    SqlTransaction transaction(db_);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    bool exists = false;
+
+    {
+        SqlQuery current(db_, "SELECT state, version FROM profile_apply_state "
+                              "WHERE host_id=? AND profile_id=?");
+        current.addText(host_id);
+        current.addText(profile_id);
+
+        const SqlQuery::StepResult step = current.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+
+        // The host has this very version already: the profile has not changed since, so nothing
+        // is sent and the row keeps saying what it says.
+        if (step == SqlQuery::StepResult::ROW)
+        {
+            if (current.columnText(0) == QLatin1String(kStateApplied) &&
+                current.columnInt64(1) == version)
+            {
+                return proto::router::kErrorOk;
+            }
+
+            exists = true;
+        }
+    }
+
+    // Everything else - a newer version, an error of the same one, a run that never came back -
+    // is queued again. The answer of the last try goes with it: what the row says now is what is
+    // to be sent. The time of the last attempt is kept, it still says when the host last answered.
+    if (exists)
+    {
+        SqlQuery query(db_, "UPDATE profile_apply_state SET version=?, state=?, detail='' "
+                            "WHERE host_id=? AND profile_id=?");
+        query.addInt64(version);
+        query.addText(std::string_view(kStatePending));
+        query.addText(host_id);
+        query.addText(profile_id);
+
+        if (!query.exec())
+        {
+            LOG(ERROR) << "Unable to queue the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+    else
+    {
+        SqlQuery query(db_, "INSERT INTO profile_apply_state "
+                            "(host_id, profile_id, version, state, last_attempt, detail) "
+                            "VALUES (?, ?, ?, ?, 0, '')");
+        query.addText(host_id);
+        query.addText(profile_id);
+        query.addInt64(version);
+        query.addText(std::string_view(kStatePending));
+
+        if (!query.exec())
+        {
+            LOG(ERROR) << "Unable to queue the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::string& profile_id)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty() || profile_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    SqlQuery query(db_, "DELETE FROM profile_apply_state WHERE host_id=? AND profile_id=?");
+    query.addText(host_id);
+    query.addText(profile_id);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to drop the queue row:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+namespace {
+
+//--------------------------------------------------------------------------------------------------
+// Fills |state| from the row the query is standing on.
+void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
+{
+    state->host_id = query.columnText(0).toStdString();
+    state->profile_id = query.columnText(1).toStdString();
+    state->version = query.columnInt64(2);
+    state->state = query.columnText(3).toStdString();
+    state->last_attempt = query.columnInt64(4);
+    state->detail = query.columnText(5).toStdString();
+}
+
+//--------------------------------------------------------------------------------------------------
+// Writes the answer of the host into its row, but only while the row still carries |version|: an
+// answer to a command that a newer queued version has superseded must not mark the newer version
+// as sent.
+std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
+                           const std::string& profile_id, qint64 version, const char* state,
+                           const std::string& detail)
+{
+    SqlTransaction transaction(db);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    {
+        SqlQuery current(db, "SELECT version FROM profile_apply_state "
+                             "WHERE host_id=? AND profile_id=?");
+        current.addText(host_id);
+        current.addText(profile_id);
+
+        const SqlQuery::StepResult step = current.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db.lastError();
+            return proto::router::kErrorInternalError;
+        }
+        if (step != SqlQuery::StepResult::ROW)
+        {
+            LOG(WARNING) << "The queue row of profile" << profile_id << "for host" << host_id
+                         << "is gone";
+            return proto::router::kErrorNotFound;
+        }
+
+        if (current.columnInt64(0) != version)
+        {
+            LOG(WARNING) << "Dropping a stale answer for profile" << profile_id << "of host"
+                         << host_id << "(stored version" << current.columnInt64(0) << ", answer for"
+                         << version << ")";
+            return proto::router::kErrorConflict;
+        }
+    }
+
+    SqlQuery query(db, "UPDATE profile_apply_state SET state=?, last_attempt=?, detail=? "
+                       "WHERE host_id=? AND profile_id=? AND version=?");
+    query.addText(std::string_view(state));
+    query.addInt64(QDateTime::currentSecsSinceEpoch());
+    query.addText(detail);
+    query.addText(host_id);
+    query.addText(profile_id);
+    query.addInt64(version);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to record the answer:" << db.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::pendingForHost(const std::string& host_id,
+                                                QList<ApplyState>* out) const
+{
+    CHECK(out);
+
+    out->clear();
+
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+                        "FROM profile_apply_state WHERE host_id=? AND state=? "
+                        "ORDER BY profile_id");
+    query.addText(host_id);
+    query.addText(std::string_view(kStatePending));
+
+    while (true)
+    {
+        const SqlQuery::StepResult step = query.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            out->clear();
+            return proto::router::kErrorInternalError;
+        }
+        if (step == SqlQuery::StepResult::DONE)
+            break;
+
+        out->emplaceBack();
+        readApplyState(query, &out->last());
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::statesForHost(const std::string& host_id,
+                                               QList<ApplyState>* out) const
+{
+    CHECK(out);
+
+    out->clear();
+
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+                        "FROM profile_apply_state WHERE host_id=? ORDER BY profile_id");
+    query.addText(host_id);
+
+    while (true)
+    {
+        const SqlQuery::StepResult step = query.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            out->clear();
+            return proto::router::kErrorInternalError;
+        }
+        if (step == SqlQuery::StepResult::DONE)
+            break;
+
+        out->emplaceBack();
+        readApplyState(query, &out->last());
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::applyStates(QList<ApplyState>* out) const
+{
+    CHECK(out);
+
+    out->clear();
+
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+                        "FROM profile_apply_state ORDER BY host_id, profile_id");
+
+    while (true)
+    {
+        const SqlQuery::StepResult step = query.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            out->clear();
+            return proto::router::kErrorInternalError;
+        }
+        if (step == SqlQuery::StepResult::DONE)
+            break;
+
+        out->emplaceBack();
+        readApplyState(query, &out->last());
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::markApplied(const std::string& host_id,
+                                             const std::string& profile_id, qint64 version,
+                                             const std::string& detail)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    return setAnswer(db_, host_id, profile_id, version, kStateApplied, detail);
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::markError(const std::string& host_id, const std::string& profile_id,
+                                           qint64 version, const std::string& detail)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    return setAnswer(db_, host_id, profile_id, version, kStateError, detail);
 }
 
 //--------------------------------------------------------------------------------------------------

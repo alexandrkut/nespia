@@ -362,3 +362,104 @@ TEST_F(ProfileStorageTest, AddValidatesKindAndName)
     // The refused second add did not leave a copy behind.
     EXPECT_EQ(profiles().size(), 1);
 }
+
+//--------------------------------------------------------------------------------------------------
+// The queue of what a host owes: queued, answered, and re-queued only when something changed.
+TEST_F(ProfileStorageTest, QueueIsQueuedAndAnswered)
+{
+    const std::string id = addProfile();
+
+    EXPECT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().version, 1);
+    EXPECT_EQ(rows.constFirst().last_attempt, 0);
+
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    EXPECT_TRUE(rows.isEmpty());
+
+    QList<ProfileStorage::ApplyState> all;
+    ASSERT_EQ(storage_.statesForHost("h1", &all), proto::router::kErrorOk);
+    ASSERT_EQ(all.size(), 1);
+    EXPECT_EQ(all.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(all.constFirst().detail, "{}");
+    EXPECT_GT(all.constFirst().last_attempt, 0);
+
+    // The same version that is applied is not queued again: the host has it.
+    EXPECT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.statesForHost("h1", &all), proto::router::kErrorOk);
+    ASSERT_EQ(all.size(), 1);
+    EXPECT_EQ(all.constFirst().state, ProfileStorage::kStateApplied);
+
+    // A newer version is, and so is an error of the same one.
+    EXPECT_EQ(storage_.enqueue("h1", id, 2), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().version, 2);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().detail, std::string()); // the answer of the last try went
+
+    ASSERT_EQ(storage_.markError("h1", id, 2, "invalid_data"), proto::router::kErrorOk);
+    EXPECT_EQ(storage_.enqueue("h1", id, 2), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+
+    EXPECT_EQ(storage_.dequeue("h1", id), proto::router::kErrorOk);
+    EXPECT_EQ(storage_.statesForHost("h1", &all), proto::router::kErrorOk);
+    EXPECT_TRUE(all.isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// An answer about a version the queue has already moved past says nothing about the version it
+// is waiting for now, so it is dropped instead of marking the newer one as sent.
+TEST_F(ProfileStorageTest, StaleAnswerIsDropped)
+{
+    const std::string id = addProfile();
+
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    // The profile is changed while the command of version 1 is on its way to the host.
+    ASSERT_EQ(storage_.enqueue("h1", id, 2), proto::router::kErrorOk);
+
+    EXPECT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorConflict);
+    EXPECT_EQ(storage_.markError("h1", id, 1, "failed"), proto::router::kErrorConflict);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().version, 2);
+
+    // An answer for a row that is not there at all is refused rather than invented.
+    EXPECT_EQ(storage_.markApplied("h2", id, 1, "{}"), proto::router::kErrorNotFound);
+
+    // The answer that does belong to the row goes through.
+    EXPECT_EQ(storage_.markApplied("h1", id, 2, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().version, 2);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a profile takes its queue rows with it: a row pointing at nothing would never be
+// drained and would show up in the list of the rollout forever.
+TEST_F(ProfileStorageTest, DeletingAProfileDropsItsQueueRows)
+{
+    const std::string id = addProfile();
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    EXPECT_TRUE(rows.isEmpty());
+}

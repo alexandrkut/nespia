@@ -33,8 +33,12 @@ list(APPEND SOURCE_ROUTER_CORE
     host.h
     migration_utils.cc
     migration_utils.h
+    profile_apply.cc
+    profile_apply.h
     profile_commands.cc
     profile_commands.h
+    profile_reconcile.cc
+    profile_reconcile.h
     relay.cc
     relay.h
     router_user_list.cc
@@ -64,7 +68,9 @@ list(APPEND SOURCE_ROUTER_TESTS
     host_unittest.cc
     loopback_channel.h
     migration_utils_unittest.cc
+    profile_apply_unittest.cc
     profile_commands_unittest.cc
+    profile_reconcile_unittest.cc
     profile_storage_unittest.cc
     relay_unittest.cc
     router_test_base.h

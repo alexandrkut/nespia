@@ -32,6 +32,7 @@
 #include "router/handlers/user_request_handler.h"
 #include "router/handlers/workspace_request_handler.h"
 #include "router/profile_commands.h"
+#include "router/profile_reconcile.h"
 #include "router/storage/access_log.h"
 #include "router/storage/host_store.h"
 #include "router/workers/client_worker.h"
@@ -625,6 +626,51 @@ ProfileStorage& ClientAdmin::profileStorage()
 }
 
 //--------------------------------------------------------------------------------------------------
+// The hosts a profile command can reach, worked out from the params it carries: the hosts the
+// profile is attached to and the hosts of the place it is assigned to. The caller reads this
+// before the command runs, because a command that takes an assignment away - or the profile
+// itself - takes its hosts with it and would leave nothing to look at afterwards.
+QList<HostId> affectedHosts(Database& database, ProfileStorage& storage,
+                            const std::string& command_name, const std::string& params)
+{
+    if (command_name == proto::router::kCommandProfileAdd ||
+        command_name == proto::router::kCommandProfileList)
+    {
+        return QList<HostId>();
+    }
+
+    const QJsonObject object =
+        QJsonDocument::fromJson(QByteArray::fromStdString(params)).object();
+
+    ProfileReconcile reconcile(database, storage);
+
+    QList<HostId> hosts;
+
+    // "profile_modify" and "profile_delete" name the profile with "id", the rest with
+    // "profile_id".
+    std::string profile_id = object.value("profile_id").toString().toStdString();
+    if (profile_id.empty())
+        profile_id = object.value("id").toString().toStdString();
+
+    if (!profile_id.empty())
+        hosts = reconcile.hostsOfProfile(profile_id);
+
+    const std::string scope = object.value("scope").toString().trimmed().toStdString();
+    const std::string scope_id = object.value("scope_id").toString().trimmed().toStdString();
+
+    if (!scope.empty() && !scope_id.empty())
+    {
+        for (const HostId host_id : reconcile.hostsOfScope(scope, scope_id))
+        {
+            if (!hosts.contains(host_id))
+                hosts.append(host_id);
+        }
+    }
+
+    return hosts;
+}
+
+//--------------------------------------------------------------------------------------------------
 void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
 {
     const std::string command_name = request.command_name();
@@ -647,6 +693,8 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
     }
     else
     {
+        const QList<HostId> affected = affectedHosts(database(), storage, command_name, params);
+
         const ProfileCommands::Result handled =
             ProfileCommands::apply(storage, command_name, params);
 
@@ -668,6 +716,24 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
         {
             CLOG(WARNING) << "Profile command" << command_name << "by" << userName()
                           << "failed:" << handled.error_code;
+        }
+
+        if (handled.error_code == proto::router::kErrorOk &&
+            command_name != proto::router::kCommandProfileList)
+        {
+            // What the affected hosts owe is worked out again from scratch: a host that lost its
+            // profile drops the row, one that gained it or got a new version gets one.
+            ProfileReconcile reconcile(database(), storage);
+            reconcile.reconcileHosts(affected);
+
+            // The hosts that are connected get the change now; the ones that are not keep their
+            // row pending and catch up on their next connection.
+            HostWorker* host_worker = CoreApplication::findWorker<HostWorker>();
+            if (host_worker)
+            {
+                for (const HostId host_id : affected)
+                    host_worker->applyProfiles(host_id);
+            }
         }
     }
 

@@ -62,10 +62,25 @@ public:
         bool excluded = false;   // Only for a host: the profile it takes from nobody
     };
 
+    // What one host owes one profile: the queue of what to send and the journal of what happened
+    // when it was sent. One row per pair, so the queue and the journal are the same table.
+    struct ApplyState
+    {
+        std::string host_id;
+        std::string profile_id;
+        qint64 version = 0;        // The version of the profile the row was queued with
+        std::string state;         // kStatePending | kStateApplied | kStateError
+        qint64 last_attempt = 0;   // Unix seconds of the last answer, 0 while it was never sent
+        std::string detail;        // The answer of the host, or why it failed
+    };
+
     static constexpr const char* kKindCredentials = "credentials";
     static constexpr const char* kKindHostConfig = "host_config";
     static constexpr const char* kScopeSpace = "space";
     static constexpr const char* kScopeHost = "host";
+    static constexpr const char* kStatePending = "pending";
+    static constexpr const char* kStateApplied = "applied";
+    static constexpr const char* kStateError = "error";
 
     // Whether |kind| is one of the two kinds a profile may carry.
     static bool isKnownKind(const std::string& kind);
@@ -99,6 +114,10 @@ public:
 
     std::string_view assignments(QList<Assignment>* out) const;
 
+    // The assignments of one profile - the places a change of it reaches.
+    std::string_view assignmentsOfProfile(const std::string& profile_id,
+                                          QList<Assignment>* out) const;
+
     // Records that a host (scope "host") or the hosts of a space (scope "space") take |profile|.
     // The profile has to exist; the assignment replaces one that is already there.
     std::string_view assign(const Assignment& assignment);
@@ -107,6 +126,37 @@ public:
     // assignment gone and it is.
     std::string_view unassign(const std::string& profile_id, const std::string& scope,
                               const std::string& scope_id);
+
+    // The queue of what a host owes.
+
+    // Puts the profile of |version| into the queue of |host_id| as pending. The row that is
+    // already there is kept when it says the same version has been applied - the host has it and
+    // nothing changed - and overwritten in every other case, so an error or an unfinished run of
+    // the same version is tried again and a newer version replaces an older one.
+    std::string_view enqueue(const std::string& host_id, const std::string& profile_id,
+                             qint64 version);
+
+    // Drops the row: the assignment is gone or the profile is deleted. What the host already has
+    // is left alone - the retroactive rollback of what was applied was dropped by the user.
+    std::string_view dequeue(const std::string& host_id, const std::string& profile_id);
+
+    // The rows of |host_id| that are waiting to be sent, in the order they are sent in (the
+    // ascending profile id).
+    std::string_view pendingForHost(const std::string& host_id, QList<ApplyState>* out) const;
+
+    // Every row of |host_id|, whatever its state: the queue and the journal of one host.
+    std::string_view statesForHost(const std::string& host_id, QList<ApplyState>* out) const;
+
+    // Every row, for the answer of "profile_list".
+    std::string_view applyStates(QList<ApplyState>* out) const;
+
+    // Records the answer of the host. The row only takes the answer while it still carries
+    // |version|: an answer to a command that a newer queued version has already superseded is
+    // dropped instead of marking the newer version as applied.
+    std::string_view markApplied(const std::string& host_id, const std::string& profile_id,
+                                 qint64 version, const std::string& detail);
+    std::string_view markError(const std::string& host_id, const std::string& profile_id,
+                               qint64 version, const std::string& detail);
 
     // The profile of |kind| that |host_id| resolves to, or an empty string when it resolves to
     // none. The rules, in the order they are applied:
