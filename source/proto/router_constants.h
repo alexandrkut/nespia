@@ -126,6 +126,14 @@ extern const char* const kCommandUpdateApprove;
 extern const char* const kCommandUpdateRevoke;
 extern const char* const kCommandUpdateCheck;
 
+// Command names for ProfileRequest.
+extern const char* const kCommandProfileAdd;
+extern const char* const kCommandProfileModify;
+extern const char* const kCommandProfileDelete;
+extern const char* const kCommandProfileList;
+extern const char* const kCommandProfileAssign;
+extern const char* const kCommandProfileUnassign;
+
 // Error codes of the router results.
 extern const char* const kErrorOk;
 extern const char* const kErrorInvalidRequest;

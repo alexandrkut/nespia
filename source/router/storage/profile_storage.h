@@ -1,0 +1,137 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#ifndef ROUTER_STORAGE_PROFILE_STORAGE_H
+#define ROUTER_STORAGE_PROFILE_STORAGE_H
+
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+#include "base/sql/sql_database.h"
+
+// The profiles of the router and their assignments. A profile is a named payload of one kind:
+// "host_config" carries the JSON apply_full_config takes, "credentials" the users add_user takes.
+// Which host takes a profile is decided by its assignments - an explicit one on the host, or the
+// default one of a space (a group in the tree) the host sits in.
+//
+// Kept in a file of its own (profiles.db3) the way the update approvals are kept in updates.db3,
+// so neither the schema nor the size of router.db3 is touched by this.
+class ProfileStorage
+{
+public:
+    ProfileStorage() = default;
+    ~ProfileStorage() = default;
+
+    struct Profile
+    {
+        std::string id;          // uuid, assigned by the storage
+        std::string kind;        // "credentials" | "host_config"
+        std::string name;
+        std::string payload;     // JSON text, the shape of |kind|
+        qint64 version = 0;      // Starts at 1, raised on every change of name or payload
+        std::string updated_by;  // The administrator the change is attributed to
+        qint64 updated_at = 0;   // Unix seconds
+    };
+
+    struct Assignment
+    {
+        std::string profile_id;
+        std::string scope;       // "space" | "host"
+        std::string scope_id;    // Id of the group (space) or of the host
+        bool is_default = false; // Only for a space: the profile the hosts of it take
+        bool excluded = false;   // Only for a host: the profile it takes from nobody
+    };
+
+    static constexpr const char* kKindCredentials = "credentials";
+    static constexpr const char* kKindHostConfig = "host_config";
+    static constexpr const char* kScopeSpace = "space";
+    static constexpr const char* kScopeHost = "host";
+
+    // Whether |kind| is one of the two kinds a profile may carry.
+    static bool isKnownKind(const std::string& kind);
+
+    // The file the profiles are kept in, under the data directory of the router.
+    static QString filePath();
+
+    // Opens (creating it when it is missing) the file at |file_path|, or the file of the router
+    // when the argument is empty.
+    bool open(const QString& file_path = QString());
+    void close();
+    bool isValid() const { return db_.isOpen(); }
+
+    // Writes a new profile with the version 1. An empty |id| is filled with a new uuid, the
+    // version, the author and the time are set by the storage and written back into |profile|.
+    std::string_view add(Profile* profile);
+
+    // Rewrites the name and/or the payload of the profile and raises its version. A |base_version|
+    // the stored version has already moved past answers kErrorConflict and writes nothing: the
+    // edit was built on a snapshot somebody else has changed since.
+    std::string_view modify(const std::string& id, qint64 base_version,
+                            const std::optional<std::string>& name,
+                            const std::optional<std::string>& payload,
+                            const std::string& updated_by, qint64* version);
+
+    // Removes the profile and, in the same transaction, the assignments that point at it.
+    std::string_view remove(const std::string& id);
+
+    std::string_view find(const std::string& id, Profile* profile) const;
+    std::string_view list(QList<Profile>* profiles) const;
+
+    std::string_view assignments(QList<Assignment>* out) const;
+
+    // Records that a host (scope "host") or the hosts of a space (scope "space") take |profile|.
+    // The profile has to exist; the assignment replaces one that is already there.
+    std::string_view assign(const Assignment& assignment);
+
+    // Drops one assignment. Dropping one that is not there is not an error: the caller wanted the
+    // assignment gone and it is.
+    std::string_view unassign(const std::string& profile_id, const std::string& scope,
+                              const std::string& scope_id);
+
+    // The profile of |kind| that |host_id| resolves to, or an empty string when it resolves to
+    // none. The rules, in the order they are applied:
+    //   1. a profile this host has an assignment for (scope "host") wins over every space;
+    //   2. otherwise the first space of |space_chain| that has a default (is_default) profile of
+    //      |kind| wins - the chain is the order of the memberships of the host, so the caller
+    //      decides which space is looked at first and the choice is reproducible;
+    //   3. a profile the host has excluded (scope "host", excluded) is never taken, neither
+    //      explicitly nor inherited;
+    //   4. candidates of one step are taken in the ascending order of the profile id, so two
+    //      assignments of the same step still resolve the same way every time.
+    // Only profiles of |kind| take part: a credentials profile of a space does not stand in the
+    // way of a host_config profile of the same space.
+    static std::string resolve(const QList<Profile>& profiles, const QList<Assignment>& assignments,
+                               const std::string& host_id, const QStringList& space_chain,
+                               const std::string& kind);
+
+    // The same, read from the database.
+    std::string resolveForHost(const std::string& host_id, const QStringList& space_chain,
+                               const std::string& kind) const;
+
+private:
+    mutable SqlDatabase db_;
+
+    Q_DISABLE_COPY_MOVE(ProfileStorage)
+};
+
+#endif // ROUTER_STORAGE_PROFILE_STORAGE_H

@@ -30,6 +30,8 @@ collect_sources(SOURCE_ROUTER_STORAGE
     group_store.h
     host_store.cc
     host_store.h
+    profile_storage.cc
+    profile_storage.h
     sync_storage.cc
     sync_storage.h
     update_storage.cc

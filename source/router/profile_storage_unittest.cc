@@ -1,0 +1,364 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#include "router/storage/profile_storage.h"
+
+#include <QTemporaryDir>
+
+#include <gtest/gtest.h>
+
+#include "proto/router_constants.h"
+
+namespace {
+
+// The payload of a host_config profile: one of the two sections the host reads.
+constexpr char kConfigPayload[] =
+    R"({"database":{"tcp_port":8060},"system":{"update_channel":"stable"}})";
+
+// |id| is left empty for the profiles that go into the database - the storage assigns those -
+// and filled in for the lists the pure resolution is fed with, where the id is what the
+// assignments point at.
+ProfileStorage::Profile makeProfile(const char* kind, const char* name, const char* payload,
+                                    const char* id = "")
+{
+    ProfileStorage::Profile profile;
+    profile.id = id;
+    profile.kind = kind;
+    profile.name = name;
+    profile.payload = payload;
+    return profile;
+}
+
+ProfileStorage::Assignment makeAssignment(const char* profile_id, const char* scope,
+                                          const char* scope_id, bool is_default = false,
+                                          bool excluded = false)
+{
+    ProfileStorage::Assignment assignment;
+    assignment.profile_id = profile_id;
+    assignment.scope = scope;
+    assignment.scope_id = scope_id;
+    assignment.is_default = is_default;
+    assignment.excluded = excluded;
+    return assignment;
+}
+
+} // namespace
+
+class ProfileStorageTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(temp_dir_.isValid());
+        ASSERT_TRUE(storage_.open(temp_dir_.path() + "/profiles.db3"));
+    }
+
+    std::string addProfile(const char* kind = ProfileStorage::kKindHostConfig,
+                           const char* name = "first",
+                           const char* payload = kConfigPayload)
+    {
+        ProfileStorage::Profile profile = makeProfile(kind, name, payload);
+        EXPECT_EQ(storage_.add(&profile), proto::router::kErrorOk);
+        return profile.id;
+    }
+
+    void assign(const ProfileStorage::Assignment& assignment)
+    {
+        EXPECT_EQ(storage_.assign(assignment), proto::router::kErrorOk);
+    }
+
+    QList<ProfileStorage::Profile> profiles()
+    {
+        QList<ProfileStorage::Profile> list;
+        EXPECT_EQ(storage_.list(&list), proto::router::kErrorOk);
+        return list;
+    }
+
+    QList<ProfileStorage::Assignment> assignments()
+    {
+        QList<ProfileStorage::Assignment> list;
+        EXPECT_EQ(storage_.assignments(&list), proto::router::kErrorOk);
+        return list;
+    }
+
+    QTemporaryDir temp_dir_;
+    ProfileStorage storage_;
+};
+
+//--------------------------------------------------------------------------------------------------
+// The whole life of a profile: it is created with the version 1, the change of the payload raises
+// the version and names the author, and the delete takes it out of the list.
+TEST_F(ProfileStorageTest, AddListModifyAndDelete)
+{
+    const std::string id = addProfile();
+    ASSERT_FALSE(id.empty());
+
+    const QList<ProfileStorage::Profile> added = profiles();
+    ASSERT_EQ(added.size(), 1);
+    EXPECT_EQ(added.constFirst().id, id);
+    EXPECT_EQ(added.constFirst().kind, ProfileStorage::kKindHostConfig);
+    EXPECT_EQ(added.constFirst().name, "first");
+    EXPECT_EQ(added.constFirst().payload, kConfigPayload);
+    EXPECT_EQ(added.constFirst().version, 1);
+
+    qint64 version = 0;
+    const std::string_view changed = storage_.modify(
+        id, 1, std::nullopt, std::string(R"({"system":{"update_channel":"beta"}})"), "admin-1",
+        &version);
+    ASSERT_EQ(changed, proto::router::kErrorOk);
+    EXPECT_EQ(version, 2);
+
+    const QList<ProfileStorage::Profile> modified = profiles();
+    ASSERT_EQ(modified.size(), 1);
+    EXPECT_EQ(modified.constFirst().version, 2);
+    EXPECT_EQ(modified.constFirst().payload, R"({"system":{"update_channel":"beta"}})");
+    EXPECT_EQ(modified.constFirst().name, "first"); // The name was not part of the change
+    EXPECT_EQ(modified.constFirst().updated_by, "admin-1");
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // Removing it again is not a silent success: the caller asked for a profile that is not
+    // there and deserves to hear it.
+    EXPECT_EQ(storage_.remove(id), proto::router::kErrorNotFound);
+}
+
+//--------------------------------------------------------------------------------------------------
+// An edit built on a snapshot somebody has already changed answers conflict and writes nothing,
+// so the change of the first edit is not undone by the second.
+TEST_F(ProfileStorageTest, StaleBaseVersionIsRefused)
+{
+    const std::string id = addProfile();
+
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(id, 1, std::string("second"), std::nullopt, "admin-1", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+
+    qint64 ignored = 0;
+    EXPECT_EQ(storage_.modify(id, 1, std::string("third"), std::nullopt, "admin-2", &ignored),
+              proto::router::kErrorConflict);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().name, "second");
+    EXPECT_EQ(stored.constFirst().version, 2);
+    EXPECT_EQ(stored.constFirst().updated_by, "admin-1");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The resolution is a pure function of the assignments: a host of a space takes the default
+// profile of that space, and a profile of another kind is not in the way.
+TEST_F(ProfileStorageTest, HostTakesTheDefaultOfItsSpace)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg", kConfigPayload, "cfg"),
+        makeProfile(ProfileStorage::kKindCredentials, "users", "[]", "users")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("cfg", ProfileStorage::kScopeSpace, "g1", true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg");
+    // The credentials profile of the same space is not assigned, so it resolves to nothing.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+                                      ProfileStorage::kKindCredentials),
+              std::string());
+    // A host of no space at all takes nothing.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", {}, ProfileStorage::kKindHostConfig),
+              std::string());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The exclusion the user asked for: a host inside a shared folder that keeps its own access does
+// not take the profile of the folder, while the hosts next to it still do.
+TEST_F(ProfileStorageTest, ExcludedHostTakesNothingFromTheSpace)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg", kConfigPayload, "cfg")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("cfg", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cfg", ProfileStorage::kScopeHost, "h1", false, true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              std::string());
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg");
+}
+
+//--------------------------------------------------------------------------------------------------
+// An assignment of the host itself wins over the folder it sits in.
+TEST_F(ProfileStorageTest, ExplicitHostAssignmentBeatsTheSpace)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "folder", kConfigPayload, "folder"),
+        makeProfile(ProfileStorage::kKindHostConfig, "own", kConfigPayload, "own")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("folder", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("own", ProfileStorage::kScopeHost, "h1")
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "own");
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "folder");
+}
+
+//--------------------------------------------------------------------------------------------------
+// A host in several folders takes the default of the first folder of the chain that has one: the
+// order of the chain is what makes the choice reproducible, not the order the rows are read in.
+TEST_F(ProfileStorageTest, TwoSpacesResolveInTheOrderOfTheChain)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg-a", kConfigPayload, "cfg-a"),
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg-b", kConfigPayload, "cfg-b")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("cfg-a", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cfg-b", ProfileStorage::kScopeSpace, "g2", true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg-a");
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g2", "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg-b");
+    // A folder without a default is stepped over, not treated as an answer of "nothing".
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g0", "g2" },
+                                      ProfileStorage::kKindHostConfig),
+              "cfg-b");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Two defaults of one folder still have to resolve the same way every time: the id of the profile
+// decides, so the answer does not depend on the order the rows come back in.
+TEST_F(ProfileStorageTest, TwoDefaultsOfOneSpaceResolveByProfileId)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "zeta", kConfigPayload, "zeta"),
+        makeProfile(ProfileStorage::kKindHostConfig, "alpha", kConfigPayload, "alpha")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("zeta", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("alpha", ProfileStorage::kScopeSpace, "g1", true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+                                      ProfileStorage::kKindHostConfig),
+              "alpha");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a profile takes its assignments with it: an assignment pointing at nothing would make
+// a later profile with the same id inherit somebody else's folder.
+TEST_F(ProfileStorageTest, DeletingAProfileDropsItsAssignments)
+{
+    const std::string id = addProfile();
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", true));
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeHost, "h1"));
+    ASSERT_EQ(assignments().size(), 2);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+    EXPECT_TRUE(assignments().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The assignment is read back from the database the same way the pure function reads it from a
+// list - this is the path phase 2 will call.
+TEST_F(ProfileStorageTest, ResolveReadsTheAssignmentsFromTheDatabase)
+{
+    const std::string id = addProfile();
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", true));
+
+    EXPECT_EQ(storage_.resolveForHost("h1", { "g1" }, ProfileStorage::kKindHostConfig), id);
+    EXPECT_EQ(storage_.resolveForHost("h2", { "g1" }, ProfileStorage::kKindCredentials),
+              std::string());
+    EXPECT_EQ(storage_.resolveForHost("h1", {}, ProfileStorage::kKindHostConfig), std::string());
+}
+
+//--------------------------------------------------------------------------------------------------
+// An assignment can only point at a profile that exists, and the flags of the two scopes are not
+// interchangeable: a space has defaults and a host has exclusions, never the other way round.
+TEST_F(ProfileStorageTest, AssignmentsAreValidated)
+{
+    EXPECT_EQ(storage_.assign(makeAssignment("missing", ProfileStorage::kScopeSpace, "g1", true)),
+              proto::router::kErrorNotFound);
+
+    const std::string id = addProfile();
+
+    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeHost, "h1", true)),
+              proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", false,
+                                             true)),
+              proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), "somewhere", "g1")),
+              proto::router::kErrorInvalidData);
+
+    // The two flags of the scopes that are allowed do go through, and the assignment of a place
+    // replaces the one that was already there.
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", true));
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", false));
+    EXPECT_EQ(assignments().size(), 1);
+    EXPECT_FALSE(assignments().constFirst().is_default);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Dropping an assignment that is not there leaves the caller with what it asked for: gone.
+TEST_F(ProfileStorageTest, UnassignIsIdempotent)
+{
+    const std::string id = addProfile();
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", true));
+
+    EXPECT_EQ(storage_.unassign(id, ProfileStorage::kScopeSpace, "g1"), proto::router::kErrorOk);
+    EXPECT_TRUE(assignments().isEmpty());
+    EXPECT_EQ(storage_.unassign(id, ProfileStorage::kScopeSpace, "g1"), proto::router::kErrorOk);
+
+    EXPECT_EQ(storage_.unassign(id, "somewhere", "g1"), proto::router::kErrorInvalidData);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A profile of an unknown kind or without a name is refused at the door: the storage is the last
+// place that can tell, and a row nothing can apply is worse than no row.
+TEST_F(ProfileStorageTest, AddValidatesKindAndName)
+{
+    ProfileStorage::Profile unknown_kind = makeProfile("everything", "name", "{}");
+    EXPECT_EQ(storage_.add(&unknown_kind), proto::router::kErrorInvalidData);
+
+    ProfileStorage::Profile no_name = makeProfile(ProfileStorage::kKindHostConfig, "", kConfigPayload);
+    EXPECT_EQ(storage_.add(&no_name), proto::router::kErrorInvalidData);
+
+    ProfileStorage::Profile twice = makeProfile(ProfileStorage::kKindHostConfig, "same",
+                                                kConfigPayload);
+    ASSERT_EQ(storage_.add(&twice), proto::router::kErrorOk);
+
+    ProfileStorage::Profile same_id = twice;
+    EXPECT_EQ(storage_.add(&same_id), proto::router::kErrorAlreadyExists);
+
+    // The refused second add did not leave a copy behind.
+    EXPECT_EQ(profiles().size(), 1);
+}

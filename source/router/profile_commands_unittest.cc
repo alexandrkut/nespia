@@ -1,0 +1,459 @@
+//
+// Aspia Project
+// Copyright (C) 2016-2026 Dmitry Chapyshev <dmitry@aspia.ru>
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+
+#include "router/profile_commands.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTemporaryDir>
+
+#include <gtest/gtest.h>
+
+#include "base/crypto/secure_string.h"
+#include "base/peer/user.h"
+#include "proto/router_constants.h"
+#include "router/client_admin.h"
+#include "router/storage/profile_storage.h"
+
+namespace {
+
+std::string paramsOf(const QJsonObject& object)
+{
+    return QJsonDocument(object).toJson(QJsonDocument::Compact).toStdString();
+}
+
+// A host config payload with both sections the host reads.
+QJsonObject configPayload()
+{
+    return QJsonObject{
+        { "database", QJsonObject{ { "tcp_port", 8060 } } },
+        { "system", QJsonObject{ { "update_channel", "stable" } } } };
+}
+
+// A credentials payload the way the dialog that builds one hands it over: a real SRP pair, made
+// the same way the client makes it for "add user on hosts".
+QJsonArray credentialsPayload()
+{
+    const User user = User::create("alice", SecureString("Password1234!"));
+
+    QJsonObject entry;
+    entry.insert("name", user.name);
+    entry.insert("group", user.group);
+    entry.insert("salt", QString::fromLatin1(user.salt.toHex()));
+    entry.insert("verifier", QString::fromLatin1(user.verifier.toHex()));
+    entry.insert("sessions", 31); // DESKTOP | FILE_TRANSFER | SYSTEM_INFO | CHAT | TERMINAL
+    entry.insert("flags", User::ENABLED);
+
+    QJsonArray array;
+    array.append(entry);
+    return array;
+}
+
+} // namespace
+
+class ProfileCommandsTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(temp_dir_.isValid());
+        ASSERT_TRUE(storage_.open(temp_dir_.path() + "/profiles.db3"));
+    }
+
+    ProfileCommands::Result run(const char* command_name, const QJsonObject& object)
+    {
+        return ProfileCommands::apply(storage_, command_name, paramsOf(object));
+    }
+
+    QList<ProfileStorage::Profile> profiles()
+    {
+        QList<ProfileStorage::Profile> list;
+        EXPECT_EQ(storage_.list(&list), proto::router::kErrorOk);
+        return list;
+    }
+
+    QTemporaryDir temp_dir_;
+    ProfileStorage storage_;
+};
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, AddAnswersIdAndVersion)
+{
+    QJsonObject params;
+    params.insert("kind", ProfileStorage::kKindHostConfig);
+    params.insert("name", "workstations");
+    params.insert("payload", configPayload());
+
+    const ProfileCommands::Result result = run(proto::router::kCommandProfileAdd, params);
+    ASSERT_EQ(result.error_code, proto::router::kErrorOk);
+
+    const QJsonObject answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(result.result)).object();
+    const std::string id = answer.value("profile_id").toString().toStdString();
+    EXPECT_FALSE(id.empty());
+    EXPECT_EQ(answer.value("version").toInteger(), 1);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().id, id);
+    EXPECT_EQ(stored.constFirst().version, 1);
+    // The payload is stored as the config itself, not as the envelope it arrived in.
+    EXPECT_EQ(stored.constFirst().payload,
+              QString::fromUtf8(QJsonDocument(configPayload()).toJson(QJsonDocument::Compact))
+                  .toStdString());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The author of a change is the administrator the session belongs to: a name the client put into
+// the params is replaced, and what the storage keeps is the name of the session.
+TEST_F(ProfileCommandsTest, AuthorOfTheChangeIsTheSessionUser)
+{
+    QJsonObject params;
+    params.insert("initiator", "spoofed");
+    params.insert("kind", ProfileStorage::kKindHostConfig);
+    params.insert("name", "servers");
+    params.insert("payload", configPayload());
+
+    const std::string stamped = ClientAdmin::paramsWithInitiator(paramsOf(params), "real-admin");
+    const ProfileCommands::Result result =
+        ProfileCommands::apply(storage_, proto::router::kCommandProfileAdd, stamped);
+
+    ASSERT_EQ(result.error_code, proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().updated_by, "real-admin");
+    EXPECT_NE(stored.constFirst().updated_by, "spoofed");
+
+    // The same for a change of an existing profile.
+    QJsonObject modify;
+    modify.insert("id", QString::fromStdString(stored.constFirst().id));
+    modify.insert("base_version", 1);
+    modify.insert("name", "servers-2");
+    const std::string stamped_modify =
+        ClientAdmin::paramsWithInitiator(paramsOf(modify), "admin-2");
+
+    ASSERT_EQ(ProfileCommands::apply(storage_, proto::router::kCommandProfileModify, stamped_modify)
+                  .error_code,
+              proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> changed = profiles();
+    ASSERT_EQ(changed.size(), 1);
+    EXPECT_EQ(changed.constFirst().name, "servers-2");
+    EXPECT_EQ(changed.constFirst().updated_by, "admin-2");
+}
+
+//--------------------------------------------------------------------------------------------------
+// A credentials payload that could never be applied is refused while it is made: the salt has to
+// be the 64 bytes the host asks for, and the hex has to be the encoding of those bytes.
+TEST_F(ProfileCommandsTest, BadHexInCredentialsIsRefused)
+{
+    QJsonArray array = credentialsPayload();
+    QJsonObject entry = array.first().toObject();
+    entry.insert("salt", "0011");
+    array.replace(0, entry);
+
+    QJsonObject params;
+    params.insert("kind", ProfileStorage::kKindCredentials);
+    params.insert("name", "users");
+    params.insert("payload", array);
+
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // A hex string the bytes do not round trip to - a character fromHex was lenient about.
+    entry.insert("salt", QString::fromLatin1(
+                             QByteArray(64, '\x01').toHex() + "zz"));
+    array.replace(0, entry);
+    params.insert("payload", array);
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The verifier is checked against the group it claims to belong to: a value that is a valid hex
+// string of a plausible size but is not a verifier (1 is excluded by SrpMath::verify_v) is
+// refused, so a broken pair never reaches a host.
+TEST_F(ProfileCommandsTest, VerifierThatIsNotAValidOneIsRefused)
+{
+    QJsonArray array = credentialsPayload();
+    QJsonObject entry = array.first().toObject();
+    entry.insert("verifier", "01");
+    array.replace(0, entry);
+
+    QJsonObject params;
+    params.insert("kind", ProfileStorage::kKindCredentials);
+    params.insert("name", "users");
+    params.insert("payload", array);
+
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // A group the router has no parameters for is refused as well.
+    entry.insert("verifier", QString::fromLatin1(QByteArray(64, '\x02').toHex()));
+    entry.insert("group", "12345");
+    array.replace(0, entry);
+    params.insert("payload", array);
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The payload of a host config is a config: an object with a section the host reads. An empty
+// object or an array would be applied as nothing at all.
+TEST_F(ProfileCommandsTest, HostConfigPayloadMustCarryASection)
+{
+    QJsonObject params;
+    params.insert("kind", ProfileStorage::kKindHostConfig);
+    params.insert("name", "empty");
+
+    params.insert("payload", QJsonObject{});
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    params.insert("payload", QJsonArray{});
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    params.insert("payload", "not a config at all");
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    // The kind decides, not the shape: a config payload under the credentials kind is refused too.
+    params.insert("kind", ProfileStorage::kKindCredentials);
+    params.insert("payload", configPayload());
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    EXPECT_TRUE(profiles().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The envelope apply_full_config accepts is unwrapped on the way in, so what is stored is the
+// config itself and phase 2 can hand it over as it is.
+TEST_F(ProfileCommandsTest, HostConfigEnvelopeIsUnwrapped)
+{
+    QJsonObject params;
+    params.insert("kind", ProfileStorage::kKindHostConfig);
+    params.insert("name", "envelope");
+    params.insert("payload", QJsonObject{ { "config_json", configPayload() } });
+
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, params).error_code, proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_FALSE(QString::fromStdString(stored.constFirst().payload).contains("config_json"));
+    EXPECT_TRUE(QString::fromStdString(stored.constFirst().payload).contains("tcp_port"));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, FlagsAreCheckedAgainstTheScope)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "cfg");
+    add.insert("payload", configPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+    ASSERT_EQ(profiles().size(), 1);
+
+    const QString id = QString::fromStdString(profiles().constFirst().id);
+
+    // A space has defaults and no exclusions.
+    QJsonObject space;
+    space.insert("profile_id", id);
+    space.insert("scope", ProfileStorage::kScopeSpace);
+    space.insert("scope_id", "g1");
+    space.insert("is_default", true);
+    space.insert("excluded", false);
+    ASSERT_EQ(run(proto::router::kCommandProfileAssign, space).error_code, proto::router::kErrorOk);
+
+    space.insert("excluded", true);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, space).error_code,
+              proto::router::kErrorInvalidData);
+
+    // A host has exclusions and no defaults.
+    QJsonObject host;
+    host.insert("profile_id", id);
+    host.insert("scope", ProfileStorage::kScopeHost);
+    host.insert("scope_id", "h1");
+    host.insert("is_default", false);
+    host.insert("excluded", true);
+    ASSERT_EQ(run(proto::router::kCommandProfileAssign, host).error_code, proto::router::kErrorOk);
+
+    host.insert("is_default", true);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, host).error_code,
+              proto::router::kErrorInvalidData);
+
+    // An unknown scope is refused, and so is an assignment of a profile that is not there.
+    host.insert("scope", "rack");
+    host.insert("is_default", false);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, host).error_code,
+              proto::router::kErrorInvalidData);
+
+    host.insert("profile_id", "missing");
+    host.insert("scope", ProfileStorage::kScopeHost);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, host).error_code,
+              proto::router::kErrorNotFound);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, ListCarriesProfilesAndAssignments)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "cfg");
+    add.insert("payload", configPayload());
+    const ProfileCommands::Result added =
+        ProfileCommands::apply(storage_, proto::router::kCommandProfileAdd,
+                               ClientAdmin::paramsWithInitiator(paramsOf(add), "real-admin-3"));
+    ASSERT_EQ(added.error_code, proto::router::kErrorOk);
+
+    QJsonObject assign;
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    assign.insert("profile_id", QString::fromStdString(stored.constFirst().id));
+    assign.insert("scope", ProfileStorage::kScopeSpace);
+    assign.insert("scope_id", "g1");
+    assign.insert("is_default", true);
+    ASSERT_EQ(run(proto::router::kCommandProfileAssign, assign).error_code, proto::router::kErrorOk);
+
+    // The list needs no params at all.
+    const ProfileCommands::Result result =
+        ProfileCommands::apply(storage_, proto::router::kCommandProfileList, std::string());
+    ASSERT_EQ(result.error_code, proto::router::kErrorOk);
+
+    const QJsonObject answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(result.result)).object();
+    const QJsonArray stored_profiles = answer.value("profiles").toArray();
+    const QJsonArray stored_assignments = answer.value("assignments").toArray();
+
+    ASSERT_EQ(stored_profiles.size(), 1);
+    EXPECT_EQ(stored_profiles.first().toObject().value("name").toString(), "cfg");
+    EXPECT_EQ(stored_profiles.first().toObject().value("version").toInteger(), 1);
+    EXPECT_EQ(stored_profiles.first().toObject().value("updated_by").toString(), "real-admin-3");
+
+    ASSERT_EQ(stored_assignments.size(), 1);
+    EXPECT_EQ(stored_assignments.first().toObject().value("scope").toString(), "space");
+    EXPECT_EQ(stored_assignments.first().toObject().value("scope_id").toString(), "g1");
+    EXPECT_TRUE(stored_assignments.first().toObject().value("is_default").toBool());
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, ModifyWithAStaleVersionIsConflict)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindCredentials);
+    add.insert("name", "users");
+    add.insert("payload", credentialsPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const std::string id = profiles().constFirst().id;
+
+    QJsonObject modify;
+    modify.insert("id", QString::fromStdString(id));
+    modify.insert("base_version", 1);
+    modify.insert("payload", credentialsPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileModify, modify).error_code, proto::router::kErrorOk);
+
+    // The same base version again: the first change has already moved the version on.
+    EXPECT_EQ(run(proto::router::kCommandProfileModify, modify).error_code,
+              proto::router::kErrorConflict);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().version, 2);
+
+    // Neither a request without the version nor one without anything to write is accepted.
+    QJsonObject no_version;
+    no_version.insert("id", QString::fromStdString(id));
+    no_version.insert("name", "users-2");
+    EXPECT_EQ(run(proto::router::kCommandProfileModify, no_version).error_code,
+              proto::router::kErrorInvalidRequest);
+
+    QJsonObject nothing;
+    nothing.insert("id", QString::fromStdString(id));
+    nothing.insert("base_version", 2);
+    EXPECT_EQ(run(proto::router::kCommandProfileModify, nothing).error_code,
+              proto::router::kErrorInvalidRequest);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, DeleteAndUnassign)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "cfg");
+    add.insert("payload", configPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const std::string id = profiles().constFirst().id;
+
+    QJsonObject assign;
+    assign.insert("profile_id", QString::fromStdString(id));
+    assign.insert("scope", ProfileStorage::kScopeSpace);
+    assign.insert("scope_id", "g1");
+    assign.insert("is_default", true);
+    ASSERT_EQ(run(proto::router::kCommandProfileAssign, assign).error_code, proto::router::kErrorOk);
+
+    QJsonObject unassign;
+    unassign.insert("profile_id", QString::fromStdString(id));
+    unassign.insert("scope", ProfileStorage::kScopeSpace);
+    unassign.insert("scope_id", "g1");
+    EXPECT_EQ(run(proto::router::kCommandProfileUnassign, unassign).error_code,
+              proto::router::kErrorOk);
+
+    QJsonObject remove;
+    remove.insert("id", QString::fromStdString(id));
+    EXPECT_EQ(run(proto::router::kCommandProfileDelete, remove).error_code, proto::router::kErrorOk);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // Deleting it again says so instead of pretending it worked.
+    EXPECT_EQ(run(proto::router::kCommandProfileDelete, remove).error_code,
+              proto::router::kErrorNotFound);
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(ProfileCommandsTest, UnknownCommandAndBrokenParamsAreRefused)
+{
+    EXPECT_EQ(ProfileCommands::apply(storage_, "profile_dance", std::string()).error_code,
+              proto::router::kErrorInvalidRequest);
+    EXPECT_EQ(ProfileCommands::apply(storage_, proto::router::kCommandProfileList,
+                                     "not json at all")
+                  .error_code,
+              proto::router::kErrorInvalidRequest);
+
+    // An add of an unknown kind, and a name the router will not store.
+    QJsonObject params;
+    params.insert("kind", "everything");
+    params.insert("name", "cfg");
+    params.insert("payload", configPayload());
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    params.insert("kind", ProfileStorage::kKindHostConfig);
+    params.insert("name", QString());
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, params).error_code,
+              proto::router::kErrorInvalidData);
+
+    EXPECT_TRUE(profiles().isEmpty());
+}

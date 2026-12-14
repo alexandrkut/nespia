@@ -20,6 +20,7 @@
 #define ROUTER_CLIENT_ADMIN_H
 
 #include "router/client_manager.h"
+#include "router/storage/profile_storage.h"
 
 namespace proto::router {
 class AccessLogListRequest;
@@ -28,6 +29,7 @@ class ClientRequest;
 class HostRequest;
 class HostTelemetryRequest;
 class PeerRequest;
+class ProfileRequest;
 class RelayListRequest;
 class RelayRequest;
 class UpdateProgressRequest;
@@ -77,6 +79,13 @@ private:
     void doUpdateStateRequest(const proto::router::UpdateStateRequest& request);
     void doUpdateProgressRequest(const proto::router::UpdateProgressRequest& request);
     void doUpdateRequest(const proto::router::UpdateRequest& request);
+    void doProfileRequest(const proto::router::ProfileRequest& request);
+
+    // The profiles of the router, opened on the first command that needs them. The file is its
+    // own (profiles.db3), the same way the update approvals keep updates.db3.
+    ProfileStorage& profileStorage();
+
+    ProfileStorage profile_storage_;
 
     Q_DISABLE_COPY_MOVE(ClientAdmin)
 };

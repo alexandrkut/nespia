@@ -63,6 +63,13 @@ const char* const kCommandUpdateApprove = "approve";
 const char* const kCommandUpdateRevoke  = "revoke";
 const char* const kCommandUpdateCheck   = "check";
 
+const char* const kCommandProfileAdd      = "profile_add";
+const char* const kCommandProfileModify   = "profile_modify";
+const char* const kCommandProfileDelete   = "profile_delete";
+const char* const kCommandProfileList     = "profile_list";
+const char* const kCommandProfileAssign   = "profile_assign";
+const char* const kCommandProfileUnassign = "profile_unassign";
+
 const char* const kErrorOk              = "ok";
 const char* const kErrorInvalidRequest  = "invalid_request";
 const char* const kErrorInternalError   = "internal_error";

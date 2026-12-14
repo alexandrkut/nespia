@@ -31,6 +31,7 @@
 #include "router/handlers/host_request_handler.h"
 #include "router/handlers/user_request_handler.h"
 #include "router/handlers/workspace_request_handler.h"
+#include "router/profile_commands.h"
 #include "router/storage/access_log.h"
 #include "router/storage/host_store.h"
 #include "router/workers/client_worker.h"
@@ -119,6 +120,8 @@ void ClientAdmin::onSessionMessage(quint8 channel_id, const QByteArray& buffer)
         doUpdateProgressRequest(message.update_progress_request());
     else if (message.has_update_request())
         doUpdateRequest(message.update_request());
+    else if (message.has_profile_request())
+        doProfileRequest(message.profile_request());
     else
         CLOG(ERROR) << "Unhandled message from manager";
 }
@@ -605,4 +608,68 @@ void ClientAdmin::doUpdateRequest(const proto::router::UpdateRequest& request)
         CLOG(ERROR) << "Unknown update request command:" << command_name;
         send_result(proto::router::kErrorInvalidRequest);
     }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The profiles live in a file of their own, opened on the first command that needs them: an
+// administrator who never touches profiles does not pay for the file.
+ProfileStorage& ClientAdmin::profileStorage()
+{
+    if (!profile_storage_.isValid())
+    {
+        if (!profile_storage_.open())
+            CLOG(ERROR) << "Unable to open the profile storage";
+    }
+
+    return profile_storage_;
+}
+
+//--------------------------------------------------------------------------------------------------
+void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
+{
+    const std::string command_name = request.command_name();
+
+    // The author of the change is the administrator the session authenticated as: a name the
+    // client put into the params is replaced here, the same way the config commands do it.
+    const std::string params = paramsWithInitiator(request.params(), userName());
+
+    proto::router::RouterToAdmin message;
+    proto::router::ProfileResult* result = message.mutable_profile_result();
+    result->set_request_id(request.request_id());
+    result->set_command_name(command_name);
+
+    ProfileStorage& storage = profileStorage();
+
+    if (!storage.isValid())
+    {
+        CLOG(ERROR) << "Profile command" << command_name << "refused: no profile storage";
+        result->set_error_code(proto::router::kErrorInternalError);
+    }
+    else
+    {
+        const ProfileCommands::Result handled =
+            ProfileCommands::apply(storage, command_name, params);
+
+        result->set_error_code(handled.error_code);
+
+        if (!handled.result.empty())
+            result->set_result(handled.result);
+
+        if (command_name == proto::router::kCommandProfileList)
+        {
+            // A read is routine: it stays out of the way of the log.
+            CLOG(TRACE) << "Profile list requested by" << userName();
+        }
+        else if (handled.error_code == proto::router::kErrorOk)
+        {
+            CLOG(INFO) << "Profile command" << command_name << "by" << userName();
+        }
+        else
+        {
+            CLOG(WARNING) << "Profile command" << command_name << "by" << userName()
+                          << "failed:" << handled.error_code;
+        }
+    }
+
+    sendMessage(proto::router::CHANNEL_ID_ADMIN, serialize(message));
 }

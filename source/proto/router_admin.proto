@@ -392,6 +392,42 @@ message UpdateResult
     string error_code   = 3; // "ok" | "invalid_request" | "invalid_data" | "internal_error"
 }
 
+// A profile kept on the router: a named payload of host settings or of host users, plus the
+// assignments that say which host takes it. The payload is JSON and its shape depends on |kind|:
+// "host_config" holds the config apply_full_config takes, "credentials" an array of the users
+// add_user takes (name, group, salt, verifier, sessions, flags) - never a plain password.
+message ProfileRequest
+{
+    // "profile_add"      - params: kind, name, payload. Answers profile_id and the version 1 the
+    //                      profile starts at. "invalid_data" is the answer to a payload that does
+    //                      not match its kind.
+    // "profile_modify"   - params: id, base_version and any of name, payload. A base_version the
+    //                      stored version has moved past answers "conflict" and writes nothing,
+    //                      so an edit built on a stale snapshot cannot overwrite a newer one.
+    // "profile_delete"   - params: id. The assignments of the profile go with it.
+    // "profile_list"     - no params: every profile with its version and author, and every
+    //                      assignment.
+    // "profile_assign"   - params: profile_id, scope, scope_id, is_default, excluded. is_default
+    //                      is only read for a space, excluded only for a host.
+    // "profile_unassign" - params: profile_id, scope, scope_id.
+    // The router puts the name of the administrator into params as "initiator" before the command
+    // runs, replacing whatever the client sent: the author of a change is never taken from the
+    // request.
+    int64 request_id    = 1;
+    string command_name = 2;
+    string params       = 3;
+}
+
+message ProfileResult
+{
+    int64 request_id    = 1;
+    string command_name = 2; // Same as request command_name.
+    string error_code   = 3; // "ok" | "invalid_request" | "invalid_data" | "internal_error" |
+                             // "not_found" | "already_exists" | "conflict"
+    string result       = 4; // JSON: profile_id and version for "profile_add", version for
+                             // "profile_modify", profiles and assignments for "profile_list".
+}
+
 message RouterToAdmin
 {
     RelayList relay_list                      = 1;
@@ -410,6 +446,7 @@ message RouterToAdmin
     UpdateState update_state                  = 14;
     UpdateProgress update_progress            = 15;
     UpdateResult update_result                = 16;
+    ProfileResult profile_result              = 17;
 }
 
 message AdminToRouter
@@ -430,4 +467,5 @@ message AdminToRouter
     UpdateStateRequest update_state_request            = 14;
     UpdateProgressRequest update_progress_request      = 15;
     UpdateRequest update_request                       = 16;
+    ProfileRequest profile_request                     = 17;
 }
