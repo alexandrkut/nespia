@@ -27,6 +27,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QStandardPaths>
 #include <QIODevice>
 #include <QJsonArray>
@@ -48,6 +49,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <memory>
 
 #include "base/auto_qpointer.h"
 #include "base/logging.h"
@@ -63,6 +65,7 @@
 #include "client/desktop/management/router_host_config_dialog.h"
 #include "client/desktop/management/router_host_user_dialog.h"
 #include "client/desktop/management/router_host_users_dialog.h"
+#include "client/desktop/management/router_profile_params.h"
 #include "client/desktop/management/ui_router_hosts_widget.h"
 #include "client/router/router_controller.h"
 #include "client/storage/settings_store.h"
@@ -286,6 +289,329 @@ QMap<HostId, BulkTeleInfo> fetchBulkTelemetries(
     loop.exec();
     state->done = true;
     return state->out;
+}
+
+// The profiles of the router of the given |kind| in the shape the dialogs offer them: {id, name,
+// version, payload}. An empty array is what no session, a refusal or an answer that never came
+// gives, and it is what the dialogs read as "nothing to offer here".
+QJsonArray fetchProfiles(QWidget* parent, const QString& kind)
+{
+    RouterSession* session = RouterController::session();
+    if (!session)
+        return QJsonArray();
+
+    struct State
+    {
+        QJsonArray profiles;
+        bool answered = false;
+    };
+
+    // The answer can arrive after this function has returned (the loop below is only a safety
+    // net), so the state lives in a reference-counted block and not on the stack.
+    auto state = std::make_shared<State>();
+
+    QEventLoop loop;
+    QTimer::singleShot(15000, &loop, &QEventLoop::quit);
+    QPointer<QEventLoop> loop_guard(&loop);
+
+    session->listProfiles({parent, [state, loop_guard, kind](
+        const proto::router::ProfileResult& result)
+    {
+        if (result.error_code() == proto::router::kErrorOk)
+        {
+            const QJsonDocument doc =
+                QJsonDocument::fromJson(QString::fromStdString(result.result()).toUtf8());
+            state->profiles = RouterProfileParams::profilesOfKind(
+                doc.object().value("profiles"), kind);
+        }
+
+        state->answered = true;
+        if (loop_guard)
+            loop_guard->quit();
+    }});
+
+    if (!state->answered)
+        loop.exec();
+
+    return state->profiles;
+}
+
+// The users of a credentials profile onto every online host of the run: one add_user per host and
+// user, with the users a host already has left alone. The preview shows every pair, the run goes
+// strictly in order, and a host whose list could not be read is tried anyway - the same rule the
+// single-user flow follows.
+void bulkAddProfileUsers(RouterHostsWidget* self,
+                         const QList<RouterHost>& hosts,
+                         const QJsonValue& payload,
+                         const QString& bulk_id)
+{
+    const QJsonArray users = RouterProfileParams::usersOfProfile(payload);
+    if (users.isEmpty())
+    {
+        MsgBox::warning(self, RouterHostsWidget::tr(
+            "The selected profile holds no users to add."));
+        return;
+    }
+
+    const QList<RouterHostBulkTarget> targets = bulkOnlineTargets(hosts);
+    const QList<RouterHostBulkResult> fetched =
+        fetchUserListsParallel(targets, noModHosts(hosts), self);
+
+    QList<RouterHostBulkTarget> apply_targets;
+    QList<QJsonObject> apply_params;
+    QList<RouterHostBulkPreviewRow> preview;
+
+    int fetched_index = 0;
+    for (int i = 0; i < hosts.size(); ++i)
+    {
+        if (!hosts[i].online)
+        {
+            RouterHostBulkPreviewRow row;
+            row.host = bulkHostLabel(hosts[i]);
+            row.action = RouterHostsWidget::tr("Add users from profile");
+            row.will_run = false;
+            row.detail = RouterHostsWidget::tr("Host is offline.");
+            preview.append(row);
+            continue;
+        }
+        if (fetched_index >= fetched.size())
+            break;
+
+        const int target_index = fetched_index++;
+        const RouterHostBulkResult& f = fetched[target_index];
+
+        QSet<QString> existing;
+        if (f.status == "ok")
+        {
+            const QJsonDocument doc = QJsonDocument::fromJson(f.raw.toUtf8());
+            if (doc.isArray())
+            {
+                for (const QJsonValue& value : doc.array())
+                    existing.insert(value.toObject().value("name").toString().toLower());
+            }
+        }
+
+        for (const QJsonValue& value : users)
+        {
+            const QJsonObject user = value.toObject();
+            const QString name = user.value("name").toString();
+
+            RouterHostBulkPreviewRow row;
+            row.host = bulkHostLabel(hosts[i]);
+            row.action = RouterHostsWidget::tr("Add user \"%1\"").arg(name);
+
+            if (f.status == "ok" && existing.contains(name.toLower()))
+            {
+                row.will_run = false;
+                row.detail = RouterHostsWidget::tr("Already exists, skipped.");
+            }
+            else
+            {
+                QJsonObject params = RouterProfileParams::addUserParams(user);
+                params["bulk_id"] = bulk_id;
+
+                if (f.status != "ok")
+                    row.detail = RouterHostsWidget::tr("List unreadable (%1), will try anyway.")
+                                    .arg(f.detail);
+
+                row.will_run = true;
+                row.target_index = apply_targets.size();
+                apply_targets.append(targets[target_index]);
+                apply_params.append(params);
+            }
+
+            preview.append(row);
+        }
+    }
+
+    if (apply_targets.isEmpty())
+    {
+        MsgBox::information(self, RouterHostsWidget::tr(
+            "Nothing to add: every user of the profile is already on every host."));
+        return;
+    }
+
+    AutoQPointer<RouterHostBulkRunner> runner(new RouterHostBulkRunner(
+        apply_targets, "add_user", apply_params, self));
+    AutoQPointer<RouterHostBulkDialog> dialog(
+        new RouterHostBulkDialog(RouterHostsWidget::tr("Add users from profile"), self));
+    dialog->execBulk(runner, preview);
+}
+
+// The password of one user of a credentials profile: the pair is recomputed from the new password
+// and the profile is written back with a bumped version, which is what the queue of phase 2 then
+// carries to every host the profile is assigned to. The old password is not needed, and the new
+// one never leaves this function - only the pair it was computed into goes out.
+void changeProfilePassword(RouterHostsWidget* self,
+                           const QString& profile_id,
+                           qint64 base_version,
+                           const QJsonValue& payload,
+                           const QString& user_name,
+                           const SecureString& password)
+{
+    const QJsonArray users = RouterProfileParams::usersOfProfile(payload);
+    const QJsonArray changed =
+        RouterProfileParams::usersWithPassword(users, user_name, password);
+    if (changed.isEmpty())
+    {
+        MsgBox::warning(self, RouterHostsWidget::tr(
+            "The profile holds no user named \"%1\".").arg(user_name));
+        return;
+    }
+
+    RouterSession* session = RouterController::session();
+    if (!session)
+    {
+        MsgBox::warning(self, RouterHostsWidget::tr("No session to router."));
+        return;
+    }
+
+    QJsonObject params;
+    params["id"] = profile_id;
+    params["base_version"] = base_version;
+    params["payload"] = changed;
+
+    session->profileCommand(
+        proto::router::kCommandProfileModify,
+        QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact)).toStdString(),
+        {self, [self, user_name, profile_id](const proto::router::ProfileResult& result)
+        {
+            if (result.error_code() == proto::router::kErrorOk)
+            {
+                MsgBox::information(self, RouterHostsWidget::tr(
+                    "The password of \"%1\" in profile \"%2\" was changed.").arg(
+                        user_name, profile_id));
+                return;
+            }
+
+            if (result.error_code() == proto::router::kErrorConflict)
+            {
+                MsgBox::warning(self, RouterHostsWidget::tr(
+                    "The profile has changed on the router since it was read. "
+                    "Close the dialog and try again."));
+            }
+            else
+            {
+                MsgBox::warning(self, RouterHostsWidget::tr(
+                    "Failed to change the password: %1")
+                    .arg(QString::fromStdString(result.error_code())));
+            }
+        }});
+}
+
+// Dry run, preview and apply of one configuration on the online hosts of a selection. Every
+// "full config" bulk runs these three steps, whatever the configuration came from: a file of
+// this machine or a host_config profile of the router.
+void runFullConfigBulk(RouterHostsWidget* self,
+                       const QList<RouterHost>& hosts,
+                       QJsonObject base_params,
+                       const QString& title)
+{
+    const QString bulk_id = newBulkId();
+    base_params["bulk_id"] = bulk_id;
+
+    QList<RouterHostBulkTarget> targets;
+    for (const RouterHost& host : hosts)
+    {
+        if (!host.online)
+            continue;
+        targets.append({host.host_id, bulkHostLabel(host)});
+    }
+
+    // Dry run first: the router reports what would change without writing anything.
+    AutoQPointer<RouterHostBulkRunner> dry(new RouterHostBulkRunner(
+        targets, "apply_full_config",
+        [base_params](HostId)
+        {
+            QJsonObject params = base_params;
+            params["dry_run"] = true;
+            return params;
+        }, self));
+    {
+        QProgressDialog progress(RouterHostsWidget::tr("Dry run on hosts..."),
+                                 RouterHostsWidget::tr("Cancel"), 0,
+                                 dry->targetCount(), self);
+        progress.setWindowModality(Qt::WindowModal);
+        progress.setMinimumDuration(0);
+        QEventLoop loop;
+        QObject::connect(dry, &RouterHostBulkRunner::resultReady, &progress, [&](int index)
+        {
+            progress.setValue(index + 1);
+            if (progress.wasCanceled())
+                dry->cancel();
+        });
+        QObject::connect(dry, &RouterHostBulkRunner::finished, &loop, &QEventLoop::quit);
+        dry->start();
+        if (dry->isRunning())
+            loop.exec();
+    }
+    const QList<RouterHostBulkResult> dried = dry->results();
+
+    QList<RouterHostBulkTarget> apply_targets;
+    QList<RouterHostBulkPreviewRow> preview;
+    int dried_index = 0;
+    for (const RouterHost& host : hosts)
+    {
+        RouterHostBulkPreviewRow row;
+        row.host = bulkHostLabel(host);
+        if (!host.online)
+        {
+            row.will_run = false;
+            row.action = RouterHostsWidget::tr("Apply full config.");
+            row.detail = RouterHostsWidget::tr("Host is offline.");
+            preview.append(row);
+            continue;
+        }
+        if (dried_index >= dried.size())
+            break;
+        const RouterHostBulkResult& d = dried[dried_index++];
+        if (d.status != "ok")
+        {
+            row.will_run = true;
+            row.target_index = apply_targets.size();
+            row.action = RouterHostsWidget::tr(
+                "Apply full config (dry run %1, will try anyway).").arg(d.detail);
+            apply_targets.append({host.host_id, row.host});
+        }
+        else
+        {
+            QJsonDocument diff_doc = QJsonDocument::fromJson(d.raw.toUtf8());
+            QStringList parts;
+            if (diff_doc.isObject())
+            {
+                const QJsonObject diff = diff_doc.object();
+                if (diff.contains("users"))
+                {
+                    const QJsonObject users = diff["users"].toObject();
+                    parts.append(RouterHostsWidget::tr("users: %1 -> %2")
+                        .arg(users.value("old_count").toInteger())
+                        .arg(users.value("new_count").toInteger()));
+                }
+                if (diff.contains("system"))
+                {
+                    parts.append(RouterHostsWidget::tr("system: %1")
+                        .arg(diff["system"].toObject().keys().join(", ")));
+                }
+            }
+            row.will_run = true;
+            row.target_index = apply_targets.size();
+            row.action = parts.isEmpty() ? RouterHostsWidget::tr("Apply full config (no visible diff).")
+                                         : parts.join("; ");
+            apply_targets.append({host.host_id, row.host});
+        }
+        preview.append(row);
+    }
+
+    AutoQPointer<RouterHostBulkRunner> runner(new RouterHostBulkRunner(
+        apply_targets, "apply_full_config",
+        [base_params](HostId)
+        {
+            QJsonObject params = base_params;
+            params["dry_run"] = false;
+            return params;
+        }, self));
+    AutoQPointer<RouterHostBulkDialog> dialog(new RouterHostBulkDialog(title, self));
+    dialog->execBulk(runner, preview);
 }
 
 } // namespace
@@ -638,10 +964,30 @@ void RouterHostsWidget::onHostsUpdateConfig()
         .arg(auto_on).arg(auto_known)
         .arg(freqs.isEmpty() ? tr("(unknown)") : freq_list.join(", "));
 
+    // A host_config profile of the router can stand in for the fields below: the payload of the
+    // profile goes out as it is stored, with nothing mixed in - the checkboxes of this dialog
+    // are about individual fields, and a profile writes everything it carries. With no profiles
+    // to offer the dialog is the one it always was.
+    const QJsonArray profile_sources = fetchProfiles(this, "host_config");
+
     AutoQPointer<RouterHostBulkConfigDialog> input(
-        new RouterHostBulkConfigDialog(summary, run_count, this));
+        new RouterHostBulkConfigDialog(summary, run_count, profile_sources, this));
     if (input->exec() != QDialog::Accepted)
         return;
+
+    if (input->fromProfile())
+    {
+        QJsonObject params = RouterProfileParams::fullConfigParams(input->profilePayload());
+        if (params.isEmpty())
+        {
+            MsgBox::warning(this, tr("The selected profile holds no configuration."));
+            return;
+        }
+
+        runFullConfigBulk(this, hosts, params,
+                          tr("Apply profile configuration on hosts"));
+        return;
+    }
 
     QJsonObject wanted;
     if (input->changeServer())
@@ -750,30 +1096,70 @@ void RouterHostsWidget::onHostsFullConfig()
     if (hosts.isEmpty())
         return;
 
-    const QString file_name = QFileDialog::getOpenFileName(
-        this, tr("Open host configuration file"),
-        QStandardPaths::writableLocation(QStandardPaths::DesktopLocation),
-        tr("JSON files (*.json);;All files (*)"));
-    if (file_name.isEmpty())
-        return;
+    // The configuration comes either from a file of this machine or from a host_config profile
+    // of the router. With no profiles to offer the question is not asked at all and the flow is
+    // the one it always was.
+    QJsonObject cfg;
+    QString origin;
 
-    QFile file(file_name);
-    if (!file.open(QIODevice::ReadOnly))
+    const QJsonArray profile_sources = fetchProfiles(this, "host_config");
+    if (!profile_sources.isEmpty())
     {
-        MsgBox::warning(this, tr("Cannot open file: %1").arg(file.errorString()));
-        return;
-    }
-    const QByteArray data = file.readAll();
-    file.close();
+        QStringList choices;
+        choices.append(tr("Configuration file..."));
+        for (const QJsonValue& value : profile_sources)
+        {
+            const QJsonObject profile = value.toObject();
+            choices.append(tr("Profile: %1 (v%2)")
+                               .arg(profile.value("name").toString())
+                               .arg(profile.value("version").toInteger()));
+        }
 
-    QJsonParseError parse_error;
-    QJsonDocument doc = QJsonDocument::fromJson(data, &parse_error);
-    if (parse_error.error != QJsonParseError::NoError || !doc.isObject())
-    {
-        MsgBox::warning(this, tr("Invalid JSON: %1").arg(parse_error.errorString()));
-        return;
+        bool ok = false;
+        const QString choice = QInputDialog::getItem(this, tr("Host Configuration"),
+                                                     tr("Take the configuration from:"),
+                                                     choices, 0, false, &ok);
+        if (!ok)
+            return;
+
+        const int index = choices.indexOf(choice);
+        if (index > 0)
+        {
+            const QJsonObject profile = profile_sources.at(index - 1).toObject();
+            cfg = profile.value("payload").toObject();
+            origin = tr("profile \"%1\"").arg(profile.value("name").toString());
+        }
     }
-    const QJsonObject cfg = doc.object();
+
+    if (cfg.isEmpty())
+    {
+        const QString file_name = QFileDialog::getOpenFileName(
+            this, tr("Open host configuration file"),
+            QStandardPaths::writableLocation(QStandardPaths::DesktopLocation),
+            tr("JSON files (*.json);;All files (*)"));
+        if (file_name.isEmpty())
+            return;
+
+        QFile file(file_name);
+        if (!file.open(QIODevice::ReadOnly))
+        {
+            MsgBox::warning(this, tr("Cannot open file: %1").arg(file.errorString()));
+            return;
+        }
+        const QByteArray data = file.readAll();
+        file.close();
+
+        QJsonParseError parse_error;
+        QJsonDocument doc = QJsonDocument::fromJson(data, &parse_error);
+        if (parse_error.error != QJsonParseError::NoError || !doc.isObject())
+        {
+            MsgBox::warning(this, tr("Invalid JSON: %1").arg(parse_error.errorString()));
+            return;
+        }
+        cfg = doc.object();
+        origin = file_name;
+    }
+
     if (cfg.isEmpty() || (!cfg.contains("system") && !cfg.contains("database")))
     {
         MsgBox::warning(this, tr("Not a host configuration file (no system/database sections)."));
@@ -793,8 +1179,8 @@ void RouterHostsWidget::onHostsFullConfig()
         file_sections.append("database");
 
     AutoQPointer<RouterHostBulkFullConfigDialog> input(new RouterHostBulkFullConfigDialog(
-        tr("File: %1\nSections: %2. Users in file: %3.")
-            .arg(file_name, file_sections.join(", "),
+        tr("Source: %1\nSections: %2. Users: %3.")
+            .arg(origin, file_sections.join(", "),
                  file_users < 0 ? tr("(kept)") : QString::number(file_users)),
         this));
     if (input->exec() != QDialog::Accepted)
@@ -804,112 +1190,12 @@ void RouterHostsWidget::onHostsFullConfig()
     if (input->keepRouter())
         keep_local.append("database");
 
-    const QString bulk_id = newBulkId();
-    const QString config_json = QString::fromUtf8(QJsonDocument(cfg).toJson(QJsonDocument::Compact));
+    QJsonObject params;
+    params["config_json"] =
+        QString::fromUtf8(QJsonDocument(cfg).toJson(QJsonDocument::Compact));
+    params["keep_local"] = keep_local;
 
-    QList<RouterHostBulkTarget> targets;
-    for (const RouterHost& host : hosts)
-    {
-        if (!host.online)
-            continue;
-        targets.append({host.host_id, bulkHostLabel(host)});
-    }
-
-    // Dry run first: the router reports what would change without writing anything.
-    AutoQPointer<RouterHostBulkRunner> dry(new RouterHostBulkRunner(
-        targets, "apply_full_config",
-        [config_json, keep_local, bulk_id](HostId)
-        {
-            QJsonObject params;
-            params["config_json"] = config_json;
-            params["keep_local"] = keep_local;
-            params["dry_run"] = true;
-            params["bulk_id"] = bulk_id;
-            return params;
-        }, this));
-    {
-        QProgressDialog progress(tr("Dry run on hosts..."), tr("Cancel"), 0,
-                                 dry->targetCount(), this);
-        progress.setWindowModality(Qt::WindowModal);
-        progress.setMinimumDuration(0);
-        QEventLoop loop;
-        QObject::connect(dry, &RouterHostBulkRunner::resultReady, &progress, [&](int index)
-        {
-            progress.setValue(index + 1);
-            if (progress.wasCanceled())
-                dry->cancel();
-        });
-        QObject::connect(dry, &RouterHostBulkRunner::finished, &loop, &QEventLoop::quit);
-        dry->start();
-        if (dry->isRunning())
-            loop.exec();
-    }
-    const QList<RouterHostBulkResult> dried = dry->results();
-
-    QList<RouterHostBulkTarget> apply_targets;
-    QList<RouterHostBulkPreviewRow> preview;
-    int dried_index = 0;
-    for (const RouterHost& host : hosts)
-    {
-        RouterHostBulkPreviewRow row;
-        row.host = bulkHostLabel(host);
-        if (!host.online)
-        {
-            row.will_run = false;
-            row.action = tr("Apply full config.");
-            row.detail = tr("Host is offline.");
-            preview.append(row);
-            continue;
-        }
-        if (dried_index >= dried.size())
-            break;
-        const RouterHostBulkResult& d = dried[dried_index++];
-        if (d.status != "ok")
-        {
-            row.will_run = true;
-            row.target_index = apply_targets.size();
-            row.action = tr("Apply full config (dry run %1, will try anyway).").arg(d.detail);
-            apply_targets.append({host.host_id, row.host});
-        }
-        else
-        {
-            QJsonDocument diff_doc = QJsonDocument::fromJson(d.raw.toUtf8());
-            QStringList parts;
-            if (diff_doc.isObject())
-            {
-                const QJsonObject diff = diff_doc.object();
-                if (diff.contains("users"))
-                {
-                    const QJsonObject users = diff["users"].toObject();
-                    parts.append(tr("users: %1 -> %2")
-                        .arg(users.value("old_count").toInteger())
-                        .arg(users.value("new_count").toInteger()));
-                }
-                if (diff.contains("system"))
-                    parts.append(tr("system: %1").arg(diff["system"].toObject().keys().join(", ")));
-            }
-            row.will_run = true;
-            row.target_index = apply_targets.size();
-            row.action = parts.isEmpty() ? tr("Apply full config (no visible diff).") : parts.join("; ");
-            apply_targets.append({host.host_id, row.host});
-        }
-        preview.append(row);
-    }
-
-    AutoQPointer<RouterHostBulkRunner> runner(new RouterHostBulkRunner(
-        apply_targets, "apply_full_config",
-        [config_json, keep_local, bulk_id](HostId)
-        {
-            QJsonObject params;
-            params["config_json"] = config_json;
-            params["keep_local"] = keep_local;
-            params["dry_run"] = false;
-            params["bulk_id"] = bulk_id;
-            return params;
-        }, this));
-    AutoQPointer<RouterHostBulkDialog> dialog(
-        new RouterHostBulkDialog(tr("Full configuration on hosts"), this));
-    dialog->execBulk(runner, preview);
+    runFullConfigBulk(this, hosts, params, tr("Full configuration on hosts"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1458,11 +1744,34 @@ void RouterHostsWidget::onHostsAddUser()
     if (hosts.isEmpty())
         return;
 
+    // The profiles to take users from are read before the dialog opens; with none to offer the
+    // dialog leaves the source out and stays the one it always was.
+    const QJsonArray profile_sources = fetchProfiles(this, "credentials");
+
     AutoQPointer<RouterHostUserDialog> input(new RouterHostUserDialog(
         0, QString(), static_cast<quint32>(proto::peer::SESSION_TYPE_ALL),
-        User::ENABLED, QStringList(), this));
+        User::ENABLED, QStringList(), profile_sources, this));
     if (input->exec() != QDialog::Accepted)
         return;
+
+    const QString bulk_id = newBulkId();
+
+    if (input->fromProfile())
+    {
+        // A password asked for in the dialog is what OK saves: the pair of that one user is
+        // recomputed and the profile is written back. Otherwise the users of the profile go to
+        // the hosts of this run.
+        if (input->profilePasswordChangeRequested())
+        {
+            changeProfilePassword(this, input->profileId(), input->profileVersion(),
+                                  input->profilePayload(), input->profilePasswordUser(),
+                                  input->profilePassword());
+            return;
+        }
+
+        bulkAddProfileUsers(this, hosts, input->profilePayload(), bulk_id);
+        return;
+    }
 
     RouterUser user = RouterUser::create(input->userName(), input->password());
     if (!user.isValid())
@@ -1473,7 +1782,6 @@ void RouterHostsWidget::onHostsAddUser()
     user.sessions = input->sessions();
     user.flags = input->flags();
 
-    const QString bulk_id = newBulkId();
     QJsonObject user_params;
     user_params["name"] = user.name;
     user_params["group"] = user.group;

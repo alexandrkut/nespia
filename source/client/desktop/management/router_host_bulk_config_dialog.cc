@@ -41,7 +41,10 @@ bool isValidUrl(const QString& url)
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
-RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summary, int host_count, QWidget* parent)
+RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summary,
+                                                       int host_count,
+                                                       const QJsonArray& profile_sources,
+                                                       QWidget* parent)
     : QDialog(parent)
 {
     setWindowTitle(tr("Update configuration on hosts"));
@@ -54,6 +57,24 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     auto* summary = new QLabel(fleet_summary, this);
     summary->setWordWrap(true);
     layout->addWidget(summary);
+
+    if (!profile_sources.isEmpty())
+    {
+        combo_source_ = new QComboBox(this);
+        combo_source_->addItem(tr("Set the fields below"));
+        for (const QJsonValue& value : profile_sources)
+        {
+            const QJsonObject profile = value.toObject();
+            combo_source_->addItem(tr("Profile: %1 (v%2)")
+                                       .arg(profile.value("name").toString())
+                                       .arg(profile.value("version").toInteger()),
+                                   profile);
+        }
+        layout->addWidget(combo_source_);
+
+        connect(combo_source_, &QComboBox::currentIndexChanged,
+                this, &RouterHostBulkConfigDialog::updateEditors);
+    }
 
     auto* form = new QFormLayout();
     layout->addLayout(form);
@@ -82,16 +103,16 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     combo_frequency_->setCurrentIndex(1);
     form->addRow(check_frequency_, combo_frequency_);
 
-    auto* hint = new QLabel(
+    hint_ = new QLabel(
         tr("Unchecked fields are left unchanged on every host. "
            "A checked field with an empty value resets it to the default."), this);
-    hint->setWordWrap(true);
-    layout->addWidget(hint);
+    hint_->setWordWrap(true);
+    layout->addWidget(hint_);
 
-    auto* button_clear = new QPushButton(tr("Clear server"), this);
-    layout->addWidget(button_clear);
+    button_clear_ = new QPushButton(tr("Clear server"), this);
+    layout->addWidget(button_clear_);
 
-    connect(button_clear, &QPushButton::clicked, this, [this]()
+    connect(button_clear_, &QPushButton::clicked, this, [this]()
     {
         MsgBox box(QMessageBox::Question,
                    tr("Clear update server"),
@@ -137,6 +158,23 @@ bool RouterHostBulkConfigDialog::changeFrequency() const { return check_frequenc
 int RouterHostBulkConfigDialog::frequency() const { return combo_frequency_->currentData().toInt(); }
 
 //--------------------------------------------------------------------------------------------------
+bool RouterHostBulkConfigDialog::fromProfile() const
+{
+    return combo_source_ && combo_source_->currentIndex() > 0;
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject RouterHostBulkConfigDialog::profilePayload() const
+{
+    if (!fromProfile())
+        return QJsonObject();
+
+    // The box holds the whole profile the way the list of the router hands it over; the payload
+    // is what the run sends.
+    return combo_source_->currentData().toJsonObject().value("payload").toObject();
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterHostBulkConfigDialog::onButtonClicked(QAbstractButton* button)
 {
     auto* button_box = qobject_cast<QDialogButtonBox*>(sender());
@@ -161,16 +199,27 @@ void RouterHostBulkConfigDialog::clearServer()
 //--------------------------------------------------------------------------------------------------
 void RouterHostBulkConfigDialog::updateEditors()
 {
-    edit_server_->setEnabled(check_server_->isChecked());
-    combo_channel_->setEnabled(check_channel_->isChecked());
-    edit_auto_->setEnabled(check_auto_->isChecked());
-    combo_frequency_->setEnabled(check_frequency_->isChecked());
+    // A profile of the router writes everything it carries: the fields below it are off while it
+    // is the source, and come back the way they were when the source is the fields again.
+    const bool manual = !fromProfile();
+
+    check_server_->setEnabled(manual);
+    check_channel_->setEnabled(manual);
+    check_auto_->setEnabled(manual);
+    check_frequency_->setEnabled(manual);
+    button_clear_->setEnabled(manual);
+    hint_->setEnabled(manual);
+
+    edit_server_->setEnabled(manual && check_server_->isChecked());
+    combo_channel_->setEnabled(manual && check_channel_->isChecked());
+    edit_auto_->setEnabled(manual && check_auto_->isChecked());
+    combo_frequency_->setEnabled(manual && check_frequency_->isChecked());
 }
 
 //--------------------------------------------------------------------------------------------------
 bool RouterHostBulkConfigDialog::validate() const
 {
-    if (changeServer() && !isValidUrl(server()))
+    if (!fromProfile() && changeServer() && !isValidUrl(server()))
     {
         MsgBox::warning(const_cast<RouterHostBulkConfigDialog*>(this),
                         tr("Invalid server URL."));

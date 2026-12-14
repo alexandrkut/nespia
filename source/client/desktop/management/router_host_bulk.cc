@@ -84,6 +84,19 @@ RouterHostBulkRunner::RouterHostBulkRunner(const QList<RouterHostBulkTarget>& ta
 }
 
 //--------------------------------------------------------------------------------------------------
+RouterHostBulkRunner::RouterHostBulkRunner(const QList<RouterHostBulkTarget>& targets,
+                                           const QString& command,
+                                           const QList<QJsonObject>& params_list,
+                                           QObject* parent)
+    : QObject(parent),
+      targets_(targets),
+      command_(command),
+      params_list_(params_list)
+{
+    // Nothing
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterHostBulkRunner::start()
 {
     if (running_ || targets_.isEmpty())
@@ -151,7 +164,7 @@ void RouterHostBulkRunner::runNext()
     }
 
     const RouterHostBulkTarget target = targets_[next];
-    const QJsonObject params = params_fn_(target.host_id);
+    const QJsonObject params = params_fn_ ? params_fn_(target.host_id) : params_list_[next];
     const QString json = QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact));
 
     session->setHostConfig(target.host_id, command_.toStdString(), json.toStdString(),

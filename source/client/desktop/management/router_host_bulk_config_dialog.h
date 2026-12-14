@@ -15,20 +15,33 @@
 #define CLIENT_DESKTOP_MANAGEMENT_ROUTER_HOST_BULK_CONFIG_DIALOG_H
 
 #include <QDialog>
+#include <QJsonArray>
+#include <QJsonObject>
 
 class QAbstractButton;
 class QCheckBox;
 class QComboBox;
+class QLabel;
 class QLineEdit;
+class QPushButton;
 
 // Bulk update-server settings: uniform values for the fleet, but every field has its own
 // "change" checkbox. Unchecked fields are omitted from the params, so hosts keep them.
+//
+// With profiles to offer the dialog also takes its values from a host_config profile of the
+// router: the source box at the top switches between the fields below and one profile, and a
+// profile writes its whole payload - the checkboxes below it are off. Without profiles the
+// source box is not built and the dialog is the one it always was.
 class RouterHostBulkConfigDialog final : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit RouterHostBulkConfigDialog(const QString& fleet_summary, int host_count = 0, QWidget* parent = nullptr);
+    // |profile_sources| - the profiles to offer, in the shape RouterProfileParams::profilesOfKind
+    // gives ({id, name, version, payload}); an empty array leaves the source out.
+    explicit RouterHostBulkConfigDialog(const QString& fleet_summary, int host_count = 0,
+                                        const QJsonArray& profile_sources = QJsonArray(),
+                                        QWidget* parent = nullptr);
     ~RouterHostBulkConfigDialog() final;
 
     bool changeServer() const;
@@ -40,6 +53,11 @@ public:
     bool changeFrequency() const;
     int frequency() const;
 
+    // Whether the values come from a profile of the router instead of the fields below, and the
+    // payload of that profile. Without profiles to offer fromProfile() is always false.
+    bool fromProfile() const;
+    QJsonObject profilePayload() const;
+
 private slots:
     void onButtonClicked(QAbstractButton* button);
     void updateEditors();
@@ -48,6 +66,7 @@ private:
     bool validate() const;
     void clearServer();
 
+    QComboBox* combo_source_ = nullptr;
     QCheckBox* check_server_ = nullptr;
     QLineEdit* edit_server_ = nullptr;
     QCheckBox* check_channel_ = nullptr;
@@ -56,6 +75,8 @@ private:
     QCheckBox* edit_auto_ = nullptr;
     QCheckBox* check_frequency_ = nullptr;
     QComboBox* combo_frequency_ = nullptr;
+    QLabel* hint_ = nullptr;
+    QPushButton* button_clear_ = nullptr;
 
     int host_count_ = 0;
 

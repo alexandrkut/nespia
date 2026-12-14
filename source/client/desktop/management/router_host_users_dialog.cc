@@ -154,7 +154,7 @@ void RouterHostUsersDialog::onAdd()
 {
     AutoQPointer<RouterHostUserDialog> dialog(new RouterHostUserDialog(
         0, QString(), static_cast<quint32>(proto::peer::SESSION_TYPE_ALL),
-        User::ENABLED, existingNames(users_), this));
+        User::ENABLED, existingNames(users_), QJsonArray(), this));
     if (dialog->exec() != QDialog::Accepted)
         return;
 
@@ -205,7 +205,8 @@ void RouterHostUsersDialog::onEdit()
     const UserInfo& info = users_[idx];
 
     AutoQPointer<RouterHostUserDialog> dialog(new RouterHostUserDialog(
-        info.entry_id, info.name, info.sessions, info.flags, existingNames(users_), this));
+        info.entry_id, info.name, info.sessions, info.flags, existingNames(users_),
+        QJsonArray(), this));
     if (dialog->exec() != QDialog::Accepted)
         return;
 

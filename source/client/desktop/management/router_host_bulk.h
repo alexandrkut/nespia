@@ -61,6 +61,14 @@ public:
                          ParamsFn params_fn,
                          QObject* parent = nullptr);
 
+    // The same, with the params of every target already built and in the order of the targets:
+    // for a run where one host takes more than one command (once per user of a profile), which
+    // a function of the host alone can not tell apart.
+    RouterHostBulkRunner(const QList<RouterHostBulkTarget>& targets,
+                         const QString& command,
+                         const QList<QJsonObject>& params_list,
+                         QObject* parent = nullptr);
+
     void start();
     void cancel();
     bool isRunning() const { return running_; }
@@ -77,6 +85,7 @@ private:
     QList<RouterHostBulkTarget> targets_;
     QString command_;
     ParamsFn params_fn_;
+    QList<QJsonObject> params_list_;
     QList<RouterHostBulkResult> results_;
     bool running_ = false;
     bool cancelled_ = false;

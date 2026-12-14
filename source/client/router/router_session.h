@@ -162,6 +162,20 @@ public:
     void editHost(const RouterHost& host, RouterCallback<proto::router::HostResult> callback);
 
     //----------------------------------------------------------------------------------------------
+    // Profile operations.
+    //----------------------------------------------------------------------------------------------
+
+    // Sends one profile command (see ProfileRequest in router_admin.proto) with |params| as its
+    // JSON body and delivers the reply through |callback|. Profiles belong to the administrator
+    // session: the command travels on the admin channel of the session.
+    void profileCommand(const std::string& command_name, const std::string& params,
+                        RouterCallback<proto::router::ProfileResult> callback);
+
+    // Every profile of the router with its version and author, every assignment, and the state of
+    // the application on every host.
+    void listProfiles(RouterCallback<proto::router::ProfileResult> callback);
+
+    //----------------------------------------------------------------------------------------------
     // Workspace operations.
     //----------------------------------------------------------------------------------------------
 

@@ -468,6 +468,25 @@ void RouterSession::setHostConfig(HostId host_id, const std::string& command_nam
 }
 
 //--------------------------------------------------------------------------------------------------
+void RouterSession::profileCommand(const std::string& command_name, const std::string& params,
+                                   RouterCallback<proto::router::ProfileResult> callback)
+{
+    proto::router::AdminToRouter message;
+    auto* request = message.mutable_profile_request();
+    request->set_request_id(rpc_.nextRequestId());
+    request->set_command_name(command_name);
+    request->set_params(params);
+    rpc_.registerPending(request, std::move(callback));
+    send(proto::router::CHANNEL_ID_ADMIN, message);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterSession::listProfiles(RouterCallback<proto::router::ProfileResult> callback)
+{
+    profileCommand(proto::router::kCommandProfileList, std::string(), std::move(callback));
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterSession::changeHostUpdateChannel(HostId host_id, const QString& channel,
                                             RouterCallback<proto::router::HostResult> callback)
 {
@@ -828,7 +847,11 @@ void RouterSession::changePassword(const SecureString& new_password,
 //--------------------------------------------------------------------------------------------------
 void RouterSession::onMessageReceived(const proto::router::RouterToAdmin& message)
 {
-    if (message.has_relay_list())
+    if (message.has_profile_result())
+    {
+        rpc_.dispatch(message.profile_result().request_id(), message.profile_result());
+    }
+    else if (message.has_relay_list())
     {
         rpc_.dispatch(message.relay_list().request_id(), message.relay_list());
     }

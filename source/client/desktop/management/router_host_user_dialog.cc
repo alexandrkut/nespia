@@ -15,10 +15,12 @@
 
 #include <QAbstractButton>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QEvent>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -28,6 +30,7 @@
 #include "base/auto_qpointer.h"
 #include "base/logging.h"
 #include "base/peer/user.h"
+#include "client/desktop/management/router_profile_params.h"
 #include "common/desktop/dialog_button_box.h"
 #include "common/desktop/msg_box.h"
 #include "common/desktop/password_edit.h"
@@ -62,16 +65,39 @@ RouterHostUserDialog::RouterHostUserDialog(qint64 entry_id,
                                            quint32 sessions,
                                            quint32 flags,
                                            const QStringList& existing_names,
+                                           const QJsonArray& profile_sources,
                                            QWidget* parent)
     : QDialog(parent),
       entry_id_(entry_id),
       original_name_(name),
-      existing_names_(existing_names)
+      existing_names_(existing_names),
+      profile_sources_(profile_sources)
 {
     setWindowTitle(tr("User Properties"));
     setMinimumWidth(420);
 
     auto* layout = new QFormLayout(this);
+    form_layout_ = layout;
+
+    if (!profile_sources_.isEmpty())
+    {
+        combo_source_ = new QComboBox(this);
+        combo_source_->addItem(tr("Manually"));
+        combo_source_->addItem(tr("From Profile"));
+        layout->addRow(tr("Source:"), combo_source_);
+
+        combo_profile_ = new QComboBox(this);
+        layout->addRow(tr("Profile:"), combo_profile_);
+
+        for (const QJsonValue& value : profile_sources_)
+        {
+            const QJsonObject profile = value.toObject();
+            const QString label = QStringLiteral("%1 (v%2)")
+                                      .arg(profile.value("name").toString())
+                                      .arg(profile.value("version").toInteger());
+            combo_profile_->addItem(label, profile);
+        }
+    }
 
     edit_username_ = new QLineEdit(this);
     edit_username_->setText(name);
@@ -107,7 +133,14 @@ RouterHostUserDialog::RouterHostUserDialog(qint64 entry_id,
     tree_sessions_->setIndentation(0);
     sessions_layout->addWidget(tree_sessions_);
 
+    sessions_row_ = sessions_layout;
     layout->addRow(sessions_layout);
+
+    if (!profile_sources_.isEmpty())
+    {
+        button_change_password_ = new QPushButton(tr("Change Password..."), this);
+        layout->addRow(QString(), button_change_password_);
+    }
 
     auto add_session = [&](proto::peer::SessionType session_type)
     {
@@ -148,6 +181,21 @@ RouterHostUserDialog::RouterHostUserDialog(qint64 entry_id,
         if (!account_changed_)
             setAccountChanged(true);
     });
+
+    if (combo_source_)
+    {
+        connect(combo_source_, &QComboBox::currentIndexChanged,
+                this, &RouterHostUserDialog::onSourceChanged);
+        connect(combo_profile_, &QComboBox::currentIndexChanged, this, [this](int)
+        {
+            // The password of a profile is changed for the profile the box shows right now.
+            clearPasswordChange();
+        });
+        connect(button_change_password_, &QPushButton::clicked,
+                this, &RouterHostUserDialog::onChangePasswordPressed);
+
+        setProfileMode(false);
+    }
 
     // A new user always sets the password; an existing one keeps it until a double-click.
     setAccountChanged(entry_id_ == 0);
@@ -240,7 +288,7 @@ void RouterHostUserDialog::onButtonBoxClicked(QAbstractButton* button)
         return;
     }
 
-    if (account_changed_)
+    if (!fromProfile() && account_changed_)
     {
         QString username = edit_username_->text();
         SecureString password = edit_password_->password();
@@ -323,6 +371,136 @@ void RouterHostUserDialog::onButtonBoxClicked(QAbstractButton* button)
     }
 
     accept();
+}
+
+//--------------------------------------------------------------------------------------------------
+bool RouterHostUserDialog::fromProfile() const
+{
+    return combo_source_ && combo_source_->currentIndex() == 1;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterHostUserDialog::profileId() const
+{
+    if (!fromProfile() || !combo_profile_)
+        return QString();
+
+    return combo_profile_->currentData().toJsonObject().value("id").toString();
+}
+
+//--------------------------------------------------------------------------------------------------
+qint64 RouterHostUserDialog::profileVersion() const
+{
+    if (!fromProfile() || !combo_profile_)
+        return 0;
+
+    return combo_profile_->currentData().toJsonObject().value("version").toInteger();
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonValue RouterHostUserDialog::profilePayload() const
+{
+    if (!fromProfile() || !combo_profile_)
+        return QJsonValue();
+
+    return combo_profile_->currentData().toJsonObject().value("payload");
+}
+
+//--------------------------------------------------------------------------------------------------
+bool RouterHostUserDialog::profilePasswordChangeRequested() const
+{
+    return profile_password_change_requested_;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterHostUserDialog::profilePasswordUser() const
+{
+    return profile_password_user_;
+}
+
+//--------------------------------------------------------------------------------------------------
+SecureString RouterHostUserDialog::profilePassword() const
+{
+    return profile_password_;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostUserDialog::onSourceChanged(int index)
+{
+    // The profile was picked from a list that may have changed since the box was filled: the
+    // password of a profile is changed only while its own profile is still the one selected.
+    clearPasswordChange();
+
+    setProfileMode(index == 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostUserDialog::onChangePasswordPressed()
+{
+    const QJsonArray users =
+        RouterProfileParams::usersOfProfile(profilePayload());
+    if (users.isEmpty())
+    {
+        MsgBox::warning(this, tr("The selected profile holds no users."));
+        return;
+    }
+
+    QStringList names;
+    for (const QJsonValue& value : users)
+        names.append(value.toObject().value("name").toString());
+
+    QString name = names.first();
+
+    if (names.size() > 1)
+    {
+        bool ok = false;
+        name = QInputDialog::getItem(this, tr("Change Password"), tr("User:"),
+                                     names, 0, false, &ok);
+        if (!ok)
+            return;
+    }
+
+    bool ok = false;
+    const QString password = QInputDialog::getText(
+        this, tr("Change Password"),
+        tr("New password for \"%1\":").arg(name),
+        QLineEdit::Password, QString(), &ok);
+
+    if (!ok || password.isEmpty())
+        return;
+
+    profile_password_change_requested_ = true;
+    profile_password_user_ = name;
+    profile_password_ = SecureString(password);
+
+    // The dialog says what OK will do from now on: the users of the profile would be added to
+    // the hosts otherwise.
+    button_change_password_->setText(
+        tr("Password of \"%1\" set — OK saves it").arg(name));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostUserDialog::clearPasswordChange()
+{
+    profile_password_change_requested_ = false;
+    profile_password_user_.clear();
+    profile_password_ = SecureString();
+
+    if (button_change_password_)
+        button_change_password_->setText(tr("Change Password..."));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostUserDialog::setProfileMode(bool enabled)
+{
+    form_layout_->setRowVisible(combo_profile_, enabled);
+    form_layout_->setRowVisible(button_change_password_, enabled);
+
+    form_layout_->setRowVisible(edit_username_, !enabled);
+    form_layout_->setRowVisible(edit_password_, !enabled);
+    form_layout_->setRowVisible(edit_password_repeat_, !enabled);
+    form_layout_->setRowVisible(checkbox_disable_, !enabled);
+    form_layout_->setRowVisible(sessions_row_, !enabled);
 }
 
 //--------------------------------------------------------------------------------------------------

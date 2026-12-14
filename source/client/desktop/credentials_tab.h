@@ -54,6 +54,7 @@ private slots:
     void onAddAction();
     void onEditAction();
     void onDeleteAction();
+    void onSaveProfileAction();
     void onSelectionChanged();
     void onContextMenu(const QPoint& pos);
 
