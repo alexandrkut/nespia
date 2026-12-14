@@ -3,7 +3,7 @@
 **Просьба не задавать ему вопросов по поводу работы этого мода!!!**
 
 
-Aspia-mod
+Nespia (ранее Aspia-mod)
 =====
 
 Remote desktop, file transfer and system information tool.
@@ -21,7 +21,7 @@ Remote desktop, file transfer and system information tool.
 публикуется по адресу https://aspia.org/changelog , а ниже — только
 изменения мода.
 
-Актуальная версия — [v3.7.1.1](https://github.com/alexandrkut/aspia-mod/releases/tag/v3.7.1.1).
+Актуальная версия — [v3.8.3.1](https://github.com/alexandrkut/nespia/releases/tag/v3.7.1.1).
 
 ## Совместимость с оригиниалом и миграция
 
@@ -61,7 +61,7 @@ Remote desktop, file transfer and system information tool.
 Установка
 ---------
 
-Пакеты — в [релизах](https://github.com/alexandrkut/aspia-mod/releases):
+Пакеты — в [релизах](https://github.com/alexandrkut/nespia/releases):
 
 - `aspia-client-<версия>-mod-x86_64.msi` — клиент для Windows;
 - `aspia-host-<версия>-mod-x86_64.msi` — хост для Windows;
