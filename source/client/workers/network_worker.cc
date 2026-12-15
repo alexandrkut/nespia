@@ -598,10 +598,12 @@ void NetworkWorker::tcpChannelReady()
     const QVersionNumber& client_version = kCurrentVersion;
     // QS client is portable and cannot be updated in the field, so it must work with newer hosts;
     // the version-mismatch protection is kept for the regular client.
-    // The number of the build of the line of the versions tells nothing about the compatibility,
-    // so the versions are compared by the three numbers that matter.
+    // The regular client connects to a host of the same first segment of the version: the
+    // strings match by major, so a host of a newer minor line (3.9 for a 3.8 client) is fine,
+    // while a host of another major (2.x, 4.x) is refused - the remaining numbers say nothing
+    // about the compatibility of the wire protocol the handshake already agreed on.
     if (!Application::isQuickSupportMode() &&
-        compatibilityVersion(host_version) > compatibilityVersion(client_version))
+        !isHostVersionCompatible(host_version, client_version))
     {
         LOG(ERROR) << "Version mismatch. Host:" << host_version << "Client:" << client_version;
         emit sig_statusChanged(Status::VERSION_MISMATCH);

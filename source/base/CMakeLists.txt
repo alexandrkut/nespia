@@ -151,6 +151,7 @@ list(APPEND SOURCE_BASE_TESTS
     shared_pointer_unittest.cc
     smbios_parser_unittest.cc
     string_util_unittest.cc
+    version_constants_unittest.cc
     tests_main.cc)
 
 if (NOT ASPIA_ROUTER_ONLY)

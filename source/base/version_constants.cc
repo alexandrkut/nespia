@@ -29,6 +29,14 @@ QVersionNumber compatibilityVersion(const QVersionNumber& version)
 {
     return QVersionNumber(version.majorVersion(), version.minorVersion(), version.microVersion());
 }
+
+//--------------------------------------------------------------------------------------------------
+bool isHostVersionCompatible(const QVersionNumber& host_version,
+                             const QVersionNumber& client_version)
+{
+    return host_version.majorVersion() == client_version.majorVersion();
+}
+
 const QVersionNumber kVersion_3_2_0(3, 2, 0);
 const QVersionNumber kVersion_3_3_0(3, 3, 0);
 const QVersionNumber kVersion_3_7_0(3, 7, 0);
