@@ -22,6 +22,7 @@
 #include <QColor>
 #include <QDateTime>
 #include <QHash>
+#include <QHeaderView>
 #include <QHideEvent>
 #include <QIcon>
 #include <QInputDialog>
@@ -31,7 +32,9 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QSet>
+#include <QShowEvent>
 #include <QSignalBlocker>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 
@@ -88,28 +91,6 @@ QIcon profileIcon(const QString& kind)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The text of the state column for the assignment of one place.
-QString stateText(RouterProfileParams::AssignmentKind kind, bool workspace_root)
-{
-    switch (kind)
-    {
-        case RouterProfileParams::AssignmentKind::SPACE:
-            return RouterProfilesWidget::tr("Default");
-        case RouterProfileParams::AssignmentKind::HOST:
-            return RouterProfilesWidget::tr("Assigned");
-        case RouterProfileParams::AssignmentKind::EXCLUDED:
-            return RouterProfilesWidget::tr("Excluded");
-        case RouterProfileParams::AssignmentKind::NONE:     break;
-    }
-
-    // A host in the root of a workspace sits in no folder: no default of any folder reaches it,
-    // and only an assignment of its own does. Say so instead of a blank the user reads as a
-    // broken assignment.
-    return workspace_root ? RouterProfilesWidget::tr("explicit assignment only")
-                          : QStringLiteral("—");
-}
-
-//--------------------------------------------------------------------------------------------------
 // The user names of a credentials profile record - its payload as RouterProfileParams reads it.
 QStringList profileUserNames(const QJsonObject& profile)
 {
@@ -158,6 +139,24 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
     ui->tree_profiles->setContextMenuPolicy(Qt::NoContextMenu);
     ui->tree_assignments->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tree_apply->setContextMenuPolicy(Qt::NoContextMenu);
+
+    // The assignments tree: the name column takes the slack, the two profile columns size to
+    // their content - host names must not come up cut at opening.
+    QHeaderView* assignments_header = ui->tree_assignments->header();
+    assignments_header->setSectionResizeMode(0, QHeaderView::Stretch);
+    assignments_header->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    assignments_header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+
+    // The section opens narrower than it used to: the profiles list keeps a modest share and
+    // the assignments/applications side gets the rest.
+    setMinimumWidth(640);
+    ui->splitter->setSizes({ 280, 720 });
+    ui->splitter->setStretchFactor(0, 1);
+    ui->splitter->setStretchFactor(1, 3);
+
+    apply_timer_ = new QTimer(this);
+    apply_timer_->setInterval(7000);
+    connect(apply_timer_, &QTimer::timeout, this, &RouterProfilesWidget::onApplyTimerTick);
 
     connect(ui->tree_profiles, &QTreeWidget::currentItemChanged,
             this, &RouterProfilesWidget::onProfileCurrentChanged);
@@ -253,11 +252,14 @@ void RouterProfilesWidget::fetchProfileList()
         return;
 
     const int generation = ++profiles_generation_;
+    profile_list_in_flight_ = true;
 
     session->listProfiles({ this, [this, generation](const proto::router::ProfileResult& result)
     {
         if (generation != profiles_generation_)
             return;
+
+        profile_list_in_flight_ = false;
 
         if (result.error_code() != proto::router::kErrorOk)
         {
@@ -538,6 +540,7 @@ void RouterProfilesWidget::rebuildAssignments()
         item->setIcon(0, QIcon(QStringLiteral(":/img/workspace.svg")));
         item->setText(0, name.isEmpty() ? tr("No workspace") : name);
         item->setText(1, QStringLiteral("—"));
+        item->setText(2, QStringLiteral("—"));
         item->setData(0, Qt::UserRole,
                       QJsonObject{ { "node", "workspace" },
                                    { "workspace_id", workspace_id } });
@@ -588,7 +591,20 @@ void RouterProfilesWidget::rebuildAssignments()
         item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::SPACE
                                    ? Qt::Checked
                                    : Qt::Unchecked);
-        item->setText(1, stateText(kind, false));
+
+        // The two profile columns name the defaults of this folder by kind.
+        const auto folder_column = [this, &effective, group_id](const char* kind_name)
+        {
+            const RouterProfileParams::AssignmentNames names =
+                RouterProfileParams::assignmentNamesForPlace(
+                    effective, profiles_, QLatin1String(kScopeSpace),
+                    QString::number(group_id), QLatin1String(kind_name));
+            return names.assigned.isEmpty() ? QStringLiteral("—") : names.assigned.join(", ");
+        };
+        item->setText(1, folder_column(kKindCredentials));
+        item->setText(2, folder_column(kKindHostConfig));
+        item->setToolTip(1, item->text(1));
+        item->setToolTip(2, item->text(2));
     }
 
     // The hosts under every folder they sit in. A host of several folders appears under each of
@@ -617,13 +633,44 @@ void RouterProfilesWidget::rebuildAssignments()
             item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::HOST
                                        ? Qt::Checked
                                        : Qt::Unchecked);
-            item->setText(1, stateText(kind, workspace_root));
+
+            // The two profile columns name what this host takes, by kind; an exclusion is
+            // marked in the column of its kind.
+            const auto host_column = [this, &effective, &host_id](const char* kind_name)
+            {
+                const RouterProfileParams::AssignmentNames names =
+                    RouterProfileParams::assignmentNamesForPlace(
+                        effective, profiles_, QLatin1String(kScopeHost), host_id,
+                        QLatin1String(kind_name));
+
+                QStringList parts = names.assigned;
+                if (!names.excluded.isEmpty())
+                    parts.append(tr("Excluded"));
+                return parts.join(", ");
+            };
+
+            QString credentials_text = host_column(kKindCredentials);
+            QString settings_text = host_column(kKindHostConfig);
+
+            if (credentials_text.isEmpty() && settings_text.isEmpty())
+            {
+                credentials_text = workspace_root
+                                       ? tr("explicit assignment only")
+                                       : QStringLiteral("—");
+                settings_text = QStringLiteral("—");
+            }
+
+            item->setText(1, credentials_text);
+            item->setText(2, settings_text);
+            item->setToolTip(1, credentials_text);
+            item->setToolTip(2, settings_text);
 
             if (kind == RouterProfileParams::AssignmentKind::EXCLUDED)
             {
                 const QBrush brush(QColor(QStringLiteral("#9e9e9e")));
                 item->setForeground(0, brush);
                 item->setForeground(1, brush);
+                item->setForeground(2, brush);
             }
 
             if (workspace_root)
@@ -710,6 +757,13 @@ void RouterProfilesWidget::rebuildApply()
             item->setIcon(2, QIcon(QStringLiteral(":/img/cancel.svg")));
             item->setText(2, tr("Error"));
             item->setForeground(2, QBrush(QColor(QStringLiteral("#c62828"))));
+        }
+        else if (state == QLatin1String("unapply"))
+        {
+            // The profile stopped applying to this host and its users are owed removal - a
+            // state of its own, not a pending application.
+            item->setText(2, tr("Unapply"));
+            item->setForeground(2, QBrush(QColor(QStringLiteral("#ef6c00"))));
         }
         else
         {
@@ -1245,6 +1299,17 @@ void RouterProfilesWidget::onRefreshPressed()
 }
 
 //--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onApplyTimerTick()
+{
+    // One fetch at a time: a tick that lands while the previous list is still on its way is
+    // skipped, the next one picks the state up.
+    if (!shown_ || profile_list_in_flight_)
+        return;
+
+    fetchProfileList();
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonArray RouterProfilesWidget::effectiveAssignments() const
 {
     QJsonArray result = assignments_;
@@ -1536,8 +1601,21 @@ void RouterProfilesWidget::sendDraftEntries()
 }
 
 //--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::showEvent(QShowEvent* event)
+{
+    ContentWidget::showEvent(event);
+
+    // The journal refreshes itself while the section is open, the way the updates section
+    // polls its progress - and only then: a hidden section asks the router for nothing.
+    apply_timer_->start();
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::hideEvent(QHideEvent* event)
 {
+    shown_ = false;
+    apply_timer_->stop();
+
     if (!draft_.isEmpty() &&
         MsgBox::question(this, tr("Discard unsaved profile changes?")) == MsgBox::Yes)
     {

@@ -70,6 +70,38 @@ enum class AssignmentKind
     EXCLUDED  // The host takes this profile from nobody.
 };
 
+//--------------------------------------------------------------------------------------------------
+// The names a place carries in one column of the assignments tree: for a folder, the profiles
+// of |kind| that are its default; for a host, the profiles of |kind| assigned to it explicitly
+// and the ones it is excluded from, read out of |assignments| against the profiles of |profiles|
+// (records of {id, kind, name}). A non-default assignment of a folder is not a name of the
+// column - the resolution never takes it.
+struct AssignmentNames
+{
+    QStringList assigned;
+    QStringList excluded;
+};
+
+AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJsonArray& profiles,
+                                         const QString& scope, const QString& scope_id,
+                                         const QString& kind);
+
+//--------------------------------------------------------------------------------------------------
+// What is wrong with a new password typed twice, in the order the user dialog checks it: the
+// two fields must match, the length must be the one a host accepts, and the password should
+// meet the safety requirements (which the caller may still offer to keep). None: everything is
+// in order.
+enum class PasswordIssue
+{
+    NONE,
+    MISMATCH,
+    TOO_SHORT,
+    TOO_LONG,
+    UNSAFE
+};
+
+PasswordIssue checkPasswordPair(const SecureString& password, const SecureString& password_repeat);
+
 // The kind of the assignment of |profile_id| to the place (scope, scope_id), NONE when there is
 // no such row. The router keeps at most one row per profile and place, so an excluded host can
 // never also carry an explicit assignment of the same profile.

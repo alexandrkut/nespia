@@ -222,6 +222,68 @@ AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& prof
 }
 
 //--------------------------------------------------------------------------------------------------
+AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJsonArray& profiles,
+                                        const QString& scope, const QString& scope_id,
+                                        const QString& kind)
+{
+    AssignmentNames result;
+
+    QHash<QString, QString> name_of;
+    QHash<QString, QString> kind_of;
+    for (const QJsonValue& value : profiles)
+    {
+        const QJsonObject profile = value.toObject();
+        name_of.insert(profile.value("id").toString(), profile.value("name").toString());
+        kind_of.insert(profile.value("id").toString(), profile.value("kind").toString());
+    }
+
+    for (const QJsonValue& value : assignments)
+    {
+        const QJsonObject assignment = value.toObject();
+        if (assignment.value("scope").toString() != scope ||
+            assignment.value("scope_id").toString() != scope_id)
+        {
+            continue;
+        }
+
+        const QString profile_id = assignment.value("profile_id").toString();
+        if (kind_of.value(profile_id) != kind)
+            continue;
+
+        if (assignment.value("excluded").toBool())
+        {
+            result.excluded.append(name_of.value(profile_id, profile_id));
+        }
+        else if (scope == QLatin1String("host") || assignment.value("is_default").toBool())
+        {
+            result.assigned.append(name_of.value(profile_id, profile_id));
+        }
+    }
+
+    result.assigned.sort();
+    result.excluded.sort();
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+PasswordIssue checkPasswordPair(const SecureString& password, const SecureString& password_repeat)
+{
+    if (password != password_repeat)
+        return PasswordIssue::MISMATCH;
+
+    if (!User::isValidPassword(password))
+    {
+        return password.size() < User::kMinPasswordLength ? PasswordIssue::TOO_SHORT
+                                                          : PasswordIssue::TOO_LONG;
+    }
+
+    if (!User::isSafePassword(password))
+        return PasswordIssue::UNSAFE;
+
+    return PasswordIssue::NONE;
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonObject assignParams(const QString& profile_id, const QString& scope,
                          const QString& scope_id, bool is_default, bool excluded)
 {

@@ -51,6 +51,7 @@
 #include "client/desktop/management/router_profile_params.h"
 #include "common/desktop/dialog_button_box.h"
 #include "common/desktop/msg_box.h"
+#include "common/desktop/password_edit.h"
 #include "proto/peer.h"
 #include "proto/router_constants.h"
 
@@ -90,6 +91,9 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
     : QDialog(parent),
       create_mode_(create_mode)
 {
+    // Window-modal, not application-modal: the section that owns this dialog is blocked while
+    // it is up, detached session windows keep working.
+    setWindowModality(Qt::WindowModal);
     setWindowTitle(create_mode_ ? tr("New Host Profile") : tr("Host Profile"));
     setMinimumSize(560, 600);
 
@@ -436,16 +440,108 @@ void RouterProfileEditDialog::onChangePasswordPressed()
 
     const QString name = users_.at(row).toObject().value("name").toString();
 
-    bool ok = false;
-    const QString password = QInputDialog::getText(
-        this, tr("Change Password"),
-        tr("New password for \"%1\":").arg(name),
-        QLineEdit::Password, QString(), &ok);
+    // Two fields and the same checks the add-user dialog applies to a new password - the
+    // length, the match of the pair, and the safety question - in the same words. Nothing is
+    // recomputed until the pair passes.
+    AutoQPointer<QDialog> dialog(new QDialog(this));
+    dialog->setWindowModality(Qt::WindowModal);
+    dialog->setWindowTitle(tr("Change Password"));
 
-    if (!ok || password.isEmpty())
+    auto* dialog_layout = new QFormLayout(dialog);
+
+    auto* edit_new_password = new PasswordEdit(dialog);
+    dialog_layout->addRow(tr("New password:"), edit_new_password);
+
+    auto* edit_repeat_password = new PasswordEdit(dialog);
+    dialog_layout->addRow(tr("New password (repeat):"), edit_repeat_password);
+
+    auto* button_box =
+        new DialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+    dialog_layout->addRow(button_box);
+
+    SecureString new_password;
+
+    connect(button_box, &QDialogButtonBox::clicked, dialog.get(),
+            [box = button_box, dialog = dialog.get(), edit_new_password,
+             edit_repeat_password, &new_password](QAbstractButton* button)
+    {
+        if (box->standardButton(button) != QDialogButtonBox::Ok)
+        {
+            dialog->reject();
+            return;
+        }
+
+        const SecureString password = edit_new_password->password();
+        const SecureString password_repeat = edit_repeat_password->password();
+
+        switch (RouterProfileParams::checkPasswordPair(password, password_repeat))
+        {
+            case RouterProfileParams::PasswordIssue::MISMATCH:
+            {
+                MsgBox::warning(dialog, tr("The passwords you entered do not match."));
+                edit_new_password->selectAll();
+                edit_new_password->setFocus();
+                return;
+            }
+            case RouterProfileParams::PasswordIssue::TOO_SHORT:
+            {
+                MsgBox::warning(dialog,
+                    tr("The password can not be shorter than %n characters.",
+                       "", static_cast<int>(User::kMinPasswordLength)));
+                edit_new_password->selectAll();
+                edit_new_password->setFocus();
+                return;
+            }
+            case RouterProfileParams::PasswordIssue::TOO_LONG:
+            {
+                MsgBox::warning(dialog,
+                    tr("The password can not be longer than %n characters.",
+                       "", static_cast<int>(User::kMaxPasswordLength)));
+                edit_new_password->selectAll();
+                edit_new_password->setFocus();
+                return;
+            }
+            case RouterProfileParams::PasswordIssue::UNSAFE:
+            {
+                QString unsafe =
+                    tr("Password you entered does not meet the security requirements!");
+
+                QString safe =
+                    tr("The password must contain lowercase and uppercase characters, "
+                       "numbers and should not be shorter than %n characters.",
+                       "", static_cast<int>(User::kSafePasswordLength));
+
+                QString question = tr("Do you want to enter a different password?");
+
+                AutoQPointer<MsgBox> message_box(new MsgBox(MsgBox::Warning,
+                    tr("Warning"),
+                    QString("<b>%1</b><br/>%2<br/>%3").arg(unsafe, safe, question),
+                    MsgBox::Yes | MsgBox::No,
+                    dialog));
+
+                if (message_box->exec() == MsgBox::Yes)
+                {
+                    edit_new_password->clear();
+                    edit_repeat_password->clear();
+                    edit_new_password->setFocus();
+                    return;
+                }
+                break;
+            }
+            case RouterProfileParams::PasswordIssue::NONE:
+            {
+                break;
+            }
+        }
+
+        new_password = password;
+        dialog->accept();
+    });
+
+    if (dialog->exec() != QDialog::Accepted)
         return;
 
-    if (!applyUserPassword(name, SecureString(password)))
+    if (!applyUserPassword(name, new_password))
     {
         MsgBox::warning(this, tr("The profile holds no user named \"%1\".").arg(name));
         return;

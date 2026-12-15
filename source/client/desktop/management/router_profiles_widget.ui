@@ -162,7 +162,12 @@
              </column>
              <column>
               <property name="text">
-               <string>Assignment</string>
+               <string>User Profiles</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Host Settings Profiles</string>
               </property>
              </column>
             </widget>

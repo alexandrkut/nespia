@@ -38,6 +38,9 @@ namespace proto::router {
 class ProfileResult;
 } // namespace proto::router
 
+class QHideEvent;
+class QShowEvent;
+class QTimer;
 class QTreeWidgetItem;
 
 // The Host Profiles section of the management tab: the host profiles kept on the router, where
@@ -87,10 +90,12 @@ private slots:
     void onRefreshPressed();
     void onApplyPressed();
     void onDiscardPressed();
+    void onApplyTimerTick();
 
 protected:
     // QWidget implementation.
     void hideEvent(QHideEvent* event) final;
+    void showEvent(QShowEvent* event) final;
 
 private:
     void fetchProfileList();
@@ -145,6 +150,11 @@ private:
     bool rebuilding_assignments_ = false;
 
     RouterProfileDraft draft_;
+
+    // The self-refresh of the application journal while the section is shown (the updates
+    // section pattern): ticking is skipped while a fetch is already in flight.
+    QTimer* apply_timer_ = nullptr;
+    bool profile_list_in_flight_ = false;
 
     int profiles_generation_ = 0;
     int tree_generation_ = 0;

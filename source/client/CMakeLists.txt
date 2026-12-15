@@ -77,6 +77,7 @@ list(APPEND SOURCE_CLIENT_TESTS
     desktop/management/router_host_user_dialog_unittest.cc
     desktop/management/router_profile_draft_unittest.cc
     desktop/management/router_profile_edit_dialog_unittest.cc
+    desktop/management/router_profiles_widget_unittest.cc
     desktop/management/router_profile_params_unittest.cc
     desktop/management/router_status_widget_unittest.cc
     desktop/management/router_user_dialog_unittest.cc

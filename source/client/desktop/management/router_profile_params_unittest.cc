@@ -566,6 +566,92 @@ TEST(RouterProfileParamsTest, FormSettingsBuildAndReadThePayload)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The two profile columns of the assignments tree: a folder names its defaults, a host names
+// what it takes explicitly, each split by kind - and an exclusion is reported for its kind
+// only, never as an assignment.
+TEST(RouterProfileParamsTest, AssignmentNamesSplitByKindAndExclusion)
+{
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "cred-a" }, { "kind", "credentials" }, { "name", "office" } },
+        QJsonObject{ { "id", "cred-b" }, { "kind", "credentials" }, { "name", "branch" } },
+        QJsonObject{ { "id", "cfg-a" }, { "kind", "host_config" }, { "name", "servers" } }
+    };
+
+    const QJsonArray assignments = {
+        QJsonObject{ { "profile_id", "cred-a" },
+                     { "scope", "host" },
+                     { "scope_id", "42" },
+                     { "is_default", false },
+                     { "excluded", false } },
+        QJsonObject{ { "profile_id", "cfg-a" },
+                     { "scope", "host" },
+                     { "scope_id", "42" },
+                     { "is_default", false },
+                     { "excluded", false } },
+        QJsonObject{ { "profile_id", "cred-b" },
+                     { "scope", "host" },
+                     { "scope_id", "42" },
+                     { "is_default", false },
+                     { "excluded", true } },
+        QJsonObject{ { "profile_id", "cred-a" },
+                     { "scope", "space" },
+                     { "scope_id", "g1" },
+                     { "is_default", true },
+                     { "excluded", false } },
+        QJsonObject{ { "profile_id", "cred-b" },
+                     { "scope", "space" },
+                     { "scope_id", "g1" },
+                     { "is_default", false },
+                     { "excluded", false } }
+    };
+
+    const auto host_credentials = RouterProfileParams::assignmentNamesForPlace(
+        assignments, profiles, "host", "42", "credentials");
+    EXPECT_EQ(host_credentials.assigned, QStringList{ "office" });
+    EXPECT_EQ(host_credentials.excluded, QStringList{ "branch" });
+
+    const auto host_settings = RouterProfileParams::assignmentNamesForPlace(
+        assignments, profiles, "host", "42", "host_config");
+    EXPECT_EQ(host_settings.assigned, QStringList{ "servers" });
+    EXPECT_TRUE(host_settings.excluded.isEmpty());
+
+    // Of a folder only its defaults stand in the columns.
+    const auto folder_credentials = RouterProfileParams::assignmentNamesForPlace(
+        assignments, profiles, "space", "g1", "credentials");
+    EXPECT_EQ(folder_credentials.assigned, QStringList{ "office" });
+    EXPECT_TRUE(folder_credentials.excluded.isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The checks of the change-password pair, in the order the add-user dialog makes them:
+// matching first, then the length the host accepts, then the safety requirements.
+TEST(RouterProfileParamsTest, PasswordPairChecksMirrorTheUserDialog)
+{
+    using Issue = RouterProfileParams::PasswordIssue;
+
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(SecureString("Abcdefgh1234"),
+                                                     SecureString("Abcdefgh12345")),
+              Issue::MISMATCH);
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(SecureString("Ab1!"),
+                                                     SecureString("Ab1!")),
+              Issue::TOO_SHORT);
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(
+                  SecureString(QString(65, QLatin1Char('a'))),
+                  SecureString(QString(65, QLatin1Char('a')))),
+              Issue::TOO_LONG);
+    // Long enough (8) but below the safe length and without upper-case or digits.
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(SecureString("abcdefgh"),
+                                                     SecureString("abcdefgh")),
+              Issue::UNSAFE);
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(SecureString("abcdefghij"),
+                                                     SecureString("abcdefghij")),
+              Issue::UNSAFE);
+    EXPECT_EQ(RouterProfileParams::checkPasswordPair(SecureString("Abcdefgh1234"),
+                                                     SecureString("Abcdefgh1234")),
+              Issue::NONE);
+}
+
+//--------------------------------------------------------------------------------------------------
 // The validation of the form settings mirrors the host: the frequency only 1/7/30, numbers
 // non-negative, a lifetime included at zero refused.
 TEST(RouterProfileParamsTest, FormSettingsValidationMirrorsTheHost)
