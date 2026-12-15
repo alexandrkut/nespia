@@ -31,6 +31,8 @@
 #include "base/ipc/ipc_server.h"
 #include "host/client.h"
 #include "host/host_constants.h"
+#include "host/user_message_filter.h"
+#include "host/win/portable_desktop_client.h"
 
 namespace {
 
@@ -179,6 +181,15 @@ void PortableUserSession::onClientMessage(quint8 net_channel_id, const QByteArra
 {
     if (!ipc_channel_ || buffer.isEmpty())
         return;
+
+    // The same suppression as in the service session: a quiet client's recording state does
+    // not reach the tray. The sender is the client whose signal this slot answers.
+    if (auto* client = qobject_cast<PortableDesktopClient*>(sender());
+        client && client->tcpChannel() &&
+        shouldSuppressUserMessage(client->tcpChannel()->peerNotifySuppressed(), net_channel_id))
+    {
+        return;
+    }
 
     quint32 channel_id = makeUint32(proto::user::CHANNEL_ID_NETWORK, net_channel_id);
     ipc_channel_->send(channel_id, buffer, /* secure */ true);

@@ -193,6 +193,7 @@ list(APPEND SOURCE_HOST_TESTS
     router_manager_unittest.cc
     scale_reducer_unittest.cc
     screen_capturer_helper_unittest.cc
+    user_message_filter_unittest.cc
     tests_main.cc)
 
 if (WIN32)

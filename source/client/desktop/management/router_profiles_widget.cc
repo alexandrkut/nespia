@@ -1085,9 +1085,8 @@ void RouterProfilesWidget::onSnapshotPressed()
         const QJsonDocument doc =
             QJsonDocument::fromJson(QString::fromStdString(result.result()).toUtf8());
 
-        int skipped_disabled = 0;
         const QJsonArray users =
-            RouterProfileParams::usersFromHostUsers(QJsonValue(doc.array()), &skipped_disabled);
+            RouterProfileParams::usersFromHostUsers(QJsonValue(doc.array()));
         if (users.isEmpty())
         {
             // An old host does not report the salt and verifier of its users, and without them
@@ -1095,12 +1094,6 @@ void RouterProfilesWidget::onSnapshotPressed()
             MsgBox::warning(this, tr("The host did not report its users with their credentials. "
                                      "A snapshot needs a host that reports them."));
             return;
-        }
-
-        if (skipped_disabled > 0)
-        {
-            MsgBox::information(this, tr("%n user(s) of the host are disabled and are not part "
-                                         "of a credentials profile.", "", skipped_disabled));
         }
 
         const QString default_name = !host.display_name.isEmpty() ? host.display_name

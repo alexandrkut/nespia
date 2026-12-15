@@ -130,12 +130,11 @@ QString profileErrorText(const QString& error_code);
 QString profileErrorText(const QString& error_code, const QString& result_json);
 
 // The users of a profile built out of the answer of get_host_users - the snapshot of the users a
-// host already has. Only enabled users whose SRP pair the host reported go in, each in the shape
-// add_user takes; disabled users are counted into |skipped_disabled| when it is given, because a
-// credentials profile carries enabled users only. An empty array is what a list that is not an
-// array, holds no enabled user, or holds an enabled user without a pair gives - an old host that
-// does not report the pair refuses the snapshot instead of silently leaving a user out.
-QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disabled = nullptr);
+// host already has. Every user the host reports goes in with the pair it reported, disabled
+// ones included and kept disabled, each in the shape add_user takes. An empty array is what a
+// list that is not an array, holds no user, or holds a user without a pair gives - an old host
+// that does not report the pair refuses the snapshot instead of silently leaving a user out.
+QJsonArray usersFromHostUsers(const QJsonValue& host_users);
 
 // The params of add_user for one user of a profile: the same shape, one record deep.
 QJsonObject addUserParams(const QJsonObject& user);

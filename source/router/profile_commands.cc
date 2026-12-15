@@ -94,7 +94,9 @@ bool validateCredentials(const QJsonValue& value, std::string* payload)
         if ((sessions & ~kKnownSessionMask) != 0)
             return false;
 
-        if (flags != User::ENABLED)
+        // A disabled user is a user too: flags zero is stored disabled and applied disabled.
+        // Bits beyond ENABLED are not a flags value this build knows.
+        if (flags & ~static_cast<quint32>(User::ENABLED))
             return false;
 
         const QByteArray salt = QByteArray::fromHex(salt_hex.toLatin1());

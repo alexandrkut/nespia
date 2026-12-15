@@ -9619,42 +9619,37 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="393"/>
-        <source>A user of a host profile must be enabled.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="400"/>
         <source>Failed to create user credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="423"/>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="437"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="416"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="430"/>
         <source>Select a user first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="448"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="441"/>
         <source>Change Password</source>
         <translation type="unfinished">Endre passord</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="453"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="446"/>
         <source>New password:</source>
         <translation type="unfinished">Nytt passord:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="456"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="449"/>
         <source>New password (repeat):</source>
         <translation type="unfinished">Nytt passord (gjenta):</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="481"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="474"/>
         <source>The passwords you entered do not match.</source>
         <translation type="unfinished">Passordene du skrev inn, er ikke like.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="489"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="482"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Passordet kan ikke være kortere enn %n tegn.</numerusform>
@@ -9662,7 +9657,7 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="498"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="491"/>
         <source>The password can not be longer than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Passordet kan ikke overstige %n tegn.</numerusform>
@@ -9670,12 +9665,12 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="507"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="500"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation type="unfinished">Passordet du skrev inn, oppfyller ikke sikkerhetskravene!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="510"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="503"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>Passordet må inneholde små og store bokstaver samt tall, og kan ikke være kortere enn %n tegn.</numerusform>
@@ -9683,86 +9678,86 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="514"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="507"/>
         <source>Do you want to enter a different password?</source>
         <translation type="unfinished">Vil du skrive inn et annet passord?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="517"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="510"/>
         <source>Warning</source>
         <translation type="unfinished">Advarsel</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="546"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="539"/>
         <source>The profile holds no user named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="559"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="552"/>
         <source>Open host configuration file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="554"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="582"/>
+        <source>JSON files (*.json);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="561"/>
         <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="589"/>
-        <source>JSON files (*.json);;All files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="568"/>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="596"/>
         <source>Cannot open file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="576"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="569"/>
         <source>Invalid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="587"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="580"/>
         <source>Save host configuration file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="602"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="595"/>
         <source>Cannot write file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="619"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="612"/>
         <source>The profile name can not be empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="628"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="621"/>
         <source>A credentials profile must hold at least one user.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="643"/>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="897"/>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="906"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="636"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="890"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="899"/>
         <source>Not a host configuration (no system/database sections).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="856"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="849"/>
         <source>Select at least one field to include in the host profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="863"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="856"/>
         <source>The one-time password lifetime must be greater than zero.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="866"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="859"/>
         <source>The check frequency can be 1, 7 or 30 days.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="872"/>
+        <location filename="../client/desktop/management/router_profile_edit_dialog.cc" line="865"/>
         <source>Invalid update server URL.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9810,13 +9805,13 @@ Sections: %2. Users: %3.</source>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
         <location filename="../client/desktop/management/router_profiles_widget.cc" line="1063"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1111"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1104"/>
         <source>Save current host users as profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="116"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1487"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1480"/>
         <source>Apply</source>
         <translation type="unfinished">Bruk</translation>
     </message>
@@ -9842,19 +9837,19 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="180"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1278"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1271"/>
         <source>Assign</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="187"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1281"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1274"/>
         <source>Exclude host</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="194"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1282"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1275"/>
         <source>Remove assignment</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9972,43 +9967,43 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1163"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1156"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1487"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1480"/>
         <source>Apply (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1511"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1504"/>
         <source>Discard all staged changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1573"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1566"/>
         <source>Failed to assign the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1579"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1572"/>
         <source>Failed to remove the assignment: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1620"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1613"/>
         <source>Discard unsaved profile changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1555"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1561"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1548"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1554"/>
         <source>Failed to save the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1567"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1560"/>
         <source>Failed to delete the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10028,30 +10023,22 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1095"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1094"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message numerus="yes">
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1102"/>
-        <source>%n user(s) of the host are disabled and are not part of a credentials profile.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1111"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1104"/>
         <source>Profile name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1119"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1112"/>
         <source>The profile name can not be empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1239"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1232"/>
         <source>Exclude %1 from the selected host profile? An excluded host is also not assigned explicitly - the two can not stand together.</source>
         <translation type="unfinished"></translation>
     </message>

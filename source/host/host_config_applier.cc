@@ -295,7 +295,9 @@ HostConfigApplier::Result HostConfigApplier::applyAddUser(const QJsonObject& par
         result.error_code = kInvalidData;
         return result;
     }
-    if (flags != User::ENABLED)
+    // Zero flags is a disabled user and is accepted as one - the caller that adds an account
+    // deliberately disabled means it. Any other bit is not a flags value this build knows.
+    if (flags & ~static_cast<quint32>(User::ENABLED))
     {
         result.error_code = kInvalidData;
         return result;
@@ -697,12 +699,12 @@ HostConfigApplier::Result HostConfigApplier::applyReplaceUsers(const QJsonObject
         u.salt = QByteArray::fromHex(o.value("salt").toString().toLatin1());
         u.verifier = QByteArray::fromHex(o.value("verifier").toString().toLatin1());
         u.sessions = static_cast<quint32>(o.value("sessions").toInteger());
-        // A record with no flags (or with zero) is an enabled user, the same rule applyFullConfig()
-        // and applyAddUser() follow: the caller that leaves the field out must not accidentally
-        // store a disabled account.
+        // As written: a record with zero flags is a disabled user and is stored disabled. The
+        // profile that carries it means it disabled - coercing it to enabled here would apply
+        // something different from what the profile says. (A record with no flags field at all
+        // also lands here as zero; the callers that build these records always write the
+        // field, and a caller that does not mean the account disabled gets exactly that.)
         u.flags = static_cast<quint32>(o.value("flags").toInteger());
-        if (u.flags == 0)
-            u.flags = User::ENABLED;
 
         if (!u.isValid() || u.name.isEmpty() || u.name.startsWith('#') ||
             !validateGroup(u.group) || !validateSessionMask(u.sessions))
@@ -713,15 +715,10 @@ HostConfigApplier::Result HostConfigApplier::applyReplaceUsers(const QJsonObject
         new_users.append(u);
     }
 
-    // Guard: at least one enabled user in the final set
-    int enabled = 0;
-    for (const User& u : new_users)
-        if (u.flags & User::ENABLED) ++enabled;
-    if (enabled == 0)
-    {
-        result.error_code = kLastEnabledUser;
-        return result;
-    }
+    // No guard on the final set: it may be empty (every user taken off the host - a legal
+    // outcome of unapplying the last profile) or all disabled. The guard that used to stand
+    // here protected nothing - an empty list was always deletable through apply_full_config -
+    // but broke exactly those legal cases.
 
     // Dry-run: compute diff, don't write
     const bool dry_run = params.value("dry_run").toBool(false);

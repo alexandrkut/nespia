@@ -408,9 +408,8 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
     {
         const QJsonArray as_found = users_of_host("user list as found");
 
-        int skipped_disabled = 0;
         const QJsonArray snapshot =
-            RouterProfileParams::usersFromHostUsers(QJsonValue(as_found), &skipped_disabled);
+            RouterProfileParams::usersFromHostUsers(QJsonValue(as_found));
         ASSERT_FALSE(snapshot.isEmpty())
             << "the host did not report the salt/verifier of its users, there is no snapshot";
 

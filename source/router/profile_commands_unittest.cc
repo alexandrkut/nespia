@@ -664,12 +664,10 @@ TEST_F(ProfileCommandsTest, NameOfAnotherProfileIsRefusedWithItsName)
 }
 
 //--------------------------------------------------------------------------------------------------
-// A disabled user is still refused - pinned on purpose. The host's replace_users coerces a
-// zero flags to enabled instead of storing the account disabled (and refuses a final list
-// with no enabled user), so a profile carrying one would apply differently than it reads. The
-// prohibition stays until the host side changes its mind; the rest of the validation - the
-// session mask, the pair, the name - is checked exactly as before.
-TEST_F(ProfileCommandsTest, DisabledUserIsStillRefused)
+// A disabled user is accepted as one: flags zero in, flags zero stored (the host keeps it
+// disabled since the matching host change). Bits beyond ENABLED and a session mask outside the
+// known bits are still refused - the rest of the validation did not move.
+TEST_F(ProfileCommandsTest, DisabledUserIsAccepted)
 {
     QJsonObject disabled_entry = credentialsEntry("alice", "Password1234!");
     disabled_entry.insert("flags", 0);
@@ -678,9 +676,19 @@ TEST_F(ProfileCommandsTest, DisabledUserIsStillRefused)
     add.insert("kind", ProfileStorage::kKindCredentials);
     add.insert("name", "users");
     add.insert("payload", QJsonArray{ disabled_entry });
-    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code,
-              proto::router::kErrorInvalidData);
-    EXPECT_TRUE(profiles().isEmpty());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    const QJsonArray payload =
+        QJsonDocument::fromJson(QByteArray::fromStdString(stored.constFirst().payload)).array();
+    ASSERT_EQ(payload.size(), 1);
+    EXPECT_EQ(payload.first().toObject().value("flags").toInteger(), 0);
+
+    ASSERT_EQ(run(proto::router::kCommandProfileDelete,
+                QJsonObject{ { "id", QString::fromStdString(stored.constFirst().id) } })
+                  .error_code,
+              proto::router::kErrorOk);
 
     // Any flag bit besides ENABLED is refused as well.
     QJsonObject other_bits = credentialsEntry("alice", "Password1234!");

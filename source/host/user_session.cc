@@ -34,7 +34,9 @@
 #include "base/threading/worker.h"
 #include "host/client.h"
 #include "host/database.h"
+#include "host/desktop_client.h"
 #include "host/host_constants.h"
+#include "host/user_message_filter.h"
 
 #if defined(Q_OS_WINDOWS)
 #include "base/win/scoped_object.h"
@@ -394,6 +396,16 @@ void UserSession::onClientMessage(quint8 net_channel_id, const QByteArray& buffe
 {
     if (!ipc_channel_ || buffer.isEmpty())
         return;
+
+    // A quiet client's recording state is not forwarded: the user channel carries nothing but
+    // the recording state, and suppressing the connection notification suppresses the banner
+    // of the recording with it. The sender is the client whose signal this slot answers.
+    if (auto* client = qobject_cast<DesktopClient*>(sender());
+        client && client->tcpChannel() &&
+        shouldSuppressUserMessage(client->tcpChannel()->peerNotifySuppressed(), net_channel_id))
+    {
+        return;
+    }
 
     quint32 channel_id = makeUint32(proto::user::CHANNEL_ID_NETWORK, net_channel_id);
     ipc_channel_->send(channel_id, buffer, /* secure */ true);

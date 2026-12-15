@@ -14,10 +14,13 @@
 #include "host/host_config_applier.h"
 
 #include <QJsonArray>
+#include <QJsonObject>
+#include <QTemporaryDir>
 
 #include <gtest/gtest.h>
 
 #include "base/crypto/secure_string.h"
+#include "base/peer/user.h"
 #include "host/database.h"
 #include "host/system_settings.h"
 
@@ -97,4 +100,114 @@ TEST_F(HostConfigApplierTest, SetUpdateConfigWritesTheServerAndTheChannel)
     SystemSettings check;
     EXPECT_EQ(check.updateChannel(),
               params["update_channel"].toString());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The user list commands against a real database in a temporary directory: the instance is
+// redirected there for the test (and the list reset - the instance outlives the fixture in
+// this process, so each test starts from no users).
+class HostConfigApplierUsersTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(temp_dir_.isValid());
+
+        Database::setDirectoryPathForTesting(temp_dir_.path() + "/secure");
+        ASSERT_TRUE(Database::instance().isValid());
+        ASSERT_TRUE(Database::instance().replaceUsers({}));
+    }
+
+    void TearDown() override
+    {
+        Database::setDirectoryPathForTesting(QString());
+    }
+
+    // One user record as the commands take it, with a real SRP pair.
+    static QJsonObject userEntry(const QString& name, qint64 flags)
+    {
+        const User user = User::create(name, SecureString("Password1234!"));
+
+        QJsonObject entry;
+        entry.insert("name", user.name);
+        entry.insert("group", user.group);
+        entry.insert("salt", QString::fromLatin1(user.salt.toHex()));
+        entry.insert("verifier", QString::fromLatin1(user.verifier.toHex()));
+        entry.insert("sessions", 63);
+        entry.insert("flags", flags);
+        return entry;
+    }
+
+    static HostConfigApplier::Result apply(const char* command, const QJsonObject& params)
+    {
+        return HostConfigApplier::apply(command, params, "admin");
+    }
+
+    static qint64 flagsOf(const QString& name)
+    {
+        return Database::instance().findUser(name).flags;
+    }
+
+    QTemporaryDir temp_dir_;
+};
+
+//--------------------------------------------------------------------------------------------------
+// An empty replacement is a legal final list: every user taken off the host.
+TEST_F(HostConfigApplierUsersTest, ReplaceUsersAcceptsAnEmptyList)
+{
+    QJsonObject seed;
+    seed.insert("users", QJsonArray{ userEntry("alice", User::ENABLED) });
+    ASSERT_EQ(apply("replace_users", seed).error_code, "ok");
+    ASSERT_EQ(Database::instance().userList().size(), 1);
+
+    QJsonObject empty;
+    empty.insert("users", QJsonArray());
+    EXPECT_EQ(apply("replace_users", empty).error_code, "ok");
+    EXPECT_TRUE(Database::instance().userList().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// A disabled user is stored disabled - the read-back shows flags zero, not a coerced enabled.
+TEST_F(HostConfigApplierUsersTest, ReplaceUsersKeepsADisabledUserDisabled)
+{
+    QJsonObject params;
+    params.insert("users", QJsonArray{ userEntry("alice", User::ENABLED),
+                                       userEntry("off", 0) });
+
+    EXPECT_EQ(apply("replace_users", params).error_code, "ok");
+    EXPECT_EQ(flagsOf("alice"), User::ENABLED);
+    EXPECT_EQ(flagsOf("off"), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A final list of disabled users only is accepted as it stands.
+TEST_F(HostConfigApplierUsersTest, ReplaceUsersAcceptsOnlyDisabledUsers)
+{
+    QJsonObject params;
+    params.insert("users", QJsonArray{ userEntry("off-one", 0), userEntry("off-two", 0) });
+
+    EXPECT_EQ(apply("replace_users", params).error_code, "ok");
+    EXPECT_EQ(flagsOf("off-one"), 0);
+    EXPECT_EQ(flagsOf("off-two"), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// add_user takes a deliberately disabled account as it is - and still refuses the garbage
+// around it (an unknown session bit, a flags value with other bits set).
+TEST_F(HostConfigApplierUsersTest, AddUserAcceptsDisabledAndRejectsGarbage)
+{
+    EXPECT_EQ(apply("add_user", userEntry("off", 0)).error_code, "ok");
+    EXPECT_EQ(flagsOf("off"), 0);
+
+    QJsonObject bad_mask = userEntry("bad-mask", User::ENABLED);
+    bad_mask.insert("sessions", 64);
+    EXPECT_EQ(apply("add_user", bad_mask).error_code, "invalid_data");
+
+    QJsonObject bad_flags = userEntry("bad-flags", 3);
+    EXPECT_EQ(apply("add_user", bad_flags).error_code, "invalid_data");
+
+    // The replace path validates the same way.
+    QJsonObject replace_bad;
+    replace_bad.insert("users", QJsonArray{ bad_mask });
+    EXPECT_EQ(apply("replace_users", replace_bad).error_code, "invalid_data");
 }

@@ -69,6 +69,11 @@ public:
     // connection at filePath(). Returns nothing when the file cannot be opened.
     static std::unique_ptr<Database> openForTesting(const QString& file_path);
 
+    // Test-only redirection of the instance() database to an isolated directory, the same hook
+    // the client database has. Set it before the thread's first instance() call - the instance
+    // keeps the connection it opened.
+    static void setDirectoryPathForTesting(const QString& dir_path);
+
     bool isValid() const;
 
     // Users.

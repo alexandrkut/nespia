@@ -408,26 +408,24 @@ TEST(RouterProfileParamsTest, SnapshotTakesTheEnabledUsersWithTheirPairs)
         host_users.append(user);
     }
 
-    // A disabled user of the host is left out and counted: a credentials profile carries
-    // enabled users only, and the router refuses a disabled one.
+    // A disabled user of the host goes into the snapshot disabled, as the host holds it.
     QJsonObject disabled = exported.at(0).toObject();
     disabled.insert("name", "carol");
     disabled.insert("flags", 0);
     host_users.append(disabled);
 
-    int skipped = -1;
-    const QJsonArray snapshot =
-        RouterProfileParams::usersFromHostUsers(QJsonValue(host_users), &skipped);
-    ASSERT_EQ(snapshot.size(), 2);
-    EXPECT_EQ(skipped, 1);
+    const QJsonArray snapshot = RouterProfileParams::usersFromHostUsers(QJsonValue(host_users));
+    ASSERT_EQ(snapshot.size(), 3);
 
     EXPECT_EQ(snapshot.at(0).toObject().value("name").toString(), "alice");
     EXPECT_TRUE(pairIsValid(snapshot.at(0).toObject()));
     EXPECT_EQ(snapshot.at(0).toObject().value("flags").toInteger(), User::ENABLED);
     EXPECT_FALSE(snapshot.at(0).toObject().contains("entry_id"));
+    EXPECT_EQ(snapshot.at(2).toObject().value("name").toString(), "carol");
+    EXPECT_EQ(snapshot.at(2).toObject().value("flags").toInteger(), 0);
 
     // A host that does not report the pair - an old build - refuses the whole snapshot rather
-    // than quietly leaving an enabled user out of it.
+    // than quietly leaving a user out of it.
     QJsonArray without_pairs;
     for (const QJsonValue& value : exported)
     {
@@ -437,10 +435,7 @@ TEST(RouterProfileParamsTest, SnapshotTakesTheEnabledUsersWithTheirPairs)
         without_pairs.append(user);
     }
 
-    int skipped_without = -1;
-    EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(without_pairs),
-                                                        &skipped_without)
-                    .isEmpty());
+    EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(without_pairs)).isEmpty());
 
     EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(QJsonObject())).isEmpty());
     EXPECT_TRUE(RouterProfileParams::usersFromHostUsers(QJsonValue(QJsonArray())).isEmpty());

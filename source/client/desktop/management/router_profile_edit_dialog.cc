@@ -387,13 +387,6 @@ void RouterProfileEditDialog::onAddUserPressed()
     if (dialog->exec() != QDialog::Accepted)
         return;
 
-    // A credentials profile carries enabled users only - the router refuses a disabled one.
-    if (!(dialog->flags() & User::ENABLED))
-    {
-        MsgBox::warning(this, tr("A user of a host profile must be enabled."));
-        return;
-    }
-
     const RouterUser user = RouterUser::create(dialog->userName(), dialog->password());
     if (!user.isValid())
     {
@@ -407,7 +400,7 @@ void RouterProfileEditDialog::onAddUserPressed()
     entry.insert("salt", QString::fromLatin1(user.salt.toHex()));
     entry.insert("verifier", QString::fromLatin1(user.verifier.toHex()));
     entry.insert("sessions", static_cast<qint64>(dialog->sessions()));
-    entry.insert("flags", static_cast<qint64>(User::ENABLED));
+    entry.insert("flags", static_cast<qint64>(dialog->flags()));
     users_.append(entry);
 
     rebuildUsersList();

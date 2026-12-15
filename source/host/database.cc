@@ -34,6 +34,8 @@
 
 namespace {
 
+QString g_directory_path_for_testing;
+
 const char kSettingSeedKey[] = "seed_key";
 const char kSettingTcpPort[] = "tcp_port";
 const char kSettingProxyEnabled[] = "proxy_enabled";
@@ -153,11 +155,21 @@ Database& Database::instance()
 // static
 QString Database::directoryPath()
 {
+    if (!g_directory_path_for_testing.isEmpty())
+        return g_directory_path_for_testing;
+
     QString dir_path = BasePaths::appConfigDir();
     if (dir_path.isEmpty())
         return QString();
 
     return dir_path + "/secure";
+}
+
+//--------------------------------------------------------------------------------------------------
+// static
+void Database::setDirectoryPathForTesting(const QString& dir_path)
+{
+    g_directory_path_for_testing = dir_path;
 }
 
 //--------------------------------------------------------------------------------------------------

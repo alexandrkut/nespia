@@ -362,38 +362,19 @@ QString profileErrorText(const QString& error_code, const QString& result_json)
 }
 
 //--------------------------------------------------------------------------------------------------
-QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disabled)
+QJsonArray usersFromHostUsers(const QJsonValue& host_users)
 {
     QJsonArray result;
-    int skipped = 0;
 
     if (!host_users.isArray())
-    {
-        if (skipped_disabled)
-            *skipped_disabled = 0;
-
         return QJsonArray();
-    }
 
     for (const QJsonValue& value : host_users.toArray())
     {
         if (!value.isObject())
-        {
-            if (skipped_disabled)
-                *skipped_disabled = skipped;
-
             return QJsonArray();
-        }
 
         const QJsonObject user = value.toObject();
-
-        // A credentials profile carries enabled users only - the router refuses a disabled one -
-        // so a disabled user of the host is left out of the snapshot and counted for the caller.
-        if (!(user.value("flags").toInteger() & User::ENABLED))
-        {
-            ++skipped;
-            continue;
-        }
 
         const QString name = user.value("name").toString();
         const QString group = user.value("group").toString();
@@ -403,15 +384,12 @@ QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disable
         const QByteArray salt = QByteArray::fromHex(salt_hex.toLatin1());
         const QByteArray verifier = QByteArray::fromHex(verifier_hex.toLatin1());
 
-        // An enabled user without a pair - a host that does not report salt and verifier - makes
-        // the whole snapshot fail rather than quietly leave the user out of the profile.
+        // A user without a pair - a host that does not report salt and verifier - makes the
+        // whole snapshot fail rather than quietly leave the user out of the profile.
         if (name.isEmpty() || !SrpMath::pairByGroup(group).has_value() || salt.isEmpty() ||
             verifier.isEmpty() || salt.toHex() != salt_hex.toLatin1() ||
             verifier.toHex() != verifier_hex.toLatin1())
         {
-            if (skipped_disabled)
-                *skipped_disabled = skipped;
-
             return QJsonArray();
         }
 
@@ -422,15 +400,13 @@ QJsonArray usersFromHostUsers(const QJsonValue& host_users, int* skipped_disable
         entry.insert("verifier", verifier_hex);
         entry.insert("sessions", user.value("sessions").toInteger(
                                      static_cast<qint64>(proto::peer::SESSION_TYPE_ALL)));
-        entry.insert("flags", static_cast<qint64>(User::ENABLED));
+        // As the host holds it: a disabled user goes into the snapshot disabled.
+        entry.insert("flags", user.value("flags").toInteger());
         result.append(entry);
     }
 
-    if (skipped_disabled)
-        *skipped_disabled = skipped;
-
-    // No enabled user at all is not a snapshot either - a credentials profile holds at least one.
-    return result.isEmpty() ? QJsonArray() : result;
+    // No user at all is not a snapshot either - a credentials profile holds at least one.
+    return result;
 }
 
 //--------------------------------------------------------------------------------------------------
