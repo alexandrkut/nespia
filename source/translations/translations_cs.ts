@@ -414,121 +414,106 @@
 <context>
     <name>AndroidMainWindow</name>
     <message>
-        <location filename="../client/android/main_window.cc" line="150"/>
-        <location filename="../client/android/main_window.cc" line="344"/>
-        <location filename="../client/android/main_window.cc" line="408"/>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="329"/>
+        <location filename="../client/android/main_window.cc" line="393"/>
         <source>Remote</source>
         <translation>Vzdálené</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="151"/>
-        <location filename="../client/android/main_window.cc" line="348"/>
-        <location filename="../client/android/main_window.cc" line="398"/>
+        <location filename="../client/android/main_window.cc" line="150"/>
+        <location filename="../client/android/main_window.cc" line="333"/>
+        <location filename="../client/android/main_window.cc" line="383"/>
         <source>Router</source>
         <translation>Router</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="152"/>
-        <location filename="../client/android/main_window.cc" line="352"/>
-        <location filename="../client/android/main_window.cc" line="418"/>
+        <location filename="../client/android/main_window.cc" line="151"/>
+        <location filename="../client/android/main_window.cc" line="337"/>
+        <location filename="../client/android/main_window.cc" line="403"/>
         <location filename="../host/android/main_window.cc" line="84"/>
         <location filename="../host/android/main_window.cc" line="100"/>
-        <location filename="../host/android/main_window.cc" line="390"/>
+        <location filename="../host/android/main_window.cc" line="388"/>
         <source>Settings</source>
         <translation>Nastavení</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="515"/>
+        <location filename="../client/android/main_window.cc" line="500"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Nepodařilo se načíst informace o hostiteli z místní databáze.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="751"/>
+        <location filename="../client/android/main_window.cc" line="728"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
         <translation>Router %1 předložil jiný klíč. Pokud nebyl přeinstalován, může někdo zachytávat připojení.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="754"/>
+        <location filename="../client/android/main_window.cc" line="731"/>
         <source>Router key changed</source>
         <translation>Klíč routeru se změnil</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="754"/>
+        <location filename="../client/android/main_window.cc" line="731"/>
         <source>Replace</source>
         <translation>Nahradit</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="763"/>
+        <location filename="../client/android/main_window.cc" line="740"/>
         <source>Error</source>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="763"/>
+        <location filename="../client/android/main_window.cc" line="740"/>
         <source>Failed to save the router.</source>
         <translation>Nepodařilo se uložit router.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="769"/>
-        <source>Update</source>
-        <translation>Aktualizovat</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="770"/>
-        <source>Version %1 is available.</source>
-        <translation>Je dostupná verze %1.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="828"/>
+        <location filename="../client/android/main_window.cc" line="789"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>Připojení k hostiteli probíhá přes router, ale žádný router není nastaven. Přidejte router nebo místo ID hostitele zadejte jeho adresu.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="831"/>
+        <location filename="../client/android/main_window.cc" line="792"/>
         <source>Failed to read the router.</source>
         <translation>Nepodařilo se načíst router.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="840"/>
+        <location filename="../client/android/main_window.cc" line="801"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Router je vypnutý. Pro připojení k tomuto hostiteli jej zapněte v nastavení routeru.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="510"/>
+        <location filename="../client/android/main_window.cc" line="495"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Data hostitele jsou poškozena. Upravte hostitele a zadejte je znovu.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="340"/>
-        <location filename="../client/android/main_window.cc" line="388"/>
+        <location filename="../client/android/main_window.cc" line="148"/>
+        <location filename="../client/android/main_window.cc" line="325"/>
+        <location filename="../client/android/main_window.cc" line="373"/>
         <source>Personal</source>
         <translation>Osobní</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="826"/>
+        <location filename="../client/android/main_window.cc" line="787"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Data routeru jsou poškozena. Upravte router a zadejte je znovu.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="509"/>
-        <location filename="../client/android/main_window.cc" line="514"/>
-        <location filename="../client/android/main_window.cc" line="833"/>
-        <location filename="../client/android/main_window.cc" line="839"/>
+        <location filename="../client/android/main_window.cc" line="494"/>
+        <location filename="../client/android/main_window.cc" line="499"/>
+        <location filename="../client/android/main_window.cc" line="794"/>
+        <location filename="../client/android/main_window.cc" line="800"/>
         <location filename="../host/android/main_window.cc" line="83"/>
         <location filename="../host/android/main_window.cc" line="99"/>
-        <location filename="../host/android/main_window.cc" line="388"/>
+        <location filename="../host/android/main_window.cc" line="386"/>
         <source>Connection</source>
         <translation>Připojení</translation>
     </message>
     <message>
-        <location filename="../host/android/main_window.cc" line="357"/>
+        <location filename="../host/android/main_window.cc" line="355"/>
         <source>Permissions</source>
         <translation>Oprávnění</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="770"/>
-        <source>Open</source>
-        <translation>Otevřít</translation>
     </message>
 </context>
 <context>
@@ -11903,195 +11888,181 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="205"/>
-        <location filename="../host/android/settings_widget.cc" line="217"/>
-        <source>Update</source>
-        <translation>Aktualizovat</translation>
-    </message>
-    <message>
-        <location filename="../client/android/settings_widget.cc" line="248"/>
+        <location filename="../client/android/settings_widget.cc" line="212"/>
         <source>Credentials</source>
         <translation>Přihlašovací údaje</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="257"/>
+        <location filename="../client/android/settings_widget.cc" line="221"/>
         <source>Profiles</source>
         <translation>Profily</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="265"/>
-        <location filename="../client/android/settings_widget.cc" line="284"/>
-        <location filename="../host/android/settings_widget.cc" line="179"/>
-        <location filename="../host/android/settings_widget.cc" line="245"/>
+        <location filename="../client/android/settings_widget.cc" line="229"/>
+        <location filename="../client/android/settings_widget.cc" line="239"/>
+        <location filename="../host/android/settings_widget.cc" line="153"/>
+        <location filename="../host/android/settings_widget.cc" line="190"/>
         <source>About</source>
         <translation>O aplikaci</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="406"/>
-        <location filename="../host/android/settings_widget.cc" line="419"/>
+        <location filename="../client/android/settings_widget.cc" line="345"/>
+        <location filename="../host/android/settings_widget.cc" line="347"/>
         <source>Interface</source>
         <translation>Rozhraní</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="409"/>
-        <location filename="../host/android/settings_widget.cc" line="424"/>
+        <location filename="../client/android/settings_widget.cc" line="348"/>
+        <location filename="../host/android/settings_widget.cc" line="352"/>
         <source>Theme</source>
         <translation>Motiv</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="422"/>
+        <location filename="../client/android/settings_widget.cc" line="361"/>
         <source>Display name when connected</source>
         <translation>Zobrazovaný název při připojení</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="435"/>
-        <location filename="../host/android/settings_widget.cc" line="446"/>
+        <location filename="../client/android/settings_widget.cc" line="374"/>
+        <location filename="../host/android/settings_widget.cc" line="374"/>
         <source>Security</source>
         <translation>Zabezpečení</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="326"/>
-        <location filename="../client/android/settings_widget.cc" line="437"/>
+        <location filename="../client/android/settings_widget.cc" line="277"/>
+        <location filename="../client/android/settings_widget.cc" line="376"/>
         <source>Change Master Password</source>
         <translation>Změnit hlavní heslo</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="285"/>
+        <location filename="../client/android/settings_widget.cc" line="240"/>
         <source>Change Database</source>
         <translation>Přepnout databázi</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="307"/>
-        <location filename="../client/android/settings_widget.cc" line="503"/>
-        <location filename="../host/android/settings_widget.cc" line="339"/>
-        <location filename="../host/android/settings_widget.cc" line="499"/>
+        <location filename="../client/android/settings_widget.cc" line="258"/>
+        <location filename="../client/android/settings_widget.cc" line="442"/>
+        <location filename="../host/android/settings_widget.cc" line="279"/>
+        <location filename="../host/android/settings_widget.cc" line="427"/>
         <source>Add folder</source>
         <translation>Přidat složku</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="313"/>
-        <location filename="../client/android/settings_widget.cc" line="483"/>
-        <location filename="../client/android/settings_widget.cc" line="545"/>
-        <location filename="../host/android/settings_widget.cc" line="345"/>
-        <location filename="../host/android/settings_widget.cc" line="479"/>
-        <location filename="../host/android/settings_widget.cc" line="512"/>
+        <location filename="../client/android/settings_widget.cc" line="264"/>
+        <location filename="../client/android/settings_widget.cc" line="422"/>
+        <location filename="../client/android/settings_widget.cc" line="484"/>
+        <location filename="../host/android/settings_widget.cc" line="285"/>
+        <location filename="../host/android/settings_widget.cc" line="407"/>
+        <location filename="../host/android/settings_widget.cc" line="440"/>
         <source>File Transfer</source>
         <translation>Přenos souborů</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="314"/>
-        <location filename="../host/android/settings_widget.cc" line="346"/>
+        <location filename="../client/android/settings_widget.cc" line="265"/>
+        <location filename="../host/android/settings_widget.cc" line="286"/>
         <source>This folder cannot be added. Choose a folder in the internal storage or on the SD card.</source>
         <translation>Tuto složku nelze přidat. Vyberte složku v interním úložišti nebo na SD kartě.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="445"/>
+        <location filename="../client/android/settings_widget.cc" line="384"/>
         <source>Unlock with biometrics</source>
         <translation>Odemknout biometrií</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="470"/>
+        <location filename="../client/android/settings_widget.cc" line="409"/>
         <source>Set up a fingerprint in the system settings to use this.</source>
         <translation>Chcete-li tuto funkci použít, nastavte otisk prstu v nastavení systému.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="472"/>
+        <location filename="../client/android/settings_widget.cc" line="411"/>
         <source>Biometrics are not available on this device.</source>
         <translation>Biometrie není v tomto zařízení k dispozici.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="507"/>
-        <location filename="../host/android/settings_widget.cc" line="503"/>
+        <location filename="../client/android/settings_widget.cc" line="446"/>
+        <location filename="../host/android/settings_widget.cc" line="431"/>
         <source>Files can be transferred only in the folders added here.</source>
         <translation>Soubory lze přenášet pouze ve složkách, které jsou zde přidány.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="274"/>
-        <location filename="../client/android/settings_widget.cc" line="287"/>
-        <location filename="../host/android/settings_widget.cc" line="226"/>
-        <location filename="../host/android/settings_widget.cc" line="255"/>
-        <source>Updates</source>
-        <translation>Aktualizace</translation>
-    </message>
-    <message>
-        <location filename="../client/android/settings_widget.cc" line="531"/>
+        <location filename="../client/android/settings_widget.cc" line="470"/>
         <source>Enable biometric unlock</source>
         <translation>Povolit biometrické odemknutí</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="532"/>
+        <location filename="../client/android/settings_widget.cc" line="471"/>
         <source>Cancel</source>
         <translation>Zrušit</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="546"/>
-        <location filename="../host/android/settings_widget.cc" line="513"/>
+        <location filename="../client/android/settings_widget.cc" line="485"/>
+        <location filename="../host/android/settings_widget.cc" line="441"/>
         <source>Remove the folder %1 from file transfer?</source>
         <translation>Odebrat složku %1 z přenosu souborů?</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="546"/>
-        <location filename="../host/android/settings_widget.cc" line="513"/>
+        <location filename="../client/android/settings_widget.cc" line="485"/>
+        <location filename="../host/android/settings_widget.cc" line="441"/>
         <source>Remove</source>
         <translation>Odebrat</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="188"/>
-        <location filename="../host/android/settings_widget.cc" line="251"/>
+        <location filename="../host/android/settings_widget.cc" line="162"/>
+        <location filename="../host/android/settings_widget.cc" line="196"/>
         <source>Users</source>
         <translation>Uživatelé</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="197"/>
+        <location filename="../host/android/settings_widget.cc" line="171"/>
         <source>Edit User</source>
         <translation>Upravit uživatele</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="197"/>
+        <location filename="../host/android/settings_widget.cc" line="171"/>
         <source>Add User</source>
         <translation>Přidat uživatele</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="452"/>
+        <location filename="../host/android/settings_widget.cc" line="380"/>
         <source>Change password</source>
         <translation>Změnit heslo</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="456"/>
+        <location filename="../host/android/settings_widget.cc" line="384"/>
         <source>Disable password protection</source>
         <translation>Zakázat ochranu heslem</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="465"/>
+        <location filename="../host/android/settings_widget.cc" line="393"/>
         <source>Enable password protection</source>
         <translation>Povolit ochranu heslem</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="235"/>
-        <location filename="../host/android/settings_widget.cc" line="248"/>
+        <location filename="../host/android/settings_widget.cc" line="180"/>
+        <location filename="../host/android/settings_widget.cc" line="193"/>
         <source>Router</source>
         <translation>Router</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="280"/>
-        <location filename="../host/android/settings_widget.cc" line="301"/>
+        <location filename="../host/android/settings_widget.cc" line="220"/>
+        <location filename="../host/android/settings_widget.cc" line="241"/>
         <source>Error</source>
         <translation>Chyba</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="280"/>
-        <location filename="../host/android/settings_widget.cc" line="301"/>
+        <location filename="../host/android/settings_widget.cc" line="220"/>
+        <location filename="../host/android/settings_widget.cc" line="241"/>
         <source>An error occurred while processing the password.</source>
         <translation>Při zpracování hesla došlo k chybě.</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="259"/>
-        <location filename="../host/android/settings_widget.cc" line="323"/>
+        <location filename="../host/android/settings_widget.cc" line="199"/>
+        <location filename="../host/android/settings_widget.cc" line="263"/>
         <source>Import</source>
         <translation>Importovat</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="323"/>
+        <location filename="../host/android/settings_widget.cc" line="263"/>
         <source>JSON files (*.json)</source>
         <translation>Soubory JSON (*.json)</translation>
     </message>
@@ -17281,162 +17252,6 @@ Odstranit databázi?</translation>
         <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
         <source>Failed to save the update settings.</source>
         <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UpdateSettingsWidget</name>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="56"/>
-        <source>Check for updates on startup</source>
-        <translation>Kontrolovat aktualizace při spuštění</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="66"/>
-        <location filename="../host/android/update_settings_widget.cc" line="63"/>
-        <source>Update channel</source>
-        <translation>Kanál aktualizací</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="67"/>
-        <location filename="../host/android/update_settings_widget.cc" line="64"/>
-        <source>Stable</source>
-        <translation>Stabilní</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="68"/>
-        <location filename="../host/android/update_settings_widget.cc" line="65"/>
-        <source>Beta</source>
-        <translation>Beta</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="69"/>
-        <location filename="../host/android/update_settings_widget.cc" line="66"/>
-        <source>Alpha</source>
-        <translation>Alfa</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="71"/>
-        <location filename="../host/android/update_settings_widget.cc" line="68"/>
-        <source>Update server</source>
-        <translation>Server aktualizací</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="73"/>
-        <location filename="../host/android/update_settings_widget.cc" line="70"/>
-        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
-        <translation>Pokud není zadán server aktualizací, použije se oficiální. Jakýkoli jiný server musí být zrcadlem oficiálních aktualizací.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="78"/>
-        <location filename="../host/android/update_settings_widget.cc" line="75"/>
-        <source>Check for updates</source>
-        <translation>Zkontrolovat aktualizace</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="126"/>
-        <location filename="../client/android/update_settings_widget.cc" line="136"/>
-        <location filename="../host/android/update_settings_widget.cc" line="118"/>
-        <source>Error</source>
-        <translation>Chyba</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="126"/>
-        <location filename="../host/android/update_settings_widget.cc" line="118"/>
-        <source>An invalid update server address was entered.</source>
-        <translation>Byla zadána neplatná adresa serveru aktualizací.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="136"/>
-        <source>Failed to save the update server.</source>
-        <translation>Nepodařilo se uložit server aktualizací.</translation>
-    </message>
-</context>
-<context>
-    <name>UpdateWidget</name>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="76"/>
-        <location filename="../common/android/update_widget.cc" line="270"/>
-        <location filename="../common/android/update_widget.cc" line="279"/>
-        <location filename="../common/android/update_widget.cc" line="289"/>
-        <source>Update</source>
-        <translation>Aktualizovat</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="82"/>
-        <source>Check again</source>
-        <translation>Zkontrolovat znovu</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="85"/>
-        <source>What&apos;s new</source>
-        <translation>Novinky</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="207"/>
-        <location filename="../common/android/update_widget.cc" line="356"/>
-        <source>Installed version: %1</source>
-        <translation>Nainstalovaná verze: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="165"/>
-        <source>Receiving information...</source>
-        <translation>Přijímání informací...</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="189"/>
-        <source>No updates available.</source>
-        <translation>Nejsou k dispozici žádné aktualizace.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="208"/>
-        <source>Error retrieving update information.</source>
-        <translation>Chyba při načítání informací o aktualizaci.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="237"/>
-        <source>An error occurred while downloading the update: %1</source>
-        <translation>Při stahování aktualizace došlo k chybě: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="258"/>
-        <source>The downloaded file is damaged.</source>
-        <translation>Stažený soubor je poškozen.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="260"/>
-        <location filename="../common/android/update_widget.cc" line="316"/>
-        <source>An error occurred while installing the update.</source>
-        <translation>Při instalaci aktualizace došlo k chybě.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="271"/>
-        <source>Install the update yourself: %1</source>
-        <translation>Nainstalujte aktualizaci ručně: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="280"/>
-        <source>To install the update, allow this application to install unknown apps on the next screen.</source>
-        <translation>Chcete-li nainstalovat aktualizaci, povolte na další obrazovce této aplikaci instalaci neznámých aplikací.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="281"/>
-        <source>Allow</source>
-        <translation>Povolit</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="290"/>
-        <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
-        <translation>Bude stažena aktualizace. Všechny připojené relace budou ukončeny a všechna neuložená data budou ztracena.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="291"/>
-        <source>Continue</source>
-        <translation>Pokračovat</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="330"/>
-        <source>Downloading the update. Please wait.</source>
-        <translation>Probíhá stahování aktualizace. Čekejte prosím.</translation>
     </message>
 </context>
 <context>

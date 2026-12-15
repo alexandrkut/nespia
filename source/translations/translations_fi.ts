@@ -414,121 +414,106 @@
 <context>
     <name>AndroidMainWindow</name>
     <message>
-        <location filename="../client/android/main_window.cc" line="150"/>
-        <location filename="../client/android/main_window.cc" line="344"/>
-        <location filename="../client/android/main_window.cc" line="408"/>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="329"/>
+        <location filename="../client/android/main_window.cc" line="393"/>
         <source>Remote</source>
         <translation>Etä</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="151"/>
-        <location filename="../client/android/main_window.cc" line="348"/>
-        <location filename="../client/android/main_window.cc" line="398"/>
+        <location filename="../client/android/main_window.cc" line="150"/>
+        <location filename="../client/android/main_window.cc" line="333"/>
+        <location filename="../client/android/main_window.cc" line="383"/>
         <source>Router</source>
         <translation>Reititin</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="152"/>
-        <location filename="../client/android/main_window.cc" line="352"/>
-        <location filename="../client/android/main_window.cc" line="418"/>
+        <location filename="../client/android/main_window.cc" line="151"/>
+        <location filename="../client/android/main_window.cc" line="337"/>
+        <location filename="../client/android/main_window.cc" line="403"/>
         <location filename="../host/android/main_window.cc" line="84"/>
         <location filename="../host/android/main_window.cc" line="100"/>
-        <location filename="../host/android/main_window.cc" line="390"/>
+        <location filename="../host/android/main_window.cc" line="388"/>
         <source>Settings</source>
         <translation>Asetukset</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="515"/>
+        <location filename="../client/android/main_window.cc" line="500"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Isännän tietojen noutaminen paikallisesta tietokannasta epäonnistui.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="751"/>
+        <location filename="../client/android/main_window.cc" line="728"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
         <translation>Reititin %1 esitti eri avaimen. Jos sitä ei asennettu uudelleen, joku saattaa siepata yhteyttä.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="754"/>
+        <location filename="../client/android/main_window.cc" line="731"/>
         <source>Router key changed</source>
         <translation>Reitittimen avain on muuttunut</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="754"/>
+        <location filename="../client/android/main_window.cc" line="731"/>
         <source>Replace</source>
         <translation>Korvaa</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="763"/>
+        <location filename="../client/android/main_window.cc" line="740"/>
         <source>Error</source>
         <translation>Virhe</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="763"/>
+        <location filename="../client/android/main_window.cc" line="740"/>
         <source>Failed to save the router.</source>
         <translation>Reitittimen tallentaminen epäonnistui.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="769"/>
-        <source>Update</source>
-        <translation>Päivitä</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="770"/>
-        <source>Version %1 is available.</source>
-        <translation>Versio %1 on saatavilla.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="828"/>
+        <location filename="../client/android/main_window.cc" line="789"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>Yhteys isäntään muodostetaan reitittimen kautta, mutta reititintä ei ole määritetty. Lisää reititin tai syötä isännän osoite sen ID:n sijaan.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="831"/>
+        <location filename="../client/android/main_window.cc" line="792"/>
         <source>Failed to read the router.</source>
         <translation>Reitittimen lukeminen epäonnistui.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="840"/>
+        <location filename="../client/android/main_window.cc" line="801"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Reititin on poissa käytöstä. Ota se käyttöön reitittimen asetuksissa, jotta voit muodostaa yhteyden tähän isäntään.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="510"/>
+        <location filename="../client/android/main_window.cc" line="495"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Isännän tiedot ovat vioittuneet. Muokkaa isäntää ja syötä ne uudelleen.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="340"/>
-        <location filename="../client/android/main_window.cc" line="388"/>
+        <location filename="../client/android/main_window.cc" line="148"/>
+        <location filename="../client/android/main_window.cc" line="325"/>
+        <location filename="../client/android/main_window.cc" line="373"/>
         <source>Personal</source>
         <translation>Omat</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="826"/>
+        <location filename="../client/android/main_window.cc" line="787"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Reitittimen tiedot ovat vioittuneet. Muokkaa reititintä ja syötä ne uudelleen.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="509"/>
-        <location filename="../client/android/main_window.cc" line="514"/>
-        <location filename="../client/android/main_window.cc" line="833"/>
-        <location filename="../client/android/main_window.cc" line="839"/>
+        <location filename="../client/android/main_window.cc" line="494"/>
+        <location filename="../client/android/main_window.cc" line="499"/>
+        <location filename="../client/android/main_window.cc" line="794"/>
+        <location filename="../client/android/main_window.cc" line="800"/>
         <location filename="../host/android/main_window.cc" line="83"/>
         <location filename="../host/android/main_window.cc" line="99"/>
-        <location filename="../host/android/main_window.cc" line="388"/>
+        <location filename="../host/android/main_window.cc" line="386"/>
         <source>Connection</source>
         <translation>Yhteys</translation>
     </message>
     <message>
-        <location filename="../host/android/main_window.cc" line="357"/>
+        <location filename="../host/android/main_window.cc" line="355"/>
         <source>Permissions</source>
         <translation>Luvat</translation>
-    </message>
-    <message>
-        <location filename="../client/android/main_window.cc" line="770"/>
-        <source>Open</source>
-        <translation>Avaa</translation>
     </message>
 </context>
 <context>
@@ -11840,195 +11825,181 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="205"/>
-        <location filename="../host/android/settings_widget.cc" line="217"/>
-        <source>Update</source>
-        <translation>Päivitä</translation>
-    </message>
-    <message>
-        <location filename="../client/android/settings_widget.cc" line="248"/>
+        <location filename="../client/android/settings_widget.cc" line="212"/>
         <source>Credentials</source>
         <translation>Kirjautumistiedot</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="257"/>
+        <location filename="../client/android/settings_widget.cc" line="221"/>
         <source>Profiles</source>
         <translation>Profiilit</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="265"/>
-        <location filename="../client/android/settings_widget.cc" line="284"/>
-        <location filename="../host/android/settings_widget.cc" line="179"/>
-        <location filename="../host/android/settings_widget.cc" line="245"/>
+        <location filename="../client/android/settings_widget.cc" line="229"/>
+        <location filename="../client/android/settings_widget.cc" line="239"/>
+        <location filename="../host/android/settings_widget.cc" line="153"/>
+        <location filename="../host/android/settings_widget.cc" line="190"/>
         <source>About</source>
         <translation>Tietoja</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="406"/>
-        <location filename="../host/android/settings_widget.cc" line="419"/>
+        <location filename="../client/android/settings_widget.cc" line="345"/>
+        <location filename="../host/android/settings_widget.cc" line="347"/>
         <source>Interface</source>
         <translation>Käyttöliittymä</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="409"/>
-        <location filename="../host/android/settings_widget.cc" line="424"/>
+        <location filename="../client/android/settings_widget.cc" line="348"/>
+        <location filename="../host/android/settings_widget.cc" line="352"/>
         <source>Theme</source>
         <translation>Teema</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="422"/>
+        <location filename="../client/android/settings_widget.cc" line="361"/>
         <source>Display name when connected</source>
         <translation>Näyttönimi yhdistettynä</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="435"/>
-        <location filename="../host/android/settings_widget.cc" line="446"/>
+        <location filename="../client/android/settings_widget.cc" line="374"/>
+        <location filename="../host/android/settings_widget.cc" line="374"/>
         <source>Security</source>
         <translation>Suojaus</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="326"/>
-        <location filename="../client/android/settings_widget.cc" line="437"/>
+        <location filename="../client/android/settings_widget.cc" line="277"/>
+        <location filename="../client/android/settings_widget.cc" line="376"/>
         <source>Change Master Password</source>
         <translation>Vaihda pääsalasana</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="285"/>
+        <location filename="../client/android/settings_widget.cc" line="240"/>
         <source>Change Database</source>
         <translation>Vaihda tietokanta</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="307"/>
-        <location filename="../client/android/settings_widget.cc" line="503"/>
-        <location filename="../host/android/settings_widget.cc" line="339"/>
-        <location filename="../host/android/settings_widget.cc" line="499"/>
+        <location filename="../client/android/settings_widget.cc" line="258"/>
+        <location filename="../client/android/settings_widget.cc" line="442"/>
+        <location filename="../host/android/settings_widget.cc" line="279"/>
+        <location filename="../host/android/settings_widget.cc" line="427"/>
         <source>Add folder</source>
         <translation>Lisää kansio</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="313"/>
-        <location filename="../client/android/settings_widget.cc" line="483"/>
-        <location filename="../client/android/settings_widget.cc" line="545"/>
-        <location filename="../host/android/settings_widget.cc" line="345"/>
-        <location filename="../host/android/settings_widget.cc" line="479"/>
-        <location filename="../host/android/settings_widget.cc" line="512"/>
+        <location filename="../client/android/settings_widget.cc" line="264"/>
+        <location filename="../client/android/settings_widget.cc" line="422"/>
+        <location filename="../client/android/settings_widget.cc" line="484"/>
+        <location filename="../host/android/settings_widget.cc" line="285"/>
+        <location filename="../host/android/settings_widget.cc" line="407"/>
+        <location filename="../host/android/settings_widget.cc" line="440"/>
         <source>File Transfer</source>
         <translation>Tiedostonsiirto</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="314"/>
-        <location filename="../host/android/settings_widget.cc" line="346"/>
+        <location filename="../client/android/settings_widget.cc" line="265"/>
+        <location filename="../host/android/settings_widget.cc" line="286"/>
         <source>This folder cannot be added. Choose a folder in the internal storage or on the SD card.</source>
         <translation>Tätä kansiota ei voi lisätä. Valitse kansio sisäisestä tallennustilasta tai SD-kortilta.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="445"/>
+        <location filename="../client/android/settings_widget.cc" line="384"/>
         <source>Unlock with biometrics</source>
         <translation>Avaa biometriikalla</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="470"/>
+        <location filename="../client/android/settings_widget.cc" line="409"/>
         <source>Set up a fingerprint in the system settings to use this.</source>
         <translation>Määritä sormenjälki järjestelmän asetuksissa käyttääksesi tätä.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="472"/>
+        <location filename="../client/android/settings_widget.cc" line="411"/>
         <source>Biometrics are not available on this device.</source>
         <translation>Biometriikka ei ole käytettävissä tällä laitteella.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="507"/>
-        <location filename="../host/android/settings_widget.cc" line="503"/>
+        <location filename="../client/android/settings_widget.cc" line="446"/>
+        <location filename="../host/android/settings_widget.cc" line="431"/>
         <source>Files can be transferred only in the folders added here.</source>
         <translation>Tiedostoja voi siirtää vain tässä lisätyissä kansioissa.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="274"/>
-        <location filename="../client/android/settings_widget.cc" line="287"/>
-        <location filename="../host/android/settings_widget.cc" line="226"/>
-        <location filename="../host/android/settings_widget.cc" line="255"/>
-        <source>Updates</source>
-        <translation>Päivitykset</translation>
-    </message>
-    <message>
-        <location filename="../client/android/settings_widget.cc" line="531"/>
+        <location filename="../client/android/settings_widget.cc" line="470"/>
         <source>Enable biometric unlock</source>
         <translation>Ota biometrinen avaus käyttöön</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="532"/>
+        <location filename="../client/android/settings_widget.cc" line="471"/>
         <source>Cancel</source>
         <translation>Peruuta</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="546"/>
-        <location filename="../host/android/settings_widget.cc" line="513"/>
+        <location filename="../client/android/settings_widget.cc" line="485"/>
+        <location filename="../host/android/settings_widget.cc" line="441"/>
         <source>Remove the folder %1 from file transfer?</source>
         <translation>Poistetaanko kansio %1 tiedostonsiirrosta?</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="546"/>
-        <location filename="../host/android/settings_widget.cc" line="513"/>
+        <location filename="../client/android/settings_widget.cc" line="485"/>
+        <location filename="../host/android/settings_widget.cc" line="441"/>
         <source>Remove</source>
         <translation>Poista</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="188"/>
-        <location filename="../host/android/settings_widget.cc" line="251"/>
+        <location filename="../host/android/settings_widget.cc" line="162"/>
+        <location filename="../host/android/settings_widget.cc" line="196"/>
         <source>Users</source>
         <translation>Käyttäjät</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="197"/>
+        <location filename="../host/android/settings_widget.cc" line="171"/>
         <source>Edit User</source>
         <translation>Muokkaa käyttäjää</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="197"/>
+        <location filename="../host/android/settings_widget.cc" line="171"/>
         <source>Add User</source>
         <translation>Lisää käyttäjä</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="452"/>
+        <location filename="../host/android/settings_widget.cc" line="380"/>
         <source>Change password</source>
         <translation>Vaihda salasana</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="456"/>
+        <location filename="../host/android/settings_widget.cc" line="384"/>
         <source>Disable password protection</source>
         <translation>Poista salasanasuojaus käytöstä</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="465"/>
+        <location filename="../host/android/settings_widget.cc" line="393"/>
         <source>Enable password protection</source>
         <translation>Ota salasanasuojaus käyttöön</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="235"/>
-        <location filename="../host/android/settings_widget.cc" line="248"/>
+        <location filename="../host/android/settings_widget.cc" line="180"/>
+        <location filename="../host/android/settings_widget.cc" line="193"/>
         <source>Router</source>
         <translation>Reititin</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="280"/>
-        <location filename="../host/android/settings_widget.cc" line="301"/>
+        <location filename="../host/android/settings_widget.cc" line="220"/>
+        <location filename="../host/android/settings_widget.cc" line="241"/>
         <source>Error</source>
         <translation>Virhe</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="280"/>
-        <location filename="../host/android/settings_widget.cc" line="301"/>
+        <location filename="../host/android/settings_widget.cc" line="220"/>
+        <location filename="../host/android/settings_widget.cc" line="241"/>
         <source>An error occurred while processing the password.</source>
         <translation>Salasanan käsittelyssä tapahtui virhe.</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="259"/>
-        <location filename="../host/android/settings_widget.cc" line="323"/>
+        <location filename="../host/android/settings_widget.cc" line="199"/>
+        <location filename="../host/android/settings_widget.cc" line="263"/>
         <source>Import</source>
         <translation>Tuo</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="323"/>
+        <location filename="../host/android/settings_widget.cc" line="263"/>
         <source>JSON files (*.json)</source>
         <translation>JSON-tiedostot (*.json)</translation>
     </message>
@@ -17208,162 +17179,6 @@ Poistetaanko tietokanta?</translation>
         <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
         <source>Failed to save the update settings.</source>
         <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>UpdateSettingsWidget</name>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="56"/>
-        <source>Check for updates on startup</source>
-        <translation>Tarkista päivitykset käynnistyksen yhteydessä</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="66"/>
-        <location filename="../host/android/update_settings_widget.cc" line="63"/>
-        <source>Update channel</source>
-        <translation>Päivityskanava</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="67"/>
-        <location filename="../host/android/update_settings_widget.cc" line="64"/>
-        <source>Stable</source>
-        <translation>Vakaa</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="68"/>
-        <location filename="../host/android/update_settings_widget.cc" line="65"/>
-        <source>Beta</source>
-        <translation>Beeta</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="69"/>
-        <location filename="../host/android/update_settings_widget.cc" line="66"/>
-        <source>Alpha</source>
-        <translation>Alfa</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="71"/>
-        <location filename="../host/android/update_settings_widget.cc" line="68"/>
-        <source>Update server</source>
-        <translation>Päivityspalvelin</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="73"/>
-        <location filename="../host/android/update_settings_widget.cc" line="70"/>
-        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
-        <translation>Jos päivityspalvelinta ei ole määritetty, käytetään virallista palvelinta. Minkä tahansa muun palvelimen on oltava virallisten päivitysten peilipalvelin.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="78"/>
-        <location filename="../host/android/update_settings_widget.cc" line="75"/>
-        <source>Check for updates</source>
-        <translation>Tarkista päivitykset</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="126"/>
-        <location filename="../client/android/update_settings_widget.cc" line="136"/>
-        <location filename="../host/android/update_settings_widget.cc" line="118"/>
-        <source>Error</source>
-        <translation>Virhe</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="126"/>
-        <location filename="../host/android/update_settings_widget.cc" line="118"/>
-        <source>An invalid update server address was entered.</source>
-        <translation>Syötetty päivityspalvelimen osoite on virheellinen.</translation>
-    </message>
-    <message>
-        <location filename="../client/android/update_settings_widget.cc" line="136"/>
-        <source>Failed to save the update server.</source>
-        <translation>Päivityspalvelimen tallentaminen epäonnistui.</translation>
-    </message>
-</context>
-<context>
-    <name>UpdateWidget</name>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="76"/>
-        <location filename="../common/android/update_widget.cc" line="270"/>
-        <location filename="../common/android/update_widget.cc" line="279"/>
-        <location filename="../common/android/update_widget.cc" line="289"/>
-        <source>Update</source>
-        <translation>Päivitä</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="82"/>
-        <source>Check again</source>
-        <translation>Tarkista uudelleen</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="85"/>
-        <source>What&apos;s new</source>
-        <translation>Mitä uutta</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="207"/>
-        <location filename="../common/android/update_widget.cc" line="356"/>
-        <source>Installed version: %1</source>
-        <translation>Asennettu versio: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="165"/>
-        <source>Receiving information...</source>
-        <translation>Vastaanotetaan tietoja...</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="189"/>
-        <source>No updates available.</source>
-        <translation>Päivityksiä ei ole saatavilla.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="208"/>
-        <source>Error retrieving update information.</source>
-        <translation>Virhe päivitystietojen noutamisessa.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="237"/>
-        <source>An error occurred while downloading the update: %1</source>
-        <translation>Päivityksen latauksessa tapahtui virhe: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="258"/>
-        <source>The downloaded file is damaged.</source>
-        <translation>Ladattu tiedosto on vioittunut.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="260"/>
-        <location filename="../common/android/update_widget.cc" line="316"/>
-        <source>An error occurred while installing the update.</source>
-        <translation>Päivityksen asennuksessa tapahtui virhe.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="271"/>
-        <source>Install the update yourself: %1</source>
-        <translation>Asenna päivitys itse: %1</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="280"/>
-        <source>To install the update, allow this application to install unknown apps on the next screen.</source>
-        <translation>Asentaaksesi päivityksen salli tälle sovellukselle tuntemattomien sovellusten asentaminen seuraavassa näkymässä.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="281"/>
-        <source>Allow</source>
-        <translation>Salli</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="290"/>
-        <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
-        <translation>Päivitys ladataan. Kaikki yhdistetyt istunnot katkaistaan ja kaikki tallentamattomat tiedot menetetään.</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="291"/>
-        <source>Continue</source>
-        <translation>Jatka</translation>
-    </message>
-    <message>
-        <location filename="../common/android/update_widget.cc" line="330"/>
-        <source>Downloading the update. Please wait.</source>
-        <translation>Ladataan päivitystä. Odota hetki.</translation>
     </message>
 </context>
 <context>
