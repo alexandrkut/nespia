@@ -16992,12 +16992,13 @@ Excluir o banco de dados?</translation>
         <translation>Não foi possível definir a senha mestra.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="673"/>
+        <location filename="../client/android/unlock_widget.cc" line="668"/>
+        <location filename="../client/android/unlock_widget.cc" line="680"/>
         <source>Unable to create the database.</source>
         <translation>Não foi possível criar o banco de dados.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="705"/>
+        <location filename="../client/android/unlock_widget.cc" line="712"/>
         <source>Unable to rename the database.</source>
         <translation>Não foi possível renomear o banco de dados.</translation>
     </message>

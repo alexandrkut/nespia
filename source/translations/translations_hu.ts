@@ -16919,12 +16919,13 @@ Törli az adatbázist?</translation>
         <translation>Nem lehet beállítani a mesterjelszót.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="673"/>
+        <location filename="../client/android/unlock_widget.cc" line="668"/>
+        <location filename="../client/android/unlock_widget.cc" line="680"/>
         <source>Unable to create the database.</source>
         <translation>Nem lehet létrehozni az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="705"/>
+        <location filename="../client/android/unlock_widget.cc" line="712"/>
         <source>Unable to rename the database.</source>
         <translation>Nem lehet átnevezni az adatbázist.</translation>
     </message>

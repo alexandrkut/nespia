@@ -17083,12 +17083,13 @@ Delete the database?</source>
         <translation>Не удалось установить мастер-пароль.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="673"/>
+        <location filename="../client/android/unlock_widget.cc" line="668"/>
+        <location filename="../client/android/unlock_widget.cc" line="680"/>
         <source>Unable to create the database.</source>
         <translation>Не удалось создать базу данных.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="705"/>
+        <location filename="../client/android/unlock_widget.cc" line="712"/>
         <source>Unable to rename the database.</source>
         <translation>Не удалось переименовать базу данных.</translation>
     </message>

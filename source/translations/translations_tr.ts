@@ -16919,12 +16919,13 @@ Veritabanı silinsin mi?</translation>
         <translation>Ana parola ayarlanamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="673"/>
+        <location filename="../client/android/unlock_widget.cc" line="668"/>
+        <location filename="../client/android/unlock_widget.cc" line="680"/>
         <source>Unable to create the database.</source>
         <translation>Veritabanı oluşturulamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="705"/>
+        <location filename="../client/android/unlock_widget.cc" line="712"/>
         <source>Unable to rename the database.</source>
         <translation>Veritabanı yeniden adlandırılamıyor.</translation>
     </message>

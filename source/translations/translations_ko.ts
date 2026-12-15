@@ -16919,12 +16919,13 @@ Delete the database?</source>
         <translation>마스터 암호를 설정할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="673"/>
+        <location filename="../client/android/unlock_widget.cc" line="668"/>
+        <location filename="../client/android/unlock_widget.cc" line="680"/>
         <source>Unable to create the database.</source>
         <translation>데이터베이스를 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/android/unlock_widget.cc" line="705"/>
+        <location filename="../client/android/unlock_widget.cc" line="712"/>
         <source>Unable to rename the database.</source>
         <translation>데이터베이스 이름을 바꿀 수 없습니다.</translation>
     </message>

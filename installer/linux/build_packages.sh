@@ -93,11 +93,13 @@ VERSION_SUFFIX="${VERSION_SUFFIX//\"/}"
 # is a part of the version, and the version of the package is newer than the one without it.
 DEB_VERSION="$VERSION$VERSION_SUFFIX"
 
+# FILE_ARCH goes into the file names and matches the names of the other platforms (arm64 like the
+# Windows and Android packages); inside an RPM the architecture stays the name rpm knows ($MACHINE).
 MACHINE="$(uname -m)"
 case "$MACHINE" in
-    x86_64)  DEB_ARCH="amd64" ;;
-    aarch64) DEB_ARCH="arm64" ;;
-    armv7l)  DEB_ARCH="armhf" ;;
+    x86_64)  DEB_ARCH="amd64"; FILE_ARCH="x86_64" ;;
+    aarch64) DEB_ARCH="arm64"; FILE_ARCH="arm64" ;;
+    armv7l)  DEB_ARCH="armhf"; FILE_ARCH="armv7l" ;;
     *) die "unknown architecture: $MACHINE" ;;
 esac
 
@@ -217,7 +219,7 @@ build_deb()
     local name="aspia-$component" # The name dpkg installs under: it stays aspia-*.
     local root="$WORK_DIR/deb/$component"
     # The file of the package is named after the product, the package itself is not.
-    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$MACHINE.deb"
+    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$FILE_ARCH.deb"
     local script
 
     stage_payload "$component" "$root"
@@ -275,7 +277,7 @@ build_rpm()
     local log="$WORK_DIR/$name-rpmbuild.log"
     # The file of the package is named after the product, the package itself is not. rpmbuild
     # writes $name-... (from Name: in the spec) and the file is renamed on the way out.
-    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$MACHINE.rpm"
+    local output="$OUTPUT_DIR/nespia-$component-$VERSION$VERSION_SUFFIX-$FILE_ARCH.rpm"
     local dir
 
     stage_payload "$component" "$root"
