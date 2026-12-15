@@ -64,11 +64,13 @@ RouterHostUserDialog::RouterHostUserDialog(qint64 entry_id,
                                            quint32 flags,
                                            const QStringList& existing_names,
                                            const QJsonArray& profile_sources,
-                                           QWidget* parent)
+                                           QWidget* parent,
+                                           const QHash<QString, QString>& taken_names)
     : QDialog(parent),
       entry_id_(entry_id),
       original_name_(name),
       existing_names_(existing_names),
+      taken_names_(taken_names),
       profile_sources_(profile_sources)
 {
     setWindowTitle(tr("User Properties"));
@@ -264,6 +266,30 @@ void RouterHostUserDialog::onCheckNoneButtonPressed()
 }
 
 //--------------------------------------------------------------------------------------------------
+RouterHostUserDialog::NameIssue RouterHostUserDialog::checkUserName() const
+{
+    const QString username = edit_username_->text();
+
+    if (!isNameAllowed(username))
+        return NameIssue::INVALID;
+
+    // The names already present, minus the user being edited under its original name.
+    for (const QString& existing : existing_names_)
+    {
+        if (original_name_.compare(existing, Qt::CaseInsensitive) != 0 &&
+            existing.compare(username, Qt::CaseInsensitive) == 0)
+        {
+            return NameIssue::DUPLICATE_HERE;
+        }
+    }
+
+    if (taken_names_.contains(username.toLower()))
+        return NameIssue::TAKEN_ELSEWHERE;
+
+    return NameIssue::NONE;
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterHostUserDialog::onButtonBoxClicked(QAbstractButton* button)
 {
     auto* button_box = qobject_cast<DialogButtonBox*>(sender());
@@ -279,30 +305,38 @@ void RouterHostUserDialog::onButtonBoxClicked(QAbstractButton* button)
         SecureString password = edit_password_->password();
         SecureString password_repeat = edit_password_repeat_->password();
 
-        if (!isNameAllowed(username))
+        switch (checkUserName())
         {
-            MsgBox::warning(this,
-                tr("The user name can not be empty and can contain only alphabet"
-                   " characters, numbers and ""_"", ""-"", ""."", ""@"" characters. It can"
-                   " not consist of digits only."));
-            edit_username_->selectAll();
-            edit_username_->setFocus();
-            return;
-        }
-
-        QStringList exist_names;
-        for (const QString& existing : existing_names_)
-        {
-            if (original_name_.compare(existing, Qt::CaseInsensitive) != 0)
-                exist_names.append(existing);
-        }
-
-        if (exist_names.contains(username, Qt::CaseInsensitive))
-        {
-            MsgBox::warning(this, tr("The username you entered already exists."));
-            edit_username_->selectAll();
-            edit_username_->setFocus();
-            return;
+            case NameIssue::INVALID:
+            {
+                MsgBox::warning(this,
+                    tr("The user name can not be empty and can contain only alphabet"
+                       " characters, numbers and ""_"", ""-"", ""."", ""@"" characters. It can"
+                       " not consist of digits only."));
+                edit_username_->selectAll();
+                edit_username_->setFocus();
+                return;
+            }
+            case NameIssue::DUPLICATE_HERE:
+            {
+                MsgBox::warning(this, tr("The username you entered already exists."));
+                edit_username_->selectAll();
+                edit_username_->setFocus();
+                return;
+            }
+            case NameIssue::TAKEN_ELSEWHERE:
+            {
+                MsgBox::warning(this,
+                    tr("The user name \"%1\" is already used in the host profile \"%2\".")
+                        .arg(username, taken_names_.value(username.toLower())));
+                edit_username_->selectAll();
+                edit_username_->setFocus();
+                return;
+            }
+            case NameIssue::NONE:
+            {
+                break;
+            }
         }
 
         if (password != password_repeat)

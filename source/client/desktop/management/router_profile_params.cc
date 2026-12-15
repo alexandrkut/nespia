@@ -411,6 +411,40 @@ QJsonArray usersFromHostUsers(const QJsonValue& host_users)
 }
 
 //--------------------------------------------------------------------------------------------------
+QHash<QString, QString> takenUserNames(const QJsonArray& profiles,
+                                       const QString& exclude_profile_id)
+{
+    QHash<QString, QString> taken;
+
+    for (const QJsonValue& value : profiles)
+    {
+        const QJsonObject profile = value.toObject();
+
+        if (profile.value("kind").toString() != QLatin1String("credentials") ||
+            profile.value("id").toString() == exclude_profile_id)
+        {
+            continue;
+        }
+
+        for (const QJsonValue& user : usersOfProfile(profile.value("payload")))
+        {
+            const QString key = user.toObject().value("name").toString().toLower();
+            if (!taken.contains(key))
+                taken.insert(key, profile.value("name").toString());
+        }
+    }
+
+    return taken;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString conflictingProfileNameForUser(const QJsonArray& profiles, const QString& user_name,
+                                      const QString& exclude_profile_id)
+{
+    return takenUserNames(profiles, exclude_profile_id).value(user_name.toLower());
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonObject addUserParams(const QJsonObject& user)
 {
     // The record of a profile is already the shape add_user takes - the router checked it when the

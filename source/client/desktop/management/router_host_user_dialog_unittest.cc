@@ -21,6 +21,7 @@
 #include <QComboBox>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QLineEdit>
 
 #include <gtest/gtest.h>
 
@@ -34,6 +35,20 @@ class RouterHostUserDialogTestPeer
 public:
     static QComboBox* sourceBox(RouterHostUserDialog& dialog) { return dialog.combo_source_; }
     static QComboBox* profileBox(RouterHostUserDialog& dialog) { return dialog.combo_profile_; }
+    static void setUserName(RouterHostUserDialog& dialog, const QString& name)
+    {
+        dialog.edit_username_->setText(name);
+    }
+    static int checkName(RouterHostUserDialog& dialog)
+    {
+        return static_cast<int>(dialog.checkUserName());
+    }
+    static const int kNone = static_cast<int>(RouterHostUserDialog::NameIssue::NONE);
+    static const int kInvalid = static_cast<int>(RouterHostUserDialog::NameIssue::INVALID);
+    static const int kDuplicateHere =
+        static_cast<int>(RouterHostUserDialog::NameIssue::DUPLICATE_HERE);
+    static const int kTakenElsewhere =
+        static_cast<int>(RouterHostUserDialog::NameIssue::TAKEN_ELSEWHERE);
 };
 
 namespace {
@@ -129,4 +144,40 @@ TEST(RouterHostUserDialogTest, TheChosenProfileIsWhatTheDialogAnswersWith)
     EXPECT_FALSE(dialog.fromProfile());
     EXPECT_TRUE(dialog.profileId().isEmpty());
     EXPECT_EQ(dialog.profileVersion(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The early user-name check of the add-user dialog: a name the current list already holds and
+// a name another credentials profile holds are refused at the name check - in that order -
+// before any password is even looked at.
+TEST(RouterHostUserDialogTest, EarlyNameCheckCatchesDuplicatesAndTakenNames)
+{
+    using Issue = RouterHostUserDialogTestPeer;
+
+    RouterHostUserDialog dialog(0, QString(), proto::peer::SESSION_TYPE_ALL, User::ENABLED,
+                                QStringList{ "bob" }, QJsonArray(), nullptr,
+                                QHash<QString, QString>{ { "alice", "office" } });
+
+    RouterHostUserDialogTestPeer::setUserName(dialog, "Alice");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(dialog), Issue::kTakenElsewhere);
+
+    RouterHostUserDialogTestPeer::setUserName(dialog, "BOB");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(dialog), Issue::kDuplicateHere);
+
+    RouterHostUserDialogTestPeer::setUserName(dialog, "12345");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(dialog), Issue::kInvalid);
+
+    RouterHostUserDialogTestPeer::setUserName(dialog, "carol");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(dialog), Issue::kNone);
+
+    // Editing an existing user under its own name is not a duplicate of itself.
+    RouterHostUserDialog editing(5, "bob", proto::peer::SESSION_TYPE_ALL, User::ENABLED,
+                                 QStringList{ "bob", "alice" }, QJsonArray(), nullptr,
+                                 QHash<QString, QString>{ { "alice", "office" } });
+
+    RouterHostUserDialogTestPeer::setUserName(editing, "bob");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(editing), Issue::kNone);
+
+    RouterHostUserDialogTestPeer::setUserName(editing, "alice");
+    EXPECT_EQ(RouterHostUserDialogTestPeer::checkName(editing), Issue::kDuplicateHere);
 }

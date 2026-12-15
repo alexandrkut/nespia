@@ -946,7 +946,7 @@ void RouterProfilesWidget::onProfileCurrentChanged(QTreeWidgetItem* current,
 void RouterProfilesWidget::onNewProfile()
 {
     AutoQPointer<RouterProfileEditDialog> dialog(new RouterProfileEditDialog(
-        true, QLatin1String(kKindCredentials), QString(), QJsonArray(), this));
+        true, QLatin1String(kKindCredentials), QString(), QJsonArray(), this, profiles_));
     if (dialog->exec() != QDialog::Accepted)
         return;
 
@@ -986,7 +986,8 @@ void RouterProfilesWidget::onEditProfile()
                                               : profile.value("payload");
 
     AutoQPointer<RouterProfileEditDialog> dialog(new RouterProfileEditDialog(
-        false, profile.value("kind").toString(), initial_name, initial_payload, this));
+        false, profile.value("kind").toString(), initial_name, initial_payload, this, profiles_,
+        profile.value("id").toString()));
     if (dialog->exec() != QDialog::Accepted)
         return;
 

@@ -20,8 +20,10 @@
 #define CLIENT_DESKTOP_MANAGEMENT_ROUTER_PROFILE_PARAMS_H
 
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QHash>
 #include <QList>
 #include <QString>
 
@@ -135,6 +137,22 @@ QString profileErrorText(const QString& error_code, const QString& result_json);
 // list that is not an array, holds no user, or holds a user without a pair gives - an old host
 // that does not report the pair refuses the snapshot instead of silently leaving a user out.
 QJsonArray usersFromHostUsers(const QJsonValue& host_users);
+
+// The names the credentials profiles of |profiles| already hold, as a map from the lower-case
+// user name to the name of the profile holding it - the early check of the add-user dialog,
+// so a name taken by another profile is refused before anything is staged and sent. The
+// profile of |exclude_profile_id| (the one being edited, empty when a new one is created) does
+// not count against itself: its own users are the dialog's existing-names check. Profiles of
+// other kinds hold no users and never appear. When two profiles hold the same name (data from
+// before the uniqueness rule), the first in the list wins.
+QHash<QString, QString> takenUserNames(const QJsonArray& profiles,
+                                       const QString& exclude_profile_id);
+
+// The name of the credentials profile in |profiles| (other than |exclude_profile_id|) that
+// already holds a user named |user_name|, compared case-insensitively, or an empty string when
+// no other profile holds it.
+QString conflictingProfileNameForUser(const QJsonArray& profiles, const QString& user_name,
+                                      const QString& exclude_profile_id);
 
 // The params of add_user for one user of a profile: the same shape, one record deep.
 QJsonObject addUserParams(const QJsonObject& user);

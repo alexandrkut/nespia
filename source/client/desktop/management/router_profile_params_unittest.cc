@@ -489,6 +489,42 @@ TEST(RouterProfileParamsTest, ResultErrorTextComesFromTheAnswer)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The names taken by other credentials profiles: the early check of the add-user dialog reads
+// the same map, case-insensitively, with the profile being edited excluded.
+TEST(RouterProfileParamsTest, TakenNamesComeFromOtherCredentialsProfiles)
+{
+    const QJsonArray credentials_payload = credentialsPayload(); // alice
+
+    QJsonArray profiles;
+    profiles.append(QJsonObject{ { "id", "p1" },
+                                 { "kind", "credentials" },
+                                 { "name", "office" },
+                                 { "payload", credentials_payload } });
+    profiles.append(QJsonObject{ { "id", "p2" },
+                                 { "kind", "host_config" },
+                                 { "name", "servers" },
+                                 { "payload", QJsonObject() } });
+
+    EXPECT_EQ(RouterProfileParams::conflictingProfileNameForUser(profiles, "alice", ""),
+              "office");
+    EXPECT_EQ(RouterProfileParams::conflictingProfileNameForUser(profiles, "ALICE", ""),
+              "office");
+    EXPECT_EQ(RouterProfileParams::conflictingProfileNameForUser(profiles, "bob", ""), "");
+
+    // The profile being edited does not count against itself.
+    EXPECT_EQ(RouterProfileParams::conflictingProfileNameForUser(profiles, "alice", "p1"), "");
+
+    const QHash<QString, QString> taken =
+        RouterProfileParams::takenUserNames(profiles, "");
+    EXPECT_EQ(taken.value("alice"), "office");
+    EXPECT_FALSE(taken.contains("bob"));
+
+    EXPECT_TRUE(RouterProfileParams::takenUserNames(QJsonArray(), "").isEmpty());
+    EXPECT_EQ(RouterProfileParams::conflictingProfileNameForUser(QJsonArray(), "alice", ""),
+              "");
+}
+
+//--------------------------------------------------------------------------------------------------
 // The session mask as letters: every known bit in its order, combinations, and the empty mask
 // that shows no brackets in a user list.
 TEST(RouterProfileParamsTest, SessionLettersCoverEveryBit)

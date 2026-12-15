@@ -60,11 +60,16 @@ public:
     // |kind| is "credentials" or "host_config"; changing it is offered only in create mode.
     // |payload| is the payload of the profile in the shape RouterProfileParams::profilesOf
     // gives it (a users array for credentials, a config object for host_config).
+    // |profiles| is the loaded list of the section (for the early user-name check of the
+    // add-user dialog) and |profile_id| the profile being edited - empty when creating, so
+    // its own names never count as taken by another profile.
     RouterProfileEditDialog(bool create_mode,
                             const QString& kind,
                             const QString& name,
                             const QJsonValue& payload,
-                            QWidget* parent);
+                            QWidget* parent,
+                            const QJsonArray& profiles = QJsonArray(),
+                            const QString& profile_id = QString());
     ~RouterProfileEditDialog() final;
 
     QString profileKind() const;
@@ -95,6 +100,8 @@ private:
     QString formValidationError() const;
 
     bool create_mode_ = false;
+    QJsonArray profiles_;
+    QString profile_id_;
 
     QComboBox* combo_kind_ = nullptr;
     QLineEdit* edit_name_ = nullptr;

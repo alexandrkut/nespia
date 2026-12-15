@@ -15,6 +15,7 @@
 #define CLIENT_DESKTOP_MANAGEMENT_ROUTER_HOST_USER_DIALOG_H
 
 #include <QDialog>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonValue>
@@ -48,13 +49,18 @@ public:
     // profile_sources - the profiles to take users from, in the shape
     // RouterProfileParams::profilesOfKind gives ({id, name, version, payload}). An empty array
     // leaves the source out of the dialog altogether.
+    // taken_names - user names other credentials profiles already hold, lower-case name ->
+    // profile name (RouterProfileParams::takenUserNames): a name among them is refused at OK
+    // with the holding profile named, instead of at the save of the profile. Empty (the
+    // default) leaves the check to the router, as before.
     RouterHostUserDialog(qint64 entry_id,
                          const QString& name,
                          quint32 sessions,
                          quint32 flags,
                          const QStringList& existing_names,
                          const QJsonArray& profile_sources,
-                         QWidget* parent);
+                         QWidget* parent,
+                         const QHash<QString, QString>& taken_names = {});
     ~RouterHostUserDialog() final;
 
     QString userName() const;
@@ -81,12 +87,23 @@ private slots:
     void onSourceChanged(int index);
 
 private:
+    // What is wrong with the typed user name, in the order the OK button checks it.
+    enum class NameIssue
+    {
+        NONE,
+        INVALID,
+        DUPLICATE_HERE,
+        TAKEN_ELSEWHERE
+    };
+
+    NameIssue checkUserName() const;
     void setAccountChanged(bool changed);
     void setProfileMode(bool enabled);
 
     qint64 entry_id_ = 0;
     QString original_name_;
     QStringList existing_names_;
+    QHash<QString, QString> taken_names_;
     bool account_changed_ = true;
 
     QJsonArray profile_sources_;

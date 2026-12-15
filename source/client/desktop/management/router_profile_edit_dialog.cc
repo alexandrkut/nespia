@@ -89,9 +89,13 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
                                                  const QString& kind,
                                                  const QString& name,
                                                  const QJsonValue& payload,
-                                                 QWidget* parent)
+                                                 QWidget* parent,
+                                                 const QJsonArray& profiles,
+                                                 const QString& profile_id)
     : QDialog(parent),
-      create_mode_(create_mode)
+      create_mode_(create_mode),
+      profiles_(profiles),
+      profile_id_(profile_id)
 {
     // Window-modal, not application-modal: the section that owns this dialog is blocked while
     // it is up, detached session windows keep working.
@@ -423,9 +427,14 @@ void RouterProfileEditDialog::onKindChanged(int /* index */)
 //--------------------------------------------------------------------------------------------------
 void RouterProfileEditDialog::onAddUserPressed()
 {
+    // The names the other credentials profiles already hold ride along into the add-user
+    // dialog, so a taken name is refused at its OK button - with the holding profile named -
+    // instead of at the save of this profile. The loaded list is all there is to check
+    // against; a race is still caught by the router at the save, as before.
     AutoQPointer<RouterHostUserDialog> dialog(new RouterHostUserDialog(
         0, QString(), static_cast<quint32>(proto::peer::SESSION_TYPE_ALL),
-        User::ENABLED, userNames(), QJsonArray(), this));
+        User::ENABLED, userNames(), QJsonArray(), this,
+        RouterProfileParams::takenUserNames(profiles_, profile_id_)));
     if (dialog->exec() != QDialog::Accepted)
         return;
 
