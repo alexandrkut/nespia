@@ -266,6 +266,38 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
 }
 
 //--------------------------------------------------------------------------------------------------
+// A workspace default in the confirmation reads as a workspace, not as a folder or a host - on
+// both the assign and the remove line.
+TEST(RouterProfileDraftTest, SummaryNamesTheWorkspaceOfADefault)
+{
+    RouterProfileDraft draft;
+
+    Entry assign = makeAssign("p1", "workspace", "w1");
+    assign.is_default = true;
+    assign.target_label = "field";
+    draft.stage(assign);
+
+    Entry remove = makeAssign("p1", "workspace", "w2", true);
+    remove.is_default = true;
+    remove.target_label = "office";
+    draft.stage(remove);
+
+    RouterProfileDraft::DescribeContext context;
+    context.profile_names.insert("p1", "office");
+    context.profile_kinds.insert("p1", "credentials");
+    context.scope_hosts.insert("workspace:w2", { "field-box" });
+
+    const RouterProfileDraft::Summary summary =
+        RouterProfileDraft::summarize(draft.orderedEntries(), context);
+
+    ASSERT_EQ(summary.assignments.size(), 2);
+    EXPECT_EQ(summary.assignments.at(0),
+              QStringLiteral("Workspace \"field\" -> profile \"office\" (default)"));
+    EXPECT_EQ(summary.assignments.at(1),
+              QStringLiteral("Remove assignment: workspace \"office\" -> profile \"office\""));
+}
+
+//--------------------------------------------------------------------------------------------------
 // Removing entries by sequence - what the sender does as the router answers each command:
 // sent ones leave, the rest stays; all answered - the draft is empty.
 TEST(RouterProfileDraftTest, SentEntriesLeaveTheDraftOthersStay)

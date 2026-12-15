@@ -97,7 +97,8 @@ bool ensureSchema(SqlDatabase& db)
 //--------------------------------------------------------------------------------------------------
 bool isKnownScope(const std::string& scope)
 {
-    return scope == ProfileStorage::kScopeSpace || scope == ProfileStorage::kScopeHost;
+    return scope == ProfileStorage::kScopeSpace || scope == ProfileStorage::kScopeWorkspace ||
+           scope == ProfileStorage::kScopeHost;
 }
 
 // Fills |out| from the rows the query is standing on. Returns false when the query failed, which
@@ -621,9 +622,13 @@ std::string_view ProfileStorage::assign(const Assignment& assignment)
         return proto::router::kErrorInvalidData;
     }
 
-    // The two flags belong to one scope each: a space has defaults and no exclusions, a host has
-    // exclusions and no defaults. The pair would be silently meaningless the other way round.
-    if ((assignment.is_default && assignment.scope != kScopeSpace) ||
+    // The two flags belong to one scope each: a space and a workspace have defaults and no
+    // exclusions, a host has exclusions and no defaults - and a workspace assignment is a
+    // default by definition, so without the flag it would quietly mean nothing. The pair would
+    // be silently meaningless the other way round.
+    if ((assignment.is_default && assignment.scope != kScopeSpace &&
+         assignment.scope != kScopeWorkspace) ||
+        (assignment.scope == kScopeWorkspace && !assignment.is_default) ||
         (assignment.excluded && assignment.scope != kScopeHost))
     {
         LOG(ERROR) << "Assignment of profile" << assignment.profile_id << "to scope"
@@ -1103,6 +1108,7 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
                                               const QList<Assignment>& assignments,
                                               const std::string& host_id,
                                               const QStringList& space_chain,
+                                              const QStringList& workspace_chain,
                                               const std::string& kind)
 {
     QList<std::string> result;
@@ -1181,6 +1187,26 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
         append_candidates(candidates);
     }
 
+    // Then the workspaces in the order the caller gave them: a folder default of any membership
+    // stands before a workspace default, and a host at the root of a workspace - in no space at
+    // all - is reached by this pass alone.
+    for (const QString& workspace : workspace_chain)
+    {
+        candidates.clear();
+
+        for (const Assignment& assignment : assignments)
+        {
+            if (assignment.scope == kScopeWorkspace &&
+                assignment.scope_id == workspace.toStdString() && assignment.is_default &&
+                usable(assignment.profile_id))
+            {
+                candidates.append(QString::fromStdString(assignment.profile_id));
+            }
+        }
+
+        append_candidates(candidates);
+    }
+
     return result;
 }
 
@@ -1189,14 +1215,17 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
 std::string ProfileStorage::resolve(const QList<Profile>& profiles,
                                     const QList<Assignment>& assignments,
                                     const std::string& host_id, const QStringList& space_chain,
-                                    const std::string& kind)
+                                    const QStringList& workspace_chain, const std::string& kind)
 {
-    const QList<std::string> all = resolveAll(profiles, assignments, host_id, space_chain, kind);
+    const QList<std::string> all =
+        resolveAll(profiles, assignments, host_id, space_chain, workspace_chain, kind);
     return all.isEmpty() ? std::string() : all.constFirst();
 }
 
 //--------------------------------------------------------------------------------------------------
-std::string ProfileStorage::resolveForHost(const std::string& host_id, const QStringList& space_chain,
+std::string ProfileStorage::resolveForHost(const std::string& host_id,
+                                           const QStringList& space_chain,
+                                           const QStringList& workspace_chain,
                                            const std::string& kind) const
 {
     QList<Profile> profile_list;
@@ -1209,12 +1238,13 @@ std::string ProfileStorage::resolveForHost(const std::string& host_id, const QSt
     if (read != proto::router::kErrorOk)
         return std::string();
 
-    return resolve(profile_list, assignment_list, host_id, space_chain, kind);
+    return resolve(profile_list, assignment_list, host_id, space_chain, workspace_chain, kind);
 }
 
 //--------------------------------------------------------------------------------------------------
 QList<std::string> ProfileStorage::resolveAllForHost(const std::string& host_id,
                                                      const QStringList& space_chain,
+                                                     const QStringList& workspace_chain,
                                                      const std::string& kind) const
 {
     QList<Profile> profile_list;
@@ -1227,5 +1257,5 @@ QList<std::string> ProfileStorage::resolveAllForHost(const std::string& host_id,
     if (read != proto::router::kErrorOk)
         return QList<std::string>();
 
-    return resolveAll(profile_list, assignment_list, host_id, space_chain, kind);
+    return resolveAll(profile_list, assignment_list, host_id, space_chain, workspace_chain, kind);
 }

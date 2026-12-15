@@ -175,17 +175,27 @@ void HostWorker::applyProfilesNow(HostId host_id)
     if (host_id == kInvalidHostId)
         return;
 
-    // A host that is not connected gets nothing: its rows stay pending and the run happens when
-    // it comes back, which is what makes an offline host catch up on the change it missed.
-    if (!hostByHostId(host_id))
-        return;
-
     if (!profile_storage_.isValid() && !profile_storage_.open())
     {
         LOG(ERROR) << "Unable to open the profile storage; the profiles of host" << host_id
                    << "stay queued";
         return;
     }
+
+    // What the host owes is worked out again from the assignments and the tree as they stand
+    // now, before anything is sent: a host that has just appeared, or whose memberships moved
+    // while it was away, gets its rows from here (the reconcile is idempotent, so the explicit
+    // reconciles of the profile commands are not disturbed by running it again). An offline
+    // host keeps the rows this queues pending and catches up on its next connection.
+    {
+        ProfileReconcile reconcile(Database::instance(), profile_storage_);
+        reconcile.reconcileHost(host_id);
+    }
+
+    // A host that is not connected gets nothing sent: its rows stay pending and the run happens
+    // when it comes back, which is what makes an offline host catch up on the change it missed.
+    if (!hostByHostId(host_id))
+        return;
 
     profile_apply_.run(hostIdToString(host_id).toStdString());
 }

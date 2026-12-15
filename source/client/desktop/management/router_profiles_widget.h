@@ -160,6 +160,8 @@ private:
     int tree_generation_ = 0;
 
     Q_DISABLE_COPY_MOVE(RouterProfilesWidget)
+
+    friend class RouterProfilesWidgetTestPeer;
 };
 
 #endif // CLIENT_DESKTOP_MANAGEMENT_ROUTER_PROFILES_WIDGET_H

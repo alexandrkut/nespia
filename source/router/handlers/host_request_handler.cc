@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "base/build_config.h"
+#include "base/core_application.h"
 #include "base/logging.h"
 #include "base/string_util.h"
 #include "base/peer/host_id.h"
@@ -35,6 +36,7 @@
 #include "router/storage/host_store.h"
 #include "router/storage/workspace_store.h"
 #include "router/workers/client_worker.h"
+#include "router/workers/host_worker.h"
 
 //--------------------------------------------------------------------------------------------------
 RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
@@ -214,6 +216,13 @@ RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
 
     result.error_code = proto::router::kErrorOk;
     result.notify_flags = ClientWorker::NOTIFY_HOSTS;
+
+    // The edit may have moved the host between workspaces or groups, and with them the default
+    // profiles that reach it: the host worker re-derives what it owes and applies it when the
+    // host is connected (an offline host keeps the rows queued for its return).
+    if (HostWorker* host_worker = CoreApplication::findWorker<HostWorker>())
+        host_worker->applyProfiles(host_id);
+
     return result;
 }
 

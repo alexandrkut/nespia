@@ -18,6 +18,8 @@
 
 #include "router/profile_reconcile.h"
 
+#include <algorithm>
+
 #include <QSet>
 #include <QTemporaryDir>
 #include <QString>
@@ -127,6 +129,157 @@ TEST_F(ProfileReconcileTest, SpaceChainWalksTheParentsInTheMembershipOrder)
     EXPECT_EQ(reconcile().spaceChain(host),
               (QStringList{ QString::number(child), QString::number(parent),
                             QString::number(other_group) }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The second chain: the workspaces of the host in the order its memberships were added, the
+// root memberships included - a host at the root of a workspace has no space chain, so this is
+// the only chain that reaches it.
+TEST_F(ProfileReconcileTest, WorkspaceChainWalksTheMembershipsIncludingTheRoot)
+{
+    const qint64 workspace = addWorkspace("ws");
+    const qint64 other_workspace = addWorkspace("ws2");
+    ASSERT_GT(workspace, 0);
+    ASSERT_GT(other_workspace, 0);
+
+    const HostId root_host = addHost("key-1");
+    ASSERT_NE(root_host, kInvalidHostId);
+    ASSERT_EQ(moveHost(root_host, workspace, 0), proto::router::kErrorOk);
+    ASSERT_TRUE(hosts_.addMembership(root_host, other_workspace, 0) == proto::router::kErrorOk);
+
+    EXPECT_EQ(reconcile().workspaceChain(root_host),
+              (QStringList{ QString::number(workspace), QString::number(other_workspace) }));
+    // The companion chain stays empty for a root host, as before.
+    EXPECT_TRUE(reconcile().spaceChain(root_host).isEmpty());
+
+    const HostId unassigned = addHost("key-2");
+    ASSERT_NE(unassigned, kInvalidHostId);
+    EXPECT_TRUE(reconcile().workspaceChain(unassigned).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The workspace default reaches every host of the workspace: the one in a folder (until the
+// folder has its own) and the one at its root, which no folder default ever reached.
+TEST_F(ProfileReconcileTest, RootHostTakesTheWorkspaceDefault)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 group = addGroup(workspace, 0, "folder");
+
+    const HostId root_host = addHost("key-1");
+    const HostId folder_host = addHost("key-2");
+    ASSERT_EQ(moveHost(root_host, workspace, 0), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(folder_host, workspace, group), proto::router::kErrorOk);
+    const std::string root_text = hostIdToString(root_host).toStdString();
+    const std::string folder_text = hostIdToString(folder_host).toStdString();
+
+    const std::string ws_cfg = addProfile(ProfileStorage::kKindHostConfig, "ws-cfg");
+    const std::string folder_cfg = addProfile(ProfileStorage::kKindHostConfig, "folder-cfg");
+    const std::string ws_users = addProfile(ProfileStorage::kKindCredentials, "ws-users",
+                                            R"([{"name":"alice"}])");
+
+    assign(ws_cfg, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(folder_cfg, ProfileStorage::kScopeSpace, std::to_string(group), true);
+    assign(ws_users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    // The hosts a workspace reaches: its root host and its folder host alike.
+    const QList<HostId> members = reconcile().hostsOfScope(ProfileStorage::kScopeWorkspace,
+                                                           std::to_string(workspace));
+    EXPECT_TRUE(members.contains(root_host));
+    EXPECT_TRUE(members.contains(folder_host));
+    EXPECT_TRUE(reconcile().hostsOfProfile(ws_cfg).contains(root_host));
+
+    reconcile().reconcileHost(root_host);
+    reconcile().reconcileHost(folder_host);
+
+    // The root host owes the workspace config and the workspace users; the folder host owes its
+    // folder config (the folder beats the workspace) and the same workspace users.
+    const QList<ProfileStorage::ApplyState> root_rows = statesOf(root_text);
+    ASSERT_EQ(root_rows.size(), 2);
+    EXPECT_TRUE(std::any_of(root_rows.begin(), root_rows.end(), [&](const auto& row) {
+        return row.profile_id == ws_cfg && row.state == ProfileStorage::kStatePending;
+    }));
+    EXPECT_TRUE(std::any_of(root_rows.begin(), root_rows.end(), [&](const auto& row) {
+        return row.profile_id == ws_users && row.state == ProfileStorage::kStatePending;
+    }));
+
+    const QList<ProfileStorage::ApplyState> folder_rows = statesOf(folder_text);
+    ASSERT_EQ(folder_rows.size(), 2);
+    EXPECT_TRUE(std::any_of(folder_rows.begin(), folder_rows.end(), [&](const auto& row) {
+        return row.profile_id == folder_cfg && row.state == ProfileStorage::kStatePending;
+    }));
+    EXPECT_FALSE(std::any_of(folder_rows.begin(), folder_rows.end(), [&](const auto& row) {
+        return row.profile_id == ws_cfg;
+    }));
+
+    // And the union source list of the root host is the workspace credentials profile.
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(root_host);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().id, ws_users);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Taking the workspace default away is an unassignment like any other: a credentials row becomes
+// an unapplication with the users recorded, a config row simply goes.
+TEST_F(ProfileReconcileTest, WorkspaceUnassignQueuesTheUnapply)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId root_host = addHost("key-1");
+    ASSERT_EQ(moveHost(root_host, workspace, 0), proto::router::kErrorOk);
+    const std::string root_text = hostIdToString(root_host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "ws-users",
+                                         R"([{"name":"alice"},{"name":"bob"}])");
+    assign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    reconcile().reconcileHost(root_host);
+    ASSERT_EQ(statesOf(root_text).size(), 1);
+
+    unassign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace));
+    reconcile().reconcileHost(root_host);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(root_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, users);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The new-host trigger at the reconcile level (the HostWorker reconciles on connect and after a
+// host edit, which is what calls this in production): a host that appears in a workspace with a
+// default owes it right away, and moving it out again drops the config row.
+TEST_F(ProfileReconcileTest, AppearingAndMovingHostsFollowTheWorkspaceDefault)
+{
+    const qint64 workspace = addWorkspace("ws");
+    const qint64 other_workspace = addWorkspace("plain");
+    ASSERT_GT(workspace, 0);
+    ASSERT_GT(other_workspace, 0);
+
+    const std::string ws_cfg = addProfile();
+    assign(ws_cfg, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    // The host appears (registered, then put at the root of the workspace).
+    const HostId host = addHost("key-1");
+    ASSERT_NE(host, kInvalidHostId);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    reconcile().reconcileHost(host);
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, ws_cfg);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+
+    // Moved to a workspace without a default: the config row is dropped.
+    ASSERT_EQ(moveHost(host, other_workspace, 0), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------

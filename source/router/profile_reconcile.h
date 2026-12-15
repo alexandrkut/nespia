@@ -46,18 +46,23 @@ public:
     // the credentials profiles are assembled into their union in.
     QStringList spaceChain(HostId host_id) const;
 
-    // The hosts a profile reaches: the ones assigned to it by name, and the ones of the spaces it
-    // is attached to (sub-groups included).
+    // The workspaces of |host_id|, in the order the memberships were added - the second chain
+    // the resolution walks, after the spaces. A host at the root of a workspace has no space
+    // chain, so this is the chain that reaches it; a host with no memberships has neither.
+    QStringList workspaceChain(HostId host_id) const;
+
+    // The hosts a profile reaches: the ones assigned to it by name, and the ones of the spaces
+    // it is attached to (sub-groups included) and of the workspaces it is attached to.
     QList<HostId> hostsOfProfile(const std::string& profile_id) const;
 
     // The hosts of one place: a space brings the hosts of the group and of every group below it,
-    // a host brings itself.
+    // a workspace brings every member host (root ones included), a host brings itself.
     QList<HostId> hostsOfScope(const std::string& scope, const std::string& scope_id) const;
 
     // The credentials profiles that apply to |host_id|, in the order their users are assembled
     // into the union the host is sent: explicit assignments first, then the defaults of the
-    // folders in the order of the memberships, an excluded profile never. This is the source
-    // list of the one replace_users of the application run.
+    // folders in the order of the memberships, then the defaults of the workspaces, an excluded
+    // profile never. This is the source list of the one replace_users of the application run.
     QList<ProfileStorage::Profile> credentialsProfilesOf(HostId host_id) const;
 
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the

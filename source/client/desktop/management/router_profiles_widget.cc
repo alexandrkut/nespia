@@ -66,6 +66,7 @@ const char kKindHostConfig[] = "host_config";
 
 // The scopes of an assignment, as the router keeps them.
 const char kScopeSpace[] = "space";
+const char kScopeWorkspace[] = "workspace";
 const char kScopeHost[] = "host";
 
 //--------------------------------------------------------------------------------------------------
@@ -519,7 +520,8 @@ void RouterProfilesWidget::rebuildAssignments()
     QHash<qint64, QTreeWidgetItem*> workspace_items;
     QHash<qint64, QTreeWidgetItem*> group_items;
 
-    const auto workspace_item_for = [this, &workspace_items](qint64 workspace_id)
+    const auto workspace_item_for = [this, &workspace_items, &effective,
+                                     profile_id](qint64 workspace_id)
     {
         auto* item = workspace_items.value(workspace_id);
         if (item)
@@ -539,11 +541,34 @@ void RouterProfilesWidget::rebuildAssignments()
 
         item->setIcon(0, QIcon(QStringLiteral(":/img/workspace.svg")));
         item->setText(0, name.isEmpty() ? tr("No workspace") : name);
-        item->setText(1, QStringLiteral("—"));
-        item->setText(2, QStringLiteral("—"));
         item->setData(0, Qt::UserRole,
                       QJsonObject{ { "node", "workspace" },
                                    { "workspace_id", workspace_id } });
+
+        // A workspace carries a default the way a folder does: the checkbox of the selected
+        // profile, and the two columns name the defaults of the workspace by kind.
+        const RouterProfileParams::AssignmentKind kind = RouterProfileParams::assignmentKind(
+            effective, profile_id, QLatin1String(kScopeWorkspace),
+            QString::number(workspace_id));
+
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+        item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::WORKSPACE
+                                   ? Qt::Checked
+                                   : Qt::Unchecked);
+
+        const auto workspace_column = [this, &effective, workspace_id](const char* kind_name)
+        {
+            const RouterProfileParams::AssignmentNames names =
+                RouterProfileParams::assignmentNamesForPlace(
+                    effective, profiles_, QLatin1String(kScopeWorkspace),
+                    QString::number(workspace_id), QLatin1String(kind_name));
+            return names.assigned.isEmpty() ? QStringLiteral("—") : names.assigned.join(", ");
+        };
+        item->setText(1, workspace_column(kKindCredentials));
+        item->setText(2, workspace_column(kKindHostConfig));
+        item->setToolTip(1, item->text(1));
+        item->setToolTip(2, item->text(2));
+
         workspace_items.insert(workspace_id, item);
         return item;
     };
@@ -654,10 +679,28 @@ void RouterProfilesWidget::rebuildAssignments()
 
             if (credentials_text.isEmpty() && settings_text.isEmpty())
             {
-                credentials_text = workspace_root
-                                       ? tr("explicit assignment only")
-                                       : QStringLiteral("—");
-                settings_text = QStringLiteral("—");
+                if (workspace_root)
+                {
+                    // A host at the root of a workspace sits in no folder, so what reaches it
+                    // by inheritance is the default of the workspace - named here the same way
+                    // the workspace node itself names it.
+                    const auto workspace_column = [this, &effective,
+                                                   workspace_id](const char* kind_name)
+                    {
+                        const RouterProfileParams::AssignmentNames names =
+                            RouterProfileParams::assignmentNamesForPlace(
+                                effective, profiles_, QLatin1String(kScopeWorkspace),
+                                QString::number(workspace_id), QLatin1String(kind_name));
+                        return names.assigned.join(", ");
+                    };
+                    credentials_text = workspace_column(kKindCredentials);
+                    settings_text = workspace_column(kKindHostConfig);
+                }
+
+                if (credentials_text.isEmpty())
+                    credentials_text = QStringLiteral("—");
+                if (settings_text.isEmpty())
+                    settings_text = QStringLiteral("—");
             }
 
             item->setText(1, credentials_text);
@@ -675,8 +718,8 @@ void RouterProfilesWidget::rebuildAssignments()
 
             if (workspace_root)
             {
-                item->setToolTip(0, tr("This host sits in the root of its workspace: only an "
-                                       "explicit assignment reaches it."));
+                item->setToolTip(0, tr("This host sits in the root of its workspace: the "
+                                       "default profiles of the workspace reach it."));
                 item->setToolTip(1, item->toolTip(0));
             }
         };
@@ -696,7 +739,7 @@ void RouterProfilesWidget::rebuildAssignments()
                 if (!parent)
                     parent = workspace_item_for(workspace_id);
 
-                add_host_item(parent, workspace_id, group_id, false);
+                add_host_item(parent, workspace_id, group_id, group_id == 0);
             }
         }
     }
@@ -817,9 +860,10 @@ void RouterProfilesWidget::updateAssignmentButtons()
     const QString node_kind = node.value("node").toString();
     const bool has_profile = !selected_profile_id_.isEmpty();
     const bool is_group = node_kind == QLatin1String("group");
+    const bool is_workspace = node_kind == QLatin1String("workspace");
     const bool is_host = node_kind == QLatin1String("host");
 
-    ui->button_assign->setEnabled(has_profile && (is_group || is_host));
+    ui->button_assign->setEnabled(has_profile && (is_group || is_workspace || is_host));
     ui->button_exclude->setEnabled(has_profile && is_host);
 
     bool assigned = false;
@@ -829,6 +873,13 @@ void RouterProfilesWidget::updateAssignmentButtons()
         assigned = RouterProfileParams::assignmentKind(
                        effective, selected_profile_id_, QLatin1String(kScopeSpace),
                        QString::number(node.value("group_id").toInteger())) !=
+                   RouterProfileParams::AssignmentKind::NONE;
+    }
+    else if (is_workspace)
+    {
+        assigned = RouterProfileParams::assignmentKind(
+                       effective, selected_profile_id_, QLatin1String(kScopeWorkspace),
+                       QString::number(node.value("workspace_id").toInteger())) !=
                    RouterProfileParams::AssignmentKind::NONE;
     }
     else if (is_host)
@@ -849,16 +900,21 @@ void RouterProfilesWidget::assignNode(const QJsonObject& node, bool is_default, 
         return;
 
     const QJsonObject profile = selectedProfile();
-    const bool is_group = node.value("node").toString() == QLatin1String("group");
+    const QString node_kind = node.value("node").toString();
+    const bool is_group = node_kind == QLatin1String("group");
+    const bool is_workspace = node_kind == QLatin1String("workspace");
 
     RouterProfileDraft::Entry entry;
     entry.operation = RouterProfileDraft::Operation::ASSIGN;
     entry.profile_id = selected_profile_id_;
     entry.profile_name = profile.value("name").toString();
     entry.profile_kind = profile.value("kind").toString();
-    entry.scope = QLatin1String(is_group ? kScopeSpace : kScopeHost);
-    entry.scope_id = is_group ? QString::number(node.value("group_id").toInteger())
-                              : node.value("host_id").toString();
+    entry.scope = QLatin1String(is_group        ? kScopeSpace
+                                : is_workspace ? kScopeWorkspace
+                                               : kScopeHost);
+    entry.scope_id = is_group        ? QString::number(node.value("group_id").toInteger())
+                     : is_workspace ? QString::number(node.value("workspace_id").toInteger())
+                                    : node.value("host_id").toString();
     entry.is_default = is_default;
     entry.excluded = excluded;
     entry.users = profileUserNames(profile);
@@ -870,6 +926,14 @@ void RouterProfilesWidget::assignNode(const QJsonObject& node, bool is_default, 
         {
             if (group.entry_id == node.value("group_id").toInteger())
                 entry.target_label = group.name;
+        }
+    }
+    else if (is_workspace)
+    {
+        for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        {
+            if (workspace.entry_id == node.value("workspace_id").toInteger())
+                entry.target_label = workspace.name;
         }
     }
     else
@@ -896,16 +960,21 @@ void RouterProfilesWidget::unassignNode(const QJsonObject& node)
         return;
 
     const QJsonObject profile = selectedProfile();
-    const bool is_group = node.value("node").toString() == QLatin1String("group");
+    const QString node_kind = node.value("node").toString();
+    const bool is_group = node_kind == QLatin1String("group");
+    const bool is_workspace = node_kind == QLatin1String("workspace");
 
     RouterProfileDraft::Entry entry;
     entry.operation = RouterProfileDraft::Operation::UNASSIGN;
     entry.profile_id = selected_profile_id_;
     entry.profile_name = profile.value("name").toString();
     entry.profile_kind = profile.value("kind").toString();
-    entry.scope = QLatin1String(is_group ? kScopeSpace : kScopeHost);
-    entry.scope_id = is_group ? QString::number(node.value("group_id").toInteger())
-                              : node.value("host_id").toString();
+    entry.scope = QLatin1String(is_group        ? kScopeSpace
+                                : is_workspace ? kScopeWorkspace
+                                               : kScopeHost);
+    entry.scope_id = is_group        ? QString::number(node.value("group_id").toInteger())
+                     : is_workspace ? QString::number(node.value("workspace_id").toInteger())
+                                    : node.value("host_id").toString();
     entry.users = profileUserNames(profile);
     entry.disabled_users = payloadDisabledUserNames(profile.value("payload"));
 
@@ -915,6 +984,14 @@ void RouterProfilesWidget::unassignNode(const QJsonObject& node)
         {
             if (group.entry_id == node.value("group_id").toInteger())
                 entry.target_label = group.name;
+        }
+    }
+    else if (is_workspace)
+    {
+        for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        {
+            if (workspace.entry_id == node.value("workspace_id").toInteger())
+                entry.target_label = workspace.name;
         }
     }
     else
@@ -1175,8 +1252,10 @@ void RouterProfilesWidget::onAssignmentItemChanged(QTreeWidgetItem* item, int co
     const QString node_kind = node.value("node").toString();
     const bool checked = item->checkState(0) == Qt::Checked;
 
-    if (node_kind == QLatin1String("group"))
+    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace"))
     {
+        // A folder and a workspace are both defaults: checking either assigns the selected
+        // profile as the default of the node, unchecking takes it away.
         if (checked)
             assignNode(node, true, false);
         else
@@ -1204,7 +1283,7 @@ void RouterProfilesWidget::onAssignPressed()
     const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
     const QString node_kind = node.value("node").toString();
 
-    if (node_kind == QLatin1String("group"))
+    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace"))
         assignNode(node, true, false);
     else if (node_kind == QLatin1String("host"))
         assignNode(node, false, false);
@@ -1246,8 +1325,11 @@ void RouterProfilesWidget::onRemoveAssignmentPressed()
     const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
     const QString node_kind = node.value("node").toString();
 
-    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("host"))
+    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace") ||
+        node_kind == QLatin1String("host"))
+    {
         unassignNode(node);
+    }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1262,7 +1344,8 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
     const QJsonObject node = nodeData(item);
     const QString node_kind = node.value("node").toString();
     if (selected_profile_id_.isEmpty() ||
-        (node_kind != QLatin1String("group") && node_kind != QLatin1String("host")))
+        (node_kind != QLatin1String("group") && node_kind != QLatin1String("workspace") &&
+         node_kind != QLatin1String("host")))
     {
         return;
     }
@@ -1414,6 +1497,26 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
                 labels.append(hostLabel(host));
         }
         context.scope_hosts.insert(QStringLiteral("space:%1").arg(group.entry_id), labels);
+    }
+
+    for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+    {
+        const QString key = QStringLiteral("workspace:%1").arg(workspace.entry_id);
+        context.scope_labels.insert(key, workspace.name);
+
+        QStringList labels;
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            bool member = host.memberships.isEmpty() && host.workspace_id == workspace.entry_id;
+
+            for (const QPair<qint64, qint64>& membership : host.memberships)
+                member = member || membership.first == workspace.entry_id;
+
+            if (member)
+                labels.append(hostLabel(host));
+        }
+
+        context.scope_hosts.insert(key, labels);
     }
 
     for (const RouterHost& host : std::as_const(hosts_))

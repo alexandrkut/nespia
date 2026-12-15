@@ -495,6 +495,7 @@ ProfileCommands::Result assignProfile(ProfileStorage& storage, const QJsonObject
 
     if (assignment.profile_id.empty() || assignment.scope_id.empty() ||
         (assignment.scope != ProfileStorage::kScopeSpace &&
+         assignment.scope != ProfileStorage::kScopeWorkspace &&
          assignment.scope != ProfileStorage::kScopeHost))
     {
         LOG(ERROR) << "Invalid assignment of profile" << assignment.profile_id << "to scope"
@@ -502,7 +503,11 @@ ProfileCommands::Result assignProfile(ProfileStorage& storage, const QJsonObject
         return failure(proto::router::kErrorInvalidData);
     }
 
-    if ((assignment.is_default && assignment.scope != ProfileStorage::kScopeSpace) ||
+    // A workspace assignment is a default by definition: is_default=false there would quietly
+    // mean nothing, so it is refused like a flag of the wrong scope.
+    if ((assignment.is_default && assignment.scope != ProfileStorage::kScopeSpace &&
+         assignment.scope != ProfileStorage::kScopeWorkspace) ||
+        (assignment.scope == ProfileStorage::kScopeWorkspace && !assignment.is_default) ||
         (assignment.excluded && assignment.scope != ProfileStorage::kScopeHost))
     {
         LOG(ERROR) << "Assignment of profile" << assignment.profile_id << "to scope"
@@ -533,7 +538,8 @@ ProfileCommands::Result unassignProfile(ProfileStorage& storage, const QJsonObje
     const std::string scope_id = params.value("scope_id").toString().trimmed().toStdString();
 
     if (profile_id.empty() || scope_id.empty() ||
-        (scope != ProfileStorage::kScopeSpace && scope != ProfileStorage::kScopeHost))
+        (scope != ProfileStorage::kScopeSpace && scope != ProfileStorage::kScopeWorkspace &&
+         scope != ProfileStorage::kScopeHost))
     {
         return failure(proto::router::kErrorInvalidData);
     }

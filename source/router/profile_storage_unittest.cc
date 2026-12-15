@@ -174,15 +174,15 @@ TEST_F(ProfileStorageTest, HostTakesTheDefaultOfItsSpace)
         makeAssignment("cfg", ProfileStorage::kScopeSpace, "g1", true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg");
     // The credentials profile of the same space is not assigned, so it resolves to nothing.
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
                                       ProfileStorage::kKindCredentials),
               std::string());
     // A host of no space at all takes nothing.
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", {}, ProfileStorage::kKindHostConfig),
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", {}, {}, ProfileStorage::kKindHostConfig),
               std::string());
 }
 
@@ -199,10 +199,10 @@ TEST_F(ProfileStorageTest, ExcludedHostTakesNothingFromTheSpace)
         makeAssignment("cfg", ProfileStorage::kScopeHost, "h1", false, true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               std::string());
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg");
 }
@@ -220,10 +220,10 @@ TEST_F(ProfileStorageTest, ExplicitHostAssignmentBeatsTheSpace)
         makeAssignment("own", ProfileStorage::kScopeHost, "h1")
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "own");
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "folder");
 }
@@ -242,14 +242,14 @@ TEST_F(ProfileStorageTest, TwoSpacesResolveInTheOrderOfTheChain)
         makeAssignment("cfg-b", ProfileStorage::kScopeSpace, "g2", true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg-a");
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g2", "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g2", "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg-b");
     // A folder without a default is stepped over, not treated as an answer of "nothing".
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g0", "g2" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g0", "g2" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg-b");
 }
@@ -268,7 +268,7 @@ TEST_F(ProfileStorageTest, TwoDefaultsOfOneSpaceResolveByProfileId)
         makeAssignment("alpha", ProfileStorage::kScopeSpace, "g1", true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
                                       ProfileStorage::kKindHostConfig),
               "alpha");
 }
@@ -295,18 +295,18 @@ TEST_F(ProfileStorageTest, ResolveAllCollectsTheUnionInOrder)
         makeAssignment("cfg-a", ProfileStorage::kScopeSpace, "g1", true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g1", "g2" },
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g1", "g2" }, {},
                                          ProfileStorage::kKindCredentials),
               (QList<std::string>{ "cred-own", "cred-a", "cred-b" }));
 
     // The order follows the chain: with the memberships the other way round the folders swap.
-    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g2", "g1" },
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g2", "g1" }, {},
                                          ProfileStorage::kKindCredentials),
               (QList<std::string>{ "cred-own", "cred-b", "cred-a" }));
 
     // Without the explicit assignment the union is the folders alone - still without the
     // profile h1 excluded, which for h2 takes its place in the first folder as usual.
-    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", { "g1", "g2" },
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", { "g1", "g2" }, {},
                                          ProfileStorage::kKindCredentials),
               (QList<std::string>{ "cred-a", "cred-off", "cred-b" }));
 
@@ -316,17 +316,120 @@ TEST_F(ProfileStorageTest, ResolveAllCollectsTheUnionInOrder)
         makeAssignment("cred-a", ProfileStorage::kScopeSpace, "g1", true),
         makeAssignment("cred-a", ProfileStorage::kScopeHost, "h1")
     };
-    EXPECT_EQ(ProfileStorage::resolveAll(profiles, twice, "h1", { "g1" },
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, twice, "h1", { "g1" }, {},
                                          ProfileStorage::kKindCredentials),
               (QList<std::string>{ "cred-a" }));
 
     // The single-winner resolution is the head of the same list - what host_config keeps taking.
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" }, {},
                                       ProfileStorage::kKindCredentials),
               "cred-own");
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" },
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1", "g2" }, {},
                                       ProfileStorage::kKindHostConfig),
               "cfg-a");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The priority the whole feature stands on: an explicit assignment of the host beats the default
+// of its folder, which beats the default of its workspace - and a host at the root of the
+// workspace, in no folder at all, is reached by the workspace default alone.
+TEST_F(ProfileStorageTest, WorkspaceDefaultLosesToFolderAndHost)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "folder", kConfigPayload, "folder"),
+        makeProfile(ProfileStorage::kKindHostConfig, "ws", kConfigPayload, "ws-cfg"),
+        makeProfile(ProfileStorage::kKindHostConfig, "own", kConfigPayload, "own"),
+        makeProfile(ProfileStorage::kKindCredentials, "cred-folder", "[]", "cred-folder"),
+        makeProfile(ProfileStorage::kKindCredentials, "cred-ws", "[]", "cred-ws")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("folder", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("ws-cfg", ProfileStorage::kScopeWorkspace, "w1", true),
+        makeAssignment("own", ProfileStorage::kScopeHost, "h1"),
+        makeAssignment("cred-folder", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("cred-ws", ProfileStorage::kScopeWorkspace, "w1", true)
+    };
+
+    // Explicit host, then folder, then workspace.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, { "w1" },
+                                       ProfileStorage::kKindHostConfig),
+              "own");
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" }, { "w1" },
+                                       ProfileStorage::kKindHostConfig),
+              "folder");
+
+    // At the root of the workspace there is no folder, so the workspace default is the answer.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", {}, { "w1" },
+                                       ProfileStorage::kKindHostConfig),
+              "ws-cfg");
+
+    // No memberships at all: nothing reaches the host.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", {}, {},
+                                       ProfileStorage::kKindHostConfig),
+              std::string());
+
+    // The credentials union keeps the same order: folder defaults before workspace defaults, and
+    // a root host takes the workspace one alone.
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", { "g1" }, { "w1" },
+                                          ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-folder", "cred-ws" }));
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", {}, { "w1" },
+                                          ProfileStorage::kKindCredentials),
+              (QList<std::string>{ "cred-ws" }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A host in several workspaces takes the default of the first workspace of the chain that has
+// one - the membership order, exactly as with folders.
+TEST_F(ProfileStorageTest, TwoWorkspacesResolveInTheOrderOfTheChain)
+{
+    const QList<ProfileStorage::Profile> profiles = {
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg-a", kConfigPayload, "cfg-a"),
+        makeProfile(ProfileStorage::kKindHostConfig, "cfg-b", kConfigPayload, "cfg-b")
+    };
+    const QList<ProfileStorage::Assignment> assignments = {
+        makeAssignment("cfg-a", ProfileStorage::kScopeWorkspace, "w1", true),
+        makeAssignment("cfg-b", ProfileStorage::kScopeWorkspace, "w2", true)
+    };
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", {}, { "w1", "w2" },
+                                       ProfileStorage::kKindHostConfig),
+              "cfg-a");
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", {}, { "w2", "w1" },
+                                       ProfileStorage::kKindHostConfig),
+              "cfg-b");
+    // A workspace without a default is stepped over.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", {}, { "w0", "w2" },
+                                       ProfileStorage::kKindHostConfig),
+              "cfg-b");
+}
+
+//--------------------------------------------------------------------------------------------------
+// A workspace assignment is a default by definition: without the flag it would quietly mean
+// nothing, and an exclusion belongs to a host alone - both refused, the default itself stored.
+TEST_F(ProfileStorageTest, WorkspaceAssignmentsAreValidated)
+{
+    const std::string id = addProfile();
+
+    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1")),
+              proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1",
+                                              true, true)),
+              proto::router::kErrorInvalidData);
+
+    assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1", true));
+
+    const QList<ProfileStorage::Assignment> stored = assignments();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_EQ(stored.constFirst().scope, ProfileStorage::kScopeWorkspace);
+    EXPECT_EQ(stored.constFirst().scope_id, "w1");
+    EXPECT_TRUE(stored.constFirst().is_default);
+    EXPECT_FALSE(stored.constFirst().excluded);
+
+    // And the database read resolves through the workspace chain (the root host: no spaces).
+    EXPECT_EQ(storage_.resolveForHost("h1", {}, { "w1" }, ProfileStorage::kKindHostConfig), id);
+    EXPECT_EQ(storage_.resolveForHost("h1", {}, {}, ProfileStorage::kKindHostConfig),
+              std::string());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -351,10 +454,10 @@ TEST_F(ProfileStorageTest, ResolveReadsTheAssignmentsFromTheDatabase)
     const std::string id = addProfile();
     assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", true));
 
-    EXPECT_EQ(storage_.resolveForHost("h1", { "g1" }, ProfileStorage::kKindHostConfig), id);
-    EXPECT_EQ(storage_.resolveForHost("h2", { "g1" }, ProfileStorage::kKindCredentials),
+    EXPECT_EQ(storage_.resolveForHost("h1", { "g1" }, {}, ProfileStorage::kKindHostConfig), id);
+    EXPECT_EQ(storage_.resolveForHost("h2", { "g1" }, {}, ProfileStorage::kKindCredentials),
               std::string());
-    EXPECT_EQ(storage_.resolveForHost("h1", {}, ProfileStorage::kKindHostConfig), std::string());
+    EXPECT_EQ(storage_.resolveForHost("h1", {}, {}, ProfileStorage::kKindHostConfig), std::string());
 }
 
 //--------------------------------------------------------------------------------------------------

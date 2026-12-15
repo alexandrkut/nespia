@@ -66,18 +66,19 @@ QJsonArray applyStatesOf(const QJsonObject& root);
 // How one profile is attached to one place, for the tree of the Host Profiles section.
 enum class AssignmentKind
 {
-    NONE,     // No row for this profile and place.
-    SPACE,    // The profile is the default of this space (a folder).
-    HOST,     // The profile is assigned to this host explicitly.
-    EXCLUDED  // The host takes this profile from nobody.
+    NONE,      // No row for this profile and place.
+    SPACE,     // The profile is the default of this space (a folder).
+    WORKSPACE, // The profile is the default of this workspace.
+    HOST,      // The profile is assigned to this host explicitly.
+    EXCLUDED   // The host takes this profile from nobody.
 };
 
 //--------------------------------------------------------------------------------------------------
-// The names a place carries in one column of the assignments tree: for a folder, the profiles
-// of |kind| that are its default; for a host, the profiles of |kind| assigned to it explicitly
-// and the ones it is excluded from, read out of |assignments| against the profiles of |profiles|
-// (records of {id, kind, name}). A non-default assignment of a folder is not a name of the
-// column - the resolution never takes it.
+// The names a place carries in one column of the assignments tree: for a folder or a workspace,
+// the profiles of |kind| that are its default; for a host, the profiles of |kind| assigned to it
+// explicitly and the ones it is excluded from, read out of |assignments| against the profiles of
+// |profiles| (records of {id, kind, name}). A non-default assignment of a folder is not a name of
+// the column - the resolution never takes it.
 struct AssignmentNames
 {
     QStringList assigned;

@@ -32,7 +32,7 @@
 // The profiles of the router and their assignments. A profile is a named payload of one kind:
 // "host_config" carries the JSON apply_full_config takes, "credentials" the users add_user takes.
 // Which host takes a profile is decided by its assignments - an explicit one on the host, or the
-// default one of a space (a group in the tree) the host sits in.
+// default one of a space (a group in the tree) the host sits in, or of a workspace it belongs to.
 //
 // Kept in a file of its own (profiles.db3) the way the update approvals are kept in updates.db3,
 // so neither the schema nor the size of router.db3 is touched by this.
@@ -56,9 +56,9 @@ public:
     struct Assignment
     {
         std::string profile_id;
-        std::string scope;       // "space" | "host"
-        std::string scope_id;    // Id of the group (space) or of the host
-        bool is_default = false; // Only for a space: the profile the hosts of it take
+        std::string scope;       // "space" | "workspace" | "host"
+        std::string scope_id;    // Id of the group (space), of the workspace or of the host
+        bool is_default = false; // Only for a space or a workspace: the profile its hosts take
         bool excluded = false;   // Only for a host: the profile it takes from nobody
     };
 
@@ -77,6 +77,7 @@ public:
     static constexpr const char* kKindCredentials = "credentials";
     static constexpr const char* kKindHostConfig = "host_config";
     static constexpr const char* kScopeSpace = "space";
+    static constexpr const char* kScopeWorkspace = "workspace";
     static constexpr const char* kScopeHost = "host";
     static constexpr const char* kStatePending = "pending";
     static constexpr const char* kStateApplied = "applied";
@@ -124,8 +125,9 @@ public:
     std::string_view assignmentsOfProfile(const std::string& profile_id,
                                           QList<Assignment>* out) const;
 
-    // Records that a host (scope "host") or the hosts of a space (scope "space") take |profile|.
-    // The profile has to exist; the assignment replaces one that is already there.
+    // Records that a host (scope "host"), the hosts of a space (scope "space") or every host of a
+    // workspace (scope "workspace", always a default) take |profile|. The profile has to exist;
+    // the assignment replaces one that is already there.
     std::string_view assign(const Assignment& assignment);
 
     // Drops one assignment. Dropping one that is not there is not an error: the caller wanted the
@@ -172,10 +174,11 @@ public:
 
     // Every profile of |kind| that |host_id| takes, in the order the union of a credentials
     // application is assembled in: explicit assignments of the host first (in the ascending order
-    // of the profile id), then the defaults of the spaces in the order of |space_chain|, each
-    // space's candidates again in the ascending order of the profile id. A profile the host has
-    // excluded (scope "host", excluded) is never taken, a profile reached twice - explicitly and
-    // by a space, or by two spaces of the chain - appears once, at its first place.
+    // of the profile id), then the defaults of the spaces in the order of |space_chain|, then the
+    // defaults of the workspaces in the order of |workspace_chain|, each place's candidates again
+    // in the ascending order of the profile id. A profile the host has excluded (scope "host",
+    // excluded) is never taken, a profile reached twice - explicitly and by a space or a
+    // workspace, or by two places of a chain - appears once, at its first place.
     //
     // For credentials this is the set of sources of the union the host is sent. For host_config
     // the caller takes at most the first one (resolve below): a host takes one config, and the
@@ -184,32 +187,38 @@ public:
                                          const QList<Assignment>& assignments,
                                          const std::string& host_id,
                                          const QStringList& space_chain,
+                                         const QStringList& workspace_chain,
                                          const std::string& kind);
 
     // The same, read from the database.
     QList<std::string> resolveAllForHost(const std::string& host_id,
                                          const QStringList& space_chain,
+                                         const QStringList& workspace_chain,
                                          const std::string& kind) const;
 
     // The profile of |kind| that |host_id| resolves to, or an empty string when it resolves to
     // none. The rules, in the order they are applied:
-    //   1. a profile this host has an assignment for (scope "host") wins over every space;
+    //   1. a profile this host has an assignment for (scope "host") wins over every space and
+    //      every workspace;
     //   2. otherwise the first space of |space_chain| that has a default (is_default) profile of
     //      |kind| wins - the chain is the order of the memberships of the host, so the caller
     //      decides which space is looked at first and the choice is reproducible;
-    //   3. a profile the host has excluded (scope "host", excluded) is never taken, neither
+    //   3. otherwise the first workspace of |workspace_chain| that has a default profile of
+    //      |kind| wins, in the order of the memberships of the host - a host at the root of a
+    //      workspace sits in no space, so the workspace default is the one that reaches it;
+    //   4. a profile the host has excluded (scope "host", excluded) is never taken, neither
     //      explicitly nor inherited;
-    //   4. candidates of one step are taken in the ascending order of the profile id, so two
+    //   5. candidates of one step are taken in the ascending order of the profile id, so two
     //      assignments of the same step still resolve the same way every time.
     // Only profiles of |kind| take part: a credentials profile of a space does not stand in the
     // way of a host_config profile of the same space.
     static std::string resolve(const QList<Profile>& profiles, const QList<Assignment>& assignments,
                                const std::string& host_id, const QStringList& space_chain,
-                               const std::string& kind);
+                               const QStringList& workspace_chain, const std::string& kind);
 
     // The same, read from the database.
     std::string resolveForHost(const std::string& host_id, const QStringList& space_chain,
-                               const std::string& kind) const;
+                               const QStringList& workspace_chain, const std::string& kind) const;
 
 private:
     mutable SqlDatabase db_;

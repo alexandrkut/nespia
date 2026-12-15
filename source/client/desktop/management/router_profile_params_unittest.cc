@@ -391,6 +391,23 @@ TEST(RouterProfileParamsTest, AssignmentParamsMapTheTreePlaces)
     excluded.append(host_excluded);
     EXPECT_EQ(RouterProfileParams::assignmentKind(excluded, "p1", "host", "42"),
               RouterProfileParams::AssignmentKind::EXCLUDED);
+
+    // A workspace default reads as its own kind - the checkbox of the workspace node.
+    const QJsonObject workspace_default =
+        RouterProfileParams::assignParams("p1", "workspace", "7", true, false);
+    EXPECT_EQ(workspace_default.value("scope").toString(), "workspace");
+    EXPECT_EQ(workspace_default.value("scope_id").toString(), "7");
+    EXPECT_TRUE(workspace_default.value("is_default").toBool());
+
+    QJsonArray workspace_assignments;
+    workspace_assignments.append(workspace_default);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(workspace_assignments, "p1", "workspace", "7"),
+              RouterProfileParams::AssignmentKind::WORKSPACE);
+    EXPECT_EQ(RouterProfileParams::assignmentKind(workspace_assignments, "p1", "workspace", "8"),
+              RouterProfileParams::AssignmentKind::NONE);
+    // The same row read at another scope is nothing: scope "space" is a folder, not a workspace.
+    EXPECT_EQ(RouterProfileParams::assignmentKind(workspace_assignments, "p1", "space", "7"),
+              RouterProfileParams::AssignmentKind::NONE);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -679,6 +696,34 @@ TEST(RouterProfileParamsTest, AssignmentNamesSplitByKindAndExclusion)
         assignments, profiles, "space", "g1", "credentials");
     EXPECT_EQ(folder_credentials.assigned, QStringList{ "office" });
     EXPECT_TRUE(folder_credentials.excluded.isEmpty());
+
+    // Of a workspace the same: its defaults by kind stand in the columns of the workspace node.
+    const QJsonArray workspace_assignments = {
+        QJsonObject{ { "profile_id", "cred-a" },
+                     { "scope", "workspace" },
+                     { "scope_id", "w1" },
+                     { "is_default", true },
+                     { "excluded", false } },
+        QJsonObject{ { "profile_id", "cfg-a" },
+                     { "scope", "workspace" },
+                     { "scope_id", "w1" },
+                     { "is_default", true },
+                     { "excluded", false } }
+    };
+
+    const auto workspace_credentials = RouterProfileParams::assignmentNamesForPlace(
+        workspace_assignments, profiles, "workspace", "w1", "credentials");
+    EXPECT_EQ(workspace_credentials.assigned, QStringList{ "office" });
+    EXPECT_TRUE(workspace_credentials.excluded.isEmpty());
+
+    const auto workspace_settings = RouterProfileParams::assignmentNamesForPlace(
+        workspace_assignments, profiles, "workspace", "w1", "host_config");
+    EXPECT_EQ(workspace_settings.assigned, QStringList{ "servers" });
+
+    // Another workspace, and the folder of the same numeric id, have no defaults of their own.
+    const auto other_workspace = RouterProfileParams::assignmentNamesForPlace(
+        workspace_assignments, profiles, "workspace", "w2", "credentials");
+    EXPECT_TRUE(other_workspace.assigned.isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------

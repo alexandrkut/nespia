@@ -203,7 +203,7 @@
               <bool>true</bool>
              </property>
              <property name="text">
-              <string>Checking a folder makes the selected host profile its default; checking a host assigns it to that host. A host is assigned explicitly or excluded, never both. A host in the root of a workspace takes no folder profile - only an explicit assignment reaches it.</string>
+              <string>Checking a folder or a workspace makes the selected host profile its default there; checking a host assigns it to that host. A host is assigned explicitly or excluded, never both. A host in the root of a workspace takes the default profiles of the workspace.</string>
              </property>
             </widget>
            </item>

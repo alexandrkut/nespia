@@ -74,7 +74,7 @@ public:
         QJsonObject params;
 
         // ASSIGN and UNASSIGN.
-        QString scope;   // "space" | "host"
+        QString scope;   // "space" | "workspace" | "host"
         QString scope_id;
         bool is_default = false;
         bool excluded = false;

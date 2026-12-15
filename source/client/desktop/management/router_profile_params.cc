@@ -216,8 +216,11 @@ AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& prof
         if (assignment.value("excluded").toBool())
             return AssignmentKind::EXCLUDED;
 
-        return assignment.value("is_default").toBool() ? AssignmentKind::SPACE
-                                                       : AssignmentKind::HOST;
+        if (!assignment.value("is_default").toBool())
+            return AssignmentKind::HOST;
+
+        return scope == QLatin1String("workspace") ? AssignmentKind::WORKSPACE
+                                                    : AssignmentKind::SPACE;
     }
 
     return AssignmentKind::NONE;

@@ -97,6 +97,41 @@ QStringList ProfileReconcile::spaceChain(HostId host_id) const
 }
 
 //--------------------------------------------------------------------------------------------------
+QStringList ProfileReconcile::workspaceChain(HostId host_id) const
+{
+    QStringList chain;
+
+    if (!isValid() || host_id == kInvalidHostId)
+        return chain;
+
+    // Every membership counts, the root ones included (group_id 0): the workspace of a root
+    // host is the only chain that reaches it. The order is the order the memberships were
+    // added, the same order the space chain walks them in.
+    SqlQuery memberships(db(),
+                         "SELECT workspace_id FROM host_workspaces WHERE host_id=? ORDER BY rowid");
+    memberships.addUInt64(host_id);
+
+    while (true)
+    {
+        const SqlQuery::StepResult step = memberships.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to read the workspaces of host" << host_id << ":"
+                       << db().lastError();
+            return QStringList();
+        }
+        if (step != SqlQuery::StepResult::ROW)
+            break;
+
+        const qint64 workspace_id = memberships.columnInt64(0);
+        if (workspace_id > 0)
+            chain.append(QString::number(workspace_id));
+    }
+
+    return chain;
+}
+
+//--------------------------------------------------------------------------------------------------
 QList<HostId> ProfileReconcile::hostsOfScope(const std::string& scope,
                                              const std::string& scope_id) const
 {
@@ -110,6 +145,37 @@ QList<HostId> ProfileReconcile::hostsOfScope(const std::string& scope,
         const HostId host_id = stringToHostId(QString::fromStdString(scope_id));
         if (host_id != kInvalidHostId)
             result.append(host_id);
+
+        return result;
+    }
+
+    if (scope == ProfileStorage::kScopeWorkspace)
+    {
+        bool ok = false;
+        const qint64 workspace_id = QString::fromStdString(scope_id).toLongLong(&ok);
+        if (!ok || workspace_id <= 0)
+            return result;
+
+        // Every member of the workspace, the hosts at its root included - they sit in
+        // host_workspaces with group_id 0, which the space query below would never see.
+        SqlQuery query(db(),
+                       "SELECT DISTINCT host_id FROM host_workspaces WHERE workspace_id=?");
+        query.addInt64(workspace_id);
+
+        while (true)
+        {
+            const SqlQuery::StepResult step = query.next();
+            if (step == SqlQuery::StepResult::FAILED)
+            {
+                LOG(ERROR) << "Unable to read the hosts of workspace" << workspace_id << ":"
+                           << db().lastError();
+                return QList<HostId>();
+            }
+            if (step == SqlQuery::StepResult::DONE)
+                break;
+
+            result.append(static_cast<HostId>(query.columnUInt64(0)));
+        }
 
         return result;
     }
@@ -208,7 +274,7 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
 
     const QList<std::string> ids = ProfileStorage::resolveAll(
         profiles, assignments, hostIdToString(host_id).toStdString(), spaceChain(host_id),
-        ProfileStorage::kKindCredentials);
+        workspaceChain(host_id), ProfileStorage::kKindCredentials);
 
     for (const std::string& id : ids)
     {
@@ -243,6 +309,7 @@ void ProfileReconcile::reconcileHost(HostId host_id)
         return;
 
     const QStringList chain = spaceChain(host_id);
+    const QStringList workspace_chain = workspaceChain(host_id);
 
     // What the host owes now. A host_config is one profile - the winner of the resolution, as
     // before. The credentials are every profile that applies to the host: the users of the host
@@ -261,11 +328,12 @@ void ProfileReconcile::reconcileHost(HostId host_id)
             wanted.append(profile_id);
     };
 
-    want(ProfileStorage::resolve(profiles, assignments, host_id_text, chain,
+    want(ProfileStorage::resolve(profiles, assignments, host_id_text, chain, workspace_chain,
                                  ProfileStorage::kKindHostConfig));
 
     for (const std::string& profile_id : ProfileStorage::resolveAll(
-             profiles, assignments, host_id_text, chain, ProfileStorage::kKindCredentials))
+             profiles, assignments, host_id_text, chain, workspace_chain,
+             ProfileStorage::kKindCredentials))
     {
         want(profile_id);
     }

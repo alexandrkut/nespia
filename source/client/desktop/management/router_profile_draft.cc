@@ -444,6 +444,15 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                                   .arg(entry.target_label, name)
                             : tr("Folder \"%1\" -> profile \"%2\"").arg(entry.target_label, name));
                 }
+                else if (entry.scope == QLatin1String("workspace"))
+                {
+                    summary.assignments.append(
+                        entry.is_default
+                            ? tr("Workspace \"%1\" -> profile \"%2\" (default)")
+                                  .arg(entry.target_label, name)
+                            : tr("Workspace \"%1\" -> profile \"%2\"")
+                                  .arg(entry.target_label, name));
+                }
                 else if (entry.excluded)
                 {
                     summary.assignments.append(
@@ -484,8 +493,11 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                     entry.scope == QLatin1String("space")
                         ? tr("Remove assignment: folder \"%1\" -> profile \"%2\"")
                               .arg(entry.target_label, name)
-                        : tr("Remove assignment: host \"%1\" -> profile \"%2\"")
-                              .arg(entry.target_label, name));
+                        : entry.scope == QLatin1String("workspace")
+                              ? tr("Remove assignment: workspace \"%1\" -> profile \"%2\"")
+                                    .arg(entry.target_label, name)
+                              : tr("Remove assignment: host \"%1\" -> profile \"%2\"")
+                                    .arg(entry.target_label, name));
 
                 if (credentials && !entry.users.isEmpty())
                 {

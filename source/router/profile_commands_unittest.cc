@@ -320,6 +320,32 @@ TEST_F(ProfileCommandsTest, FlagsAreCheckedAgainstTheScope)
     EXPECT_EQ(run(proto::router::kCommandProfileAssign, host).error_code,
               proto::router::kErrorInvalidData);
 
+    // A workspace assignment is a default by definition: without the flag it is refused, an
+    // exclusion there is refused, and the default itself goes through and can be dropped.
+    QJsonObject ws;
+    ws.insert("profile_id", id);
+    ws.insert("scope", ProfileStorage::kScopeWorkspace);
+    ws.insert("scope_id", "w1");
+    ws.insert("is_default", false);
+    ws.insert("excluded", false);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code,
+              proto::router::kErrorInvalidData);
+
+    ws.insert("is_default", true);
+    ws.insert("excluded", true);
+    EXPECT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code,
+              proto::router::kErrorInvalidData);
+
+    ws.insert("excluded", false);
+    ASSERT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code, proto::router::kErrorOk);
+
+    QJsonObject ws_unassign;
+    ws_unassign.insert("profile_id", id);
+    ws_unassign.insert("scope", ProfileStorage::kScopeWorkspace);
+    ws_unassign.insert("scope_id", "w1");
+    EXPECT_EQ(run(proto::router::kCommandProfileUnassign, ws_unassign).error_code,
+              proto::router::kErrorOk);
+
     // An unknown scope is refused, and so is an assignment of a profile that is not there.
     host.insert("scope", "rack");
     host.insert("is_default", false);
