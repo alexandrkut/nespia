@@ -14,12 +14,15 @@
 #include "host/host_config_applier.h"
 
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
 
 #include <gtest/gtest.h>
 
+#include "base/crypto/password_hash.h"
 #include "base/crypto/secure_string.h"
+#include "base/crypto/random.h"
 #include "base/peer/user.h"
 #include "host/database.h"
 #include "host/system_settings.h"
@@ -210,4 +213,123 @@ TEST_F(HostConfigApplierUsersTest, AddUserAcceptsDisabledAndRejectsGarbage)
     QJsonObject replace_bad;
     replace_bad.insert("users", QJsonArray{ bad_mask });
     EXPECT_EQ(apply("replace_users", replace_bad).error_code, "invalid_data");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The unlock password pair of a host_config profile: the SCRYPT pair the client computes (or a
+// snapshot carries) is stored as given and verifies; both empty clears the protection; a
+// mismatched, malformed or wrongly sized pair is refused before anything is written.
+TEST_F(HostConfigApplierUsersTest, UnlockPasswordPairAppliesAndClears)
+{
+    const SecureString password("UnlockPass1234");
+    const QByteArray salt = Random::byteArray(256);
+    const QByteArray hash = PasswordHash::hash(PasswordHash::SCRYPT, password, salt);
+    ASSERT_EQ(hash.size(), static_cast<int>(PasswordHash::kBytesSize));
+
+    const auto apply_config = [](const QJsonObject& database)
+    {
+        QJsonObject params;
+        params.insert("config_json",
+                      QJsonObject{ { "database", database } });
+        return HostConfigApplier::apply("apply_full_config", params, "admin");
+    };
+
+    Database& db = Database::instance();
+    EXPECT_EQ(db.passwordProtectionState(), Database::PasswordProtection::DISABLED);
+
+    // Set: stored as given, verifies, state enabled.
+    {
+        QJsonObject database;
+        database.insert("password_hash", QString::fromLatin1(hash.toHex()));
+        database.insert("password_hash_salt", QString::fromLatin1(salt.toHex()));
+        EXPECT_EQ(apply_config(database).error_code, "ok");
+    }
+    EXPECT_EQ(db.passwordProtectionState(), Database::PasswordProtection::ENABLED);
+    EXPECT_TRUE(db.verifyPassword(password));
+    EXPECT_FALSE(db.verifyPassword(SecureString("wrong-password")));
+    EXPECT_EQ(db.passwordHash(), hash);
+    EXPECT_EQ(db.passwordHashSalt(), salt);
+
+    // Only one key of the pair: refused, and the stored pair is untouched.
+    {
+        QJsonObject database;
+        database.insert("password_hash", QString::fromLatin1(hash.toHex()));
+        EXPECT_EQ(apply_config(database).error_code, "invalid_data");
+    }
+    EXPECT_TRUE(db.verifyPassword(password));
+
+    // One empty, one not: refused as well.
+    {
+        QJsonObject database;
+        database.insert("password_hash", QString());
+        database.insert("password_hash_salt", QString::fromLatin1(salt.toHex()));
+        EXPECT_EQ(apply_config(database).error_code, "invalid_data");
+    }
+    EXPECT_TRUE(db.verifyPassword(password));
+
+    // Not hex, and wrong sizes: refused before any write.
+    {
+        QJsonObject database;
+        database.insert("password_hash", QStringLiteral("zz"));
+        database.insert("password_hash_salt", QString::fromLatin1(salt.toHex()));
+        EXPECT_EQ(apply_config(database).error_code, "invalid_data");
+    }
+    {
+        QJsonObject database;
+        database.insert("password_hash", QString::fromLatin1(hash.toHex()));
+        database.insert("password_hash_salt", QStringLiteral("aabb"));
+        EXPECT_EQ(apply_config(database).error_code, "invalid_data");
+    }
+    EXPECT_TRUE(db.verifyPassword(password));
+
+    // Both empty: the protection is taken off.
+    {
+        QJsonObject database;
+        database.insert("password_hash", QString());
+        database.insert("password_hash_salt", QString());
+        EXPECT_EQ(apply_config(database).error_code, "ok");
+    }
+    EXPECT_EQ(db.passwordProtectionState(), Database::PasswordProtection::DISABLED);
+    EXPECT_FALSE(db.verifyPassword(password));
+
+    // Absent keys: nothing changes (still no protection).
+    {
+        QJsonObject database;
+        database.insert("tcp_port", 8060);
+        EXPECT_EQ(apply_config(database).error_code, "ok");
+    }
+    EXPECT_EQ(db.passwordProtectionState(), Database::PasswordProtection::DISABLED);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The snapshot carries the pair as hex - empty when there is no protection - so a dry-run
+// read-back sees the same keys the apply writes.
+TEST_F(HostConfigApplierUsersTest, SnapshotCarriesTheUnlockPasswordPair)
+{
+    Database& db = Database::instance();
+
+    const SecureString password("UnlockPass1234");
+    const QByteArray salt = Random::byteArray(256);
+    const QByteArray hash = PasswordHash::hash(PasswordHash::SCRYPT, password, salt);
+
+    QJsonObject params;
+    params.insert("config_json",
+                  QJsonObject{ { "database",
+                                 QJsonObject{ { "password_hash",
+                                                QString::fromLatin1(hash.toHex()) },
+                                              { "password_hash_salt",
+                                                QString::fromLatin1(salt.toHex()) } } } });
+    params.insert("dry_run", true);
+
+    const HostConfigApplier::Result result =
+        HostConfigApplier::apply("apply_full_config", params, "admin");
+    ASSERT_EQ(result.error_code, "ok");
+
+    const QJsonObject snapshot =
+        QJsonDocument::fromJson(result.snapshot.toUtf8()).object();
+    const QJsonObject database = snapshot.value("database").toObject();
+    EXPECT_EQ(database.value("password_hash").toString(),
+              QString::fromLatin1(db.passwordHash().toHex()));
+    EXPECT_EQ(database.value("password_hash_salt").toString(),
+              QString::fromLatin1(db.passwordHashSalt().toHex()));
 }

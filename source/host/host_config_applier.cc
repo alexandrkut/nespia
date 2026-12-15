@@ -22,6 +22,7 @@
 #include "base/build_config.h"
 #include "base/logging.h"
 #include "base/net/address.h"
+#include "base/crypto/password_hash.h"
 #include "base/crypto/srp_math.h"
 #include "base/peer/user.h"
 #include "base/time_types.h"
@@ -149,6 +150,11 @@ QJsonObject HostConfigApplier::snapshotConfig()
     db_obj["one_time_password_expire"] = static_cast<qint64>(db.oneTimePasswordExpire().count());
     db_obj["one_time_password_length"] = db.oneTimePasswordLength();
     db_obj["one_time_password_characters"] = static_cast<qint64>(db.oneTimePasswordCharacters());
+    // The protection of the settings tab, as stored: both empty when there is none. The
+    // snapshot carries them the way it carries the users' salt/verifier pairs - the router
+    // is the administrator's own channel, and rollback needs the pair as it was.
+    db_obj["password_hash"] = QString::fromLatin1(db.passwordHash().toHex());
+    db_obj["password_hash_salt"] = QString::fromLatin1(db.passwordHashSalt().toHex());
 
     QJsonArray users_array;
     for (const User& u : db.userList())
@@ -821,6 +827,14 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
     // Snapshot before any write
     result.snapshot = QString::fromUtf8(QJsonDocument(snapshotConfig()).toJson(QJsonDocument::Compact));
 
+    // The unlock password pair, parsed and validated here so the apply below writes it whole
+    // or not at all: both keys absent leaves the protection alone, both empty clear it, both
+    // non-empty must be the hex of a hash and a salt in the sizes the host itself produces.
+    bool has_password_pair = false;
+    bool clear_password = false;
+    QByteArray new_password_hash;
+    QByteArray new_password_salt;
+
     // Validate first (before any write)
     // Users
     if (!keep.contains("users") && cfg.contains("database") && cfg["database"].isObject())
@@ -874,6 +888,59 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
             {
                 result.error_code = kLastEnabledUser;
                 return result;
+            }
+        }
+    }
+
+    if (!keep.contains("database") && cfg.contains("database") && cfg["database"].isObject())
+    {
+        const QJsonObject db_obj = cfg["database"].toObject();
+
+        const bool has_hash = db_obj.contains("password_hash");
+        const bool has_salt = db_obj.contains("password_hash_salt");
+
+        if (has_hash != has_salt)
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+
+        if (has_hash)
+        {
+            const QString hash_hex =
+                db_obj.value("password_hash").toString().trimmed().toLower();
+            const QString salt_hex =
+                db_obj.value("password_hash_salt").toString().trimmed().toLower();
+
+            if (hash_hex.isEmpty() && salt_hex.isEmpty())
+            {
+                clear_password = true;
+            }
+            else if (hash_hex.isEmpty() != salt_hex.isEmpty())
+            {
+                result.error_code = kInvalidData;
+                return result;
+            }
+            else
+            {
+                const QByteArray hash_bytes = QByteArray::fromHex(hash_hex.toLatin1());
+                const QByteArray salt_bytes = QByteArray::fromHex(salt_hex.toLatin1());
+
+                // The hex must be the encoding QBA::toHex produces (Database stores it that
+                // way), and the sizes are the ones setPassword writes: a 256-byte salt
+                // (kPasswordHashSaltSize in database.cc) and a SCRYPT hash.
+                if (hash_bytes.toHex() != hash_hex.toLatin1() ||
+                    salt_bytes.toHex() != salt_hex.toLatin1() ||
+                    hash_bytes.size() != static_cast<int>(PasswordHash::kBytesSize) ||
+                    salt_bytes.size() != 256)
+                {
+                    result.error_code = kInvalidData;
+                    return result;
+                }
+
+                has_password_pair = true;
+                new_password_hash = hash_bytes;
+                new_password_salt = salt_bytes;
             }
         }
     }
@@ -978,6 +1045,21 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
             db.setOneTimePasswordLength(qMax(db_obj["one_time_password_length"].toInt(), 8));
         if (db_obj.contains("one_time_password_characters"))
             db.setOneTimePasswordCharacters(static_cast<quint32>(db_obj["one_time_password_characters"].toInteger()));
+        // The validated pair: stored as given, no recomputation - the caller computed the
+        // hash with the same PasswordHash the host dialog uses.
+        if (clear_password)
+        {
+            db.clearPassword();
+        }
+        else if (has_password_pair)
+        {
+            if (!db.setPasswordHash(new_password_hash) ||
+                !db.setPasswordHashSalt(new_password_salt))
+            {
+                result.error_code = kInvalidData;
+                return result;
+            }
+        }
     }
 
     // Apply: users

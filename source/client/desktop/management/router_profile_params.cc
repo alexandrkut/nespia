@@ -46,7 +46,8 @@ const char* const kSystemKeys[] = { "update_channel", "update_server", "update_c
 const char* const kDatabaseKeys[] = { "one_time_password", "one_time_password_length",
                                       "one_time_password_characters", "one_time_password_expire",
                                       "connect_confirmation", "no_user_action",
-                                      "auto_confirmation_interval" };
+                                      "auto_confirmation_interval", "password_hash",
+                                      "password_hash_salt" };
 
 //--------------------------------------------------------------------------------------------------
 // The pair of |password| for |name| in the group |group|. The same rule User::create follows,
@@ -642,6 +643,37 @@ bool hostConfigSettingsValid(const QJsonObject& settings)
         settings.value("one_time_password_expire").toInteger() <= 0)
     {
         return false;
+    }
+
+    // The unlock password pair travels together or not at all: both absent (the host keeps
+    // its protection), both empty (the protection is taken off), or both the hex of a hash
+    // and a salt in the sizes the host produces (32 and 256 bytes).
+    const bool has_hash = settings.contains("password_hash");
+    const bool has_salt = settings.contains("password_hash_salt");
+    if (has_hash != has_salt)
+        return false;
+
+    if (has_hash)
+    {
+        const QString hash_hex = settings.value("password_hash").toString().trimmed().toLower();
+        const QString salt_hex =
+            settings.value("password_hash_salt").toString().trimmed().toLower();
+
+        if (hash_hex.isEmpty() != salt_hex.isEmpty())
+            return false;
+
+        if (!hash_hex.isEmpty())
+        {
+            const QByteArray hash_bytes = QByteArray::fromHex(hash_hex.toLatin1());
+            const QByteArray salt_bytes = QByteArray::fromHex(salt_hex.toLatin1());
+
+            if (hash_bytes.toHex() != hash_hex.toLatin1() ||
+                salt_bytes.toHex() != salt_hex.toLatin1() || hash_bytes.size() != 32 ||
+                salt_bytes.size() != 256)
+            {
+                return false;
+            }
+        }
     }
 
     return true;

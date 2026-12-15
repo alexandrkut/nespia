@@ -26,10 +26,12 @@
 #include <gtest/gtest.h>
 
 #include "base/crypto/big_num.h"
+#include "base/crypto/password_hash.h"
 #include "base/crypto/secure_string.h"
 #include "base/crypto/srp_math.h"
 #include "base/peer/user.h"
 #include "client/config.h"
+#include "common/desktop/password_edit.h"
 #include "proto/peer.h"
 #include "proto/router_constants.h"
 
@@ -667,4 +669,21 @@ TEST(RouterProfileParamsTest, FormSettingsValidationMirrorsTheHost)
         QJsonObject{ { "one_time_password_expire", 0 } }));
     EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
         QJsonObject{ { "one_time_password_expire", 1 } }));
+
+    // The unlock pair: together or not at all; both empty is the clear; sizes are the host's.
+    const QString hash_hex = QString(64, QLatin1Char('a'));
+    const QString salt_hex = QString(512, QLatin1Char('b'));
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", hash_hex }, { "password_hash_salt", salt_hex } }));
+    EXPECT_TRUE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", "" }, { "password_hash_salt", "" } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", hash_hex } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", hash_hex }, { "password_hash_salt", "" } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", "zz" }, { "password_hash_salt", salt_hex } }));
+    EXPECT_FALSE(RouterProfileParams::hostConfigSettingsValid(
+        QJsonObject{ { "password_hash", hash_hex },
+                     { "password_hash_salt", QString(64, QLatin1Char('b')) } }));
 }

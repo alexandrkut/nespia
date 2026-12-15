@@ -705,3 +705,25 @@ TEST_F(ProfileCommandsTest, DisabledUserIsAccepted)
               proto::router::kErrorInvalidData);
     EXPECT_TRUE(profiles().isEmpty());
 }
+
+//--------------------------------------------------------------------------------------------------
+// The unlock password keys of a host_config profile go through the validation untouched: the
+// router checks the sections, not the leaves - the host validates the pair itself.
+TEST_F(ProfileCommandsTest, HostConfigWithUnlockPasswordKeysIsAccepted)
+{
+    QJsonObject database;
+    database.insert("password_hash", QString(64, QLatin1Char('a')));
+    database.insert("password_hash_salt", QString(512, QLatin1Char('b')));
+
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "protected");
+    add.insert("payload", QJsonObject{ { "database", database } });
+
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> stored = profiles();
+    ASSERT_EQ(stored.size(), 1);
+    EXPECT_TRUE(QString::fromStdString(stored.constFirst().payload)
+                    .contains(QLatin1String("password_hash")));
+}

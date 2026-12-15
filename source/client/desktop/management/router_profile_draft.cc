@@ -57,6 +57,8 @@ QStringList changedConfigKeys(const QJsonObject& before, const QJsonObject& afte
                                  "connect_confirmation",
                                  "no_user_action",
                                  "auto_confirmation_interval",
+                                 "password_hash",
+                                 "password_hash_salt",
                                  "one_time_password",
                                  "one_time_password_expire",
                                  "one_time_password_length",

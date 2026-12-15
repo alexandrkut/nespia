@@ -27,9 +27,11 @@
 
 #include <gtest/gtest.h>
 
+#include "base/crypto/password_hash.h"
 #include "base/crypto/secure_string.h"
 #include "base/peer/user.h"
 #include "client/desktop/management/router_profile_params.h"
+#include "common/desktop/password_edit.h"
 
 class RouterProfileEditDialogTestPeer
 {
@@ -301,4 +303,70 @@ TEST(RouterProfileEditDialogTest, AnInvalidFrequencyFromAPayloadIsRefused)
     RouterProfileEditDialog dialog(false, "host_config", "servers", payload, nullptr);
 
     EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The unlock password of the form: an existing pair stands checked with empty fields and is
+// kept byte for byte; a new password is hashed the host's way (a fresh 256-byte salt, the
+// SCRYPT hash from base - the parity check recomputes it from the payload); unchecking writes
+// both keys empty. Validation is the host's: non-empty and repeated exactly.
+TEST(RouterProfileEditDialogTest, UnlockPasswordRoundTripsAndHashesLikeTheHost)
+{
+    const QString existing_hash = QString(64, QLatin1Char('a'));
+    const QString existing_salt = QString(512, QLatin1Char('b'));
+    const QJsonObject payload{
+        { "database",
+          QJsonObject{ { "password_hash", existing_hash },
+                       { "password_hash_salt", existing_salt } } }
+    };
+
+    RouterProfileEditDialog dialog(false, "host_config", "servers", payload, nullptr);
+
+    QCheckBox* protect = dialog.findChild<QCheckBox*>(QStringLiteral("protect_settings"));
+    auto* edit_new = dialog.findChild<PasswordEdit*>(QStringLiteral("editor_unlock_password"));
+    auto* edit_repeat =
+        dialog.findChild<PasswordEdit*>(QStringLiteral("editor_unlock_password_repeat"));
+    ASSERT_NE(protect, nullptr);
+    ASSERT_NE(edit_new, nullptr);
+    ASSERT_NE(edit_repeat, nullptr);
+
+    // Existing pair: checked, fields empty, payload keeps the pair untouched.
+    EXPECT_TRUE(protect->isChecked());
+    EXPECT_TRUE(edit_new->password().isEmpty());
+    EXPECT_TRUE(edit_repeat->password().isEmpty());
+    EXPECT_TRUE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    QJsonObject database = dialog.profilePayload().toObject().value("database").toObject();
+    EXPECT_EQ(database.value("password_hash").toString(), existing_hash);
+    EXPECT_EQ(database.value("password_hash_salt").toString(), existing_salt);
+
+    // Uncheck: both keys empty - the protection comes off.
+    protect->setChecked(false);
+    database = dialog.profilePayload().toObject().value("database").toObject();
+    EXPECT_TRUE(database.contains("password_hash"));
+    EXPECT_TRUE(database.value("password_hash").toString().isEmpty());
+    EXPECT_TRUE(database.value("password_hash_salt").toString().isEmpty());
+
+    // Check again and enter a new password: mismatch is refused, matching is hashed.
+    protect->setChecked(true);
+    edit_new->setPassword(SecureString(QStringLiteral("UnlockPass1234")));
+    edit_repeat->setPassword(SecureString(QStringLiteral("UnlockPass9999")));
+    EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    edit_repeat->setPassword(SecureString(QStringLiteral("UnlockPass1234")));
+    EXPECT_TRUE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
+
+    database = dialog.profilePayload().toObject().value("database").toObject();
+    const QByteArray salt =
+        QByteArray::fromHex(database.value("password_hash_salt").toString().toLatin1());
+    const QByteArray hash =
+        QByteArray::fromHex(database.value("password_hash").toString().toLatin1());
+    ASSERT_EQ(salt.size(), 256);
+    ASSERT_EQ(hash.size(), static_cast<int>(PasswordHash::kBytesSize));
+
+    // Parity with the host: the same computation Database::setPassword/verifyPassword makes.
+    EXPECT_EQ(PasswordHash::hash(PasswordHash::SCRYPT,
+                                 SecureString("UnlockPass1234"), salt),
+              hash);
+    EXPECT_NE(database.value("password_hash").toString(), existing_hash);
 }

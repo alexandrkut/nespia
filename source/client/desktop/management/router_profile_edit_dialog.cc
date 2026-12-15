@@ -44,6 +44,8 @@
 #include <climits>
 
 #include "base/auto_qpointer.h"
+#include "base/crypto/password_hash.h"
+#include "base/crypto/random.h"
 #include "base/logging.h"
 #include "base/peer/router_user.h"
 #include "base/peer/user.h"
@@ -264,6 +266,31 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
 
     form_layout->addWidget(behavior_group);
 
+    auto* protection_group = new QGroupBox(tr("Protection"), form_page);
+    auto* protection_form = new QFormLayout(protection_group);
+
+    check_protect_settings_ =
+        new QCheckBox(tr("Protect host settings with password"), protection_group);
+    check_protect_settings_->setObjectName(QStringLiteral("protect_settings"));
+    protection_form->addRow(check_protect_settings_);
+
+    label_password_set_hint_ = new QLabel(
+        tr("A password is already set. Enter a new password to change it."), protection_group);
+    label_password_set_hint_->setWordWrap(true);
+    label_password_set_hint_->setVisible(false);
+    protection_form->addRow(label_password_set_hint_);
+
+    edit_unlock_password_ = new PasswordEdit(protection_group);
+    edit_unlock_password_->setObjectName(QStringLiteral("editor_unlock_password"));
+    protection_form->addRow(tr("New password:"), edit_unlock_password_);
+
+    edit_unlock_password_repeat_ = new PasswordEdit(protection_group);
+    edit_unlock_password_repeat_->setObjectName(
+        QStringLiteral("editor_unlock_password_repeat"));
+    protection_form->addRow(tr("Repeat password:"), edit_unlock_password_repeat_);
+
+    form_layout->addWidget(protection_group);
+
     auto* form_hint = new QLabel(
         tr("Fields not listed here are not written by the form. Use the advanced mode (JSON) "
            "for them."),
@@ -328,7 +355,8 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
                               check_one_time_password_, check_one_time_length_,
                               check_one_time_characters_, check_one_time_expire_,
                               check_connect_confirmation_, check_no_user_action_,
-                              check_auto_confirmation_, checkbox_one_time_password_,
+                              check_auto_confirmation_, check_protect_settings_,
+                              checkbox_one_time_password_,
                               checkbox_connect_confirmation_ })
     {
         connect(check, &QCheckBox::toggled, this, &RouterProfileEditDialog::updateFormEditors);
@@ -738,6 +766,36 @@ QJsonObject RouterProfileEditDialog::settingsFromForm() const
     if (check_shutdown_disabled_->isChecked())
         settings.insert("application_shutdown_disabled", true);
 
+    // The unlock password: computed here, from the entered password, the same way the host
+    // dialog computes it - a fresh 256-byte salt and the SCRYPT hash from base. The open
+    // password never reaches the settings map.
+    if (check_protect_settings_->isChecked())
+    {
+        const SecureString password = edit_unlock_password_->password();
+        const SecureString password_repeat = edit_unlock_password_repeat_->password();
+
+        if (password.isEmpty() && password_repeat.isEmpty() &&
+            !original_password_hash_.isEmpty() && !original_password_salt_.isEmpty())
+        {
+            // Kept as it was: the protection stands, the password is not re-entered.
+            settings.insert("password_hash", original_password_hash_);
+            settings.insert("password_hash_salt", original_password_salt_);
+        }
+        else
+        {
+            const QByteArray salt = Random::byteArray(256);
+            const QByteArray hash = PasswordHash::hash(PasswordHash::SCRYPT, password, salt);
+            settings.insert("password_hash", QString::fromLatin1(hash.toHex()));
+            settings.insert("password_hash_salt", QString::fromLatin1(salt.toHex()));
+        }
+    }
+    else if (!original_password_hash_.isEmpty() || !original_password_salt_.isEmpty())
+    {
+        // Taken off: both keys empty, the way the host's own clear writes them.
+        settings.insert("password_hash", QString());
+        settings.insert("password_hash_salt", QString());
+    }
+
     return settings;
 }
 
@@ -828,6 +886,14 @@ void RouterProfileEditDialog::applySettingsToForm(const QJsonObject& settings)
     check_shutdown_disabled_->setChecked(
         settings.value("application_shutdown_disabled").toBool());
 
+    original_password_hash_ = settings.value("password_hash").toString();
+    original_password_salt_ = settings.value("password_hash_salt").toString();
+    check_protect_settings_->setChecked(!original_password_hash_.isEmpty() &&
+                                        !original_password_salt_.isEmpty());
+    edit_unlock_password_->setPassword(SecureString());
+    edit_unlock_password_repeat_->setPassword(SecureString());
+    label_password_set_hint_->setVisible(check_protect_settings_->isChecked());
+
     updateFormEditors();
 }
 
@@ -858,6 +924,9 @@ void RouterProfileEditDialog::updateFormEditors()
     check_auto_confirmation_->setEnabled(confirmation_enabled);
     spin_auto_confirmation_->setEnabled(confirmation_enabled &&
                                         check_auto_confirmation_->isChecked());
+
+    edit_unlock_password_->setEnabled(check_protect_settings_->isChecked());
+    edit_unlock_password_repeat_->setEnabled(check_protect_settings_->isChecked());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -883,6 +952,25 @@ QString RouterProfileEditDialog::formValidationError() const
         !isValidUrl(settings.value("update_server").toString()))
     {
         return tr("Invalid update server URL.");
+    }
+
+    // The unlock password, by the host's own rules: non-empty and repeated exactly - nothing
+    // about length or composition. Both fields empty is fine only when a password is already
+    // set in the profile being edited (it is then kept as it stands).
+    if (check_protect_settings_->isChecked())
+    {
+        const SecureString password = edit_unlock_password_->password();
+        const SecureString password_repeat = edit_unlock_password_repeat_->password();
+
+        if (password.isEmpty() && password_repeat.isEmpty())
+        {
+            if (original_password_hash_.isEmpty() && original_password_salt_.isEmpty())
+                return tr("Password cannot be empty.");
+        }
+        else if (password != password_repeat)
+        {
+            return tr("The passwords you entered do not match.");
+        }
     }
 
     return QString();

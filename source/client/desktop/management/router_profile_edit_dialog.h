@@ -29,8 +29,10 @@
 class QAbstractButton;
 class QCheckBox;
 class QComboBox;
+class QLabel;
 class QLineEdit;
 class QListWidget;
+class PasswordEdit;
 class QPlainTextEdit;
 class QSpinBox;
 class QStackedWidget;
@@ -131,6 +133,17 @@ private:
     QCheckBox* checkbox_connect_confirmation_ = nullptr;
     QCheckBox* checkbox_no_user_action_ = nullptr;
     QSpinBox* spin_auto_confirmation_ = nullptr;
+
+    // The unlock password of the host settings tab: the checkbox includes the pair, the two
+    // fields enter a new one. The originals are the hex pair the form was filled from - kept
+    // untouched when the fields stay empty, and emptied into the payload when the checkbox is
+    // taken off.
+    QCheckBox* check_protect_settings_ = nullptr;
+    PasswordEdit* edit_unlock_password_ = nullptr;
+    PasswordEdit* edit_unlock_password_repeat_ = nullptr;
+    QLabel* label_password_set_hint_ = nullptr;
+    QString original_password_hash_;
+    QString original_password_salt_;
 
     friend class RouterProfileEditDialogTestPeer;
 
