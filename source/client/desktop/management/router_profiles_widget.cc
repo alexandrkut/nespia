@@ -129,6 +129,22 @@ QStringList payloadUserNames(const QJsonValue& payload)
     return names;
 }
 
+//--------------------------------------------------------------------------------------------------
+// The disabled users of a credentials payload value - the ones the confirmation marks. (The
+// router refuses such a profile today, so this is normally empty; it carries the data the
+// confirmation would show if that decision changes.)
+QStringList payloadDisabledUserNames(const QJsonValue& payload)
+{
+    QStringList names;
+    for (const QJsonValue& user : RouterProfileParams::usersOfProfile(payload))
+    {
+        const QJsonObject entry = user.toObject();
+        if (!(entry.value("flags").toInteger() & 1))
+            names.append(entry.value("name").toString());
+    }
+    return names;
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -792,6 +808,7 @@ void RouterProfilesWidget::assignNode(const QJsonObject& node, bool is_default, 
     entry.is_default = is_default;
     entry.excluded = excluded;
     entry.users = profileUserNames(profile);
+    entry.disabled_users = payloadDisabledUserNames(profile.value("payload"));
 
     if (is_group)
     {
@@ -836,6 +853,7 @@ void RouterProfilesWidget::unassignNode(const QJsonObject& node)
     entry.scope_id = is_group ? QString::number(node.value("group_id").toInteger())
                               : node.value("host_id").toString();
     entry.users = profileUserNames(profile);
+    entry.disabled_users = payloadDisabledUserNames(profile.value("payload"));
 
     if (is_group)
     {
@@ -889,7 +907,10 @@ void RouterProfilesWidget::onNewProfile()
     entry.profile_kind = dialog->profileKind();
     entry.params = params;
     if (entry.profile_kind == QLatin1String(kKindCredentials))
+    {
         entry.users = payloadUserNames(dialog->profilePayload());
+        entry.disabled_users = payloadDisabledUserNames(dialog->profilePayload());
+    }
 
     draft_.stage(entry);
     updateDraftButtons();
@@ -927,9 +948,14 @@ void RouterProfilesWidget::onEditProfile()
     entry.previous_payload = initial_payload.toObject();
 
     if (entry.profile_kind == QLatin1String(kKindCredentials))
+    {
         entry.users = payloadUserNames(dialog->profilePayload());
+        entry.disabled_users = payloadDisabledUserNames(dialog->profilePayload());
+    }
     else
+    {
         entry.users = profileUserNames(profile);
+    }
 
     draft_.stage(entry);
     updateDraftButtons();
@@ -950,6 +976,7 @@ void RouterProfilesWidget::onDeleteProfile()
     entry.profile_name = profile.value("name").toString();
     entry.profile_kind = profile.value("kind").toString();
     entry.users = profileUserNames(profile);
+    entry.disabled_users = payloadDisabledUserNames(profile.value("payload"));
 
     draft_.stage(entry);
 
@@ -1048,8 +1075,13 @@ void RouterProfilesWidget::onSnapshotPressed()
         // section: the assignment carries no profile id yet (the creation in the same draft
         // assigns it at send time, by name).
         QStringList snapshot_users;
+        QStringList snapshot_disabled;
         for (const QJsonValue& value : users)
+        {
             snapshot_users.append(value.toObject().value("name").toString());
+            if (!(value.toObject().value("flags").toInteger() & 1))
+                snapshot_disabled.append(value.toObject().value("name").toString());
+        }
 
         RouterProfileDraft::Entry add_entry;
         add_entry.operation = RouterProfileDraft::Operation::ADD;
@@ -1057,6 +1089,7 @@ void RouterProfilesWidget::onSnapshotPressed()
         add_entry.profile_kind = QLatin1String(kKindCredentials);
         add_entry.params = params;
         add_entry.users = snapshot_users;
+        add_entry.disabled_users = snapshot_disabled;
         draft_.stage(add_entry);
 
         RouterProfileDraft::Entry assign_entry;
@@ -1067,6 +1100,7 @@ void RouterProfilesWidget::onSnapshotPressed()
         assign_entry.scope_id = hostIdToString(host.host_id);
         assign_entry.target_label = label;
         assign_entry.users = snapshot_users;
+        assign_entry.disabled_users = snapshot_disabled;
         draft_.stage(assign_entry);
 
         updateDraftButtons();

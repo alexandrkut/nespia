@@ -82,6 +82,12 @@ public:
     static constexpr const char* kStateApplied = "applied";
     static constexpr const char* kStateError = "error";
 
+    // The profile stopped applying to the host (unassigned, excluded or deleted) and its users
+    // are owed removal from the host: the row waits in the queue like a pending one, with the
+    // user names to take off recorded in its detail (a JSON array), because the profile may no
+    // longer exist by the time the host comes back.
+    static constexpr const char* kStateUnapply = "unapply";
+
     // Whether |kind| is one of the two kinds a profile may carry.
     static bool isKnownKind(const std::string& kind);
 
@@ -135,6 +141,12 @@ public:
     // the same version is tried again and a newer version replaces an older one.
     std::string_view enqueue(const std::string& host_id, const std::string& profile_id,
                              qint64 version);
+
+    // Queues the removal of the users of a credentials profile from |host_id|: the row becomes
+    // (or is created as) unapply, with |user_names| recorded in its detail - the names the
+    // application run takes off the host when it comes back. Replaces whatever the row said.
+    std::string_view enqueueUnapply(const std::string& host_id, const std::string& profile_id,
+                                    qint64 version, const QStringList& user_names);
 
     // Drops the row: the assignment is gone or the profile is deleted. What the host already has
     // is left alone - the retroactive rollback of what was applied was dropped by the user.

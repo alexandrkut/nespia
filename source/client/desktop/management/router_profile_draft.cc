@@ -336,6 +336,19 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
         return context.profile_names.value(entry.profile_id, entry.profile_id);
     };
 
+    // The names as the confirmation shows them: a disabled user carries his mark.
+    const auto display_users = [&tr](const Entry& entry, const QStringList& names)
+    {
+        QStringList shown;
+        for (const QString& name : names)
+        {
+            shown.append(entry.disabled_users.contains(name, Qt::CaseInsensitive)
+                             ? tr("%1 (disabled)").arg(name)
+                             : name);
+        }
+        return shown.join(", ");
+    };
+
     const auto hosts_of = [&context](const Entry& entry)
     {
         if (!entry.profile_id.isEmpty())
@@ -360,7 +373,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 {
                     summary.profiles.append(
                         tr("New profile \"%1\" (credentials, users: %2)")
-                            .arg(name, entry.users.join(", ")));
+                            .arg(name, display_users(entry, entry.users)));
                 }
                 else
                 {
@@ -383,9 +396,9 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                     QString line =
                         tr("Profile \"%1\" changes").arg(name);
                     if (!added.isEmpty())
-                        line += tr(": +%1").arg(added.join(", "));
+                        line += tr(": +%1").arg(display_users(entry, added));
                     if (!removed.isEmpty())
-                        line += tr(" -%1").arg(removed.join(", "));
+                        line += tr(" -%1").arg(display_users(entry, removed));
                     if (added.isEmpty() && removed.isEmpty())
                         line += tr(": users unchanged");
 
@@ -414,7 +427,8 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 {
                     summary.users_leaving.append(
                         tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
-                            .arg(name, entry.users.join(", "), hosts_of(entry).join(", ")));
+                            .arg(name, display_users(entry, entry.users),
+                                 hosts_of(entry).join(", ")));
                 }
                 break;
             }
@@ -438,7 +452,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                     {
                         summary.users_leaving.append(
                             tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
-                                .arg(name, entry.users.join(", "),
+                                .arg(name, display_users(entry, entry.users),
                                      context.scope_hosts
                                          .value(entry.scope + QLatin1Char(':') +
                                                 entry.scope_id)
@@ -475,7 +489,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 {
                     summary.users_leaving.append(
                         tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
-                            .arg(name, entry.users.join(", "),
+                            .arg(name, display_users(entry, entry.users),
                                  context.scope_hosts
                                      .value(entry.scope + QLatin1Char(':') + entry.scope_id)
                                      .join(", ")));

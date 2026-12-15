@@ -224,6 +224,7 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
 
     Entry remove = makeAssign("p1", "host", "42", true);
     remove.target_label = "ws1-box";
+    remove.disabled_users = { "bob" };
     draft.stage(remove);
 
     Entry folder_default = makeAssign("p1", "space", "g1");
@@ -258,6 +259,8 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
     EXPECT_TRUE(leaving.contains(QLatin1String("office")));
     EXPECT_TRUE(leaving.contains(QLatin1String("alice")));
     EXPECT_TRUE(leaving.contains(QLatin1String("bob")));
+    // The disabled user is marked as such in the confirmation.
+    EXPECT_TRUE(leaving.contains(QLatin1String("bob (disabled)")));
     EXPECT_TRUE(leaving.contains(QLatin1String("ws1-box")));
     EXPECT_TRUE(leaving.contains(QLatin1String("old-box")));
 }

@@ -519,3 +519,55 @@ TEST_F(ProfileStorageTest, DeletingAProfileDropsItsQueueRows)
     ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
     EXPECT_TRUE(rows.isEmpty());
 }
+
+//--------------------------------------------------------------------------------------------------
+// An unapplication row waits in the same queue as a pending application, with the user names
+// to take off recorded in its detail; applying the profile again overwrites it back to pending.
+TEST_F(ProfileStorageTest, UnapplyIsQueuedWithItsUserNames)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"},{"name":"bob"}])");
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice", "bob" }), proto::router::kErrorOk);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+
+    QList<ProfileStorage::ApplyState> pending;
+    ASSERT_EQ(storage_.pendingForHost("h1", &pending), proto::router::kErrorOk);
+    ASSERT_EQ(pending.size(), 1);
+
+    // The profile applies again before the host comes back: the unapplication is superseded.
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().detail, "");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a credentials profile does not drop its queue rows: they become unapplications with
+// the profile's user names recorded, so the hosts it reached are cleaned when they come back.
+TEST_F(ProfileStorageTest, DeletingACredentialsProfileQueuesItsUnapplication)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"},{"name":"bob"}])");
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueue("h2", id, 1), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+
+    for (const char* host_id : { "h1", "h2" })
+    {
+        QList<ProfileStorage::ApplyState> rows;
+        ASSERT_EQ(storage_.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        ASSERT_EQ(rows.size(), 1) << host_id;
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply) << host_id;
+        EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]") << host_id;
+    }
+}

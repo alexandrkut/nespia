@@ -21,6 +21,10 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <QSet>
 #include <QUuid>
 
@@ -380,8 +384,11 @@ std::string_view ProfileStorage::remove(const std::string& id)
         return proto::router::kErrorInternalError;
     }
 
+    std::string existing_kind;
+    std::string existing_payload;
+
     {
-        SqlQuery existing(db_, "SELECT 1 FROM profiles WHERE id=?");
+        SqlQuery existing(db_, "SELECT kind, payload FROM profiles WHERE id=?");
         existing.addText(id);
 
         const SqlQuery::StepResult step = existing.next();
@@ -395,12 +402,20 @@ std::string_view ProfileStorage::remove(const std::string& id)
             LOG(ERROR) << "Profile not found:" << id;
             return proto::router::kErrorNotFound;
         }
+
+        existing_kind = existing.columnText(0).toStdString();
+        existing_payload = existing.columnText(1).toStdString();
     }
 
     // The assignments go with the profile. They are dropped here rather than by a foreign key
     // with ON DELETE CASCADE: foreign keys are off in SQLite unless every connection turns them
-    // on, and a half-applied cascade would leave assignments pointing at nothing. The queue rows
-    // go with them: a profile nothing points at is not owed by anybody.
+    // on, and a half-applied cascade would leave assignments pointing at nothing.
+    //
+    // The queue rows of a credentials profile do not go: they become unapply rows, with the
+    // user names of the profile recorded in their detail, so the hosts it reached are cleaned
+    // of its users when they come back - the profile itself is gone by then, and the names are
+    // the only record of whose users to take off. A host_config profile leaves no users
+    // behind, so its rows go with it as before.
     {
         SqlQuery assignments_query(db_, "DELETE FROM profile_assignments WHERE profile_id=?");
         assignments_query.addText(id);
@@ -412,6 +427,31 @@ std::string_view ProfileStorage::remove(const std::string& id)
         }
     }
 
+    if (existing_kind == kKindCredentials)
+    {
+        QJsonArray names;
+        const QJsonDocument payload_doc =
+            QJsonDocument::fromJson(QByteArray::fromStdString(existing_payload));
+        if (payload_doc.isArray())
+        {
+            for (const QJsonValue& user : payload_doc.array())
+                names.append(user.toObject().value("name").toString());
+        }
+
+        SqlQuery state_query(db_, "UPDATE profile_apply_state SET state=?, detail=? "
+                                  "WHERE profile_id=?");
+        state_query.addText(std::string_view(kStateUnapply));
+        state_query.addText(QString::fromUtf8(
+            QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString());
+        state_query.addText(id);
+
+        if (!state_query.exec())
+        {
+            LOG(ERROR) << "Unable to queue the unapplication of the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+    else
     {
         SqlQuery state_query(db_, "DELETE FROM profile_apply_state WHERE profile_id=?");
         state_query.addText(id);
@@ -759,6 +799,49 @@ std::string_view ProfileStorage::enqueue(const std::string& host_id, const std::
 }
 
 //--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::enqueueUnapply(const std::string& host_id,
+                                                const std::string& profile_id, qint64 version,
+                                                const QStringList& user_names)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty() || profile_id.empty() || version < 1)
+        return proto::router::kErrorInvalidData;
+
+    // The names go into the detail as a JSON array: by the time the host comes back for its
+    // unapplication, the profile may have been edited again or deleted outright.
+    QJsonArray names;
+    for (const QString& name : user_names)
+        names.append(name);
+    const std::string detail =
+        QString::fromUtf8(QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString();
+
+    SqlQuery query(db_,
+                   "INSERT INTO profile_apply_state "
+                   "(host_id, profile_id, version, state, last_attempt, detail) "
+                   "VALUES (?, ?, ?, ?, 0, ?) "
+                   "ON CONFLICT(host_id, profile_id) DO UPDATE SET "
+                   "version=excluded.version, state=excluded.state, detail=excluded.detail");
+    query.addText(host_id);
+    query.addText(profile_id);
+    query.addInt64(version);
+    query.addText(std::string_view(kStateUnapply));
+    query.addText(detail);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to queue the unapplication:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
 std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::string& profile_id)
 {
     if (!isValid())
@@ -884,11 +967,14 @@ std::string_view ProfileStorage::pendingForHost(const std::string& host_id,
     if (host_id.empty())
         return proto::router::kErrorInvalidData;
 
+    // Both the applications and the unapplications waiting for the host: an unapply row is
+    // pending work exactly like a pending one, only its command is built differently.
     SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
-                        "FROM profile_apply_state WHERE host_id=? AND state=? "
+                        "FROM profile_apply_state WHERE host_id=? AND state IN (?, ?) "
                         "ORDER BY profile_id");
     query.addText(host_id);
     query.addText(std::string_view(kStatePending));
+    query.addText(std::string_view(kStateUnapply));
 
     while (true)
     {

@@ -89,6 +89,59 @@ bool unionUsers(const QList<ProfileStorage::Profile>& profiles, QJsonArray* user
     return true;
 }
 
+//--------------------------------------------------------------------------------------------------
+// The user names recorded in the detail of an unapply row - the users of the profile at the
+// moment it stopped applying, written there by the reconcile (or by the delete of the profile)
+// because the profile itself may be gone by the time the host comes back.
+QStringList namesFromUnapplyDetail(const std::string& detail)
+{
+    QStringList names;
+
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(detail));
+    if (!doc.isArray())
+        return names;
+
+    for (const QJsonValue& value : doc.array())
+        names.append(value.toString());
+
+    return names;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The users of the host that stay after |remove_names| are taken off it: the current list as
+// the host reported it, minus the names, each record cut to the six fields replace_users
+// takes. False when the answer is not a list - the remainder cannot be known then, and sending
+// an empty list instead would take every user off the host.
+bool remainderUsers(const std::string& result_json, const QStringList& remove_names,
+                    QJsonArray* users)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(result_json));
+    if (!doc.isArray())
+        return false;
+
+    QSet<QString> remove;
+    for (const QString& name : remove_names)
+        remove.insert(name.toLower());
+
+    for (const QJsonValue& value : doc.array())
+    {
+        const QJsonObject user = value.toObject();
+        if (remove.contains(user.value("name").toString().toLower()))
+            continue;
+
+        QJsonObject entry;
+        entry.insert("name", user.value("name"));
+        entry.insert("group", user.value("group"));
+        entry.insert("salt", user.value("salt"));
+        entry.insert("verifier", user.value("verifier"));
+        entry.insert("sessions", user.value("sessions"));
+        entry.insert("flags", user.value("flags"));
+        users->append(entry);
+    }
+
+    return true;
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -228,6 +281,105 @@ void ProfileApply::sendNext(const std::string& host_id)
         const ProfileStorage::ApplyState state = it->second.queue.at(it->second.index);
         ++it->second.index;
 
+        if (state.state == ProfileStorage::kStateUnapply)
+        {
+            // The profile stopped applying to this host: its users are owed removal. What
+            // stays is known only by the host itself, so the run first reads its current users
+            // and then replaces them with the remainder - current minus the names recorded in
+            // the row (the profile may already be deleted by then).
+            const QStringList remove_names = namesFromUnapplyDetail(state.detail);
+
+            QString initiator;
+            {
+                ProfileStorage::Profile removed_profile;
+                if (storage_.find(state.profile_id, &removed_profile) == proto::router::kErrorOk)
+                    initiator = QString::fromStdString(removed_profile.updated_by);
+            }
+
+            LOG(INFO) << "Unapplying profile" << state.profile_id << "on host" << host_id;
+
+            Command fetch;
+            fetch.command_name = proto::router::kCommandHostGetUsers;
+            fetch.params = "{}";
+
+            send_(host_id, fetch,
+                  [this, host_id, state, remove_names, initiator](
+                      const std::string& error_code, const std::string& detail)
+            {
+                if (leavesPending(error_code))
+                {
+                    LOG(INFO) << "Profile" << state.profile_id << "unapplication on host"
+                              << host_id << "stays pending (" << error_code << ")";
+                    finish(host_id);
+                    return;
+                }
+
+                QJsonArray remainder;
+                if (error_code != proto::router::kErrorOk ||
+                    !remainderUsers(detail, remove_names, &remainder))
+                {
+                    std::string answer = error_code.empty()
+                                             ? std::string("invalid_data")
+                                             : error_code;
+                    if (error_code == proto::router::kErrorOk)
+                        answer = "the host did not report its user list";
+                    else if (!detail.empty())
+                        answer += ": " + detail.substr(0, 256);
+
+                    storage_.markError(host_id, state.profile_id, state.version, answer);
+                    LOG(WARNING) << "Profile" << state.profile_id << "unapplication on host"
+                                 << host_id << "failed: " << answer;
+                    sendNext(host_id);
+                    return;
+                }
+
+                QJsonObject params;
+                if (!initiator.isEmpty())
+                    params.insert("initiator", initiator);
+                params.insert("users", remainder);
+                params.insert("dry_run", false);
+
+                Command replace;
+                replace.command_name = proto::router::kCommandHostReplaceUsers;
+                replace.params = toJson(params);
+
+                send_(host_id, replace,
+                      [this, host_id, state](const std::string& replace_error,
+                                             const std::string& replace_detail)
+                {
+                    if (replace_error == proto::router::kErrorOk)
+                    {
+                        // The users are off the host and the profile is gone from it: the row
+                        // has done its work and goes, instead of being marked applied.
+                        storage_.dequeue(host_id, state.profile_id);
+                        LOG(INFO) << "Profile" << state.profile_id << "unapplied on host"
+                                  << host_id;
+                    }
+                    else if (leavesPending(replace_error))
+                    {
+                        LOG(INFO) << "Profile" << state.profile_id << "unapplication on host"
+                                  << host_id << "stays pending (" << replace_error << ")";
+                        finish(host_id);
+                        return;
+                    }
+                    else
+                    {
+                        std::string answer = replace_error;
+                        if (!replace_detail.empty())
+                            answer += ": " + replace_detail.substr(0, 256);
+
+                        storage_.markError(host_id, state.profile_id, state.version, answer);
+                        LOG(WARNING) << "Profile" << state.profile_id << "unapplication on host"
+                                     << host_id << "failed: " << answer;
+                    }
+
+                    sendNext(host_id);
+                });
+            });
+
+            return;
+        }
+
         ProfileStorage::Profile profile;
         if (storage_.find(state.profile_id, &profile) != proto::router::kErrorOk)
         {
@@ -260,7 +412,7 @@ void ProfileApply::sendNext(const std::string& host_id)
                 QSet<std::string> seen;
                 for (const ProfileStorage::ApplyState& queued : it->second.queue)
                 {
-                    if (seen.contains(queued.profile_id))
+                    if (queued.state != ProfileStorage::kStatePending || seen.contains(queued.profile_id))
                         continue;
 
                     ProfileStorage::Profile queued_profile;

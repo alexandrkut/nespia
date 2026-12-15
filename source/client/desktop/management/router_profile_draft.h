@@ -82,8 +82,11 @@ public:
 
         // The credentials users this entry is about, for the confirmation text: for ADD and
         // MODIFY the users of the new payload, for DELETE and UNASSIGN the ones the profile
-        // holds on the router now.
+        // holds on the router now. Of those, the disabled ones are named aside - the
+        // confirmation says so, because a profile carrying a disabled user is a choice the
+        // reader should see.
         QStringList users;
+        QStringList disabled_users;
 
         // MODIFY only: what the edit started from, for the "what changes" line.
         QStringList previous_users;

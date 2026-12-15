@@ -662,3 +662,38 @@ TEST_F(ProfileCommandsTest, NameOfAnotherProfileIsRefusedWithItsName)
     reuse.insert("payload", credentialsPayload());
     EXPECT_EQ(run(proto::router::kCommandProfileAdd, reuse).error_code, proto::router::kErrorOk);
 }
+
+//--------------------------------------------------------------------------------------------------
+// A disabled user is still refused - pinned on purpose. The host's replace_users coerces a
+// zero flags to enabled instead of storing the account disabled (and refuses a final list
+// with no enabled user), so a profile carrying one would apply differently than it reads. The
+// prohibition stays until the host side changes its mind; the rest of the validation - the
+// session mask, the pair, the name - is checked exactly as before.
+TEST_F(ProfileCommandsTest, DisabledUserIsStillRefused)
+{
+    QJsonObject disabled_entry = credentialsEntry("alice", "Password1234!");
+    disabled_entry.insert("flags", 0);
+
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindCredentials);
+    add.insert("name", "users");
+    add.insert("payload", QJsonArray{ disabled_entry });
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+
+    // Any flag bit besides ENABLED is refused as well.
+    QJsonObject other_bits = credentialsEntry("alice", "Password1234!");
+    other_bits.insert("flags", 3);
+    add.insert("payload", QJsonArray{ other_bits });
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code,
+              proto::router::kErrorInvalidData);
+
+    // A session mask beyond the known bits is refused with the user enabled, too.
+    QJsonObject bad_mask = credentialsEntry("alice", "Password1234!");
+    bad_mask.insert("sessions", 64);
+    add.insert("payload", QJsonArray{ bad_mask });
+    EXPECT_EQ(run(proto::router::kCommandProfileAdd, add).error_code,
+              proto::router::kErrorInvalidData);
+    EXPECT_TRUE(profiles().isEmpty());
+}

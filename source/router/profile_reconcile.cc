@@ -19,6 +19,10 @@
 #include "router/profile_reconcile.h"
 
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <QSet>
 
 #include <utility>
@@ -274,12 +278,64 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
         known.insert(row.profile_id, row);
 
-    // Everything the host carried a row for and no longer resolves to goes: the assignment was
-    // dropped or the profile was deleted.
+    // Everything the host carried a row for and no longer resolves to is taken off it: the
+    // assignment was dropped, the host was excluded or the profile was deleted. A credentials
+    // row becomes an unapplication - its users are owed removal from the host, which the
+    // application run performs when the host is back - while a host_config row simply goes,
+    // as before: a config has no users to take off. An unapplication already queued stays
+    // queued.
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
     {
-        if (!wanted.contains(row.profile_id))
+        if (wanted.contains(row.profile_id))
+            continue;
+
+        if (row.state == ProfileStorage::kStateUnapply)
+            continue;
+
+        const ProfileStorage::Profile* profile = nullptr;
+        for (const ProfileStorage::Profile& candidate : std::as_const(profiles))
+        {
+            if (candidate.id == row.profile_id)
+                profile = &candidate;
+        }
+
+        if (profile && profile->kind != ProfileStorage::kKindCredentials)
+        {
             storage_.dequeue(host_id_text, row.profile_id);
+            continue;
+        }
+
+        // The users to take off: from the profile when it still exists, from the row's own
+        // detail when it does not (a deleted profile - its row was converted at the delete,
+        // with the names recorded, so this is the defensive path).
+        QStringList user_names;
+
+        if (profile)
+        {
+            const QJsonDocument payload_doc =
+                QJsonDocument::fromJson(QByteArray::fromStdString(profile->payload));
+            if (payload_doc.isArray())
+            {
+                for (const QJsonValue& user : payload_doc.array())
+                    user_names.append(user.toObject().value("name").toString());
+            }
+        }
+        else
+        {
+            const QJsonDocument detail_doc =
+                QJsonDocument::fromJson(QByteArray::fromStdString(row.detail));
+            if (detail_doc.isArray())
+            {
+                for (const QJsonValue& name : detail_doc.array())
+                    user_names.append(name.toString());
+            }
+        }
+
+        if (storage_.enqueueUnapply(host_id_text, row.profile_id, row.version, user_names) ==
+            proto::router::kErrorOk)
+        {
+            LOG(INFO) << "Profile" << row.profile_id << "to be unapplied on host" << host_id;
+        }
     }
 
     for (const std::string& profile_id : wanted)

@@ -509,3 +509,106 @@ TEST_F(ProfileApplyTest, ARefusedUnionMarksEverySource)
     for (const ProfileStorage::ApplyState& row : statesOf("h1"))
         EXPECT_EQ(row.state, ProfileStorage::kStateError);
 }
+
+//--------------------------------------------------------------------------------------------------
+// An unapplication reads the users the host actually has, then replaces them with the remainder
+// - the current users minus the ones recorded for the profile. The row is gone afterwards.
+TEST_F(ProfileApplyTest, UnapplyReplacesTheHostUsersWithTheRemainder)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"},{"name":"bob"}])");
+    enqueue("h1", id, 1);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice", "bob" }), proto::router::kErrorOk);
+
+    Transport transport;
+    transport.replies.append(Reply{ proto::router::kErrorOk,
+        R"([{"entry_id":1,"name":"alice","group":"8192","salt":"a","verifier":"v1","sessions":63,"flags":1},)"
+        R"({"entry_id":2,"name":"bob","group":"8192","salt":"b","verifier":"v2","sessions":63,"flags":1},)"
+        R"({"entry_id":3,"name":"carol","group":"8192","salt":"c","verifier":"v3","sessions":31,"flags":1}])" });
+    transport.replies.append(Reply{ proto::router::kErrorOk, "{}" });
+
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.at(0).command_name, proto::router::kCommandHostGetUsers);
+
+    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostReplaceUsers);
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(1).params)).object();
+    const QJsonArray users = params.value("users").toArray();
+    ASSERT_EQ(users.size(), 1);
+    EXPECT_EQ(users.first().toObject().value("name").toString(), "carol");
+    EXPECT_EQ(users.first().toObject().value("salt").toString(), "c");
+
+    EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Nothing of the host's users is outside the profile: the remainder is the empty list, and it
+// is sent as such - whether the host takes an empty list is the host's own guard, not ours to
+// soften here.
+TEST_F(ProfileApplyTest, UnapplyOfTheLastUsersSendsAnEmptyRemainder)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "gone",
+                                      R"([{"name":"alice"}])");
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice" }), proto::router::kErrorOk);
+
+    Transport transport;
+    transport.replies.append(Reply{ proto::router::kErrorOk,
+        R"([{"entry_id":1,"name":"alice","group":"8192","salt":"a","verifier":"v","sessions":63,"flags":1}])" });
+    transport.replies.append(Reply{ proto::router::kErrorOk, "{}" });
+
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 2);
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(1).params)).object();
+    EXPECT_TRUE(params.value("users").toArray().isEmpty());
+    EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// While another command is on its way to the host, the unapplication stays queued - it is not
+// read, not sent and not lost.
+TEST_F(ProfileApplyTest, AWaitingUnapplyStaysQueued)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "gone",
+                                      R"([{"name":"alice"}])");
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice" }), proto::router::kErrorOk);
+
+    Transport transport;
+    transport.replies.append(Reply{ proto::router::kErrorConflict, std::string() });
+
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+
+    EXPECT_EQ(transport.sent.size(), 1);
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A disabled user inside a union passes through the builder as it stands - the flags are the
+// profile's business, and the builder does not rewrite them.
+TEST_F(ProfileApplyTest, CommandForUnionKeepsDisabledUsersAsTheyAre)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+        R"([{"name":"alice","group":"8192","salt":"aa","verifier":"bb","sessions":31,"flags":1},)"
+        R"({"name":"off","group":"8192","salt":"cc","verifier":"dd","sessions":31,"flags":0}])");
+
+    ProfileStorage::Profile profile;
+    ASSERT_EQ(storage_.find(id, &profile), proto::router::kErrorOk);
+
+    const std::optional<ProfileApply::Command> command = ProfileApply::commandForUnion({ profile });
+    ASSERT_TRUE(command.has_value());
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(command->params)).object();
+    const QJsonArray users = params.value("users").toArray();
+    ASSERT_EQ(users.size(), 2);
+    EXPECT_EQ(users.at(1).toObject().value("flags").toInteger(), 0);
+}

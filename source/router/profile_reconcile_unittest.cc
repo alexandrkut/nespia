@@ -401,7 +401,8 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     EXPECT_EQ(sources.at(2).id, second_users);
 
     // Excluding the second folder's profile on this host takes it out of the union: its row
-    // goes and the sources of the union no longer carry it.
+    // becomes an unapplication - the users it put on the host are owed removal - and the
+    // sources of the union no longer carry it.
     ProfileStorage::Assignment exclusion;
     exclusion.profile_id = second_users;
     exclusion.scope = ProfileStorage::kScopeHost;
@@ -410,11 +411,97 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     ASSERT_EQ(profiles_.assign(exclusion), proto::router::kErrorOk);
     reconcile().reconcileHost(host);
 
+    bool saw_unapply = false;
     for (const ProfileStorage::ApplyState& row : statesOf(host_text))
-        EXPECT_NE(row.profile_id, second_users);
+    {
+        if (row.profile_id == second_users)
+        {
+            saw_unapply = true;
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+        }
+    }
+    EXPECT_TRUE(saw_unapply);
 
     const QList<ProfileStorage::Profile> after_exclusion = reconcile().credentialsProfilesOf(host);
     ASSERT_EQ(after_exclusion.size(), 2);
     EXPECT_EQ(after_exclusion.at(0).id, own_users);
     EXPECT_EQ(after_exclusion.at(1).id, first_users);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Taking a folder's default away unapplies its profile on the hosts of the folder - except the
+// ones that keep the profile by an assignment of their own, and except the excluded ones, which
+// were never given it. Deleting the profile afterwards unapplies it everywhere it was assigned.
+TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId plain = addHost("key-plain");
+    ASSERT_EQ(moveHost(plain, workspace, folder), proto::router::kErrorOk);
+    const HostId own = addHost("key-own");
+    ASSERT_EQ(moveHost(own, workspace, folder), proto::router::kErrorOk);
+    const HostId excluded = addHost("key-excluded");
+    ASSERT_EQ(moveHost(excluded, workspace, folder), proto::router::kErrorOk);
+
+    const std::string plain_text = hostIdToString(plain).toStdString();
+    const std::string own_text = hostIdToString(own).toStdString();
+    const std::string excluded_text = hostIdToString(excluded).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"},{"name":"bob"}])");
+
+    assign(users, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(users, ProfileStorage::kScopeHost, own_text);
+
+    ProfileStorage::Assignment exclusion;
+    exclusion.profile_id = users;
+    exclusion.scope = ProfileStorage::kScopeHost;
+    exclusion.scope_id = excluded_text;
+    exclusion.excluded = true;
+    ASSERT_EQ(profiles_.assign(exclusion), proto::router::kErrorOk);
+
+    for (const HostId host : { plain, own, excluded })
+        reconcile().reconcileHost(host);
+
+    // Applied everywhere it applies: plain and own have it, the excluded one never got a row.
+    for (const std::string& host_text : { plain_text, own_text })
+    {
+        ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
+    }
+    EXPECT_TRUE(statesOf(excluded_text).isEmpty());
+
+    // The folder default goes: plain is owed the unapplication (with the profile's user names
+    // recorded), own keeps its explicit assignment and stays applied, excluded is untouched.
+    unassign(users, ProfileStorage::kScopeSpace, std::to_string(folder));
+
+    reconcile().reconcileHost(plain);
+    reconcile().reconcileHost(own);
+    reconcile().reconcileHost(excluded);
+
+    const QList<ProfileStorage::ApplyState> plain_rows = statesOf(plain_text);
+    ASSERT_EQ(plain_rows.size(), 1);
+    EXPECT_EQ(plain_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(plain_rows.constFirst().detail, "[\"alice\",\"bob\"]");
+
+    const QList<ProfileStorage::ApplyState> own_rows = statesOf(own_text);
+    ASSERT_EQ(own_rows.size(), 1);
+    EXPECT_EQ(own_rows.constFirst().state, ProfileStorage::kStateApplied);
+
+    EXPECT_TRUE(statesOf(excluded_text).isEmpty());
+
+    // Deleting the profile unapplies it on the host that still has it explicitly; plain's
+    // queued unapplication survives the delete (it was converted when the profile went).
+    const QList<HostId> affected = reconcile().hostsOfProfile(users);
+    ASSERT_EQ(profiles_.remove(users), proto::router::kErrorOk);
+    reconcile().reconcileHosts(affected);
+
+    const QList<ProfileStorage::ApplyState> own_after = statesOf(own_text);
+    ASSERT_EQ(own_after.size(), 1);
+    EXPECT_EQ(own_after.constFirst().state, ProfileStorage::kStateUnapply);
+
+    const QList<ProfileStorage::ApplyState> plain_after = statesOf(plain_text);
+    ASSERT_EQ(plain_after.size(), 1);
+    EXPECT_EQ(plain_after.constFirst().state, ProfileStorage::kStateUnapply);
 }
