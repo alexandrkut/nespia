@@ -31,6 +31,7 @@
 #include "base/net/http_file_downloader.h"
 #include "base/update/update_channel.h"
 #include "base/update/update_info.h"
+#include "base/update/update_server.h"
 #include "base/update/update_signatures.h"
 
 namespace {
@@ -46,12 +47,7 @@ const char kPartialSuffix[] = ".part";
 const char kManifestDirectory[] = "versions";
 const char kInstallerDirectory[] = "files";
 
-const QLatin1StringView kPackages[] =
-{
-    kClientUpdatePackage,
-    kHostUpdatePackage,
-    kRelayUpdatePackage
-};
+const QLatin1StringView kPackages[] = { kHostUpdatePackage };
 
 struct PackageFile
 {
@@ -939,7 +935,8 @@ QList<UpdateMirror::FileToDownload> UpdateMirror::missingInstallers() const
                 continue;
 
             downloads.emplaceBack(
-                release.path + '/' + installer.name,
+                UpdateServer::filesPath(server_, release.path, release.version) + '/' +
+                    installer.name,
                 directory_ + '/' + installerFileName(release.version.toString(), installer.name) + kPartialSuffix,
                 kMaxInstallerSize);
         }

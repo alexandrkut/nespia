@@ -638,6 +638,7 @@ TEST_F(RouterSettingsTest, MinimalConfigGetsEveryKnownKey)
         "router/two_factor_manager", "router/two_factor_operator",
         "smtp/from", "smtp/port", "smtp/security", "smtp/server", "smtp/user",
         "stun/enabled", "stun/listen_interface", "stun/port",
+        "update/address", "update/channel",
         "update_mirror/check_interval_hours", "update_mirror/least_stable_channel",
         "update_mirror/listen_interface", "update_mirror/max_concurrent_updates",
         "update_mirror/offline", "update_mirror/port"
@@ -736,4 +737,94 @@ TEST_F(RouterSettingsTest, MissingFileIsNotCreated)
     Settings::load();
 
     EXPECT_FALSE(QFileInfo::exists(file_path_));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateAddressDefaultsToThePrimaryServer)
+{
+    EXPECT_EQ(Settings().updateAddress(), QString(kUpdateServer));
+
+    writeConfig("[update]\naddress=\n");
+    EXPECT_EQ(Settings().updateAddress(), QString(kUpdateServer));
+
+    // A trailing slash is not part of the address.
+    writeConfig("[update]\naddress=https://example.org/updates/\n");
+    EXPECT_EQ(Settings().updateAddress(), QStringLiteral("https://example.org/updates"));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RouterSettingsTest, UpdateChannelDefaultsAndIsValidated)
+{
+    EXPECT_EQ(Settings().updateChannel(), QString(kStableUpdateChannel));
+
+    {
+        Settings settings;
+        settings.setUpdateChannel(kBetaUpdateChannel);
+        ASSERT_TRUE(settings.sync());
+    }
+    EXPECT_EQ(Settings().updateChannel(), QString(kBetaUpdateChannel));
+
+    writeConfig("[update]\nchannel=no_such_channel\n");
+    EXPECT_EQ(Settings().updateChannel(), QString(kStableUpdateChannel));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The hint next to [update] address names the other server. It is written once, right before
+// the address line, and a repeated sync does not double it.
+TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
+{
+    {
+        Settings settings;
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 0);
+    EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
+        QString(kMirrorUpdateServer))));
+
+    // The same through a fresh settings object (a restart rewriting the file).
+    {
+        Settings settings;
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString rewritten = QString::fromUtf8(readConfig());
+    EXPECT_EQ(rewritten.count(QLatin1String("; mirror:")), 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+// With the mirror itself configured, the hint names the primary server instead.
+TEST_F(RouterSettingsTest, UpdateAddressHintNamesThePrimaryWhenTheMirrorIsConfigured)
+{
+    writeConfig(QByteArray("[update]\naddress=") + kMirrorUpdateServer.data() + "/\n");
+
+    {
+        Settings settings;
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 0);
+    EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\naddress=").arg(
+        QString(kUpdateServer))));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A configuration that predates [update] gains its keys on load, hint included.
+TEST_F(RouterSettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
+{
+    writeConfig("[router]\n");
+
+    Settings::load();
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_TRUE(content.contains(QLatin1String("[update]")));
+    EXPECT_TRUE(content.contains(QLatin1String("\naddress=")));
+    EXPECT_TRUE(content.contains(QLatin1String("\nchannel=stable")));
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
 }

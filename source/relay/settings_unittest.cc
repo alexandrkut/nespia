@@ -159,3 +159,43 @@ TEST_F(RelaySettingsTest, MissingFileIsNotCreated)
 
     EXPECT_FALSE(QFileInfo::exists(file_path_));
 }
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RelaySettingsTest, UpdateDefaultsAreEmptyAddressAndStableChannel)
+{
+    EXPECT_TRUE(Settings().updateAddress().isEmpty());
+    EXPECT_EQ(Settings().updateChannel(), QString(kStableUpdateChannel));
+}
+
+//--------------------------------------------------------------------------------------------------
+TEST_F(RelaySettingsTest, UpdateChannelReadsBackAndValidates)
+{
+    {
+        Settings settings;
+        settings.setUpdateAddress(QStringLiteral("https://example.org/updates"));
+        settings.setUpdateChannel(kBetaUpdateChannel);
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(Settings().updateAddress(), QStringLiteral("https://example.org/updates"));
+    EXPECT_EQ(Settings().updateChannel(), QString(kBetaUpdateChannel));
+
+    writeConfig("[update]\nchannel=no_such_channel\n");
+    EXPECT_EQ(Settings().updateChannel(), QString(kStableUpdateChannel));
+}
+
+//--------------------------------------------------------------------------------------------------
+// --create-config writes the [update] keys with their defaults.
+TEST_F(RelaySettingsTest, ResetWritesTheUpdateKeys)
+{
+    {
+        Settings settings;
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QByteArray content = readConfig();
+    EXPECT_TRUE(content.contains("[update]"));
+    EXPECT_TRUE(content.contains("\naddress="));
+    EXPECT_TRUE(content.contains("\nchannel=stable"));
+}

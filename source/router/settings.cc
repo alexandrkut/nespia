@@ -18,6 +18,7 @@
 
 #include "router/settings.h"
 
+#include <QFile>
 #include <QFileInfo>
 
 #include "base/build_config.h"
@@ -41,6 +42,7 @@ const QByteArray kRelaySection = "relay"_ba;
 const QByteArray kRouterSection = "router"_ba;
 const QByteArray kSmtpSection = "smtp"_ba;
 const QByteArray kStunSection = "stun"_ba;
+const QByteArray kUpdateSection = "update"_ba;
 const QByteArray kUpdateMirrorSection = "update_mirror"_ba;
 
 const QByteArray kListenInterfaceKey = "listen_interface"_ba;
@@ -90,6 +92,107 @@ QString configFilePath()
         return file_path;
 
     return BasePaths::appConfigDir() + "/router.conf";
+}
+
+//--------------------------------------------------------------------------------------------------
+// The hint next to [update] address, naming the other update server (the mirror when the
+// primary one is configured, the primary one when the mirror is). IniFile does not keep
+// comments across a rewrite, so the hint is maintained in the file text itself after each
+// sync: the lines of either hint are taken out and the current one is put back immediately
+// before the address line, which makes repeated syncs leave exactly one hint in place.
+void ensureUpdateAddressHint(const QString& file_path, const QString& configured_address)
+{
+    const auto strip_slashes = [](QString value)
+    {
+        while (value.endsWith('/'))
+            value.chop(1);
+        return value;
+    };
+
+    const QString primary_hint = QStringLiteral("; primary: %1").arg(QString(kUpdateServer));
+    const QString mirror_hint = QStringLiteral("; mirror: %1").arg(QString(kMirrorUpdateServer));
+    const QString hint = strip_slashes(configured_address) == strip_slashes(QString(kMirrorUpdateServer))
+                             ? primary_hint
+                             : mirror_hint;
+
+    // Binary on both sides, with the '\n' joins below written out as they are: a text-mode
+    // rewrite would translate the endings of a file IniFile wrote with its own, and the hint
+    // would land a carriage return away from the line it belongs to.
+    QFile file(file_path);
+    if (!file.open(QFile::ReadOnly))
+        return;
+
+    QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
+    file.close();
+
+    for (QString& line : lines)
+    {
+        if (line.endsWith(QLatin1Char('\r')))
+            line.chop(1);
+    }
+
+    // Blank lines carry nothing in an ini file (IniFile itself rewrites the file without
+    // keeping them), so they go: the hint then stands immediately before the address line.
+    lines.removeAll(QString());
+
+    lines.removeAll(primary_hint);
+    lines.removeAll(mirror_hint);
+
+    int insert_at = -1;
+    bool in_update = false;
+
+    for (int i = 0; i < lines.size(); ++i)
+    {
+        const QString trimmed = lines.at(i).trimmed();
+
+        if (trimmed.startsWith(QLatin1Char('[')))
+        {
+            in_update = trimmed == QStringLiteral("[update]");
+            continue;
+        }
+
+        if (!in_update)
+            continue;
+
+        const int equal = trimmed.indexOf(QLatin1Char('='));
+        if (equal > 0 && trimmed.left(equal).trimmed() == QStringLiteral("address"))
+        {
+            insert_at = i;
+            break;
+        }
+
+        if (insert_at < 0)
+            insert_at = i + 1;
+    }
+
+    if (insert_at < 0)
+    {
+        // No [update] section in the file at all: the hint rides with a fresh one.
+        while (!lines.isEmpty() && lines.last().isEmpty())
+            lines.removeLast();
+
+        lines.append(QStringLiteral("[update]"));
+        lines.append(hint);
+        lines.append(QStringLiteral("address=") + configured_address);
+        insert_at = lines.size();
+    }
+    else
+    {
+        lines.insert(insert_at, hint);
+    }
+
+    QString content = lines.join(QLatin1Char('\n'));
+    if (!content.endsWith(QLatin1Char('\n')))
+        content += QLatin1Char('\n');
+
+    if (!file.open(QFile::WriteOnly))
+    {
+        LOG(WARNING) << "Unable to write the update address hint to" << file_path << ":"
+                     << file.errorString();
+        return;
+    }
+
+    file.write(content.toUtf8());
 }
 
 // How a key of the table below is stored, which says both the accessor and the default it takes.
@@ -146,6 +249,10 @@ const KnownKey kKnownKeys[] =
     { kSmtpSection, "security"_ba, ValueKind::TEXT, 0, smtpSecurityName(kDefaultSmtpSecurity) },
     { kSmtpSection, "user"_ba, ValueKind::TEXT, 0, "" },
     { kSmtpSection, "from"_ba, ValueKind::TEXT, 0, "" },
+
+    // [update]
+    { kUpdateSection, "address"_ba, ValueKind::TEXT, 0, "" },
+    { kUpdateSection, "channel"_ba, ValueKind::TEXT, 0, kStableUpdateChannel.data() },
 
     // [update_mirror]
     { kUpdateMirrorSection, "port"_ba, ValueKind::UINT16, kDefaultRouterUpdateTcpPort, "" },
@@ -240,6 +347,8 @@ void Settings::reset()
     setSmtpUser(QString());
     setSmtpPassword(SecureString());
     setSmtpFrom(QString());
+    setUpdateAddress(QString());
+    setUpdateChannel(kStableUpdateChannel);
     setUpdateMirrorOffline(false);
     setUpdateMirrorCheckIntervalHours(kDefaultCheckIntervalHours);
     setUpdateMirrorLeastStableChannel(kStableUpdateChannel);
@@ -249,7 +358,11 @@ void Settings::reset()
 //--------------------------------------------------------------------------------------------------
 bool Settings::sync()
 {
-    return ini_.sync();
+    if (!ini_.sync())
+        return false;
+
+    ensureUpdateAddressHint(ini_.filePath(), ini_.stringValue(kUpdateSection, "address"));
+    return true;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -723,6 +836,41 @@ void Settings::setSmtpFrom(const QString& address)
 QString Settings::smtpFrom() const
 {
     return ini_.stringValue(kSmtpSection, "from");
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateAddress(const QString& address)
+{
+    ini_.setStringValue(kUpdateSection, "address", address);
+}
+
+//--------------------------------------------------------------------------------------------------
+QString Settings::updateAddress() const
+{
+    QString address = ini_.stringValue(kUpdateSection, "address");
+    while (address.endsWith('/'))
+        address.chop(1);
+
+    return address.isEmpty() ? QString(kUpdateServer) : address;
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setUpdateChannel(const QString& channel)
+{
+    ini_.setStringValue(kUpdateSection, "channel", channel);
+}
+
+//--------------------------------------------------------------------------------------------------
+QString Settings::updateChannel() const
+{
+    const QString channel = ini_.stringValue(kUpdateSection, "channel", kStableUpdateChannel);
+    if (!UpdateChannel::isValid(channel))
+    {
+        LOG(WARNING) << "Unknown update channel" << channel << ", using" << kStableUpdateChannel;
+        return kStableUpdateChannel;
+    }
+
+    return channel;
 }
 
 //--------------------------------------------------------------------------------------------------

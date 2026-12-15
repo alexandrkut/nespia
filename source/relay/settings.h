@@ -67,6 +67,12 @@ public:
     void setMaxPeerCount(quint32 count);
     quint32 maxPeerCount() const;
 
+    void setUpdateAddress(const QString& address);
+    QString updateAddress() const;
+
+    void setUpdateChannel(const QString& channel);
+    QString updateChannel() const;
+
 private:
     // Writes the keys the getters know about but the file does not mention, each with the value
     // the getter returns for it. Called by load() once the file is read. A file that does not
