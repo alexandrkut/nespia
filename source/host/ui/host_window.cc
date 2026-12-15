@@ -177,7 +177,7 @@ HostWindow::HostWindow(QWidget* parent)
 #if defined(Q_OS_WINDOWS)
     if (PortableHost::isActive())
     {
-        setWindowTitle(tr("Nespia Quick Support"));
+        setWindowTitle(QStringLiteral("Nespia Quick Support"));
         setWindowFlag(Qt::WindowStaysOnTopHint);
 
         ui->action_terminal->setChecked(false);
@@ -725,6 +725,11 @@ void HostWindow::onLanguageChanged(QAction* action)
     application->setLocale(new_locale);
 
     ui->retranslateUi(this);
+
+    // The Quick Support title is a literal, not a translation: retranslateUi just put the
+    // plain host title back, so a portable host takes its own back.
+    if (PortableHost::isActive())
+        setWindowTitle(QStringLiteral("Nespia Quick Support"));
 
     for (QAction* theme_action : ui->menu_theme->actions())
     {

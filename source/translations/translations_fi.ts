@@ -4446,10 +4446,9 @@ Korvattuja kirjautumistietoja: %2</translation>
 <context>
     <name>HostWindow</name>
     <message>
-        <location filename="../host/ui/host_window.ui" line="26"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
-        <location filename="../host/ui/host_window.cc" line="926"/>
-        <location filename="../host/ui/host_window.cc" line="1204"/>
+        <location filename="../host/ui/host_window.cc" line="931"/>
+        <location filename="../host/ui/host_window.cc" line="1209"/>
         <source>Nespia Host</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4465,7 +4464,7 @@ Korvattuja kirjautumistietoja: %2</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.ui" line="198"/>
-        <location filename="../host/ui/host_window.cc" line="1156"/>
+        <location filename="../host/ui/host_window.cc" line="1161"/>
         <source>Router is disabled</source>
         <translation>Reititin on poissa käytöstä</translation>
     </message>
@@ -4536,7 +4535,7 @@ Korvattuja kirjautumistietoja: %2</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.ui" line="335"/>
-        <location filename="../host/ui/host_window.cc" line="887"/>
+        <location filename="../host/ui/host_window.cc" line="892"/>
         <source>Hide</source>
         <translation>Piilota</translation>
     </message>
@@ -4577,7 +4576,7 @@ Korvattuja kirjautumistietoja: %2</translation>
     </message>
     <message>
         <location filename="../host/ui/host_window.cc" line="339"/>
-        <location filename="../host/ui/host_window.cc" line="882"/>
+        <location filename="../host/ui/host_window.cc" line="887"/>
         <source>Show</source>
         <translation>Näytä</translation>
     </message>
@@ -4592,59 +4591,58 @@ Korvattuja kirjautumistietoja: %2</translation>
         <translation>Näytön tallennus pysäytetty.</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="871"/>
+        <location filename="../host/ui/host_window.cc" line="876"/>
         <source>Settings storage is unavailable.</source>
         <translation>Asetusten tallennustila ei ole käytettävissä.</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="180"/>
         <location filename="../host/ui/host_window.cc" line="661"/>
-        <location filename="../host/ui/host_window.cc" line="1204"/>
+        <location filename="../host/ui/host_window.cc" line="1209"/>
         <source>Nespia Quick Support</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="937"/>
+        <location filename="../host/ui/host_window.cc" line="942"/>
         <source>Aspia-mod Host will be removed from this computer. The settings of the host will be kept. Do you really want to uninstall the application?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="949"/>
+        <location filename="../host/ui/host_window.cc" line="954"/>
         <source>Unable to uninstall the application.</source>
         <translation>Sovelluksen asennusta ei voi poistaa.</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="976"/>
+        <location filename="../host/ui/host_window.cc" line="981"/>
         <source>If you exit from Aspia, it will not be possible to connect to this computer until you turn on the computer or Aspia again manually. Do you really want to exit the application?</source>
         <translation>Jos lopetat Aspian, tähän tietokoneeseen ei voi muodostaa yhteyttä ennen kuin käynnistät tietokoneen tai Aspian uudelleen manuaalisesti. Haluatko varmasti lopettaa sovelluksen?</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1148"/>
+        <location filename="../host/ui/host_window.cc" line="1153"/>
         <source>Not connected to service</source>
         <translation>Ei yhteyttä palveluun</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1161"/>
+        <location filename="../host/ui/host_window.cc" line="1166"/>
         <source>Connecting to router...</source>
         <translation>Yhdistetään reitittimeen...</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1166"/>
+        <location filename="../host/ui/host_window.cc" line="1171"/>
         <source>Connected to router</source>
         <translation>Yhdistetty reitittimeen</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1171"/>
+        <location filename="../host/ui/host_window.cc" line="1176"/>
         <source>Connection error</source>
         <translation>Yhteysvirhe</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1249"/>
+        <location filename="../host/ui/host_window.cc" line="1254"/>
         <source>IP addresses:</source>
         <translation>IP-osoitteet:</translation>
     </message>
     <message>
-        <location filename="../host/ui/host_window.cc" line="1205"/>
+        <location filename="../host/ui/host_window.cc" line="1210"/>
         <source>ID: %1</source>
         <translation>ID: %1</translation>
     </message>
@@ -5328,7 +5326,6 @@ Korvattuja kirjautumistietoja: %2</translation>
         <translation>Verkko-ohje...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.ui" line="20"/>
         <location filename="../client/desktop/main_window.cc" line="909"/>
         <source>Nespia Client</source>
         <translation type="unfinished"></translation>

@@ -23,7 +23,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Nespia Host</string>
+   <string notr="true">Nespia Host</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <property name="styleSheet">

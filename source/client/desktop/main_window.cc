@@ -129,7 +129,7 @@ MainWindow::MainWindow(QWidget* parent)
     SettingsStore store;
     const QString database_name = store.name();
     if (!database_name.isEmpty() && Database::list().size() > 1)
-        setWindowTitle(QString("%1 - %2").arg(database_name, windowTitle()));
+        setWindowTitle(QString("%1 - %2").arg(windowTitle(), database_name));
 
     window_title_ = windowTitle();
 

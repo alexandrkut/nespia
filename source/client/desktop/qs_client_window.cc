@@ -54,7 +54,7 @@ QsClientWindow::QsClientWindow(QWidget* parent)
 {
     LOG(INFO) << "Ctor";
 
-    setWindowTitle(QStringLiteral("Клиент QS Nespia"));
+    setWindowTitle(QStringLiteral("Nespia QS Client"));
     setWindowIcon(QIcon(QStringLiteral(":/img/aspia-qs.ico")));
     setWindowFlags(Qt::Dialog | Qt::WindowCloseButtonHint);
 
@@ -96,7 +96,7 @@ QsClientWindow::QsClientWindow(QWidget* parent)
 
     connect(button_about, &QPushButton::clicked, this, [this]()
     {
-        AboutDialog dialog(QStringLiteral("Клиент QS Nespia"), this, user_name_);
+        AboutDialog dialog(QStringLiteral("Nespia QS Client"), this, user_name_);
         dialog.exec();
     });
     connect(&RouterController::instance(), &RouterController::sig_statusChanged,
