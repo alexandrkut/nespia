@@ -250,6 +250,20 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
 
     form_layout->addWidget(login_group);
 
+    auto* behavior_group = new QGroupBox(tr("Behavior"), form_page);
+    auto* behavior_layout = new QVBoxLayout(behavior_group);
+
+    // One checkbox, both the inclusion and the value: checked writes
+    // application_shutdown_disabled=true, unchecked writes nothing at all - the host keeps
+    // whatever it has, exactly as a profile that never mentions the key. (An explicit false
+    // remains available in the JSON mode.)
+    check_shutdown_disabled_ = new QCheckBox(tr("Disable host shutdown"), behavior_group);
+    check_shutdown_disabled_->setObjectName(
+        QStringLiteral("include_application_shutdown_disabled"));
+    behavior_layout->addWidget(check_shutdown_disabled_);
+
+    form_layout->addWidget(behavior_group);
+
     auto* form_hint = new QLabel(
         tr("Fields not listed here are not written by the form. Use the advanced mode (JSON) "
            "for them."),
@@ -721,6 +735,9 @@ QJsonObject RouterProfileEditDialog::settingsFromForm() const
     if (checkbox_connect_confirmation_->isChecked() && check_auto_confirmation_->isChecked())
         settings.insert("auto_confirmation_interval", spin_auto_confirmation_->value());
 
+    if (check_shutdown_disabled_->isChecked())
+        settings.insert("application_shutdown_disabled", true);
+
     return settings;
 }
 
@@ -807,6 +824,9 @@ void RouterProfileEditDialog::applySettingsToForm(const QJsonObject& settings)
         spin_auto_confirmation_->setValue(
             static_cast<int>(settings.value("auto_confirmation_interval").toInteger()));
     }
+
+    check_shutdown_disabled_->setChecked(
+        settings.value("application_shutdown_disabled").toBool());
 
     updateFormEditors();
 }

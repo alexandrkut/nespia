@@ -42,7 +42,7 @@ constexpr int kSaltSize = 64;
 // not listed here (application_shutdown_disabled, preferred_video_capturer, tcp_port, the
 // users) is never written by the form.
 const char* const kSystemKeys[] = { "update_channel", "update_server", "update_check_frequency",
-                                    "auto_update_enabled" };
+                                    "auto_update_enabled", "application_shutdown_disabled" };
 const char* const kDatabaseKeys[] = { "one_time_password", "one_time_password_length",
                                       "one_time_password_characters", "one_time_password_expire",
                                       "connect_confirmation", "no_user_action",

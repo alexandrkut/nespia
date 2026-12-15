@@ -532,7 +532,7 @@ TEST(RouterProfileParamsTest, FormSettingsBuildAndReadThePayload)
     EXPECT_EQ(system.value("update_check_frequency").toInteger(), 30);
     EXPECT_TRUE(system.value("auto_update_enabled").toBool());
     EXPECT_FALSE(system.contains("update_server"));
-    EXPECT_FALSE(system.contains("application_shutdown_disabled"));
+    EXPECT_TRUE(system.value("application_shutdown_disabled").toBool());
     EXPECT_FALSE(system.contains("preferred_video_capturer"));
 
     const QJsonObject database = payload.value("database").toObject();
@@ -545,7 +545,7 @@ TEST(RouterProfileParamsTest, FormSettingsBuildAndReadThePayload)
     ASSERT_TRUE(RouterProfileParams::hostConfigToSettings(payload, &read_back));
     EXPECT_EQ(read_back.value("auto_confirmation_interval").toInteger(), 45);
     EXPECT_EQ(read_back.value("update_channel").toString(), "beta");
-    EXPECT_FALSE(read_back.contains("application_shutdown_disabled"));
+    EXPECT_TRUE(read_back.value("application_shutdown_disabled").toBool());
 
     // Nothing checked - nothing to send; and no section of the payload is invented.
     EXPECT_TRUE(RouterProfileParams::hostConfigFromSettings(QJsonObject()).isEmpty());

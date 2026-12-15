@@ -117,6 +117,7 @@ private:
     QCheckBox* check_connect_confirmation_ = nullptr;
     QCheckBox* check_no_user_action_ = nullptr;
     QCheckBox* check_auto_confirmation_ = nullptr;
+    QCheckBox* check_shutdown_disabled_ = nullptr;
 
     // The value editors beside them.
     QComboBox* combo_update_channel_ = nullptr;

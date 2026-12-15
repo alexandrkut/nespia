@@ -169,16 +169,17 @@ QJsonArray usersWithPassword(const QJsonArray& users, const QString& user_name,
 // The host_config form of the profile edit dialog, as a flat map of settings: presence of a key
 // means the field is included in the profile, absence means the host keeps its own value. The
 // keys are the leaf names of the payload (update_channel, update_server,
-// update_check_frequency, auto_update_enabled in "system"; one_time_password,
-// one_time_password_length, one_time_password_characters, one_time_password_expire,
-// connect_confirmation, no_user_action, auto_confirmation_interval in "database"), with one
-// unit change: auto_confirmation_interval stands in the map in seconds, as the form shows it,
-// and in the payload in milliseconds, as the host stores it.
+// update_check_frequency, auto_update_enabled, application_shutdown_disabled in "system";
+// one_time_password, one_time_password_length, one_time_password_characters,
+// one_time_password_expire, connect_confirmation, no_user_action,
+// auto_confirmation_interval in "database"), with one unit change: auto_confirmation_interval
+// stands in the map in seconds, as the form shows it, and in the payload in milliseconds, as
+// the host stores it.
 //
-// The two settings the form does not offer - application_shutdown_disabled and
-// preferred_video_capturer - are never written by the builder: a profile must not touch what
-// the host has already configured there. The JSON mode of the dialog remains the place that
-// can write them.
+// application_shutdown_disabled is the former exclusion that is offered again: the host only
+// ever sets it when the key is present, so a profile without it lets the host keep whatever
+// it has - and the form writes it only as true (the checkbox is the inclusion), an explicit
+// false remaining the JSON mode's business. preferred_video_capturer stays excluded.
 
 // The payload of a host_config profile built from the flat settings of the form. Sections with
 // nothing in them are omitted; a settings map with nothing in it gives an empty object.

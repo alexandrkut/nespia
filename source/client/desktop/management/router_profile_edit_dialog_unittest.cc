@@ -183,6 +183,7 @@ TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndDropsTheExclud
     EXPECT_FALSE(check("include_one_time_password_expire")->isChecked());
     EXPECT_TRUE(check("include_connect_confirmation")->isChecked());
     EXPECT_EQ(spin("editor_auto_confirmation_interval")->value(), 45);
+    EXPECT_TRUE(check("include_application_shutdown_disabled")->isChecked());
 
     const QJsonObject built = dialog.profilePayload().toObject();
     const QJsonObject system = built.value("system").toObject();
@@ -191,7 +192,7 @@ TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndDropsTheExclud
     EXPECT_EQ(system.value("update_channel").toString(), "beta");
     EXPECT_EQ(system.value("update_check_frequency").toInteger(), 30);
     EXPECT_TRUE(system.value("auto_update_enabled").toBool());
-    EXPECT_FALSE(system.contains("application_shutdown_disabled"));
+    EXPECT_TRUE(system.value("application_shutdown_disabled").toBool());
 
     EXPECT_TRUE(database.value("one_time_password").toBool());
     EXPECT_EQ(database.value("one_time_password_length").toInteger(), 10);
@@ -234,8 +235,22 @@ TEST(RouterProfileEditDialogTest, TheFormBuildsItsPayloadFromTheCheckedFieldsOnl
     spin("editor_one_time_password_expire")->setValue(60000);
     EXPECT_TRUE(RouterProfileEditDialogTestPeer::configIsValid(dialog));
 
+    // Without the shutdown checkbox the key is absent - the host keeps its own setting.
+    EXPECT_FALSE(check("include_application_shutdown_disabled")->isChecked());
+    EXPECT_FALSE(dialog.profilePayload()
+                     .toObject()
+                     .value("system")
+                     .toObject()
+                     .contains("application_shutdown_disabled"));
+
+    check("include_application_shutdown_disabled")->setChecked(true);
+
     const QJsonObject built = dialog.profilePayload().toObject();
     EXPECT_EQ(built.value("system").toObject().value("update_channel").toString(), "beta");
+    EXPECT_TRUE(built.value("system")
+                    .toObject()
+                    .value("application_shutdown_disabled")
+                    .toBool());
     EXPECT_FALSE(built.value("system").toObject().contains("update_server"));
 
     const QJsonObject database = built.value("database").toObject();
@@ -243,6 +258,35 @@ TEST(RouterProfileEditDialogTest, TheFormBuildsItsPayloadFromTheCheckedFieldsOnl
     EXPECT_EQ(database.value("one_time_password_length").toInteger(), 14);
     EXPECT_EQ(database.value("one_time_password_expire").toInteger(), 60000);
     EXPECT_FALSE(database.contains("one_time_password_characters"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The shutdown field is its own inclusion: checked writes the key true, unchecked writes
+// nothing at all - a profile that never mentions it leaves the host's own setting alone.
+TEST(RouterProfileEditDialogTest, ShutdownFieldWritesOnlyWhenChecked)
+{
+    RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                   QJsonValue(QJsonObject{ { "system", QJsonObject() } }),
+                                   nullptr);
+
+    QCheckBox* toggle = dialog.findChild<QCheckBox*>(
+        QStringLiteral("include_application_shutdown_disabled"));
+    ASSERT_NE(toggle, nullptr);
+
+    EXPECT_FALSE(toggle->isChecked());
+    EXPECT_FALSE(dialog.profilePayload()
+                     .toObject()
+                     .value("system")
+                     .toObject()
+                     .contains("application_shutdown_disabled"));
+
+    toggle->setChecked(true);
+    EXPECT_TRUE(dialog.profilePayload()
+                    .toObject()
+                    .value("system")
+                    .toObject()
+                    .value("application_shutdown_disabled")
+                    .toBool());
 }
 
 //--------------------------------------------------------------------------------------------------
