@@ -290,6 +290,39 @@ TEST(ConnectRequestTest, CredentialsWithoutAHostAreRefused)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The direct connection carries the title of its session windows and the name shown to the host.
+TEST(ConnectRequestTest, WindowTitleAndDisplayNameAreCarried)
+{
+    const ConnectRequest request = parse({ QStringLiteral("--connect=192.168.1.5"),
+                                           QStringLiteral("--window-title=Box"),
+                                           QStringLiteral("--display-name"), QStringLiteral("Me") });
+
+    EXPECT_EQ(request.windowTitle(), QStringLiteral("Box"));
+    EXPECT_EQ(request.displayName(), QStringLiteral("Me"));
+    EXPECT_FALSE(request.passwordStdin());
+
+    EXPECT_TRUE(fails({ QStringLiteral("--connect=7"), QStringLiteral("--window-title") }));
+    EXPECT_TRUE(fails({ QStringLiteral("--connect=7"), QStringLiteral("--display-name") }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A password read from the standard input is the password half of the pair: with a user name it
+// parses (the value itself is read by the caller), without one it is half a pair and refused.
+TEST(ConnectRequestTest, PasswordStdinCountsAsThePassword)
+{
+    const ConnectRequest request = parse({ QStringLiteral("--connect=192.168.1.5"),
+                                           QStringLiteral("--username=admin"),
+                                           QStringLiteral("--password-stdin") });
+
+    EXPECT_TRUE(request.passwordStdin());
+    EXPECT_EQ(request.username(), QStringLiteral("admin"));
+    EXPECT_TRUE(request.password().isEmpty());
+
+    EXPECT_TRUE(fails({ QStringLiteral("--connect=192.168.1.5"), QStringLiteral("--password-stdin") }));
+    EXPECT_TRUE(fails({ QStringLiteral("--password-stdin") }));
+}
+
+//--------------------------------------------------------------------------------------------------
 // The host ID is a number the host was given, the one a connection is made with and the one the
 // "Address / ID" column shows. It is written exactly like a record ID, so it comes through as it is
 // and is told apart from a record only by what the address book holds.

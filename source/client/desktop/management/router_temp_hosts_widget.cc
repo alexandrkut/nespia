@@ -128,14 +128,14 @@ RouterTempHostsWidget::RouterTempHostsWidget(bool portable, QWidget* parent)
             this, &RouterTempHostsWidget::onHeaderContextMenu);
 
     // The working session comes and goes with its connection, so the subscriptions live on the
-    // controller.
-    RouterController& controller = RouterController::instance();
-    connect(&controller, &RouterController::sig_tempHostsChanged, this, [this]()
+    // controller->
+    RouterController* controller = RouterController::instance();
+    connect(controller, &RouterController::sig_tempHostsChanged, this, [this]()
     {
         if (shown_)
             fetchTempHosts();
     });
-    connect(&controller, &RouterController::sig_statusChanged, this,
+    connect(controller, &RouterController::sig_statusChanged, this,
             [this](RouterStatus status)
     {
         if (status != RouterStatus::ONLINE)

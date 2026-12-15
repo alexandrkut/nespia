@@ -56,6 +56,10 @@ public:
     };
 
     static QList<Info> list();
+    static QString defaultId();
+    static bool setDefaultId(const QString& id);
+    static void ensureDefaultId(const QList<Info>& databases);
+    static bool create(const QString& id);
     static void select(const QString& id);
     static bool moveToTrash(const QString& id);
     static bool remove(const QString& id);
@@ -64,9 +68,7 @@ public:
     // Support client, which has no settings or files of its own. Must be called before instance().
     static void setQuickSupportMode();
 
-    // Opens (creating when absent) the database at |file_path| and ensures the schema. instance()
-    // opens the per-thread connection at filePath(); this entry exists so the tests can run every
-    // path against an isolated temporary database.
+    // Opens (creating when absent) the database at |file_path| and ensures the schema.
     bool open(const QString& file_path);
 
     bool isValid() const;

@@ -18,6 +18,8 @@
 
 #include "client/application.h"
 
+#include <algorithm>
+
 #include <QIcon>
 #include <QLocale>
 #include <QProcess>
@@ -50,6 +52,9 @@ namespace {
 
 const char kActivateWindow[] = "activate_window";
 const char kOpenHost[] = "open_host:";
+const char kDirectInstanceId[] = "direct";
+
+Application::Mode g_mode = Application::Mode::STATIONARY;
 
 } // namespace
 
@@ -164,24 +169,31 @@ Application::Application(int& argc, char* argv[])
         }
     }
 
-    addWorker(std::make_unique<RouterWorker>());
-
     // The exported client carries its account in the executable and has no other device to sync
-    // with or to download a package from.
-    if (!isQuickSupportMode())
-    {
-        addWorker(std::make_unique<SyncWorker>());
-
-#if !defined(ASPIA_GOOGLE_PLAY)
-        addWorker(std::make_unique<UpdateWorker>());
-#endif // !defined(ASPIA_GOOGLE_PLAY)
-    }
+    // with or to download a package from, so its router worker is the only one it gets here;
+    // every other mode adds its workers in loadSettings(), called once the mode is known.
+    if (isQuickSupportMode())
+        addWorker(std::make_unique<RouterWorker>());
 
 #if defined(Q_OS_ANDROID)
     const QList<Database::Info> list = Database::list();
 
-    Database::select(list.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : list.first().id);
-    loadSettings();
+    QString id = settings.lastDatabase();
+    auto is_last = [&id](const Database::Info& info) { return info.id == id; };
+    if (std::none_of(list.cbegin(), list.cend(), is_last))
+        id = list.isEmpty() ? QString() : list.first().id;
+
+    if (id.isEmpty())
+    {
+        id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+
+        if (!Database::create(id))
+            LOG(ERROR) << "Unable to create the database";
+    }
+
+    LOG(INFO) << "Selected database:" << id;
+    Database::select(id);
+    loadSettings(Mode::STATIONARY);
 #endif // defined(Q_OS_ANDROID)
 }
 
@@ -199,13 +211,36 @@ Application* Application::instance()
 }
 
 //--------------------------------------------------------------------------------------------------
-void Application::loadSettings()
+// static
+Application::Mode Application::mode()
 {
-    Database& db = Database::instance();
+    return g_mode;
+}
 
-    InstanceSettings::select(db.guid());
+//--------------------------------------------------------------------------------------------------
+void Application::loadSettings(Mode mode)
+{
+    g_mode = mode;
+
+    if (mode == Mode::STANDALONE_DIRECT)
+    {
+        InstanceSettings::select(kDirectInstanceId);
+        return;
+    }
+
+    InstanceSettings::select(Database::instance().guid());
+
+    addWorker(std::make_unique<RouterWorker>());
+    if (mode == Mode::STANDALONE_ROUTER)
+        return;
+
+    addWorker(std::make_unique<SyncWorker>());
 
 #if !defined(Q_OS_ANDROID)
+#if !defined(ASPIA_GOOGLE_PLAY)
+    addWorker(std::make_unique<UpdateWorker>());
+#endif // !defined(ASPIA_GOOGLE_PLAY)
+
     if (UserSettings().isMcpEnabled())
         addWorker(std::make_unique<McpWorker>());
 #endif // !defined(Q_OS_ANDROID)

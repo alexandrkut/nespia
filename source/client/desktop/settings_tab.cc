@@ -292,7 +292,7 @@ SettingsTab::SettingsTab(QWidget* parent)
 #if defined(Q_OS_WINDOWS)
     connect(ui->button_export_qs_client, &QPushButton::clicked, this, &SettingsTab::onExportQsClient);
 #endif
-    connect(&RouterController::instance(), &RouterController::sig_statusChanged,
+    connect(RouterController::instance(), &RouterController::sig_statusChanged,
             this, &SettingsTab::onRouterStatusChanged);
 
     connect(ui->spinbox_proxy_port, QOverload<int>::of(&QSpinBox::valueChanged),

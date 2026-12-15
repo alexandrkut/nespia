@@ -259,7 +259,7 @@ MainWindow::MainWindow(QWidget* parent)
     // Create default tabs.
     addTab(new ManagementTab(this), tr("Management"), QIcon(":/img/cms.svg"));
 
-    connect(&RouterController::instance(), &RouterController::sig_profilesChanged,
+    connect(RouterController::instance(), &RouterController::sig_profilesChanged,
             this, &MainWindow::onDesktopConfigChanged);
 
     app_lock_ = new AppLock(this);
@@ -653,7 +653,7 @@ void MainWindow::runWhenRouterOnline(std::function<void()> action,
             on_timeout();
     });
 
-    *connection = QObject::connect(&RouterController::instance(),
+    *connection = QObject::connect(RouterController::instance(),
                                    &RouterController::sig_statusChanged, this,
                                    [action, done, disconnect](RouterStatus status)
     {

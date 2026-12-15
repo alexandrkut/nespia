@@ -22,6 +22,7 @@
 #include <QCursor>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QMetaMethod>
 #include <QMoveEvent>
 #include <QTimer>
 
@@ -103,6 +104,7 @@ ClientWindow::ClientWindow(proto::peer::SessionType session_type, QWidget* paren
     reconnect_timeout_timer_->setSingleShot(true);
     connect(reconnect_timeout_timer_, &QTimer::timeout, this, [this]()
     {
+        reconnect_delay_timer_->stop();
         session_state_->setReconnecting(false);
         session_state_->setAutoReconnect(false);
         onErrorOccurred(tr("Timeout waiting for reconnection to host."), true);
@@ -192,6 +194,7 @@ void ClientWindow::onErrorOccurred(const QString& message, bool can_reconnect)
 {
     onInternalReset();
     status_overlay_->setError(message, can_reconnect);
+    emit sig_routerRequired(false);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -690,7 +693,8 @@ bool ClientWindow::askCredentials(HostConfig* host)
 {
     const bool can_save_credentials = host->hasPermanentId();
 
-    AutoQPointer<AuthorizationDialog> auth_dialog(new AuthorizationDialog(this));
+    AutoQPointer<AuthorizationDialog> auth_dialog(
+        new AuthorizationDialog(window()->isVisible() ? this : nullptr));
 
     // A Quick Support host may have a user of its own: the mod exports the users of the host
     // with the package, and such a host is entered with a login and a password. The one-time
@@ -816,9 +820,22 @@ void ClientWindow::fetchConnectionOffer()
     RouterSession* session = RouterController::session();
     if (!session)
     {
+        const RouterStatus router_status = RouterController::status();
+        const bool logging_in =
+            router_status == RouterStatus::CONNECTING || router_status == RouterStatus::TWO_FACTOR;
+
+        if (!RouterController::instance() ||
+            (logging_in && isSignalConnected(QMetaMethod::fromSignal(&ClientWindow::sig_routerRequired))))
+        {
+            if (!session_state_->isReconnecting())
+                status_overlay_->setProgress(tr("Requesting connection to the host..."));
+
+            emit sig_routerRequired(true);
+            return;
+        }
+
         // No context at all means the database holds no router; one that is logging in is just
         // not online yet.
-        const RouterStatus router_status = RouterController::status();
         if (router_status == RouterStatus::OFFLINE)
             onErrorOccurred(tr("The specified router is unavailable."), true);
         else if (router_status == RouterStatus::UNREADABLE)
@@ -834,7 +851,10 @@ void ClientWindow::fetchConnectionOffer()
 
     session_state_->setRouterVersion(session->version());
 
-    status_overlay_->setProgress(tr("Requesting connection to the host..."));
+    if (!session_state_->isReconnecting())
+        status_overlay_->setProgress(tr("Requesting connection to the host..."));
+
+    emit sig_routerRequired(true);
 
     session->requestConnection(session_state_->hostId(), session_state_->sessionType(), { this,
         [this](const proto::router::ConnectionOffer& offer)
@@ -845,6 +865,7 @@ void ClientWindow::fetchConnectionOffer()
                 status_overlay_->setProgress(tr("Connection offer received."));
 
             session_state_->setConnectionOffer(offer);
+            emit sig_routerRequired(false);
             startNewSession();
             return;
         }
@@ -866,6 +887,8 @@ void ClientWindow::fetchConnectionOffer()
 //--------------------------------------------------------------------------------------------------
 void ClientWindow::startNewSession()
 {
+    reconnect_delay_timer_->stop();
+
     connection_timeout_timer_->start(kConnectionAttemptTimeout);
     if (!countdown_timer_->isActive())
         countdown_timer_->start();

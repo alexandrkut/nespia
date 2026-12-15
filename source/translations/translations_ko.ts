@@ -1030,109 +1030,144 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="102"/>
+        <location filename="../client/main.cc" line="106"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="125"/>
+        <location filename="../client/main.cc" line="129"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>&quot;%1&quot; 디렉터리에 백업을 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="131"/>
+        <location filename="../client/main.cc" line="135"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>백업을 만들 수 없습니다. 데이터베이스의 일부 레코드가 손상되었습니다. 해당 레코드를 수정하거나 삭제하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="137"/>
+        <location filename="../client/main.cc" line="141"/>
         <source>Unable to create a backup.</source>
         <translation>백업을 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="362"/>
+        <location filename="../client/main.cc" line="183"/>
+        <source>Invalid host address: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="189"/>
+        <source>Invalid value of the environment variable %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="418"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>주소록을 새 형식으로 옮길 수 없습니다. 이전 주소록은 변경되지 않으며 다음에 시작할 때 다시 시도합니다. 자세한 내용은 로그를 참조하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="425"/>
         <source>Aspia Client</source>
         <translation>Aspia 클라이언트</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="388"/>
+        <location filename="../client/main.cc" line="444"/>
         <source>Show the database selection dialog.</source>
         <translation>데이터베이스 선택 대화 상자를 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="391"/>
+        <location filename="../client/main.cc" line="447"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="395"/>
+        <location filename="../client/main.cc" line="451"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="397"/>
+        <location filename="../client/main.cc" line="453"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="399"/>
+        <location filename="../client/main.cc" line="455"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="402"/>
+        <location filename="../client/main.cc" line="458"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="403"/>
-        <location filename="../client/main.cc" line="410"/>
+        <location filename="../client/main.cc" line="459"/>
+        <location filename="../client/main.cc" line="473"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="405"/>
+        <location filename="../client/main.cc" line="461"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="406"/>
-        <location filename="../client/main.cc" line="414"/>
+        <location filename="../client/main.cc" line="462"/>
+        <location filename="../client/main.cc" line="477"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="464"/>
+        <source>Host name shown in the titles of the session windows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="466"/>
+        <source>Read the password for the connection to the host by address from the standard input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="469"/>
+        <source>Name shown to the host when connecting to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="471"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="412"/>
+        <location filename="../client/main.cc" line="475"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="416"/>
+        <location filename="../client/main.cc" line="479"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="482"/>
         <source>Nespia Client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="497"/>
+        <location filename="../client/main.cc" line="501"/>
+        <source>Options --select-database and --connect cannot be used together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="578"/>
+        <source>Option --%1 can be used only with --connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="613"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="573"/>
+        <location filename="../client/main.cc" line="689"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1196,22 +1231,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="249"/>
+        <location filename="../client/connect_request.cc" line="227"/>
+        <source>The title of --window-title is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="244"/>
+        <source>The name of --display-name is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="289"/>
         <source>&quot;%1&quot; is neither a host ID nor a host address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="267"/>
+        <location filename="../client/connect_request.cc" line="309"/>
         <source>--username requires --password as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="269"/>
+        <location filename="../client/connect_request.cc" line="311"/>
         <source>--password requires --username as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="280"/>
+        <location filename="../client/connect_request.cc" line="322"/>
         <source>--username and --password need a host to connect to (--connect &lt;ID&gt;).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1267,44 +1312,44 @@
 <context>
     <name>ClientWindow</name>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="108"/>
-        <location filename="../client/desktop/client_window.cc" line="233"/>
+        <location filename="../client/desktop/client_window.cc" line="110"/>
+        <location filename="../client/desktop/client_window.cc" line="236"/>
         <source>Timeout waiting for reconnection to host.</source>
         <translation>호스트 다시 연결 대기 시간이 초과되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="214"/>
-        <location filename="../client/desktop/client_window.cc" line="246"/>
+        <location filename="../client/desktop/client_window.cc" line="217"/>
+        <location filename="../client/desktop/client_window.cc" line="249"/>
         <source>Connecting to host...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="412"/>
+        <location filename="../client/desktop/client_window.cc" line="415"/>
         <source>Session started.</source>
         <translation>세션이 시작되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="424"/>
+        <location filename="../client/desktop/client_window.cc" line="427"/>
         <source>Connecting to host %1...</source>
         <translation>%1 호스트에 연결하는 중...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="428"/>
+        <location filename="../client/desktop/client_window.cc" line="431"/>
         <source>Connecting to host %1:%2...</source>
         <translation>%1:%2 호스트에 연결하는 중...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="469"/>
+        <location filename="../client/desktop/client_window.cc" line="472"/>
         <source>Host is unavailable yet. Waiting to reconnect...</source>
         <translation>호스트를 아직 사용할 수 없습니다. 다시 연결을 기다리는 중...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="478"/>
+        <location filename="../client/desktop/client_window.cc" line="481"/>
         <source>The Host version is newer than the Client version (%1 &gt; %2). Please update the application.</source>
         <translation>호스트 버전이 클라이언트 버전보다 최신입니다(%1 &gt; %2). 응용 프로그램을 업데이트하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="759"/>
+        <location filename="../client/desktop/client_window.cc" line="763"/>
         <source>The key of host %1 does not match the key saved at the first connection.
 
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
@@ -1317,37 +1362,38 @@ Replace the saved key and connect?</source>
 저장된 키를 바꾸고 연결하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="774"/>
+        <location filename="../client/desktop/client_window.cc" line="778"/>
         <source>Failed to replace the key of the host.</source>
         <translation>호스트의 키를 바꾸지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="823"/>
+        <location filename="../client/desktop/client_window.cc" line="840"/>
         <source>The specified router is unavailable.</source>
         <translation>지정한 라우터를 사용할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="825"/>
+        <location filename="../client/desktop/client_window.cc" line="842"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>라우터의 데이터가 손상되었습니다. 라우터를 편집하여 다시 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="827"/>
+        <location filename="../client/desktop/client_window.cc" line="844"/>
         <source>The specified router is offline.</source>
         <translation>지정한 라우터가 오프라인 상태입니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="837"/>
+        <location filename="../client/desktop/client_window.cc" line="831"/>
+        <location filename="../client/desktop/client_window.cc" line="855"/>
         <source>Requesting connection to the host...</source>
         <translation>호스트에 연결을 요청하는 중...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="845"/>
+        <location filename="../client/desktop/client_window.cc" line="865"/>
         <source>Connection offer received.</source>
         <translation>연결 제안을 받았습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="861"/>
+        <location filename="../client/desktop/client_window.cc" line="882"/>
         <source>Error requesting connection via router.</source>
         <translation>라우터를 통한 연결을 요청하는 동안 오류가 발생했습니다.</translation>
     </message>
@@ -4107,7 +4153,7 @@ Credentials replaced: %2</source>
         <translation>원격 컴퓨터</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="358"/>
+        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="359"/>
         <source>Session error: %1</source>
         <translation>세션 오류: %1</translation>
     </message>
@@ -7428,17 +7474,17 @@ Replace the saved key and connect?</source>
         <translation>빠른 연결</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="66"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="67"/>
         <source>Host name, IP address or ID</source>
         <translation>호스트 이름, IP 주소 또는 ID</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="61"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="62"/>
         <source>Connect</source>
         <translation>연결</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="118"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="119"/>
         <source>An invalid host address was entered.</source>
         <translation>잘못된 호스트 주소를 입력했습니다.</translation>
     </message>
@@ -7735,85 +7781,85 @@ Replace the saved key and connect?</source>
 <context>
     <name>RouterController</name>
     <message>
-        <location filename="../client/router/router_controller.cc" line="173"/>
+        <location filename="../client/router/router_controller.cc" line="172"/>
         <source>Data synchronization will be reset after connecting to router %1.</source>
         <translation>%1 라우터에 연결한 후 데이터 동기화가 다시 설정됩니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="209"/>
-        <location filename="../client/router/router_controller.cc" line="290"/>
-        <location filename="../client/router/router_controller.cc" line="315"/>
-        <location filename="../client/router/router_controller.cc" line="544"/>
+        <location filename="../client/router/router_controller.cc" line="208"/>
+        <location filename="../client/router/router_controller.cc" line="289"/>
+        <location filename="../client/router/router_controller.cc" line="314"/>
+        <location filename="../client/router/router_controller.cc" line="546"/>
         <source>Connecting to router %1...</source>
         <translation>%1 라우터에 연결하는 중...</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="334"/>
+        <location filename="../client/router/router_controller.cc" line="333"/>
         <source>Event history cleared.</source>
         <translation>이벤트 기록이 지워졌습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="377"/>
+        <location filename="../client/router/router_controller.cc" line="376"/>
         <source>Too many failed attempts. Router %1 accepts codes again in about %2 min.</source>
         <translation>실패한 시도가 너무 많습니다. %1 라우터는 약 %2분 후에 코드를 다시 받습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="383"/>
+        <location filename="../client/router/router_controller.cc" line="382"/>
         <source>The code was not accepted by router %1.</source>
         <translation>%1 라우터가 코드를 받아들이지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="385"/>
+        <location filename="../client/router/router_controller.cc" line="384"/>
         <source>Router %1 is waiting for a two-factor code.</source>
         <translation>%1 라우터가 2단계 인증 코드를 기다리고 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="415"/>
+        <location filename="../client/router/router_controller.cc" line="414"/>
         <source>Connection to router %1 established.</source>
         <translation>%1 라우터에 연결되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="443"/>
+        <location filename="../client/router/router_controller.cc" line="445"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>%1 라우터 버전이 클라이언트 버전보다 최신입니다(%2 &gt; %3). 클라이언트를 업데이트하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="489"/>
+        <location filename="../client/router/router_controller.cc" line="491"/>
         <source>Network error: %1</source>
         <translation>네트워크 오류: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="518"/>
+        <location filename="../client/router/router_controller.cc" line="520"/>
         <source>Disconnected from router %1.</source>
         <translation>%1 라우터와의 연결이 끊어졌습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="634"/>
+        <location filename="../client/router/router_controller.cc" line="636"/>
         <source>Data synchronization is on.</source>
         <translation>데이터 동기화가 켜져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="639"/>
+        <location filename="../client/router/router_controller.cc" line="641"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>계정 암호로 동기화 키를 열 수 없습니다. 이미 동기화된 장치에서 현재 암호로 로그인하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="645"/>
+        <location filename="../client/router/router_controller.cc" line="647"/>
         <source>Synchronization error: %1</source>
         <translation>동기화 오류: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="650"/>
+        <location filename="../client/router/router_controller.cc" line="652"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>라우터가 동기화에 대해 잘못된 응답을 반환했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="655"/>
+        <location filename="../client/router/router_controller.cc" line="657"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>이 장치의 오류로 인해 동기화가 중지되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="715"/>
+        <location filename="../client/router/router_controller.cc" line="717"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>%1 라우터의 사용자를 저장할 수 없습니다. 이 연결에서는 데이터 동기화가 작동하지 않습니다.</translation>
     </message>
@@ -12125,6 +12171,32 @@ Sections: %2. Users: %3.</source>
         <location filename="../client/desktop/management/sidebar_items.cc" line="185"/>
         <source>Users</source>
         <translation>사용자</translation>
+    </message>
+</context>
+<context>
+    <name>StandaloneClient</name>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="56"/>
+        <source>Router</source>
+        <translation type="unfinished">라우터</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="215"/>
+        <source>The key of router %1 does not match the key saved at the first connection.
+
+This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
+
+Replace the saved key and connect?</source>
+        <translation type="unfinished">%1 라우터의 키가 처음 연결할 때 저장된 키와 일치하지 않습니다.
+
+이 문제는 라우터가 재설치되었거나 키가 다시 생성된 경우에 발생합니다. 그렇지 않다면 누군가 라우터로 가장하여 연결과 암호를 가로채려는 것일 수 있습니다.
+
+저장된 키를 바꾸고 연결하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="233"/>
+        <source>Failed to save the router.</source>
+        <translation type="unfinished">라우터를 저장하지 못했습니다.</translation>
     </message>
 </context>
 <context>
@@ -16568,6 +16640,11 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/unlock_dialog.ui" line="166"/>
+        <source>Default database</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.ui" line="173"/>
         <source>Confirm password</source>
         <translation>암호 확인</translation>
     </message>
@@ -16577,122 +16654,133 @@ Sections: %2. Users: %3.</source>
         <translation>데이터베이스 열기</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="169"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="173"/>
         <source>The database is already open.</source>
         <translation>데이터베이스가 이미 열려 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="171"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="175"/>
         <source>The master password of this database is not set.</source>
         <translation>이 데이터베이스의 마스터 암호가 설정되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="196"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="200"/>
         <source>The database is open in another window. Close it to rename the database.</source>
         <translation>데이터베이스가 다른 창에서 열려 있습니다. 데이터베이스 이름을 바꾸려면 해당 창을 닫으십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="204"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="209"/>
         <source>Enter the new name of the database.</source>
         <translation>데이터베이스의 새 이름을 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="222"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
         <source>The database is open in another window. Close it to delete the database.</source>
         <translation>데이터베이스가 다른 창에서 열려 있습니다. 데이터베이스를 삭제하려면 해당 창을 닫으십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="232"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
         <translation>&quot;%1&quot; 데이터베이스가 모든 레코드 및 설정과 함께 삭제됩니다.
 데이터베이스를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="228"/>
-        <location filename="../client/desktop/unlock_dialog.cc" line="277"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="233"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="545"/>
         <source>Unnamed database</source>
         <translation>이름 없는 데이터베이스</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="235"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="240"/>
         <source>Unable to move the database to the trash. Delete it permanently?</source>
         <translation>데이터베이스를 휴지통으로 이동할 수 없습니다. 영구적으로 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="244"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="249"/>
         <source>Unable to delete the database.</source>
         <translation>데이터베이스를 삭제할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="282"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
         <source>%1 (open)</source>
         <translation>%1 (열림)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="303"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="329"/>
         <source>Database #1</source>
         <translation>데이터베이스 #1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="344"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="377"/>
         <source>Unable to open the database.</source>
         <translation>데이터베이스를 열 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="374"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="407"/>
         <source>Invalid master password.</source>
         <translation>잘못된 마스터 암호입니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="381"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="414"/>
         <source>Unable to unlock the database.</source>
         <translation>데이터베이스를 잠금 해제할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="398"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="431"/>
         <source>Passwords do not match.</source>
         <translation>암호가 일치하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="423"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="450"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
         <source>Unable to create the database.</source>
         <translation>데이터베이스를 만들 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="452"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="494"/>
         <source>Unable to rename the database.</source>
         <translation>데이터베이스 이름을 바꿀 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="507"/>
         <source>Name cannot be empty.</source>
         <translation>이름은 비워 둘 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/unlock_dialog.cc" line="472"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="514"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>이름이 너무 깁니다. 이름의 최대 길이는 %n자입니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="480"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="522"/>
         <source>A database with this name already exists.</source>
         <translation>같은 이름의 데이터베이스가 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="518"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
+        <source>%1 (default, open)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="551"/>
+        <source>%1 (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="573"/>
         <source>Enter the name and the master password of the new database.</source>
         <translation>새 데이터베이스의 이름과 마스터 암호를 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="544"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="599"/>
         <source>Enter the master password to unlock the database.</source>
         <translation>데이터베이스의 잠금을 해제하려면 마스터 암호를 입력하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="546"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="601"/>
         <source>The master password of this database is remembered on this computer.</source>
         <translation>이 데이터베이스의 마스터 암호가 이 컴퓨터에 저장되어 있습니다.</translation>
     </message>

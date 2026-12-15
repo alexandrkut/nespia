@@ -1030,7 +1030,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="131"/>
+        <location filename="../client/main.cc" line="135"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>Yedek oluşturulamadı. Veritabanındaki bazı kayıtlar hasarlı. Bunları düzeltin veya silin.</translation>
     </message>
@@ -1064,104 +1064,139 @@
         <translation>Farklı bir parola girmek ister misiniz?</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="102"/>
+        <location filename="../client/main.cc" line="106"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="125"/>
+        <location filename="../client/main.cc" line="129"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>&quot;%1&quot; dizininde yedek oluşturulamadı.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="137"/>
+        <location filename="../client/main.cc" line="141"/>
         <source>Unable to create a backup.</source>
         <translation>Yedek oluşturulamadı.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="362"/>
+        <location filename="../client/main.cc" line="183"/>
+        <source>Invalid host address: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="189"/>
+        <source>Invalid value of the environment variable %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="418"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>Adres defteri yeni biçime taşınamadı. Eski adres defteri değiştirilmedi ve bir sonraki başlatmada yeniden denenecek. Ayrıntılar günlükte yer alıyor.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="425"/>
         <source>Aspia Client</source>
         <translation>Aspia Client</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="388"/>
+        <location filename="../client/main.cc" line="444"/>
         <source>Show the database selection dialog.</source>
         <translation>Veritabanı seçim iletişim kutusunu gösterir.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="391"/>
+        <location filename="../client/main.cc" line="447"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="395"/>
+        <location filename="../client/main.cc" line="451"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="397"/>
+        <location filename="../client/main.cc" line="453"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="399"/>
+        <location filename="../client/main.cc" line="455"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="402"/>
+        <location filename="../client/main.cc" line="458"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="403"/>
-        <location filename="../client/main.cc" line="410"/>
+        <location filename="../client/main.cc" line="459"/>
+        <location filename="../client/main.cc" line="473"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="405"/>
+        <location filename="../client/main.cc" line="461"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="406"/>
-        <location filename="../client/main.cc" line="414"/>
+        <location filename="../client/main.cc" line="462"/>
+        <location filename="../client/main.cc" line="477"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="464"/>
+        <source>Host name shown in the titles of the session windows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="466"/>
+        <source>Read the password for the connection to the host by address from the standard input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="469"/>
+        <source>Name shown to the host when connecting to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="471"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="412"/>
+        <location filename="../client/main.cc" line="475"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="416"/>
+        <location filename="../client/main.cc" line="479"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="482"/>
         <source>Nespia Client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="497"/>
+        <location filename="../client/main.cc" line="501"/>
+        <source>Options --select-database and --connect cannot be used together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="578"/>
+        <source>Option --%1 can be used only with --connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="613"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="573"/>
+        <location filename="../client/main.cc" line="689"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1196,22 +1231,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="249"/>
+        <location filename="../client/connect_request.cc" line="227"/>
+        <source>The title of --window-title is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="244"/>
+        <source>The name of --display-name is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="289"/>
         <source>&quot;%1&quot; is neither a host ID nor a host address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="267"/>
+        <location filename="../client/connect_request.cc" line="309"/>
         <source>--username requires --password as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="269"/>
+        <location filename="../client/connect_request.cc" line="311"/>
         <source>--password requires --username as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="280"/>
+        <location filename="../client/connect_request.cc" line="322"/>
         <source>--username and --password need a host to connect to (--connect &lt;ID&gt;).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1267,59 +1312,59 @@
 <context>
     <name>ClientWindow</name>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="412"/>
+        <location filename="../client/desktop/client_window.cc" line="415"/>
         <source>Session started.</source>
         <translation>Oturum başladı.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="823"/>
+        <location filename="../client/desktop/client_window.cc" line="840"/>
         <source>The specified router is unavailable.</source>
         <translation>Belirtilen yönlendirici kullanılamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="825"/>
+        <location filename="../client/desktop/client_window.cc" line="842"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Yönlendiricinin verileri hasarlı. Yönlendiriciyi düzenleyin ve verileri yeniden girin.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="827"/>
+        <location filename="../client/desktop/client_window.cc" line="844"/>
         <source>The specified router is offline.</source>
         <translation>Belirtilen yönlendirici çevrimdışı.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="424"/>
+        <location filename="../client/desktop/client_window.cc" line="427"/>
         <source>Connecting to host %1...</source>
         <translation>%1 ana bilgisayarına bağlanılıyor...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="428"/>
+        <location filename="../client/desktop/client_window.cc" line="431"/>
         <source>Connecting to host %1:%2...</source>
         <translation>%1:%2 ana bilgisayarına bağlanılıyor...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="469"/>
+        <location filename="../client/desktop/client_window.cc" line="472"/>
         <source>Host is unavailable yet. Waiting to reconnect...</source>
         <translation>Ana bilgisayar henüz kullanılamıyor. Yeniden bağlanmak için bekleniyor...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="108"/>
-        <location filename="../client/desktop/client_window.cc" line="233"/>
+        <location filename="../client/desktop/client_window.cc" line="110"/>
+        <location filename="../client/desktop/client_window.cc" line="236"/>
         <source>Timeout waiting for reconnection to host.</source>
         <translation>Ana bilgisayara yeniden bağlanma beklenirken zaman aşımı oluştu.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="214"/>
-        <location filename="../client/desktop/client_window.cc" line="246"/>
+        <location filename="../client/desktop/client_window.cc" line="217"/>
+        <location filename="../client/desktop/client_window.cc" line="249"/>
         <source>Connecting to host...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="478"/>
+        <location filename="../client/desktop/client_window.cc" line="481"/>
         <source>The Host version is newer than the Client version (%1 &gt; %2). Please update the application.</source>
         <translation>Ana bilgisayar sürümü istemci sürümünden daha yeni (%1 &gt; %2). Lütfen uygulamayı güncelleyin.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="759"/>
+        <location filename="../client/desktop/client_window.cc" line="763"/>
         <source>The key of host %1 does not match the key saved at the first connection.
 
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
@@ -1332,22 +1377,23 @@ Bu durum, ana bilgisayar yeniden yüklendiğinde veya anahtarları yeniden oluş
 Kaydedilen anahtar değiştirilip bağlanılsın mı?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="774"/>
+        <location filename="../client/desktop/client_window.cc" line="778"/>
         <source>Failed to replace the key of the host.</source>
         <translation>Ana bilgisayarın anahtarı değiştirilemedi.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="837"/>
+        <location filename="../client/desktop/client_window.cc" line="831"/>
+        <location filename="../client/desktop/client_window.cc" line="855"/>
         <source>Requesting connection to the host...</source>
         <translation>Ana bilgisayara bağlantı isteniyor...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="845"/>
+        <location filename="../client/desktop/client_window.cc" line="865"/>
         <source>Connection offer received.</source>
         <translation>Bağlantı teklifi alındı.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="861"/>
+        <location filename="../client/desktop/client_window.cc" line="882"/>
         <source>Error requesting connection via router.</source>
         <translation>Yönlendirici üzerinden bağlantı isteğinde hata oluştu.</translation>
     </message>
@@ -4033,7 +4079,7 @@ Değiştirilen kimlik bilgileri: %2</translation>
         <translation>Uzak Bilgisayar</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="358"/>
+        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="359"/>
         <source>Session error: %1</source>
         <translation>Oturum hatası: %1</translation>
     </message>
@@ -7428,17 +7474,17 @@ Kaydedilen anahtar değiştirilip bağlanılsın mı?</translation>
         <translation>Hızlı Bağlantı</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="66"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="67"/>
         <source>Host name, IP address or ID</source>
         <translation>Ana bilgisayar adı, IP adresi veya ID</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="61"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="62"/>
         <source>Connect</source>
         <translation>Bağlan</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="118"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="119"/>
         <source>An invalid host address was entered.</source>
         <translation>Geçersiz bir ana bilgisayar adresi girildi.</translation>
     </message>
@@ -7735,85 +7781,85 @@ Kaydedilen anahtar değiştirilip bağlanılsın mı?</translation>
 <context>
     <name>RouterController</name>
     <message>
-        <location filename="../client/router/router_controller.cc" line="173"/>
+        <location filename="../client/router/router_controller.cc" line="172"/>
         <source>Data synchronization will be reset after connecting to router %1.</source>
         <translation>Veri senkronizasyonu, %1 yönlendiricisine bağlandıktan sonra sıfırlanacak.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="209"/>
-        <location filename="../client/router/router_controller.cc" line="290"/>
-        <location filename="../client/router/router_controller.cc" line="315"/>
-        <location filename="../client/router/router_controller.cc" line="544"/>
+        <location filename="../client/router/router_controller.cc" line="208"/>
+        <location filename="../client/router/router_controller.cc" line="289"/>
+        <location filename="../client/router/router_controller.cc" line="314"/>
+        <location filename="../client/router/router_controller.cc" line="546"/>
         <source>Connecting to router %1...</source>
         <translation>%1 yönlendiricisine bağlanılıyor...</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="334"/>
+        <location filename="../client/router/router_controller.cc" line="333"/>
         <source>Event history cleared.</source>
         <translation>Olay geçmişi temizlendi.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="377"/>
+        <location filename="../client/router/router_controller.cc" line="376"/>
         <source>Too many failed attempts. Router %1 accepts codes again in about %2 min.</source>
         <translation>Çok fazla başarısız deneme. %1 yönlendiricisi yaklaşık %2 dk sonra kodları yeniden kabul edecek.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="383"/>
+        <location filename="../client/router/router_controller.cc" line="382"/>
         <source>The code was not accepted by router %1.</source>
         <translation>Kod, %1 yönlendiricisi tarafından kabul edilmedi.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="385"/>
+        <location filename="../client/router/router_controller.cc" line="384"/>
         <source>Router %1 is waiting for a two-factor code.</source>
         <translation>%1 yönlendiricisi iki faktörlü kod bekliyor.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="415"/>
+        <location filename="../client/router/router_controller.cc" line="414"/>
         <source>Connection to router %1 established.</source>
         <translation>%1 yönlendiricisiyle bağlantı kuruldu.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="443"/>
+        <location filename="../client/router/router_controller.cc" line="445"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>%1 yönlendiricisinin sürümü istemci sürümünden daha yeni (%2 &gt; %3). İstemciyi güncelleyin.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="489"/>
+        <location filename="../client/router/router_controller.cc" line="491"/>
         <source>Network error: %1</source>
         <translation>Ağ hatası: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="518"/>
+        <location filename="../client/router/router_controller.cc" line="520"/>
         <source>Disconnected from router %1.</source>
         <translation>%1 yönlendiricisiyle bağlantı kesildi.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="634"/>
+        <location filename="../client/router/router_controller.cc" line="636"/>
         <source>Data synchronization is on.</source>
         <translation>Veri senkronizasyonu etkin.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="639"/>
+        <location filename="../client/router/router_controller.cc" line="641"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>Senkronizasyon anahtarı hesabın parolasıyla açılamıyor. Zaten senkronize edilmiş bir cihazda geçerli parolayla oturum açın.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="645"/>
+        <location filename="../client/router/router_controller.cc" line="647"/>
         <source>Synchronization error: %1</source>
         <translation>Senkronizasyon hatası: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="650"/>
+        <location filename="../client/router/router_controller.cc" line="652"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Yönlendirici senkronizasyon için geçersiz bir yanıt döndürdü.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="655"/>
+        <location filename="../client/router/router_controller.cc" line="657"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>Bu cihazdaki bir hata nedeniyle senkronizasyon durduruldu.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="715"/>
+        <location filename="../client/router/router_controller.cc" line="717"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>%1 yönlendiricisinin kullanıcısı kaydedilemedi. Bu bağlantıda veri senkronizasyonu çalışmıyor.</translation>
     </message>
@@ -12125,6 +12171,32 @@ Sections: %2. Users: %3.</source>
         <location filename="../client/desktop/management/sidebar_items.cc" line="185"/>
         <source>Users</source>
         <translation>Kullanıcılar</translation>
+    </message>
+</context>
+<context>
+    <name>StandaloneClient</name>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="56"/>
+        <source>Router</source>
+        <translation type="unfinished">Yönlendirici</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="215"/>
+        <source>The key of router %1 does not match the key saved at the first connection.
+
+This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
+
+Replace the saved key and connect?</source>
+        <translation type="unfinished">%1 yönlendiricisinin anahtarı, ilk bağlantıda kaydedilen anahtarla eşleşmiyor.
+
+Bu durum, yönlendirici yeniden yüklendiğinde veya anahtarları yeniden oluşturulduğunda meydana gelir. Aksi takdirde birisi, bağlantıyı ve parolanızı ele geçirmek için yönlendiricinin kimliğine bürünüyor olabilir.
+
+Kaydedilen anahtar değiştirilip bağlanılsın mı?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="233"/>
+        <source>Failed to save the router.</source>
+        <translation type="unfinished">Yönlendirici kaydedilemedi.</translation>
     </message>
 </context>
 <context>
@@ -16568,6 +16640,11 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/unlock_dialog.ui" line="166"/>
+        <source>Default database</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.ui" line="173"/>
         <source>Confirm password</source>
         <translation>Parolayı onayla</translation>
     </message>
@@ -16577,122 +16654,133 @@ Sections: %2. Users: %3.</source>
         <translation>Veritabanını Aç</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="169"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="173"/>
         <source>The database is already open.</source>
         <translation>Veritabanı zaten açık.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="171"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="175"/>
         <source>The master password of this database is not set.</source>
         <translation>Bu veritabanının ana parolası ayarlanmamış.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="196"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="200"/>
         <source>The database is open in another window. Close it to rename the database.</source>
         <translation>Veritabanı başka bir pencerede açık. Veritabanını yeniden adlandırmak için o pencereyi kapatın.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="204"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="209"/>
         <source>Enter the new name of the database.</source>
         <translation>Veritabanının yeni adını girin.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="222"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
         <source>The database is open in another window. Close it to delete the database.</source>
         <translation>Veritabanı başka bir pencerede açık. Veritabanını silmek için o pencereyi kapatın.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="232"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
         <translation>&quot;%1&quot; veritabanı tüm kayıtları ve ayarlarıyla birlikte silinecek.
 Veritabanı silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="228"/>
-        <location filename="../client/desktop/unlock_dialog.cc" line="277"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="233"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="545"/>
         <source>Unnamed database</source>
         <translation>Adsız veritabanı</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="235"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="240"/>
         <source>Unable to move the database to the trash. Delete it permanently?</source>
         <translation>Veritabanı çöp kutusuna taşınamıyor. Kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="244"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="249"/>
         <source>Unable to delete the database.</source>
         <translation>Veritabanı silinemiyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="282"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
         <source>%1 (open)</source>
         <translation>%1 (açık)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="303"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="329"/>
         <source>Database #1</source>
         <translation>Veritabanı #1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="344"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="377"/>
         <source>Unable to open the database.</source>
         <translation>Veritabanı açılamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="374"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="407"/>
         <source>Invalid master password.</source>
         <translation>Geçersiz ana parola.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="381"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="414"/>
         <source>Unable to unlock the database.</source>
         <translation>Veritabanının kilidi açılamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="398"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="431"/>
         <source>Passwords do not match.</source>
         <translation>Parolalar eşleşmiyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="423"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="450"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
         <source>Unable to create the database.</source>
         <translation>Veritabanı oluşturulamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="452"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="494"/>
         <source>Unable to rename the database.</source>
         <translation>Veritabanı yeniden adlandırılamıyor.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="507"/>
         <source>Name cannot be empty.</source>
         <translation>Ad boş olamaz.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/unlock_dialog.cc" line="472"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="514"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>Ad çok uzun. Maksimum ad uzunluğu %n karakterdir.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="480"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="522"/>
         <source>A database with this name already exists.</source>
         <translation>Bu ada sahip bir veritabanı zaten var.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="518"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
+        <source>%1 (default, open)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="551"/>
+        <source>%1 (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="573"/>
         <source>Enter the name and the master password of the new database.</source>
         <translation>Yeni veritabanının adını ve ana parolasını girin.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="544"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="599"/>
         <source>Enter the master password to unlock the database.</source>
         <translation>Veritabanının kilidini açmak için ana parolayı girin.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="546"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="601"/>
         <source>The master password of this database is remembered on this computer.</source>
         <translation>Bu veritabanının ana parolası bu bilgisayarda hatırlanıyor.</translation>
     </message>

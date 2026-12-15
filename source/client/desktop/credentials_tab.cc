@@ -88,7 +88,7 @@ CredentialsTab::CredentialsTab(QWidget* parent)
     connect(ui->action_save_profile, &QAction::triggered,
             this, &CredentialsTab::onSaveProfileAction);
 
-    connect(&RouterController::instance(), &RouterController::sig_credentialsChanged, this, [this]()
+    connect(RouterController::instance(), &RouterController::sig_credentialsChanged, this, [this]()
     {
         if (!isVisibleTo(window()))
             return;

@@ -217,6 +217,46 @@ bool ConnectRequest::parse(const QStringList& arguments, ConnectRequest* request
             continue;
         }
 
+        if (const OptionValue title = optionValue(arguments, &i, u"--window-title"_s);
+            title.recognized)
+        {
+            if (!title.value)
+            {
+                if (error)
+                {
+                    *error = QCoreApplication::translate(
+                        "Client", "The title of --window-title is missing.");
+                }
+                return false;
+            }
+
+            result.window_title_ = *title.value;
+            continue;
+        }
+
+        if (const OptionValue name = optionValue(arguments, &i, u"--display-name"_s);
+            name.recognized)
+        {
+            if (!name.value)
+            {
+                if (error)
+                {
+                    *error = QCoreApplication::translate(
+                        "Client", "The name of --display-name is missing.");
+                }
+                return false;
+            }
+
+            result.display_name_ = *name.value;
+            continue;
+        }
+
+        if (argument == u"--password-stdin")
+        {
+            result.password_stdin_ = true;
+            continue;
+        }
+
         if (const OptionValue database = optionValue(arguments, &i, u"--database"_s);
             database.recognized)
         {
@@ -258,8 +298,10 @@ bool ConnectRequest::parse(const QStringList& arguments, ConnectRequest* request
 
     // Half of a pair is no pair: the session would fall back to asking for the rest in a dialog,
     // which is not what a script asked for, and mixing one given value with one stored from the
-    // record is not something anybody means on a command line.
-    if (result.username_.isEmpty() != result.password_.isEmpty())
+    // record is not something anybody means on a command line. A password read from the standard
+    // input counts as the password half of the pair.
+    const bool has_password = !result.password_.isEmpty() || result.password_stdin_;
+    if ((!result.username_.isEmpty()) != has_password)
     {
         if (error)
         {

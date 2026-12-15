@@ -26,12 +26,17 @@ class Application final : public GuiApplication
     Q_OBJECT
 
 public:
+    enum class Mode { STATIONARY, STANDALONE_ROUTER, STANDALONE_DIRECT };
+    Q_ENUM(Mode)
+
     Application(int& argc, char* argv[]);
     virtual ~Application() final;
 
     static Application* instance();
+    static Mode mode();
+
     bool isMigrationFailed() const { return migration_failed_; }
-    void loadSettings();
+    void loadSettings(Mode mode);
 
     // A preconfigured Quick Support client must not download the full client over itself.
     static void setQuickSupportMode(bool enable);

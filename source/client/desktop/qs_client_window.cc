@@ -99,9 +99,9 @@ QsClientWindow::QsClientWindow(QWidget* parent)
         AboutDialog dialog(QStringLiteral("Nespia QS Client"), this, user_name_);
         dialog.exec();
     });
-    connect(&RouterController::instance(), &RouterController::sig_statusChanged,
+    connect(RouterController::instance(), &RouterController::sig_statusChanged,
             this, &QsClientWindow::onRouterStatusChanged);
-    connect(&RouterController::instance(), &RouterController::sig_twoFactorRequired,
+    connect(RouterController::instance(), &RouterController::sig_twoFactorRequired,
             this, &QsClientWindow::onTwoFactorRequired);
 
     onRouterStatusChanged(RouterController::status());

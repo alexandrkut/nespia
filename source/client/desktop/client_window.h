@@ -51,6 +51,8 @@ public:
     bool connectToHost(HostConfig host, const ProfileConfig& profile, const QString& display_name,
                        bool view_only = false);
 
+    void fetchConnectionOffer();
+
     qint64 clientId() const { return client_id_; }
     std::shared_ptr<SessionState> sessionState() { return session_state_; }
     proto::peer::SessionType sessionType() const { return session_type_; }
@@ -110,6 +112,10 @@ signals:
     // Emitted when this client window asks to launch a secondary session (e.g. desktop launching
     // a file transfer or system info session).
     void sig_connectRequested(const HostConfig& host, proto::peer::SessionType session_type);
+
+    // Asks the owner to keep the router, bringing it up if needed, for the connection offer or, with |required|
+    // false, to release it.
+    void sig_routerRequired(bool required);
 
 protected:
     virtual void onInternalReset() = 0;
@@ -171,7 +177,6 @@ private:
     void askHostKeyReplacement();
     void startConnection(HostConfig host, const ProfileConfig& profile, const QString& display_name,
                          bool view_only = false);
-    void fetchConnectionOffer();
     void startNewSession();
 
     // Builds session_connect_actions_ for every session type except session_type_.

@@ -1030,7 +1030,7 @@
 <context>
     <name>Client</name>
     <message>
-        <location filename="../client/main.cc" line="131"/>
+        <location filename="../client/main.cc" line="135"/>
         <source>Unable to create a backup. Some records of the database are damaged. Fix or delete them.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést. Az adatbázis néhány rekordja sérült. Javítsa vagy törölje őket.</translation>
     </message>
@@ -1064,104 +1064,139 @@
         <translation>Szeretne másik jelszót megadni?</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="102"/>
+        <location filename="../client/main.cc" line="106"/>
         <source>There is no database named &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="125"/>
+        <location filename="../client/main.cc" line="129"/>
         <source>Unable to create a backup in the directory &quot;%1&quot;.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést a(z) &quot;%1&quot; könyvtárban.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="137"/>
+        <location filename="../client/main.cc" line="141"/>
         <source>Unable to create a backup.</source>
         <translation>Nem sikerült létrehozni a biztonsági mentést.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="362"/>
+        <location filename="../client/main.cc" line="183"/>
+        <source>Invalid host address: %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="189"/>
+        <source>Invalid value of the environment variable %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="418"/>
         <source>Unable to move the address book into the new format. The old address book is not changed, and the next start tries again. The details are in the log.</source>
         <translation>Nem sikerült átalakítani a címjegyzéket az új formátumra. A régi címjegyzék nem változott, és a következő indításkor az alkalmazás újra megpróbálja. A részletek a naplóban találhatók.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="369"/>
+        <location filename="../client/main.cc" line="425"/>
         <source>Aspia Client</source>
         <translation>Aspia kliens</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="388"/>
+        <location filename="../client/main.cc" line="444"/>
         <source>Show the database selection dialog.</source>
         <translation>Az adatbázis-választó párbeszédablak megjelenítése.</translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="391"/>
+        <location filename="../client/main.cc" line="447"/>
         <source>Connect to the host of the address book with this record ID or host ID, or connect directly to a host by its IP address (optionally with a port), which needs --username and --password. Display names and DNS host names are not accepted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="395"/>
+        <location filename="../client/main.cc" line="451"/>
         <source>id</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="397"/>
+        <location filename="../client/main.cc" line="453"/>
         <source>Kind of the session to open: desktop, file, info, chat or terminal.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="399"/>
+        <location filename="../client/main.cc" line="455"/>
         <source>type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="402"/>
+        <location filename="../client/main.cc" line="458"/>
         <source>Log in with this user name. Requires --password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="403"/>
-        <location filename="../client/main.cc" line="410"/>
+        <location filename="../client/main.cc" line="459"/>
+        <location filename="../client/main.cc" line="473"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="405"/>
+        <location filename="../client/main.cc" line="461"/>
         <source>Log in with this password. Requires --username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="406"/>
-        <location filename="../client/main.cc" line="414"/>
+        <location filename="../client/main.cc" line="462"/>
+        <location filename="../client/main.cc" line="477"/>
         <source>password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="408"/>
+        <location filename="../client/main.cc" line="464"/>
+        <source>Host name shown in the titles of the session windows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="466"/>
+        <source>Read the password for the connection to the host by address from the standard input.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="469"/>
+        <source>Name shown to the host when connecting to it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="471"/>
         <source>Open the database with this name or ID instead of the selection dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="412"/>
+        <location filename="../client/main.cc" line="475"/>
         <source>Unlock the database with this master password instead of asking for it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="416"/>
+        <location filename="../client/main.cc" line="479"/>
         <source>Print the ID and the name of every database and exit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="419"/>
+        <location filename="../client/main.cc" line="482"/>
         <source>Nespia Client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="497"/>
+        <location filename="../client/main.cc" line="501"/>
+        <source>Options --select-database and --connect cannot be used together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="578"/>
+        <source>Option --%1 can be used only with --connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/main.cc" line="613"/>
         <source>--master-password cannot be used with --select-database: the database is not chosen yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/main.cc" line="573"/>
+        <location filename="../client/main.cc" line="689"/>
         <source>Unable to open the database &quot;%1&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1196,22 +1231,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="249"/>
+        <location filename="../client/connect_request.cc" line="227"/>
+        <source>The title of --window-title is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="244"/>
+        <source>The name of --display-name is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/connect_request.cc" line="289"/>
         <source>&quot;%1&quot; is neither a host ID nor a host address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="267"/>
+        <location filename="../client/connect_request.cc" line="309"/>
         <source>--username requires --password as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="269"/>
+        <location filename="../client/connect_request.cc" line="311"/>
         <source>--password requires --username as well.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/connect_request.cc" line="280"/>
+        <location filename="../client/connect_request.cc" line="322"/>
         <source>--username and --password need a host to connect to (--connect &lt;ID&gt;).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1267,59 +1312,59 @@
 <context>
     <name>ClientWindow</name>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="412"/>
+        <location filename="../client/desktop/client_window.cc" line="415"/>
         <source>Session started.</source>
         <translation>A munkamenet elindult.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="823"/>
+        <location filename="../client/desktop/client_window.cc" line="840"/>
         <source>The specified router is unavailable.</source>
         <translation>A megadott útválasztó nem érhető el.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="825"/>
+        <location filename="../client/desktop/client_window.cc" line="842"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Az útválasztó adatai sérültek. Szerkessze az útválasztót, és adja meg újra az adatokat.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="827"/>
+        <location filename="../client/desktop/client_window.cc" line="844"/>
         <source>The specified router is offline.</source>
         <translation>A megadott útválasztó offline.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="424"/>
+        <location filename="../client/desktop/client_window.cc" line="427"/>
         <source>Connecting to host %1...</source>
         <translation>Csatlakozás a(z) %1 gazdagéphez...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="428"/>
+        <location filename="../client/desktop/client_window.cc" line="431"/>
         <source>Connecting to host %1:%2...</source>
         <translation>Csatlakozás a(z) %1:%2 gazdagéphez...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="469"/>
+        <location filename="../client/desktop/client_window.cc" line="472"/>
         <source>Host is unavailable yet. Waiting to reconnect...</source>
         <translation>A gazdagép még nem érhető el. Várakozás az újracsatlakozásra...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="108"/>
-        <location filename="../client/desktop/client_window.cc" line="233"/>
+        <location filename="../client/desktop/client_window.cc" line="110"/>
+        <location filename="../client/desktop/client_window.cc" line="236"/>
         <source>Timeout waiting for reconnection to host.</source>
         <translation>Időtúllépés a gazdagéphez való újracsatlakozásra várakozás közben.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="214"/>
-        <location filename="../client/desktop/client_window.cc" line="246"/>
+        <location filename="../client/desktop/client_window.cc" line="217"/>
+        <location filename="../client/desktop/client_window.cc" line="249"/>
         <source>Connecting to host...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="478"/>
+        <location filename="../client/desktop/client_window.cc" line="481"/>
         <source>The Host version is newer than the Client version (%1 &gt; %2). Please update the application.</source>
         <translation>A gazdagép verziója újabb, mint a kliens verziója (%1 &gt; %2). Kérjük, frissítse az alkalmazást.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="759"/>
+        <location filename="../client/desktop/client_window.cc" line="763"/>
         <source>The key of host %1 does not match the key saved at the first connection.
 
 This happens when the host is reinstalled or its keys are recreated. Otherwise someone may be impersonating the host to intercept the connection and your password.
@@ -1332,22 +1377,23 @@ Ez akkor fordul elő, ha a gazdagépet újratelepítik, vagy a kulcsait újra l�
 Lecseréli a mentett kulcsot, és csatlakozik?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="774"/>
+        <location filename="../client/desktop/client_window.cc" line="778"/>
         <source>Failed to replace the key of the host.</source>
         <translation>Nem sikerült lecserélni a gazdagép kulcsát.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="837"/>
+        <location filename="../client/desktop/client_window.cc" line="831"/>
+        <location filename="../client/desktop/client_window.cc" line="855"/>
         <source>Requesting connection to the host...</source>
         <translation>Kapcsolat kérése a gazdagéphez...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="845"/>
+        <location filename="../client/desktop/client_window.cc" line="865"/>
         <source>Connection offer received.</source>
         <translation>Kapcsolati ajánlat érkezett.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/client_window.cc" line="861"/>
+        <location filename="../client/desktop/client_window.cc" line="882"/>
         <source>Error requesting connection via router.</source>
         <translation>Hiba az útválasztón keresztüli kapcsolat kérésekor.</translation>
     </message>
@@ -4033,7 +4079,7 @@ Lecserélt hitelesítő adatok: %2</translation>
         <translation>Távoli számítógép</translation>
     </message>
     <message>
-        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="358"/>
+        <location filename="../client/desktop/file_transfer/file_transfer_window.cc" line="359"/>
         <source>Session error: %1</source>
         <translation>Munkamenet-hiba: %1</translation>
     </message>
@@ -7428,17 +7474,17 @@ Lecseréli a mentett kulcsot, és csatlakozik?</translation>
         <translation>Gyors csatlakozás</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="66"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="67"/>
         <source>Host name, IP address or ID</source>
         <translation>Gazdagépnév, IP-cím vagy ID</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="61"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="62"/>
         <source>Connect</source>
         <translation>Csatlakozás</translation>
     </message>
     <message>
-        <location filename="../client/desktop/quick_connect_dialog.cc" line="118"/>
+        <location filename="../client/desktop/quick_connect_dialog.cc" line="119"/>
         <source>An invalid host address was entered.</source>
         <translation>Érvénytelen gazdagépcím lett megadva.</translation>
     </message>
@@ -7735,85 +7781,85 @@ Lecseréli a mentett kulcsot, és csatlakozik?</translation>
 <context>
     <name>RouterController</name>
     <message>
-        <location filename="../client/router/router_controller.cc" line="173"/>
+        <location filename="../client/router/router_controller.cc" line="172"/>
         <source>Data synchronization will be reset after connecting to router %1.</source>
         <translation>Az adatok szinkronizálása alaphelyzetbe áll a(z) %1 útválasztóhoz való csatlakozás után.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="209"/>
-        <location filename="../client/router/router_controller.cc" line="290"/>
-        <location filename="../client/router/router_controller.cc" line="315"/>
-        <location filename="../client/router/router_controller.cc" line="544"/>
+        <location filename="../client/router/router_controller.cc" line="208"/>
+        <location filename="../client/router/router_controller.cc" line="289"/>
+        <location filename="../client/router/router_controller.cc" line="314"/>
+        <location filename="../client/router/router_controller.cc" line="546"/>
         <source>Connecting to router %1...</source>
         <translation>Csatlakozás a(z) %1 útválasztóhoz...</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="334"/>
+        <location filename="../client/router/router_controller.cc" line="333"/>
         <source>Event history cleared.</source>
         <translation>Az eseményelőzmények törölve.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="377"/>
+        <location filename="../client/router/router_controller.cc" line="376"/>
         <source>Too many failed attempts. Router %1 accepts codes again in about %2 min.</source>
         <translation>Túl sok sikertelen kísérlet. A(z) %1 útválasztó kb. %2 perc múlva fogad újra kódokat.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="383"/>
+        <location filename="../client/router/router_controller.cc" line="382"/>
         <source>The code was not accepted by router %1.</source>
         <translation>A(z) %1 útválasztó nem fogadta el a kódot.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="385"/>
+        <location filename="../client/router/router_controller.cc" line="384"/>
         <source>Router %1 is waiting for a two-factor code.</source>
         <translation>A(z) %1 útválasztó kétfaktoros kódra vár.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="415"/>
+        <location filename="../client/router/router_controller.cc" line="414"/>
         <source>Connection to router %1 established.</source>
         <translation>A kapcsolat létrejött a(z) %1 útválasztóval.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="443"/>
+        <location filename="../client/router/router_controller.cc" line="445"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>A(z) %1 útválasztó verziója újabb, mint a kliens verziója (%2 &gt; %3). Frissítse a klienst.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="489"/>
+        <location filename="../client/router/router_controller.cc" line="491"/>
         <source>Network error: %1</source>
         <translation>Hálózati hiba: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="518"/>
+        <location filename="../client/router/router_controller.cc" line="520"/>
         <source>Disconnected from router %1.</source>
         <translation>Leválasztva a(z) %1 útválasztóról.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="634"/>
+        <location filename="../client/router/router_controller.cc" line="636"/>
         <source>Data synchronization is on.</source>
         <translation>Az adatok szinkronizálása be van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="639"/>
+        <location filename="../client/router/router_controller.cc" line="641"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>A szinkronizálási kulcs nem nyitható meg a fiók jelszavával. Jelentkezzen be az aktuális jelszóval egy már szinkronizált eszközön.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="645"/>
+        <location filename="../client/router/router_controller.cc" line="647"/>
         <source>Synchronization error: %1</source>
         <translation>Szinkronizálási hiba: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="650"/>
+        <location filename="../client/router/router_controller.cc" line="652"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Az útválasztó érvénytelen választ adott a szinkronizálásra.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="655"/>
+        <location filename="../client/router/router_controller.cc" line="657"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>A szinkronizálás leállt egy ezen az eszközön történt hiba miatt.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="715"/>
+        <location filename="../client/router/router_controller.cc" line="717"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>Nem sikerült menteni a(z) %1 útválasztó felhasználóját. Az adatok szinkronizálása nem működik ebben a kapcsolatban.</translation>
     </message>
@@ -12125,6 +12171,32 @@ Sections: %2. Users: %3.</source>
         <location filename="../client/desktop/management/sidebar_items.cc" line="185"/>
         <source>Users</source>
         <translation>Felhasználók</translation>
+    </message>
+</context>
+<context>
+    <name>StandaloneClient</name>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="56"/>
+        <source>Router</source>
+        <translation type="unfinished">Útválasztó</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="215"/>
+        <source>The key of router %1 does not match the key saved at the first connection.
+
+This happens when the router is reinstalled or its keys are recreated. Otherwise someone may be impersonating the router to intercept the connection and your password.
+
+Replace the saved key and connect?</source>
+        <translation type="unfinished">A(z) %1 útválasztó kulcsa nem egyezik az első kapcsolódáskor mentett kulccsal.
+
+Ez akkor fordul elő, ha az útválasztót újratelepítik, vagy a kulcsait újra létrehozzák. Ellenkező esetben lehet, hogy valaki az útválasztónak adja ki magát, hogy elfogja a kapcsolatot és az Ön jelszavát.
+
+Lecseréli a mentett kulcsot, és csatlakozik?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/standalone_client.cc" line="233"/>
+        <source>Failed to save the router.</source>
+        <translation type="unfinished">Nem sikerült menteni az útválasztót.</translation>
     </message>
 </context>
 <context>
@@ -16568,6 +16640,11 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/unlock_dialog.ui" line="166"/>
+        <source>Default database</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.ui" line="173"/>
         <source>Confirm password</source>
         <translation>Jelszó megerősítése</translation>
     </message>
@@ -16577,122 +16654,133 @@ Sections: %2. Users: %3.</source>
         <translation>Adatbázis megnyitása</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="169"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="173"/>
         <source>The database is already open.</source>
         <translation>Az adatbázis már meg van nyitva.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="171"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="175"/>
         <source>The master password of this database is not set.</source>
         <translation>Ehhez az adatbázishoz nincs beállítva mesterjelszó.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="196"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="200"/>
         <source>The database is open in another window. Close it to rename the database.</source>
         <translation>Az adatbázis meg van nyitva egy másik ablakban. Az adatbázis átnevezéséhez zárja be azt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="204"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="209"/>
         <source>Enter the new name of the database.</source>
         <translation>Adja meg az adatbázis új nevét.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="222"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
         <source>The database is open in another window. Close it to delete the database.</source>
         <translation>Az adatbázis meg van nyitva egy másik ablakban. Az adatbázis törléséhez zárja be azt.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="227"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="232"/>
         <source>The database &quot;%1&quot; with all its records and settings will be deleted.
 Delete the database?</source>
         <translation>A(z) &quot;%1&quot; adatbázis az összes rekordjával és beállításával együtt törlődni fog.
 Törli az adatbázist?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="228"/>
-        <location filename="../client/desktop/unlock_dialog.cc" line="277"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="233"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="545"/>
         <source>Unnamed database</source>
         <translation>Névtelen adatbázis</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="235"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="240"/>
         <source>Unable to move the database to the trash. Delete it permanently?</source>
         <translation>Nem lehet áthelyezni az adatbázist a lomtárba. Véglegesen törli?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="244"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="249"/>
         <source>Unable to delete the database.</source>
         <translation>Nem lehet törölni az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="282"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
         <source>%1 (open)</source>
         <translation>%1 (megnyitva)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="303"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="329"/>
         <source>Database #1</source>
         <translation>Adatbázis #1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="344"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="377"/>
         <source>Unable to open the database.</source>
         <translation>Nem lehet megnyitni az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="374"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="407"/>
         <source>Invalid master password.</source>
         <translation>Érvénytelen mesterjelszó.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="381"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="414"/>
         <source>Unable to unlock the database.</source>
         <translation>Nem lehet feloldani az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="398"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="431"/>
         <source>Passwords do not match.</source>
         <translation>A jelszavak nem egyeznek.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="423"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="450"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
         <source>Unable to create the database.</source>
         <translation>Nem lehet létrehozni az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="452"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="494"/>
         <source>Unable to rename the database.</source>
         <translation>Nem lehet átnevezni az adatbázist.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="465"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="507"/>
         <source>Name cannot be empty.</source>
         <translation>A név nem lehet üres.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/unlock_dialog.cc" line="472"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="514"/>
         <source>Too long name. The maximum length of the name is %n characters.</source>
         <translation>
             <numerusform>Túl hosszú név. A név maximális hossza %n karakter.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="480"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="522"/>
         <source>A database with this name already exists.</source>
         <translation>Már létezik ilyen nevű adatbázis.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="518"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="549"/>
+        <source>%1 (default, open)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="551"/>
+        <source>%1 (default)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/unlock_dialog.cc" line="573"/>
         <source>Enter the name and the master password of the new database.</source>
         <translation>Adja meg az új adatbázis nevét és mesterjelszavát.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="544"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="599"/>
         <source>Enter the master password to unlock the database.</source>
         <translation>Adja meg a mesterjelszót az adatbázis feloldásához.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/unlock_dialog.cc" line="546"/>
+        <location filename="../client/desktop/unlock_dialog.cc" line="601"/>
         <source>The master password of this database is remembered on this computer.</source>
         <translation>Ennek az adatbázisnak a mesterjelszava meg van jegyezve ezen a számítógépen.</translation>
     </message>

@@ -60,10 +60,7 @@ RouterController::RouterController(QObject* parent)
 
     sync_worker_ = GuiApplication::findWorker<SyncWorker>();
     if (!sync_worker_)
-    {
-        LOG(ERROR) << "Sync worker not found";
         return;
-    }
 
     connect(sync_worker_, &SyncWorker::sig_recordsChanged,
             this, &RouterController::onSyncRecordsChanged, Qt::QueuedConnection);
@@ -90,21 +87,20 @@ RouterController::~RouterController()
 
 //--------------------------------------------------------------------------------------------------
 // static
-RouterController& RouterController::instance()
+RouterController* RouterController::instance()
 {
-    CHECK(g_instance);
-    return *g_instance;
+    return g_instance;
 }
 
 //--------------------------------------------------------------------------------------------------
 // static
 RouterStatus RouterController::status()
 {
-    const RouterController& controller = instance();
-    if (!controller.context_)
+    const RouterController* controller = instance();
+    if (!controller || !controller->context_)
         return RouterStatus::OFFLINE;
 
-    const RouterContext& context = *controller.context_;
+    const RouterContext& context = *controller->context_;
     if (context.session)
         return RouterStatus::ONLINE;
 
@@ -121,44 +117,47 @@ RouterStatus RouterController::status()
 // static
 RouterSession* RouterController::session()
 {
-    const RouterController& controller = instance();
-    return controller.context_ ? controller.context_->session.get() : nullptr;
+    const RouterController* controller = instance();
+    if (!controller || !controller->context_)
+        return nullptr;
+
+    return controller->context_->session.get();
 }
 
 //--------------------------------------------------------------------------------------------------
 // static
 TwoFactorPrompt* RouterController::twoFactorPrompt()
 {
-    const RouterController& controller = instance();
-    if (!controller.context_ || !controller.context_->two_factor)
+    const RouterController* controller = instance();
+    if (!controller || !controller->context_ || !controller->context_->two_factor)
         return nullptr;
 
-    return controller.context_->two_factor->twoFactorPrompt();
+    return controller->context_->two_factor->twoFactorPrompt();
 }
 
 //--------------------------------------------------------------------------------------------------
 // static
 void RouterController::startSyncRecordExchange()
 {
-    const RouterController& controller = instance();
-    if (!controller.sync_worker_)
+    const RouterController* controller = instance();
+    if (!controller || !controller->sync_worker_)
         return;
 
-    QMetaObject::invokeMethod(controller.sync_worker_, &SyncWorker::onStartRecordExchange, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(controller->sync_worker_, &SyncWorker::onStartRecordExchange, Qt::QueuedConnection);
 }
 
 //--------------------------------------------------------------------------------------------------
 // static
 bool RouterController::resetSyncStorage()
 {
-    RouterController& controller = instance();
-    if (!controller.context_)
+    RouterController* controller = instance();
+    if (!controller || !controller->context_)
     {
         LOG(ERROR) << "No router to reset the synchronization of";
         return false;
     }
 
-    const RouterConfig& config = *controller.context_->config;
+    const RouterConfig& config = *controller->context_->config;
 
     if (!RouterStore().setSyncStorageResetPending(config))
     {
@@ -169,14 +168,14 @@ bool RouterController::resetSyncStorage()
     if (status() != RouterStatus::ONLINE)
     {
         LOG(INFO) << "The reset of the storage is put off till the connection";
-        controller.addEvent(RouterEvent::Severity::INFO,
-                            tr("Data synchronization will be reset after connecting to"
-                               " router %1.").arg(config.address()));
+        controller->addEvent(RouterEvent::Severity::INFO,
+                             tr("Data synchronization will be reset after connecting to"
+                                " router %1.").arg(config.address()));
         return true;
     }
 
-    if (controller.sync_worker_)
-        QMetaObject::invokeMethod(controller.sync_worker_, &SyncWorker::onStorageResetPending, Qt::QueuedConnection);
+    if (controller->sync_worker_)
+        QMetaObject::invokeMethod(controller->sync_worker_, &SyncWorker::onStorageResetPending, Qt::QueuedConnection);
 
     return true;
 }
@@ -414,6 +413,9 @@ void RouterController::onTwoFactorFinished(qint64 user_id, const QVersionNumber&
     addEvent(RouterEvent::Severity::INFO,
              tr("Connection to router %1 established.").arg(context.config->address()));
     updateStatus();
+
+    if (!sync_worker_)
+        return;
 
     // The saved credentials of hosts this router no longer knows are of no use to anyone.
     RouterHostsCleaner* cleaner = new RouterHostsCleaner(this);

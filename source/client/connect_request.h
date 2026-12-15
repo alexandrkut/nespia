@@ -97,6 +97,20 @@ public:
         password_ = SecureString();
     }
 
+    // The name shown in the titles of the session windows (--window-title), empty when none was
+    // asked for.
+    const QString& windowTitle() const { return window_title_; }
+    void setWindowTitle(const QString& title) { window_title_ = title; }
+
+    // The name shown to the host when connecting to it (--display-name).
+    const QString& displayName() const { return display_name_; }
+    void setDisplayName(const QString& name) { display_name_ = name; }
+
+    // Whether the password is to be read from the standard input (--password-stdin) instead of
+    // the command line.
+    bool passwordStdin() const { return password_stdin_; }
+    void setPasswordStdin(bool value) { password_stdin_ = value; }
+
     bool isEmpty() const { return identifier_.isEmpty(); }
 
     // The name a --session-type value may carry. Returns SESSION_TYPE_UNKNOWN when the name names
@@ -112,6 +126,9 @@ private:
     proto::peer::SessionType session_type_ = proto::peer::SESSION_TYPE_UNKNOWN;
     QString username_;
     SecureString password_;
+    QString window_title_;
+    QString display_name_;
+    bool password_stdin_ = false;
 };
 
 #endif // CLIENT_CONNECT_REQUEST_H
