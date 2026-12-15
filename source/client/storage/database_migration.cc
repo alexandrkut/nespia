@@ -250,14 +250,6 @@ void copyUserSettings(SqlDatabase& db)
         {
             settings.setConfirmCloseEnabled(value == "1");
         }
-        else if (name == "check_updates")
-        {
-            settings.setCheckUpdatesEnabled(value.empty() || value == "1");
-        }
-        else if (name == "update_channel")
-        {
-            settings.setUpdateChannel(query.columnText(1));
-        }
         else if (name == "mcp_enabled")
         {
             settings.setMcpEnabled(value == "1");
@@ -270,7 +262,7 @@ void copyUserSettings(SqlDatabase& db)
         {
             settings.setMcpSignInEnabled(value != "0");
         }
-        else
+        else if (name == "mcp_session_types")
         {
             bool ok = false;
             const quint32 session_types = query.columnText(1).toUInt(&ok);
@@ -738,7 +730,11 @@ bool DatabaseMigration::build(const QString& old_file_path, const QString& dir_p
     if (routers.isEmpty())
     {
         const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
-        return buildDatabase(old_db, dir_path + '/' + id + ".db3", 0, QString("Database #1"));
+        if (!buildDatabase(old_db, dir_path + '/' + id + ".db3", 0, QString("Database #1")))
+            return false;
+
+        UserSettings().setDefaultDatabase(id);
+        return true;
     }
 
     for (qsizetype i = 0; i < routers.size(); ++i)
@@ -756,7 +752,11 @@ bool DatabaseMigration::build(const QString& old_file_path, const QString& dir_p
             return false;
 
         if (i == 0)
-            UserSettings().setLastDatabase(id);
+        {
+            UserSettings settings;
+            settings.setLastDatabase(id);
+            settings.setDefaultDatabase(id);
+        }
     }
 
     return true;

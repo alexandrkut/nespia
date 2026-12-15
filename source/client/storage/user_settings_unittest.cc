@@ -22,7 +22,6 @@
 
 #include <gtest/gtest.h>
 
-#include "base/build_config.h"
 #include "proto/peer.h"
 
 namespace {
@@ -142,24 +141,13 @@ TEST_F(UserSettingsTest, CloseConfirmationIsOffUntilChosen)
 }
 
 //--------------------------------------------------------------------------------------------------
-TEST_F(UserSettingsTest, UpdatesAreCheckedUntilChosen)
+// The default database is empty until one is chosen (the migration sets it to the first one).
+TEST_F(UserSettingsTest, DefaultDatabaseIsEmptyUntilChosen)
 {
-    EXPECT_TRUE(UserSettings().isCheckUpdatesEnabled());
+    EXPECT_TRUE(UserSettings().defaultDatabase().isEmpty());
 
-    UserSettings().setCheckUpdatesEnabled(false);
-    EXPECT_FALSE(UserSettings().isCheckUpdatesEnabled());
-
-    UserSettings().setCheckUpdatesEnabled(true);
-    EXPECT_TRUE(UserSettings().isCheckUpdatesEnabled());
-}
-
-//--------------------------------------------------------------------------------------------------
-TEST_F(UserSettingsTest, UpdateChannelIsStableUntilChosen)
-{
-    EXPECT_EQ(UserSettings().updateChannel(), QString(kStableUpdateChannel));
-
-    UserSettings().setUpdateChannel(kBetaUpdateChannel);
-    EXPECT_EQ(UserSettings().updateChannel(), QString(kBetaUpdateChannel));
+    UserSettings().setDefaultDatabase("db-1");
+    EXPECT_EQ(UserSettings().defaultDatabase(), "db-1");
 }
 
 //--------------------------------------------------------------------------------------------------

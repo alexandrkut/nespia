@@ -11229,226 +11229,226 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>SettingsTab</name>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="150"/>
+        <location filename="../client/desktop/settings_tab.ui" line="149"/>
         <source>Language:</source>
         <translation>Langue:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="164"/>
+        <location filename="../client/desktop/settings_tab.ui" line="163"/>
         <source>Theme:</source>
         <translation>Thème:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="178"/>
+        <location filename="../client/desktop/settings_tab.ui" line="177"/>
         <source>Display name when connected:</source>
         <translation>Nom affiché lors de la connexion:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="188"/>
+        <location filename="../client/desktop/settings_tab.ui" line="187"/>
         <source>Enter a name or leave the field empty</source>
         <translation>Saisissez un nom ou laissez le champ vide</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="195"/>
+        <location filename="../client/desktop/settings_tab.ui" line="194"/>
         <source>Ask for confirmation when closing the application</source>
         <translation>Demander une confirmation à la fermeture de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="387"/>
+        <location filename="../client/desktop/settings_tab.ui" line="386"/>
         <source>Backup</source>
         <translation>Sauvegarde</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="393"/>
+        <location filename="../client/desktop/settings_tab.ui" line="392"/>
         <source>Create backups on application startup</source>
         <translation>Créer des sauvegardes au démarrage de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="400"/>
+        <location filename="../client/desktop/settings_tab.ui" line="399"/>
         <source>Directory:</source>
         <translation>Répertoire:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="423"/>
+        <location filename="../client/desktop/settings_tab.ui" line="422"/>
         <source>Keep backups for:</source>
         <translation>Conserver les sauvegardes pendant:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="314"/>
+        <location filename="../client/desktop/settings_tab.ui" line="313"/>
         <source>Proxy</source>
         <translation>Serveur proxy</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="320"/>
+        <location filename="../client/desktop/settings_tab.ui" line="319"/>
         <source>Type:</source>
         <translation>Type:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="221"/>
-        <location filename="../client/desktop/settings_tab.ui" line="334"/>
+        <location filename="../client/desktop/settings_tab.ui" line="220"/>
+        <location filename="../client/desktop/settings_tab.ui" line="333"/>
         <source>Address:</source>
         <translation>Adresse:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="344"/>
+        <location filename="../client/desktop/settings_tab.ui" line="343"/>
         <source>Port:</source>
         <translation>Port:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="252"/>
-        <location filename="../client/desktop/settings_tab.ui" line="364"/>
+        <location filename="../client/desktop/settings_tab.ui" line="251"/>
+        <location filename="../client/desktop/settings_tab.ui" line="363"/>
         <source>User Name:</source>
         <translation>Nom d&apos;utilisateur:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="205"/>
+        <location filename="../client/desktop/settings_tab.ui" line="204"/>
         <source>Router</source>
         <translation>Routeur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="211"/>
+        <location filename="../client/desktop/settings_tab.ui" line="210"/>
         <source>The data of the router is damaged. Enter it again.</source>
         <translation>Les données du routeur sont endommagées. Saisissez-les à nouveau.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="231"/>
+        <location filename="../client/desktop/settings_tab.ui" line="230"/>
         <source>Host name or IP address</source>
         <translation>Nom d&apos;hôte ou adresse IP</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="238"/>
+        <location filename="../client/desktop/settings_tab.ui" line="237"/>
         <source>Access Level:</source>
         <translation>Niveau d&apos;accès:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="266"/>
-        <location filename="../client/desktop/settings_tab.ui" line="374"/>
+        <location filename="../client/desktop/settings_tab.ui" line="265"/>
+        <location filename="../client/desktop/settings_tab.ui" line="373"/>
         <source>Password:</source>
         <translation>Mot de passe:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="280"/>
+        <location filename="../client/desktop/settings_tab.ui" line="279"/>
         <source>Enabled</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="564"/>
+        <location filename="../client/desktop/settings_tab.ui" line="712"/>
+        <source>Check for updates on startup:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="796"/>
+        <source>Update Settings...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="892"/>
         <source>Save Settings</source>
         <translation>Enregistrer les paramètres</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="454"/>
+        <location filename="../client/desktop/settings_tab.ui" line="453"/>
         <source>Security</source>
         <translation>Sécurité</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="290"/>
+        <location filename="../client/desktop/settings_tab.ui" line="289"/>
         <source>Synchronize data</source>
         <translation>Synchroniser les données</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="297"/>
+        <location filename="../client/desktop/settings_tab.ui" line="296"/>
         <source>Reset Synchronization...</source>
         <translation>Réinitialiser la synchronisation...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="304"/>
+        <location filename="../client/desktop/settings_tab.ui" line="303"/>
         <source>Export Preconfigured QS Client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="437"/>
+        <location filename="../client/desktop/settings_tab.ui" line="436"/>
         <source>Hosts per page:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="460"/>
+        <location filename="../client/desktop/settings_tab.ui" line="459"/>
         <source>Lock after inactivity:</source>
         <translation>Verrouiller après inactivité:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="474"/>
+        <location filename="../client/desktop/settings_tab.ui" line="473"/>
         <source>Unlock automatically on startup</source>
         <translation>Déverrouiller automatiquement au démarrage</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="481"/>
+        <location filename="../client/desktop/settings_tab.ui" line="480"/>
         <source>Change Master Password...</source>
         <translation>Changer le mot de passe principal...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="621"/>
+        <location filename="../client/desktop/settings_tab.ui" line="551"/>
         <source>MCP Connector</source>
         <translation>Connecteur MCP</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="627"/>
+        <location filename="../client/desktop/settings_tab.ui" line="557"/>
         <source>Allow the use of MCP</source>
         <translation>Autoriser l&apos;utilisation de MCP</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="634"/>
+        <location filename="../client/desktop/settings_tab.ui" line="564"/>
         <source>Add this command to the MCP servers of the AI application:</source>
         <translation>Ajoutez cette commande aux serveurs MCP de l&apos;application d&apos;IA:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="657"/>
+        <location filename="../client/desktop/settings_tab.ui" line="587"/>
         <source>Copy</source>
         <translation>Copier</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="673"/>
+        <location filename="../client/desktop/settings_tab.ui" line="603"/>
         <source>Allowed Session Types</source>
         <translation>Types de session autorisés</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="687"/>
+        <location filename="../client/desktop/settings_tab.ui" line="617"/>
         <source>Actions</source>
         <translation>Actions</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="693"/>
+        <location filename="../client/desktop/settings_tab.ui" line="623"/>
         <source>Confirm actions automatically</source>
         <translation>Confirmer les actions automatiquement</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="700"/>
+        <location filename="../client/desktop/settings_tab.ui" line="630"/>
         <source>Allow signing in with saved credentials</source>
         <translation>Autoriser la connexion avec les identifiants enregistrés</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="771"/>
+        <location filename="../client/desktop/settings_tab.ui" line="701"/>
         <location filename="../client/desktop/settings_tab.cc" line="111"/>
         <source>Update</source>
         <translation>Mise à jour</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="777"/>
-        <source>Check for updates on startup</source>
-        <translation>Vérifier les mises à jour au démarrage</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/settings_tab.ui" line="786"/>
+        <location filename="../client/desktop/settings_tab.ui" line="736"/>
         <source>Update channel:</source>
         <translation>Canal de mise à jour:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="800"/>
+        <location filename="../client/desktop/settings_tab.ui" line="722"/>
         <source>Update server:</source>
         <translation>Serveur de mise à jour:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="818"/>
-        <source>Change Update Server...</source>
-        <translation>Changer le serveur de mise à jour...</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/settings_tab.ui" line="838"/>
+        <location filename="../client/desktop/settings_tab.ui" line="779"/>
         <source>Check for updates</source>
         <translation>Vérifier les mises à jour</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="144"/>
+        <location filename="../client/desktop/settings_tab.ui" line="143"/>
         <location filename="../client/desktop/settings_tab.cc" line="109"/>
         <source>General</source>
         <translation>Général</translation>
@@ -11479,102 +11479,102 @@ Sections: %2. Users: %3.</source>
         <translation>1 an</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="190"/>
+        <location filename="../client/desktop/settings_tab.cc" line="187"/>
         <source>Do not lock</source>
         <translation>Ne pas verrouiller</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="191"/>
+        <location filename="../client/desktop/settings_tab.cc" line="188"/>
         <source>1 minute</source>
         <translation>1 minute</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="192"/>
+        <location filename="../client/desktop/settings_tab.cc" line="189"/>
         <source>5 minutes</source>
         <translation>5 minutes</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="193"/>
+        <location filename="../client/desktop/settings_tab.cc" line="190"/>
         <source>10 minutes</source>
         <translation>10 minutes</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="194"/>
+        <location filename="../client/desktop/settings_tab.cc" line="191"/>
         <source>30 minutes</source>
         <translation>30 minutes</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="195"/>
+        <location filename="../client/desktop/settings_tab.cc" line="192"/>
         <source>1 hour</source>
         <translation>1 heure</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="210"/>
+        <location filename="../client/desktop/settings_tab.cc" line="207"/>
         <source>No proxy</source>
         <translation>Sans serveur proxy</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="263"/>
+        <location filename="../client/desktop/settings_tab.cc" line="783"/>
         <source>Stable</source>
         <translation>Stable</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="264"/>
+        <location filename="../client/desktop/settings_tab.cc" line="785"/>
         <source>Beta</source>
         <translation>Bêta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="265"/>
+        <location filename="../client/desktop/settings_tab.cc" line="787"/>
         <source>Alpha</source>
         <translation>Alpha</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="593"/>
+        <location filename="../client/desktop/settings_tab.cc" line="595"/>
         <source>Failed to save the settings.</source>
         <translation>Impossible d&apos;enregistrer les paramètres.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="610"/>
+        <location filename="../client/desktop/settings_tab.cc" line="612"/>
         <source>The new language will be applied after the application is restarted.</source>
         <translation>La nouvelle langue sera appliquée après le redémarrage de l&apos;application.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="471"/>
+        <location filename="../client/desktop/settings_tab.cc" line="454"/>
         <source>Choose path</source>
         <translation>Choisir le chemin</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="383"/>
+        <location filename="../client/desktop/settings_tab.cc" line="366"/>
         <source>The settings have unsaved changes. Close the tab without saving?</source>
         <translation>Les paramètres contiennent des modifications non enregistrées. Fermer l&apos;onglet sans enregistrer?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="452"/>
+        <location filename="../client/desktop/settings_tab.cc" line="435"/>
         <source>The synchronized data on the router and on the other devices of the account will be replaced with the data of this device. Reset the synchronization?</source>
         <translation>Les données synchronisées sur le routeur et sur les autres appareils du compte seront remplacées par les données de cet appareil. Réinitialiser la synchronisation?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="462"/>
+        <location filename="../client/desktop/settings_tab.cc" line="445"/>
         <source>Failed to reset the synchronization.</source>
         <translation>Impossible de réinitialiser la synchronisation.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="627"/>
+        <location filename="../client/desktop/settings_tab.cc" line="615"/>
         <source>The settings will be applied after the application is restarted.</source>
         <translation>Les paramètres seront appliqués après le redémarrage de l&apos;application.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="674"/>
+        <location filename="../client/desktop/settings_tab.cc" line="645"/>
         <source>Change Master Password</source>
         <translation>Changer le mot de passe principal</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="676"/>
+        <location filename="../client/desktop/settings_tab.cc" line="647"/>
         <source>Enter your current password and choose a new one.</source>
         <translation>Saisissez votre mot de passe actuel et choisissez-en un nouveau.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/settings_tab.cc" line="684"/>
+        <location filename="../client/desktop/settings_tab.cc" line="655"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation>
             <numerusform>Le mot de passe ne doit pas comporter moins de %n caractère.</numerusform>
@@ -11582,12 +11582,12 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="691"/>
+        <location filename="../client/desktop/settings_tab.cc" line="662"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation>Le mot de passe saisi ne répond pas aux exigences de sécurité!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/settings_tab.cc" line="692"/>
+        <location filename="../client/desktop/settings_tab.cc" line="663"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation>
             <numerusform>Le mot de passe doit contenir des lettres minuscules et majuscules, des chiffres et ne doit pas comporter moins de %n caractère.</numerusform>
@@ -11595,89 +11595,99 @@ Sections: %2. Users: %3.</source>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="695"/>
+        <location filename="../client/desktop/settings_tab.cc" line="666"/>
         <source>Do you want to enter a different password?</source>
         <translation>Voulez-vous saisir un autre mot de passe?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="708"/>
+        <location filename="../client/desktop/settings_tab.cc" line="679"/>
         <source>Invalid current password.</source>
         <translation>Mot de passe actuel non valide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="712"/>
+        <location filename="../client/desktop/settings_tab.cc" line="683"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>Certains enregistrements de la base de données sont endommagés. Corrigez-les ou supprimez-les, puis réessayez.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="716"/>
+        <location filename="../client/desktop/settings_tab.cc" line="687"/>
         <source>Unable to change the password.</source>
         <translation>Impossible de modifier le mot de passe.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="760"/>
+        <location filename="../client/desktop/settings_tab.cc" line="716"/>
         <source>Unable to read the proxy settings.</source>
         <translation>Impossible de lire les paramètres du serveur proxy.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="870"/>
+        <location filename="../client/desktop/settings_tab.cc" line="789"/>
+        <source>Yes</source>
+        <translation type="unfinished">Oui</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.cc" line="789"/>
+        <source>No</source>
+        <translation type="unfinished">Non</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.cc" line="838"/>
         <source>The key of the database will be stored on this computer. Any program running under your account will be able to read it, even when the application is not running.</source>
         <translation>La clé de la base de données sera stockée sur cet ordinateur. Tout programme exécuté sous votre compte pourra la lire, même lorsque l&apos;application n&apos;est pas en cours d&apos;exécution.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="873"/>
+        <location filename="../client/desktop/settings_tab.cc" line="841"/>
         <source>Do you want to continue?</source>
         <translation>Voulez-vous continuer?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="884"/>
+        <location filename="../client/desktop/settings_tab.cc" line="852"/>
         <source>Unlock Automatically</source>
         <translation>Déverrouillage automatique</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="886"/>
+        <location filename="../client/desktop/settings_tab.cc" line="854"/>
         <source>Enter the master password to unlock the application automatically on startup.</source>
         <translation>Saisissez le mot de passe principal pour déverrouiller l&apos;application automatiquement au démarrage.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="896"/>
+        <location filename="../client/desktop/settings_tab.cc" line="864"/>
         <source>Invalid master password.</source>
         <translation>Mot de passe principal non valide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="900"/>
+        <location filename="../client/desktop/settings_tab.cc" line="868"/>
         <source>Unable to unlock the database.</source>
         <translation>Impossible de déverrouiller la base de données.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="914"/>
+        <location filename="../client/desktop/settings_tab.cc" line="882"/>
         <source>Unable to turn on the automatic unlock.</source>
         <translation>Impossible d&apos;activer le déverrouillage automatique.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="930"/>
-        <location filename="../client/desktop/settings_tab.cc" line="973"/>
+        <location filename="../client/desktop/settings_tab.cc" line="898"/>
+        <location filename="../client/desktop/settings_tab.cc" line="941"/>
         <source>Failed to read the router.</source>
         <translation>Impossible de lire le routeur.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="982"/>
+        <location filename="../client/desktop/settings_tab.cc" line="950"/>
         <source>An invalid router address was entered.</source>
         <translation>Une adresse de routeur non valide a été saisie.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="990"/>
+        <location filename="../client/desktop/settings_tab.cc" line="958"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, . characters.</source>
         <translation>Le nom d&apos;utilisateur ne peut pas être vide et ne peut contenir que des lettres, des chiffres et les caractères _, -, .</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="998"/>
+        <location filename="../client/desktop/settings_tab.cc" line="966"/>
         <source>Password cannot be empty.</source>
         <translation>Le mot de passe ne peut pas être vide.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="1025"/>
-        <location filename="../client/desktop/settings_tab.cc" line="1055"/>
+        <location filename="../client/desktop/settings_tab.cc" line="993"/>
+        <location filename="../client/desktop/settings_tab.cc" line="1023"/>
         <source>Failed to save the router.</source>
         <translation>Impossible d&apos;enregistrer le routeur.</translation>
     </message>
@@ -11697,7 +11707,7 @@ Sections: %2. Users: %3.</source>
         <translation>Opérateur</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="1044"/>
+        <location filename="../client/desktop/settings_tab.cc" line="1012"/>
         <source>The synchronized data of this device will be sent to the storage of the account &quot;%1&quot;. Continue?</source>
         <translation>Les données synchronisées de cet appareil seront envoyées vers le stockage du compte &quot;%1&quot;. Continuer?</translation>
     </message>
@@ -16941,7 +16951,7 @@ Supprimer la base de données?</translation>
         <translation>Mise à jour</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="373"/>
+        <location filename="../common/desktop/update_dialog.cc" line="372"/>
         <source>Checking for updates</source>
         <translation>Vérification des mises à jour</translation>
     </message>
@@ -16976,115 +16986,140 @@ Supprimer la base de données?</translation>
         <translation>Mise à jour en cours!</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="378"/>
+        <location filename="../common/desktop/update_dialog.cc" line="377"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="72"/>
+        <location filename="../common/desktop/update_dialog.cc" line="71"/>
         <source>Receiving information...</source>
         <translation>Réception des informations...</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="157"/>
+        <location filename="../common/desktop/update_dialog.cc" line="156"/>
         <source>Install the update yourself: %1</source>
         <translation>Installez la mise à jour vous-même: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="163"/>
+        <location filename="../common/desktop/update_dialog.cc" line="162"/>
         <source>An update will be downloaded. After the download is complete, the application will automatically close.</source>
         <translation>Une mise à jour va être téléchargée. Une fois le téléchargement terminé, l&apos;application se fermera automatiquement.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="165"/>
+        <location filename="../common/desktop/update_dialog.cc" line="164"/>
         <source>All connected sessions will be terminated. You cannot establish a connection until the update is complete.</source>
         <translation>Toutes les sessions connectées seront fermées. Vous ne pourrez pas établir de connexion tant que la mise à jour ne sera pas terminée.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="167"/>
+        <location filename="../common/desktop/update_dialog.cc" line="166"/>
         <source>All unsaved data will be lost.</source>
         <translation>Toutes les données non enregistrées seront perdues.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="168"/>
+        <location filename="../common/desktop/update_dialog.cc" line="167"/>
         <source>Continue?</source>
         <translation>Continuer?</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="198"/>
-        <location filename="../common/desktop/update_dialog.cc" line="219"/>
-        <location filename="../common/desktop/update_dialog.cc" line="244"/>
-        <location filename="../common/desktop/update_dialog.cc" line="340"/>
+        <location filename="../common/desktop/update_dialog.cc" line="197"/>
+        <location filename="../common/desktop/update_dialog.cc" line="218"/>
+        <location filename="../common/desktop/update_dialog.cc" line="243"/>
+        <location filename="../common/desktop/update_dialog.cc" line="339"/>
         <source>An error occurred while installing the update.</source>
         <translation>Une erreur s&apos;est produite lors de l&apos;installation de la mise à jour.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="313"/>
+        <location filename="../common/desktop/update_dialog.cc" line="312"/>
         <source>An error occurred while downloading the update: %1</source>
         <translation>Une erreur s&apos;est produite lors du téléchargement de la mise à jour: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="338"/>
+        <location filename="../common/desktop/update_dialog.cc" line="337"/>
         <source>The downloaded file is damaged.</source>
         <translation>Le fichier téléchargé est endommagé.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="373"/>
+        <location filename="../common/desktop/update_dialog.cc" line="372"/>
         <source>Downloading the update</source>
         <translation>Téléchargement de la mise à jour</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="378"/>
+        <location filename="../common/desktop/update_dialog.cc" line="377"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="290"/>
+        <location filename="../common/desktop/update_dialog.cc" line="289"/>
         <source>Unknown</source>
         <translation>Inconnu</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="291"/>
+        <location filename="../common/desktop/update_dialog.cc" line="290"/>
         <source>Error retrieving update information.</source>
         <translation>Erreur lors de la récupération des informations de mise à jour.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="348"/>
+        <location filename="../common/desktop/update_dialog.cc" line="347"/>
         <source>Installing the update. Please wait.</source>
         <translation>Installation de la mise à jour. Veuillez patienter.</translation>
     </message>
     <message>
-        <location filename="../common/desktop/update_dialog.cc" line="266"/>
+        <location filename="../common/desktop/update_dialog.cc" line="265"/>
         <source>No updates available.</source>
         <translation>Aucune mise à jour disponible.</translation>
     </message>
 </context>
 <context>
-    <name>UpdateServerDialog</name>
+    <name>UpdateSettingsDialog</name>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="14"/>
-        <source>Update Server</source>
-        <translation>Serveur de mise à jour</translation>
+        <location filename="../client/desktop/update_settings_dialog.ui" line="14"/>
+        <source>Update Settings</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="25"/>
-        <source>Update server:</source>
-        <translation>Serveur de mise à jour:</translation>
+        <location filename="../client/desktop/update_settings_dialog.ui" line="23"/>
+        <source>Check for updates on startup</source>
+        <translation type="unfinished">Vérifier les mises à jour au démarrage</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.ui" line="37"/>
+        <location filename="../client/desktop/update_settings_dialog.ui" line="32"/>
+        <source>Server:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/update_settings_dialog.ui" line="42"/>
+        <source>Channel:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/update_settings_dialog.ui" line="54"/>
         <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
-        <translation>Si le serveur de mise à jour n&apos;est pas spécifié, le serveur officiel est utilisé. Tout autre serveur doit être un miroir des mises à jour officielles.</translation>
+        <translation type="unfinished">Si le serveur de mise à jour n&apos;est pas spécifié, le serveur officiel est utilisé. Tout autre serveur doit être un miroir des mises à jour officielles.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="73"/>
+        <location filename="../client/desktop/update_settings_dialog.cc" line="47"/>
+        <source>Stable</source>
+        <translation type="unfinished">Stable</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/update_settings_dialog.cc" line="48"/>
+        <source>Beta</source>
+        <translation type="unfinished">Bêta</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/update_settings_dialog.cc" line="49"/>
+        <source>Alpha</source>
+        <translation type="unfinished">Alpha</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/update_settings_dialog.cc" line="95"/>
         <source>An invalid update server address was entered.</source>
-        <translation>Une adresse de serveur de mise à jour non valide a été saisie.</translation>
+        <translation type="unfinished">Une adresse de serveur de mise à jour non valide a été saisie.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/update_server_dialog.cc" line="87"/>
-        <source>Failed to save the update server.</source>
-        <translation>Impossible d&apos;enregistrer le serveur de mise à jour.</translation>
+        <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
+        <source>Failed to save the update settings.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

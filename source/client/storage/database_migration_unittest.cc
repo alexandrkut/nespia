@@ -399,7 +399,7 @@ TEST_F(DatabaseMigrationTest, DatabasesAreNumberedInTheOrderOfTheirRouters)
 
 //--------------------------------------------------------------------------------------------------
 // The database of the first router is the one a start without a choice opens.
-TEST_F(DatabaseMigrationTest, DatabaseOfTheFirstRouterIsTheLastOpened)
+TEST_F(DatabaseMigrationTest, DatabaseOfTheFirstRouterIsTheLastOpenedAndTheDefault)
 {
     createOldBook();
     addOldRouter(2, "second", kFirstGuid);
@@ -409,6 +409,7 @@ TEST_F(DatabaseMigrationTest, DatabaseOfTheFirstRouterIsTheLastOpened)
     ASSERT_EQ(DatabaseMigration::migrate(old_path_, dir_path_), DatabaseMigration::Result::DONE);
 
     EXPECT_EQ(UserSettings().lastDatabase(), QString(kSecondGuid));
+    EXPECT_EQ(UserSettings().defaultDatabase(), QString(kSecondGuid));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -429,8 +430,6 @@ TEST_F(DatabaseMigrationTest, SettingsOfTheUserAreMovedToTheUser)
 
     UserSettings settings;
     EXPECT_TRUE(settings.isConfirmCloseEnabled());
-    EXPECT_FALSE(settings.isCheckUpdatesEnabled());
-    EXPECT_EQ(settings.updateChannel(), QString("beta"));
     EXPECT_TRUE(settings.isMcpEnabled());
     EXPECT_TRUE(settings.isMcpAutoConfirmEnabled());
     EXPECT_FALSE(settings.isMcpSignInEnabled());
@@ -632,6 +631,7 @@ TEST_F(DatabaseMigrationTest, BookWithoutRoutersGivesOneDatabase)
     ASSERT_TRUE(DatabaseMigration::finish(db, old_path_));
 
     EXPECT_FALSE(db.guid().isEmpty());
+    EXPECT_EQ(UserSettings().defaultDatabase(), db.guid());
     EXPECT_EQ(SettingsStore(db).name(), QString("Database #1"));
     EXPECT_EQ(hostNames(db), QSet<QString>({ "direct" }));
 
