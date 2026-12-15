@@ -22,6 +22,7 @@
 #include <QColor>
 #include <QDateTime>
 #include <QHash>
+#include <QHideEvent>
 #include <QIcon>
 #include <QInputDialog>
 #include <QJsonDocument>
@@ -29,6 +30,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -38,6 +40,7 @@
 #include "base/auto_qpointer.h"
 #include "base/logging.h"
 #include "base/peer/host_id.h"
+#include "client/desktop/management/router_profile_apply_dialog.h"
 #include "client/desktop/management/router_profile_edit_dialog.h"
 #include "client/desktop/management/router_profile_params.h"
 #include "client/desktop/management/ui_router_profiles_widget.h"
@@ -106,6 +109,26 @@ QString stateText(RouterProfileParams::AssignmentKind kind, bool workspace_root)
                           : QStringLiteral("—");
 }
 
+//--------------------------------------------------------------------------------------------------
+// The user names of a credentials profile record - its payload as RouterProfileParams reads it.
+QStringList profileUserNames(const QJsonObject& profile)
+{
+    QStringList names;
+    for (const QJsonValue& user : RouterProfileParams::usersOfProfile(profile.value("payload")))
+        names.append(user.toObject().value("name").toString());
+    return names;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The user names of a credentials payload value, in the order stored.
+QStringList payloadUserNames(const QJsonValue& payload)
+{
+    QStringList names;
+    for (const QJsonValue& user : RouterProfileParams::usersOfProfile(payload))
+        names.append(user.toObject().value("name").toString());
+    return names;
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -141,6 +164,11 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             this, &RouterProfilesWidget::onRemoveAssignmentPressed);
 
     connect(ui->button_refresh, &QPushButton::clicked, this, &RouterProfilesWidget::onRefreshPressed);
+    connect(ui->button_apply, &QPushButton::clicked, this, &RouterProfilesWidget::onApplyPressed);
+    connect(ui->button_discard, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onDiscardPressed);
+
+    updateDraftButtons();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -402,6 +430,13 @@ void RouterProfilesWidget::rebuildProfilesList()
         auto* item = new QTreeWidgetItem(ui->tree_profiles);
         item->setIcon(0, profileIcon(profile.value("kind").toString()));
         item->setText(0, profile.value("name").toString());
+        if (draft_.hasDelete(profile.value("id").toString()))
+        {
+            // Staged for deletion but not sent yet: say so in the list, greyed out.
+            item->setText(0, item->text(0) + tr(" (to delete)"));
+            item->setForeground(0, QBrush(QColor(QStringLiteral("#9e9e9e"))));
+            item->setForeground(1, QBrush(QColor(QStringLiteral("#9e9e9e"))));
+        }
         item->setText(1, QStringLiteral("v%1").arg(profile.value("version").toInteger()));
         item->setData(0, Qt::UserRole, profile.value("id"));
 
@@ -458,6 +493,10 @@ void RouterProfilesWidget::rebuildAssignments()
     ui->tree_assignments->clear();
 
     const QString profile_id = selectedProfileId();
+
+    // The tree shows the loaded assignments overlaid with the draft: what is checked here is
+    // what Apply will send, not only what the router already holds.
+    const QJsonArray effective = effectiveAssignments();
 
     QHash<qint64, QTreeWidgetItem*> workspace_items;
     QHash<qint64, QTreeWidgetItem*> group_items;
@@ -527,7 +566,7 @@ void RouterProfilesWidget::rebuildAssignments()
                                     .value("group_id")
                                     .toInteger();
         const RouterProfileParams::AssignmentKind kind = RouterProfileParams::assignmentKind(
-            assignments_, profile_id, QLatin1String(kScopeSpace), QString::number(group_id));
+            effective, profile_id, QLatin1String(kScopeSpace), QString::number(group_id));
 
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::SPACE
@@ -556,7 +595,7 @@ void RouterProfilesWidget::rebuildAssignments()
                                        { "group_id", group_id } });
 
             const RouterProfileParams::AssignmentKind kind =
-                RouterProfileParams::assignmentKind(assignments_, profile_id,
+                RouterProfileParams::assignmentKind(effective, profile_id,
                                                     QLatin1String(kScopeHost), host_id);
             item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
             item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::HOST
@@ -714,17 +753,18 @@ void RouterProfilesWidget::updateAssignmentButtons()
     ui->button_exclude->setEnabled(has_profile && is_host);
 
     bool assigned = false;
+    const QJsonArray effective = effectiveAssignments();
     if (is_group)
     {
         assigned = RouterProfileParams::assignmentKind(
-                       assignments_, selected_profile_id_, QLatin1String(kScopeSpace),
+                       effective, selected_profile_id_, QLatin1String(kScopeSpace),
                        QString::number(node.value("group_id").toInteger())) !=
                    RouterProfileParams::AssignmentKind::NONE;
     }
     else if (is_host)
     {
         assigned = RouterProfileParams::assignmentKind(
-                       assignments_, selected_profile_id_, QLatin1String(kScopeHost),
+                       effective, selected_profile_id_, QLatin1String(kScopeHost),
                        node.value("host_id").toString()) !=
                    RouterProfileParams::AssignmentKind::NONE;
     }
@@ -738,15 +778,44 @@ void RouterProfilesWidget::assignNode(const QJsonObject& node, bool is_default, 
     if (selected_profile_id_.isEmpty())
         return;
 
+    const QJsonObject profile = selectedProfile();
     const bool is_group = node.value("node").toString() == QLatin1String("group");
-    const QJsonObject params = RouterProfileParams::assignParams(
-        selected_profile_id_, QLatin1String(is_group ? kScopeSpace : kScopeHost),
-        is_group ? QString::number(node.value("group_id").toInteger())
-                 : node.value("host_id").toString(),
-        is_default, excluded);
 
-    sendProfileCommand(proto::router::kCommandProfileAssign, params, nullptr,
-                       tr("Failed to assign the host profile: %1"));
+    RouterProfileDraft::Entry entry;
+    entry.operation = RouterProfileDraft::Operation::ASSIGN;
+    entry.profile_id = selected_profile_id_;
+    entry.profile_name = profile.value("name").toString();
+    entry.profile_kind = profile.value("kind").toString();
+    entry.scope = QLatin1String(is_group ? kScopeSpace : kScopeHost);
+    entry.scope_id = is_group ? QString::number(node.value("group_id").toInteger())
+                              : node.value("host_id").toString();
+    entry.is_default = is_default;
+    entry.excluded = excluded;
+    entry.users = profileUserNames(profile);
+
+    if (is_group)
+    {
+        for (const RouterGroup& group : std::as_const(groups_))
+        {
+            if (group.entry_id == node.value("group_id").toInteger())
+                entry.target_label = group.name;
+        }
+    }
+    else
+    {
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (hostIdToString(host.host_id) == entry.scope_id)
+                entry.target_label = hostLabel(host);
+        }
+    }
+    if (entry.target_label.isEmpty())
+        entry.target_label = entry.scope_id;
+
+    draft_.stage(entry);
+
+    updateDraftButtons();
+    rebuildAssignments();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -755,14 +824,42 @@ void RouterProfilesWidget::unassignNode(const QJsonObject& node)
     if (selected_profile_id_.isEmpty())
         return;
 
+    const QJsonObject profile = selectedProfile();
     const bool is_group = node.value("node").toString() == QLatin1String("group");
-    const QJsonObject params = RouterProfileParams::unassignParams(
-        selected_profile_id_, QLatin1String(is_group ? kScopeSpace : kScopeHost),
-        is_group ? QString::number(node.value("group_id").toInteger())
-                 : node.value("host_id").toString());
 
-    sendProfileCommand(proto::router::kCommandProfileUnassign, params, nullptr,
-                       tr("Failed to remove the assignment: %1"));
+    RouterProfileDraft::Entry entry;
+    entry.operation = RouterProfileDraft::Operation::UNASSIGN;
+    entry.profile_id = selected_profile_id_;
+    entry.profile_name = profile.value("name").toString();
+    entry.profile_kind = profile.value("kind").toString();
+    entry.scope = QLatin1String(is_group ? kScopeSpace : kScopeHost);
+    entry.scope_id = is_group ? QString::number(node.value("group_id").toInteger())
+                              : node.value("host_id").toString();
+    entry.users = profileUserNames(profile);
+
+    if (is_group)
+    {
+        for (const RouterGroup& group : std::as_const(groups_))
+        {
+            if (group.entry_id == node.value("group_id").toInteger())
+                entry.target_label = group.name;
+        }
+    }
+    else
+    {
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (hostIdToString(host.host_id) == entry.scope_id)
+                entry.target_label = hostLabel(host);
+        }
+    }
+    if (entry.target_label.isEmpty())
+        entry.target_label = entry.scope_id;
+
+    draft_.stage(entry);
+
+    updateDraftButtons();
+    rebuildAssignments();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -786,12 +883,16 @@ void RouterProfilesWidget::onNewProfile()
     params.insert("name", dialog->profileName());
     params.insert("payload", dialog->profilePayload());
 
-    sendProfileCommand(proto::router::kCommandProfileAdd, params,
-        [this](const QJsonObject& root)
-    {
-        selected_profile_id_ = root.value("profile_id").toString();
-    },
-        tr("Failed to save the host profile: %1"));
+    RouterProfileDraft::Entry entry;
+    entry.operation = RouterProfileDraft::Operation::ADD;
+    entry.profile_name = dialog->profileName();
+    entry.profile_kind = dialog->profileKind();
+    entry.params = params;
+    if (entry.profile_kind == QLatin1String(kKindCredentials))
+        entry.users = payloadUserNames(dialog->profilePayload());
+
+    draft_.stage(entry);
+    updateDraftButtons();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -801,18 +902,37 @@ void RouterProfilesWidget::onEditProfile()
     if (profile.isEmpty())
         return;
 
+    // A profile already edited in this draft opens from its staged text, not the router's -
+    // the second edit continues the first instead of restarting from the loaded state.
+    const RouterProfileDraft::Entry* staged = draft_.findModify(profile.value("id").toString());
+    const QString initial_name =
+        staged ? staged->params.value("name").toString() : profile.value("name").toString();
+    const QJsonValue initial_payload = staged ? staged->params.value("payload")
+                                              : profile.value("payload");
+
     AutoQPointer<RouterProfileEditDialog> dialog(new RouterProfileEditDialog(
-        false, profile.value("kind").toString(), profile.value("name").toString(),
-        profile.value("payload"), this));
+        false, profile.value("kind").toString(), initial_name, initial_payload, this));
     if (dialog->exec() != QDialog::Accepted)
         return;
 
-    const QJsonObject params = RouterProfileParams::modifyParams(
-        profile.value("id").toString(), profile.value("version").toInteger(),
-        dialog->profileName(), dialog->profilePayload());
+    RouterProfileDraft::Entry entry;
+    entry.operation = RouterProfileDraft::Operation::MODIFY;
+    entry.profile_id = profile.value("id").toString();
+    entry.profile_name = dialog->profileName();
+    entry.profile_kind = profile.value("kind").toString();
+    entry.base_version = profile.value("version").toInteger();
+    entry.params = RouterProfileParams::modifyParams(
+        entry.profile_id, entry.base_version, dialog->profileName(), dialog->profilePayload());
+    entry.previous_users = payloadUserNames(initial_payload);
+    entry.previous_payload = initial_payload.toObject();
 
-    sendProfileCommand(proto::router::kCommandProfileModify, params, nullptr,
-                       tr("Failed to save the host profile: %1"));
+    if (entry.profile_kind == QLatin1String(kKindCredentials))
+        entry.users = payloadUserNames(dialog->profilePayload());
+    else
+        entry.users = profileUserNames(profile);
+
+    draft_.stage(entry);
+    updateDraftButtons();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -822,18 +942,20 @@ void RouterProfilesWidget::onDeleteProfile()
     if (profile.isEmpty())
         return;
 
-    if (MsgBox::question(this,
-            tr("Delete host profile \"%1\"?").arg(profile.value("name").toString())) !=
-        MsgBox::Yes)
-    {
-        return;
-    }
+    // No question here: the deletion is staged, and the Apply confirmation lists it with the
+    // warning that its assignments go. Discard takes it back.
+    RouterProfileDraft::Entry entry;
+    entry.operation = RouterProfileDraft::Operation::REMOVE;
+    entry.profile_id = profile.value("id").toString();
+    entry.profile_name = profile.value("name").toString();
+    entry.profile_kind = profile.value("kind").toString();
+    entry.users = profileUserNames(profile);
 
-    QJsonObject params;
-    params.insert("id", profile.value("id"));
+    draft_.stage(entry);
 
-    sendProfileCommand(proto::router::kCommandProfileDelete, params, nullptr,
-                       tr("Failed to delete the host profile: %1"));
+    updateDraftButtons();
+    rebuildProfilesList();
+    rebuildAssignments();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -922,22 +1044,35 @@ void RouterProfilesWidget::onSnapshotPressed()
         params.insert("name", trimmed_name);
         params.insert("payload", users);
 
-        sendProfileCommand(proto::router::kCommandProfileAdd, params,
-            [this, host, label, trimmed_name](const QJsonObject& root)
-        {
-            const QString profile_id = root.value("profile_id").toString();
-            selected_profile_id_ = profile_id;
+        // The snapshot and its assignment to this host are staged like everything else in the
+        // section: the assignment carries no profile id yet (the creation in the same draft
+        // assigns it at send time, by name).
+        QStringList snapshot_users;
+        for (const QJsonValue& value : users)
+            snapshot_users.append(value.toObject().value("name").toString());
 
-            if (MsgBox::question(this,
-                    tr("Assign the new host profile \"%1\" to %2 now?")
-                        .arg(trimmed_name, label)) == MsgBox::Yes)
-            {
-                const QJsonObject node{ { "node", "host" },
-                                        { "host_id", hostIdToString(host.host_id) } };
-                assignNode(node, false, false);
-            }
-        },
-            tr("Failed to save the host profile: %1"));
+        RouterProfileDraft::Entry add_entry;
+        add_entry.operation = RouterProfileDraft::Operation::ADD;
+        add_entry.profile_name = trimmed_name;
+        add_entry.profile_kind = QLatin1String(kKindCredentials);
+        add_entry.params = params;
+        add_entry.users = snapshot_users;
+        draft_.stage(add_entry);
+
+        RouterProfileDraft::Entry assign_entry;
+        assign_entry.operation = RouterProfileDraft::Operation::ASSIGN;
+        assign_entry.profile_name = trimmed_name;
+        assign_entry.profile_kind = QLatin1String(kKindCredentials);
+        assign_entry.scope = QLatin1String(kScopeHost);
+        assign_entry.scope_id = hostIdToString(host.host_id);
+        assign_entry.target_label = label;
+        assign_entry.users = snapshot_users;
+        draft_.stage(assign_entry);
+
+        updateDraftButtons();
+
+        MsgBox::information(this,
+            tr("The profile is in the draft. Press Apply to save it on the router."));
     } });
 }
 
@@ -972,7 +1107,7 @@ void RouterProfilesWidget::onAssignmentItemChanged(QTreeWidgetItem* item, int co
             assignNode(node, false, false);
         }
         else if (RouterProfileParams::assignmentKind(
-                     assignments_, selected_profile_id_, QLatin1String(kScopeHost),
+                     effectiveAssignments(), selected_profile_id_, QLatin1String(kScopeHost),
                      node.value("host_id").toString()) ==
                  RouterProfileParams::AssignmentKind::HOST)
         {
@@ -1073,4 +1208,310 @@ void RouterProfilesWidget::onRefreshPressed()
 {
     fetchProfileList();
     fetchTreeData();
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonArray RouterProfilesWidget::effectiveAssignments() const
+{
+    QJsonArray result = assignments_;
+
+    const auto erase_row = [&result](const QString& profile_id, const QString& scope,
+                                     const QString& scope_id)
+    {
+        for (int i = result.size() - 1; i >= 0; --i)
+        {
+            const QJsonObject row = result.at(i).toObject();
+            if (row.value("profile_id").toString() == profile_id &&
+                row.value("scope").toString() == scope &&
+                row.value("scope_id").toString() == scope_id)
+            {
+                result.removeAt(i);
+            }
+        }
+    };
+
+    for (const RouterProfileDraft::Entry& entry : draft_.entries())
+    {
+        switch (entry.operation)
+        {
+            case RouterProfileDraft::Operation::ASSIGN:
+            {
+                if (entry.profile_id.isEmpty())
+                    break; // a profile created in this draft - not on the router yet
+
+                erase_row(entry.profile_id, entry.scope, entry.scope_id);
+                result.append(QJsonObject{ { "profile_id", entry.profile_id },
+                                           { "scope", entry.scope },
+                                           { "scope_id", entry.scope_id },
+                                           { "is_default", entry.is_default },
+                                           { "excluded", entry.excluded } });
+                break;
+            }
+            case RouterProfileDraft::Operation::UNASSIGN:
+            {
+                erase_row(entry.profile_id, entry.scope, entry.scope_id);
+                break;
+            }
+            case RouterProfileDraft::Operation::REMOVE:
+            {
+                for (int i = result.size() - 1; i >= 0; --i)
+                {
+                    if (result.at(i).toObject().value("profile_id").toString() ==
+                        entry.profile_id)
+                    {
+                        result.removeAt(i);
+                    }
+                }
+                break;
+            }
+            case RouterProfileDraft::Operation::ADD:
+            case RouterProfileDraft::Operation::MODIFY:
+            {
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext() const
+{
+    RouterProfileDraft::DescribeContext context;
+
+    for (const QJsonValue& value : profiles_)
+    {
+        const QJsonObject profile = value.toObject();
+        const QString id = profile.value("id").toString();
+        context.profile_names.insert(id, profile.value("name").toString());
+        context.profile_kinds.insert(id, profile.value("kind").toString());
+        context.profile_users.insert(id, profileUserNames(profile));
+    }
+
+    QHash<qint64, qint64> group_parent;
+    for (const RouterGroup& group : std::as_const(groups_))
+    {
+        group_parent.insert(group.entry_id, group.parent_id);
+        context.scope_labels.insert(QStringLiteral("space:%1").arg(group.entry_id), group.name);
+    }
+
+    // The chain of folders of one host: every membership's group and its parents.
+    const auto chain_of = [&group_parent](const RouterHost& host)
+    {
+        QSet<qint64> chain;
+        for (const QPair<qint64, qint64>& membership : host.memberships)
+        {
+            qint64 group_id = membership.second;
+            for (int depth = 0; group_id > 0 && depth < 64; ++depth)
+            {
+                chain.insert(group_id);
+                group_id = group_parent.value(group_id, 0);
+            }
+        }
+        return chain;
+    };
+
+    for (const RouterGroup& group : std::as_const(groups_))
+    {
+        QStringList labels;
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (chain_of(host).contains(group.entry_id))
+                labels.append(hostLabel(host));
+        }
+        context.scope_hosts.insert(QStringLiteral("space:%1").arg(group.entry_id), labels);
+    }
+
+    for (const RouterHost& host : std::as_const(hosts_))
+    {
+        const QString key = QStringLiteral("host:%1").arg(hostIdToString(host.host_id));
+        context.scope_labels.insert(key, hostLabel(host));
+        context.scope_hosts.insert(key, { hostLabel(host) });
+    }
+
+    // The hosts every profile reaches today: its explicit hosts and the hosts of its default
+    // folders, minus the hosts that excluded it.
+    for (const QJsonValue& value : profiles_)
+    {
+        const QJsonObject profile = value.toObject();
+        const QString profile_id = profile.value("id").toString();
+
+        QSet<QString> labels;
+        QSet<QString> excluded_hosts;
+
+        for (const QJsonValue& row_value : assignments_)
+        {
+            const QJsonObject row = row_value.toObject();
+            if (row.value("profile_id").toString() != profile_id)
+                continue;
+
+            const QString key = row.value("scope").toString() + QLatin1Char(':') +
+                                row.value("scope_id").toString();
+
+            if (row.value("scope").toString() == QLatin1String(kScopeHost) &&
+                row.value("excluded").toBool())
+            {
+                excluded_hosts.insert(key);
+                continue;
+            }
+
+            if (row.value("scope").toString() == QLatin1String(kScopeSpace) &&
+                !row.value("is_default").toBool())
+            {
+                continue;
+            }
+
+            for (const QString& label : context.scope_hosts.value(key))
+                labels.insert(label);
+        }
+
+        QStringList reached;
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            const QString key = QStringLiteral("host:%1").arg(hostIdToString(host.host_id));
+            if (labels.contains(hostLabel(host)) && !excluded_hosts.contains(key))
+                reached.append(hostLabel(host));
+        }
+
+        context.profile_hosts.insert(profile_id, reached);
+    }
+
+    return context;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::updateDraftButtons()
+{
+    const int count = draft_.size();
+    ui->button_apply->setEnabled(count > 0);
+    ui->button_apply->setText(count > 0 ? tr("Apply (%1)").arg(count) : tr("Apply"));
+    ui->button_discard->setEnabled(count > 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onApplyPressed()
+{
+    if (draft_.isEmpty())
+        return;
+
+    AutoQPointer<RouterProfileApplyDialog> dialog(new RouterProfileApplyDialog(
+        draft_.orderedEntries(), buildDescribeContext(), this));
+    if (dialog->exec() != QDialog::Accepted)
+        return;
+
+    sendDraftEntries();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onDiscardPressed()
+{
+    if (draft_.isEmpty())
+        return;
+
+    if (MsgBox::question(this, tr("Discard all staged changes?")) != MsgBox::Yes)
+        return;
+
+    draft_.clear();
+    updateDraftButtons();
+    rebuildProfilesList();
+    rebuildAssignments();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::sendDraftEntries()
+{
+    const auto entries = std::make_shared<QList<RouterProfileDraft::Entry>>(
+        draft_.orderedEntries());
+    if (entries->isEmpty())
+        return;
+
+    // The ids the router assigned to profiles created by this run, by name - an assignment of
+    // such a profile carries no id of its own until its creation has answered.
+    const auto created_ids = std::make_shared<QHash<QString, QString>>();
+
+    const auto send_next = std::make_shared<std::function<void(size_t)>>();
+    *send_next = [this, entries, created_ids, send_next](size_t index)
+    {
+        if (index >= static_cast<size_t>(entries->size()))
+        {
+            updateDraftButtons();
+            fetchProfileList();
+            return;
+        }
+
+        const RouterProfileDraft::Entry entry = entries->at(static_cast<int>(index));
+
+        QString resolved_id = entry.profile_id;
+        if (resolved_id.isEmpty())
+            resolved_id = created_ids->value(entry.profile_name);
+
+        const char* command_name = nullptr;
+        QString failure_title;
+        switch (entry.operation)
+        {
+            case RouterProfileDraft::Operation::ADD:
+            {
+                command_name = proto::router::kCommandProfileAdd;
+                failure_title = tr("Failed to save the host profile: %1");
+                break;
+            }
+            case RouterProfileDraft::Operation::MODIFY:
+            {
+                command_name = proto::router::kCommandProfileModify;
+                failure_title = tr("Failed to save the host profile: %1");
+                break;
+            }
+            case RouterProfileDraft::Operation::REMOVE:
+            {
+                command_name = proto::router::kCommandProfileDelete;
+                failure_title = tr("Failed to delete the host profile: %1");
+                break;
+            }
+            case RouterProfileDraft::Operation::ASSIGN:
+            {
+                command_name = proto::router::kCommandProfileAssign;
+                failure_title = tr("Failed to assign the host profile: %1");
+                break;
+            }
+            case RouterProfileDraft::Operation::UNASSIGN:
+            {
+                command_name = proto::router::kCommandProfileUnassign;
+                failure_title = tr("Failed to remove the assignment: %1");
+                break;
+            }
+        }
+
+        // A failure inside sendProfileCommand is shown there and the run stops: the entry that
+        // failed and everything after it stay in the draft, the sent ones are already out.
+        sendProfileCommand(command_name, RouterProfileDraft::paramsOf(entry, resolved_id),
+            [this, send_next, entries, created_ids, index, entry](const QJsonObject& root)
+        {
+            if (entry.operation == RouterProfileDraft::Operation::ADD)
+                (*created_ids)[entry.profile_name] = root.value("profile_id").toString();
+
+            draft_.removeBySeq(entry.seq);
+            updateDraftButtons();
+
+            (*send_next)(index + 1);
+        },
+            failure_title);
+    };
+
+    (*send_next)(0);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::hideEvent(QHideEvent* event)
+{
+    if (!draft_.isEmpty() &&
+        MsgBox::question(this, tr("Discard unsaved profile changes?")) == MsgBox::Yes)
+    {
+        draft_.clear();
+        updateDraftButtons();
+        rebuildProfilesList();
+        rebuildAssignments();
+    }
+
+    QWidget::hideEvent(event);
 }

@@ -77,6 +77,10 @@ collect_sources(SOURCE_CLIENT_CORE_DESKTOP_MANAGEMENT_TAB
     router_hosts_widget.cc
     router_hosts_widget.h
     router_hosts_widget.ui
+    router_profile_apply_dialog.cc
+    router_profile_apply_dialog.h
+    router_profile_draft.cc
+    router_profile_draft.h
     router_profile_edit_dialog.cc
     router_profile_edit_dialog.h
     router_profile_params.cc

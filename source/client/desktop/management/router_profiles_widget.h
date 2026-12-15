@@ -27,6 +27,7 @@
 #include <memory>
 
 #include "client/desktop/management/content_widget.h"
+#include "client/desktop/management/router_profile_draft.h"
 #include "client/router/router_types.h"
 
 namespace Ui {
@@ -50,6 +51,11 @@ class QTreeWidgetItem;
 // the router keeps at most one row per profile and place - a host is assigned or excluded,
 // never both. A host that sits in no folder (the root of its workspace) is marked as such: only
 // an explicit assignment of its own reaches it.
+//
+// Nothing is sent at once: creations, edits, deletions and assignment changes are staged in a
+// draft (RouterProfileDraft) and go out only from the Apply button, after a confirmation that
+// lists them. The tree shows the server state overlaid with the draft, so what is checked is
+// what Apply will send; Discard returns the section to the loaded state.
 class RouterProfilesWidget final : public ContentWidget
 {
     Q_OBJECT
@@ -79,6 +85,12 @@ private slots:
     void onRemoveAssignmentPressed();
     void onAssignmentContextMenu(const QPoint& pos);
     void onRefreshPressed();
+    void onApplyPressed();
+    void onDiscardPressed();
+
+protected:
+    // QWidget implementation.
+    void hideEvent(QHideEvent* event) final;
 
 private:
     void fetchProfileList();
@@ -104,6 +116,20 @@ private:
     void assignNode(const QJsonObject& node, bool is_default, bool excluded);
     void unassignNode(const QJsonObject& node);
 
+    // The assignments the tree shows: the ones the router reported, overlaid with the staged
+    // assignment changes of the draft.
+    QJsonArray effectiveAssignments() const;
+
+    // The context of the confirmation text, assembled from the loaded profiles, assignments,
+    // folders and hosts.
+    RouterProfileDraft::DescribeContext buildDescribeContext() const;
+
+    // Sends the staged draft one command after another in its sending order. An entry leaves
+    // the draft as the router answers it; a failure stops the run with the rest still staged.
+    void sendDraftEntries();
+
+    void updateDraftButtons();
+
     std::unique_ptr<Ui::RouterProfilesWidget> ui;
 
     QJsonArray profiles_;
@@ -117,6 +143,8 @@ private:
     QString selected_profile_id_;
     bool shown_ = false;
     bool rebuilding_assignments_ = false;
+
+    RouterProfileDraft draft_;
 
     int profiles_generation_ = 0;
     int tree_generation_ = 0;
