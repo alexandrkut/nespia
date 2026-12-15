@@ -18,6 +18,7 @@
 
 #include "client/desktop/management/router_profile_params.h"
 
+#include <QCoreApplication>
 #include <QJsonDocument>
 
 #include <optional>
@@ -325,18 +326,21 @@ QString profileErrorText(const QString& error_code)
 {
     if (error_code == QLatin1String(proto::router::kErrorConflict))
     {
-        return QStringLiteral("The host profile was changed by someone else. "
-                              "Refresh the list and try again.");
+        return QCoreApplication::translate(
+            "RouterProfileParams",
+            "The host profile was changed by someone else. Refresh the list and try again.");
     }
 
     if (error_code == QLatin1String(proto::router::kErrorAlreadyExists))
-        return QStringLiteral("A host profile with this name already exists on the router.");
+        return QCoreApplication::translate(
+            "RouterProfileParams", "A host profile with this name already exists on the router.");
 
     if (error_code == QLatin1String(proto::router::kErrorNotFound))
-        return QStringLiteral("The host profile is no longer on the router.");
+        return QCoreApplication::translate(
+            "RouterProfileParams", "The host profile is no longer on the router.");
 
     if (error_code == QLatin1String(proto::router::kErrorInvalidData))
-        return QStringLiteral("The router refused the data.");
+        return QCoreApplication::translate("RouterProfileParams", "The router refused the data.");
 
     return QString();
 }
@@ -348,6 +352,25 @@ QString profileErrorText(const QString& error_code, const QString& result_json)
         QJsonDocument::fromJson(result_json.toUtf8()).object();
     const QString text = answer.value("error").toString();
     const QString conflicting = answer.value("conflicting_profile").toString();
+    const QString conflicting_user = answer.value("conflicting_user").toString();
+
+    // The structured fields build the sentence here, so it comes out in the interface language
+    // instead of the router's English: the same source strings the add-user dialog and the
+    // router use.
+    if (!conflicting_user.isEmpty() && !conflicting.isEmpty())
+    {
+        return QCoreApplication::translate(
+                   "RouterProfileParams",
+                   "The user name \"%1\" is already used in the host profile \"%2\".")
+            .arg(conflicting_user, conflicting);
+    }
+
+    if (!conflicting_user.isEmpty())
+    {
+        return QCoreApplication::translate(
+                   "RouterProfileParams", "The user name \"%1\" appears twice in the profile.")
+            .arg(conflicting_user);
+    }
 
     if (!text.isEmpty())
     {

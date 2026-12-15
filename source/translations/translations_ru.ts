@@ -9862,6 +9862,39 @@ Sections: %2. Users: %3.</source>
     </message>
 </context>
 <context>
+    <name>RouterProfileParams</name>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="329"/>
+        <source>The host profile was changed by someone else. Refresh the list and try again.</source>
+        <translation>Профиль хоста изменил кто-то другой. Обновите список и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="335"/>
+        <source>A host profile with this name already exists on the router.</source>
+        <translation>Профиль хоста с таким именем уже есть на роутере.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="339"/>
+        <source>The host profile is no longer on the router.</source>
+        <translation>Профиля хоста больше нет на роутере.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="343"/>
+        <source>The router refused the data.</source>
+        <translation>Роутер отклонил данные.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="362"/>
+        <source>The user name &quot;%1&quot; is already used in the host profile &quot;%2&quot;.</source>
+        <translation>Имя пользователя &quot;%1&quot; уже используется в профиле хоста &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="370"/>
+        <source>The user name &quot;%1&quot; appears twice in the profile.</source>
+        <translation>Имя пользователя &quot;%1&quot; встречается в профиле дважды.</translation>
+    </message>
+</context>
+<context>
     <name>RouterProfilesWidget</name>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="39"/>

@@ -572,7 +572,22 @@ TEST_F(ProfileCommandsTest, DuplicateNameInsideAProfileIsRefused)
     const QJsonObject answer =
         QJsonDocument::fromJson(QByteArray::fromStdString(result.result)).object();
     EXPECT_TRUE(answer.value("error").toString().contains(QLatin1String("alice")));
+    // The structured field rides along with the text, and there is no profile to name.
+    EXPECT_EQ(answer.value("conflicting_user").toString(), "alice");
+    EXPECT_FALSE(answer.contains("conflicting_profile"));
     EXPECT_TRUE(profiles().isEmpty());
+
+    // An ordinary refusal carries neither field.
+    QJsonObject bad;
+    bad.insert("kind", "no_such_kind");
+    bad.insert("name", "users");
+    bad.insert("payload", payload);
+    const ProfileCommands::Result refused_plain = run(proto::router::kCommandProfileAdd, bad);
+    EXPECT_EQ(refused_plain.error_code, proto::router::kErrorInvalidData);
+    const QJsonObject plain_answer =
+        QJsonDocument::fromJson(QByteArray::fromStdString(refused_plain.result)).object();
+    EXPECT_FALSE(plain_answer.contains("conflicting_user"));
+    EXPECT_FALSE(plain_answer.contains("conflicting_profile"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -603,6 +618,8 @@ TEST_F(ProfileCommandsTest, NameOfAnotherProfileIsRefusedWithItsName)
     const QJsonObject answer =
         QJsonDocument::fromJson(QByteArray::fromStdString(refused.result)).object();
     EXPECT_EQ(answer.value("conflicting_profile").toString(), "office");
+    // The user as spelled in the refused payload ("Alice"), beside the profile that holds it.
+    EXPECT_EQ(answer.value("conflicting_user").toString(), "Alice");
     EXPECT_TRUE(answer.value("error").toString().contains(QLatin1String("office")));
     EXPECT_EQ(profiles().size(), 1);
 
@@ -649,6 +666,11 @@ TEST_F(ProfileCommandsTest, NameOfAnotherProfileIsRefusedWithItsName)
                   .value("conflicting_profile")
                   .toString(),
               "office");
+    EXPECT_EQ(QJsonDocument::fromJson(QByteArray::fromStdString(refused_modify.result))
+                  .object()
+                  .value("conflicting_user")
+                  .toString(),
+              "alice");
 
     // The name of a profile that went away is free again.
     QJsonObject remove;

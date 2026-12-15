@@ -489,6 +489,32 @@ TEST(RouterProfileParamsTest, ResultErrorTextComesFromTheAnswer)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The structured fields of a uniqueness refusal build the sentence on the client - from the
+// translatable source string, with the user's and the profile's names substituted - instead of
+// showing the router's English text. A conflicting user alone is the name twice in the profile.
+TEST(RouterProfileParamsTest, ConflictingUserFieldsBuildTheLocalizedText)
+{
+    const QString taken_elsewhere = QStringLiteral(
+        R"({"error":"server wording","conflicting_user":"alice","conflicting_profile":"office"})");
+
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData,
+                                                     taken_elsewhere),
+              QStringLiteral("The user name \"alice\" is already used in the host profile "
+                             "\"office\"."));
+
+    const QString twice = QStringLiteral(
+        R"({"error":"server wording","conflicting_user":"bob"})");
+
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData, twice),
+              QStringLiteral("The user name \"bob\" appears twice in the profile."));
+
+    // No fields at all: the server text stands, as before.
+    const QString plain = QStringLiteral(R"({"error":"The router refused the data."})");
+    EXPECT_EQ(RouterProfileParams::profileErrorText(proto::router::kErrorInvalidData, plain),
+              QStringLiteral("The router refused the data."));
+}
+
+//--------------------------------------------------------------------------------------------------
 // The names taken by other credentials profiles: the early check of the add-user dialog reads
 // the same map, case-insensitively, with the profile being edited excluded.
 TEST(RouterProfileParamsTest, TakenNamesComeFromOtherCredentialsProfiles)

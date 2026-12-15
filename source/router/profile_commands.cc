@@ -217,7 +217,9 @@ QStringList userNamesOf(const std::string& payload)
 // when it repeats inside the profile itself or when another credentials profile already holds
 // it. |exclude_id| is the profile a modify writes into - its own names are not a conflict, they
 // are the profile being edited. On a refusal *failure carries the invalid_data answer with the
-// name of the conflicting profile in its JSON, which is what the client shows.
+// conflicting user (and, for a name another profile holds, that profile's name) in its JSON as
+// structured fields, which is what the client builds its localized sentence from; the English
+// "error" text stays for older clients.
 bool checkUserNameUniqueness(ProfileStorage& storage, const std::string& exclude_id,
                              const std::string& payload, ProfileCommands::Result* failure_result)
 {
@@ -231,7 +233,8 @@ bool checkUserNameUniqueness(ProfileStorage& storage, const std::string& exclude
             failure_result->error_code = proto::router::kErrorInvalidData;
             failure_result->result = toJson(QJsonObject{
                 { "error", QStringLiteral("The user name \"%1\" appears twice in the profile.")
-                               .arg(name) } });
+                               .arg(name) },
+                { "conflicting_user", name } });
             return false;
         }
 
@@ -269,6 +272,7 @@ bool checkUserNameUniqueness(ProfileStorage& storage, const std::string& exclude
                 { "error", QStringLiteral("The user name \"%1\" is already used in the host "
                                            "profile \"%2\".")
                                .arg(taken, owner) },
+                { "conflicting_user", taken },
                 { "conflicting_profile", owner } });
             return false;
         }
