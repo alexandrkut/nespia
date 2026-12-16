@@ -225,11 +225,12 @@ TEST_F(RelaySettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
         ASSERT_TRUE(settings.sync());
     }
 
+    // reset() leaves the address empty, so both servers are named, primary first.
     const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
-    EXPECT_EQ(content.count(QLatin1String("; primary:")), 0);
-    EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
-        QString(kMirrorUpdateServer))));
+    EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\n; mirror: %2\naddress=")
+                                     .arg(QString(kUpdateServer), QString(kMirrorUpdateServer))));
 
     // The same through a fresh settings object (a restart rewriting the file).
     {
@@ -237,7 +238,9 @@ TEST_F(RelaySettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
         ASSERT_TRUE(settings.sync());
     }
 
-    EXPECT_EQ(QString::fromUtf8(readConfig()).count(QLatin1String("; mirror:")), 1);
+    const QString rewritten = QString::fromUtf8(readConfig());
+    EXPECT_EQ(rewritten.count(QLatin1String("; primary:")), 1);
+    EXPECT_EQ(rewritten.count(QLatin1String("; mirror:")), 1);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -259,6 +262,29 @@ TEST_F(RelaySettingsTest, UpdateAddressHintNamesThePrimaryWhenTheMirrorIsConfigu
 }
 
 //--------------------------------------------------------------------------------------------------
+// Any other configured address - an unknown server, or the primary one itself - names only the
+// mirror: the hint always shows the server that is not configured.
+TEST_F(RelaySettingsTest, UpdateAddressHintNamesOnlyTheMirrorForOtherAddresses)
+{
+    for (const QByteArray& address :
+         { QByteArray("https://example.com/updates"), QByteArray(kUpdateServer.data()) })
+    {
+        writeConfig(QByteArray("[update]\naddress=") + address + "\n");
+
+        {
+            Settings settings;
+            ASSERT_TRUE(settings.sync());
+        }
+
+        const QString content = QString::fromUtf8(readConfig());
+        EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1) << address.constData();
+        EXPECT_EQ(content.count(QLatin1String("; primary:")), 0) << address.constData();
+        EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
+            QString(kMirrorUpdateServer)))) << address.constData();
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
 // A configuration that predates [update] gains its keys on load, hint included.
 TEST_F(RelaySettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
 {
@@ -270,5 +296,7 @@ TEST_F(RelaySettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
     EXPECT_TRUE(content.contains(QLatin1String("[update]")));
     EXPECT_TRUE(content.contains(QLatin1String("\naddress=")));
     EXPECT_TRUE(content.contains(QLatin1String("\nchannel=stable")));
+    // No address was configured, so both servers are named.
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
 }

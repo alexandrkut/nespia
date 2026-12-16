@@ -36,9 +36,17 @@ void ensureUpdateAddressHint(const QString& file_path, const QString& configured
 
     const QString primary_hint = QStringLiteral("; primary: %1").arg(QString(kUpdateServer));
     const QString mirror_hint = QStringLiteral("; mirror: %1").arg(QString(kMirrorUpdateServer));
-    const QString hint = strip_slashes(configured_address) == strip_slashes(QString(kMirrorUpdateServer))
-                             ? primary_hint
-                             : mirror_hint;
+
+    // Which hints the file carries: an empty address names both servers (nothing is
+    // configured yet, so both are worth showing), the mirror itself names only the primary
+    // one, and any other configured address names the mirror.
+    QStringList hints;
+    if (strip_slashes(configured_address).isEmpty())
+        hints = { primary_hint, mirror_hint };
+    else if (strip_slashes(configured_address) == strip_slashes(QString(kMirrorUpdateServer)))
+        hints = { primary_hint };
+    else
+        hints = { mirror_hint };
 
     // Binary on both sides, with the '\n' joins below written out as they are: a text-mode
     // rewrite would translate the endings of a file IniFile wrote with its own, and the hint
@@ -97,13 +105,14 @@ void ensureUpdateAddressHint(const QString& file_path, const QString& configured
             lines.removeLast();
 
         lines.append(QStringLiteral("[update]"));
-        lines.append(hint);
+        lines.append(hints);
         lines.append(QStringLiteral("address=") + configured_address);
         insert_at = lines.size();
     }
     else
     {
-        lines.insert(insert_at, hint);
+        for (int i = hints.size() - 1; i >= 0; --i)
+            lines.insert(insert_at, hints.at(i));
     }
 
     QString content = lines.join(QLatin1Char('\n'));

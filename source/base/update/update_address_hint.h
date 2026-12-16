@@ -22,12 +22,13 @@
 #include <QString>
 
 // The hint next to the [update] address of a configuration file, naming the other update
-// server: the mirror when the primary one is configured, the primary one when the mirror
-// itself is. IniFile does not keep comments across a rewrite, so the hint is maintained in
-// the file text itself after each sync: the lines of either hint are taken out and the
-// current one is put back immediately before the address line, which makes repeated syncs
-// leave exactly one hint in place. The text is English only, by design - it is a comment in
-// a configuration file, not an interface string.
+// server: both servers when no address is configured, only the primary one when the mirror
+// itself is configured, and only the mirror for any other configured address. IniFile does
+// not keep comments across a rewrite, so the hint is maintained in the file text itself after
+// each sync: the lines of either hint are taken out and the current ones are put back
+// immediately before the address line, which makes repeated syncs leave exactly the current
+// hint set in place. The text is English only, by design - it is a comment in a configuration
+// file, not an interface string.
 void ensureUpdateAddressHint(const QString& file_path, const QString& configured_address);
 
 #endif // BASE_UPDATE_UPDATE_ADDRESS_HINT_H

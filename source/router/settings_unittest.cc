@@ -769,8 +769,9 @@ TEST_F(RouterSettingsTest, UpdateChannelDefaultsAndIsValidated)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The hint next to [update] address names the other server. It is written once, right before
-// the address line, and a repeated sync does not double it.
+// The hint next to [update] address names the other server - and with no address configured
+// (reset leaves it empty) it names both, primary first. Written once, right before the address
+// line, and a repeated sync does not double either.
 TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
 {
     {
@@ -781,10 +782,10 @@ TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
     }
 
     const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
-    EXPECT_EQ(content.count(QLatin1String("; primary:")), 0);
-    EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
-        QString(kMirrorUpdateServer))));
+    EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\n; mirror: %2\naddress=")
+                                     .arg(QString(kUpdateServer), QString(kMirrorUpdateServer))));
 
     // The same through a fresh settings object (a restart rewriting the file).
     {
@@ -793,6 +794,7 @@ TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
     }
 
     const QString rewritten = QString::fromUtf8(readConfig());
+    EXPECT_EQ(rewritten.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(rewritten.count(QLatin1String("; mirror:")), 1);
 }
 
@@ -815,6 +817,29 @@ TEST_F(RouterSettingsTest, UpdateAddressHintNamesThePrimaryWhenTheMirrorIsConfig
 }
 
 //--------------------------------------------------------------------------------------------------
+// Any other configured address - an unknown server, or the primary one itself - names only the
+// mirror: the hint always shows the server that is not configured.
+TEST_F(RouterSettingsTest, UpdateAddressHintNamesOnlyTheMirrorForOtherAddresses)
+{
+    for (const QByteArray& address :
+         { QByteArray("https://example.com/updates"), QByteArray(kUpdateServer.data()) })
+    {
+        writeConfig(QByteArray("[update]\naddress=") + address + "\n");
+
+        {
+            Settings settings;
+            ASSERT_TRUE(settings.sync());
+        }
+
+        const QString content = QString::fromUtf8(readConfig());
+        EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1) << address.constData();
+        EXPECT_EQ(content.count(QLatin1String("; primary:")), 0) << address.constData();
+        EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
+            QString(kMirrorUpdateServer)))) << address.constData();
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
 // A configuration that predates [update] gains its keys on load, hint included.
 TEST_F(RouterSettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
 {
@@ -826,5 +851,7 @@ TEST_F(RouterSettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
     EXPECT_TRUE(content.contains(QLatin1String("[update]")));
     EXPECT_TRUE(content.contains(QLatin1String("\naddress=")));
     EXPECT_TRUE(content.contains(QLatin1String("\nchannel=stable")));
+    // No address was configured, so both servers are named.
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
 }
