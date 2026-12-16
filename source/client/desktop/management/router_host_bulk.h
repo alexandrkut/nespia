@@ -72,6 +72,9 @@ public:
     void start();
     void cancel();
     bool isRunning() const { return running_; }
+    // True when cancel() was called for this run - kept after the run is over, so a caller can
+    // tell "the user stopped this" from "the hosts refused it".
+    bool wasCanceled() const { return cancelled_; }
     int targetCount() const { return targets_.size(); }
     const QList<RouterHostBulkResult>& results() const { return results_; }
 

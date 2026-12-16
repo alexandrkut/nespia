@@ -715,26 +715,40 @@ bool hostConfigToSettings(const QJsonObject& payload, QJsonObject* settings)
 }
 
 //--------------------------------------------------------------------------------------------------
-bool hostConfigSettingsValid(const QJsonObject& settings)
+HostConfigSettingsError checkHostConfigSettings(const QJsonObject& settings)
 {
     if (settings.isEmpty())
-        return false;
+        return HostConfigSettingsError::kEmpty;
 
     if (settings.contains("update_check_frequency"))
     {
         const qint64 frequency = settings.value("update_check_frequency").toInteger();
         if (frequency != 1 && frequency != 7 && frequency != 30)
-            return false;
+            return HostConfigSettingsError::kUpdateCheckFrequency;
     }
 
-    const char* const numeric_keys[] = { "update_check_frequency", "one_time_password_length",
-                                         "one_time_password_characters",
-                                         "one_time_password_expire",
-                                         "auto_confirmation_interval" };
-    for (const char* key : numeric_keys)
+    if (settings.contains("one_time_password_length") &&
+        settings.value("one_time_password_length").toInteger() < 0)
     {
-        if (settings.contains(key) && settings.value(key).toInteger() < 0)
-            return false;
+        return HostConfigSettingsError::kOneTimePasswordLength;
+    }
+
+    if (settings.contains("one_time_password_characters") &&
+        settings.value("one_time_password_characters").toInteger() < 0)
+    {
+        return HostConfigSettingsError::kOneTimePasswordCharacters;
+    }
+
+    if (settings.contains("one_time_password_expire") &&
+        settings.value("one_time_password_expire").toInteger() < 0)
+    {
+        return HostConfigSettingsError::kOneTimePasswordExpire;
+    }
+
+    if (settings.contains("auto_confirmation_interval") &&
+        settings.value("auto_confirmation_interval").toInteger() < 0)
+    {
+        return HostConfigSettingsError::kAutoConfirmationInterval;
     }
 
     // A one-time password that expires at once is not a password: included, its lifetime has
@@ -742,7 +756,7 @@ bool hostConfigSettingsValid(const QJsonObject& settings)
     if (settings.contains("one_time_password_expire") &&
         settings.value("one_time_password_expire").toInteger() <= 0)
     {
-        return false;
+        return HostConfigSettingsError::kOneTimePasswordExpire;
     }
 
     // The unlock password pair travels together or not at all: both absent (the host keeps
@@ -751,7 +765,7 @@ bool hostConfigSettingsValid(const QJsonObject& settings)
     const bool has_hash = settings.contains("password_hash");
     const bool has_salt = settings.contains("password_hash_salt");
     if (has_hash != has_salt)
-        return false;
+        return HostConfigSettingsError::kPasswordPairIncomplete;
 
     if (has_hash)
     {
@@ -760,7 +774,7 @@ bool hostConfigSettingsValid(const QJsonObject& settings)
             settings.value("password_hash_salt").toString().trimmed().toLower();
 
         if (hash_hex.isEmpty() != salt_hex.isEmpty())
-            return false;
+            return HostConfigSettingsError::kPasswordPairIncomplete;
 
         if (!hash_hex.isEmpty())
         {
@@ -771,12 +785,18 @@ bool hostConfigSettingsValid(const QJsonObject& settings)
                 salt_bytes.toHex() != salt_hex.toLatin1() || hash_bytes.size() != 32 ||
                 salt_bytes.size() != 256)
             {
-                return false;
+                return HostConfigSettingsError::kPasswordPairFormat;
             }
         }
     }
 
-    return true;
+    return HostConfigSettingsError::kNone;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool hostConfigSettingsValid(const QJsonObject& settings)
+{
+    return checkHostConfigSettings(settings) == HostConfigSettingsError::kNone;
 }
 
 } // namespace RouterProfileParams

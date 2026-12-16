@@ -114,13 +114,32 @@ QList<RouterHostBulkTarget> bulkOnlineTargets(const QList<RouterHost>& hosts)
     return targets;
 }
 
+// Holds a re-entry flag for the lifetime of a block and clears it on every way out. The bulk
+// flows of this section spin nested event loops that are not modal - the profile and telemetry
+// fetches - so the window keeps accepting input while one runs: a second press would start a
+// second flow over the same selection, on top of the state the first one is reading.
+class ScopedFlowFlag
+{
+public:
+    explicit ScopedFlowFlag(bool* flag) : flag_(flag) { *flag_ = true; }
+    ~ScopedFlowFlag() { *flag_ = false; }
+
+    ScopedFlowFlag(const ScopedFlowFlag&) = delete;
+    ScopedFlowFlag& operator=(const ScopedFlowFlag&) = delete;
+
+private:
+    bool* flag_;
+};
+
+//--------------------------------------------------------------------------------------------------
 // Hosts without the mod never answer get_host_users: asking only burns the per-host
 // timeout. Which hosts those are is decided by the version the router stores from the
 // telemetry (isModHostVersion in router_types.h): a build of the mod carries the build
 // number of the line as its fourth segment, and the builds of the 3.1.x-3.7.1 line still
 // carry the "-mod" mark, while an upstream host is always three-segmented. Before the
-// first telemetry the version is empty and a fresh mod host counts as "no mod" - it then
-// shows up as unreadable and is served on the next attempt, once the telemetry has landed.
+// first telemetry the version is empty and the host is not counted as one without the
+// mod: it is asked like any other, and only the telemetry of a later attempt settles
+// whether the run may leave it out.
 QSet<HostId> noModHosts(const QList<RouterHost>& hosts)
 {
     QSet<HostId> result;
@@ -134,9 +153,10 @@ QSet<HostId> noModHosts(const QList<RouterHost>& hosts)
 
 // Read-only bulk fetch of get_host_users, fired in parallel: one slow host costs its
 // own latency instead of stalling every host in turn. Hosts in |no_mod| are never
-// asked; their placeholder keeps an empty status, which callers already treat exactly
-// like a failed read (unreadable in the pick dialog, excluded from the preview).
-// Results stay aligned with |targets|.
+// asked; their placeholder keeps an empty status, which the callers use to keep such a
+// host out of the run instead of sending it a command it has no code for (the pick
+// dialog leaves it out, the run rows say so and do not run). Results stay aligned with
+// |targets|.
 QList<RouterHostBulkResult> fetchUserListsParallel(
     const QList<RouterHostBulkTarget>& targets,
     const QSet<HostId>& no_mod,
@@ -339,7 +359,8 @@ QJsonArray fetchProfiles(QWidget* parent, const QString& kind)
 // The users of a credentials profile onto every online host of the run: one add_user per host and
 // user, with the users a host already has left alone. The preview shows every pair, the run goes
 // strictly in order, and a host whose list could not be read is tried anyway - the same rule the
-// single-user flow follows.
+// single-user flow follows. A host that does not run the mod is the exception: it has no code for
+// the command, so its rows say so and stay out of the run.
 void bulkAddProfileUsers(RouterHostsWidget* self,
                          const QList<RouterHost>& hosts,
                          const QJsonValue& payload,
@@ -354,8 +375,9 @@ void bulkAddProfileUsers(RouterHostsWidget* self,
     }
 
     const QList<RouterHostBulkTarget> targets = bulkOnlineTargets(hosts);
+    const QSet<HostId> no_mod = noModHosts(hosts);
     const QList<RouterHostBulkResult> fetched =
-        fetchUserListsParallel(targets, noModHosts(hosts), self);
+        fetchUserListsParallel(targets, no_mod, self);
 
     QList<RouterHostBulkTarget> apply_targets;
     QList<QJsonObject> apply_params;
@@ -380,6 +402,11 @@ void bulkAddProfileUsers(RouterHostsWidget* self,
         const int target_index = fetched_index++;
         const RouterHostBulkResult& f = fetched[target_index];
 
+        // A host without the mod was never asked (noModHosts), so its placeholder status is
+        // empty by design and not a list that failed to read: it is kept out of the run
+        // instead of being sent a command it has no code for.
+        const bool not_a_mod_host = no_mod.contains(targets[target_index].host_id);
+
         QSet<QString> existing;
         if (f.status == "ok")
         {
@@ -400,7 +427,12 @@ void bulkAddProfileUsers(RouterHostsWidget* self,
             row.host = bulkHostLabel(hosts[i]);
             row.action = RouterHostsWidget::tr("Add user \"%1\"").arg(name);
 
-            if (f.status == "ok" && existing.contains(name.toLower()))
+            if (not_a_mod_host)
+            {
+                row.will_run = false;
+                row.detail = RouterHostsWidget::tr("The host does not run the mod.");
+            }
+            else if (f.status == "ok" && existing.contains(name.toLower()))
             {
                 row.will_run = false;
                 row.detail = RouterHostsWidget::tr("Already exists, skipped.");
@@ -426,8 +458,30 @@ void bulkAddProfileUsers(RouterHostsWidget* self,
 
     if (apply_targets.isEmpty())
     {
-        MsgBox::information(self, RouterHostsWidget::tr(
-            "Nothing to add: every user of the profile is already on every host."));
+        // Whose fault it is: a run with no host that even runs the mod is not the same story
+        // as a run where every user was already in place.
+        int online = 0;
+        int mod_online = 0;
+        for (const RouterHost& host : hosts)
+        {
+            if (!host.online)
+                continue;
+
+            ++online;
+            if (!no_mod.contains(host.host_id))
+                ++mod_online;
+        }
+
+        if (online > 0 && mod_online == 0)
+        {
+            MsgBox::information(self, RouterHostsWidget::tr(
+                "None of the selected hosts runs the mod: nothing was added."));
+        }
+        else
+        {
+            MsgBox::information(self, RouterHostsWidget::tr(
+                "Nothing to add: every user of the profile is already on every host."));
+        }
         return;
     }
 
@@ -485,6 +539,18 @@ void runFullConfigBulk(RouterHostsWidget* self,
             loop.exec();
     }
     const QList<RouterHostBulkResult> dried = dry->results();
+
+    // A cancelled dry run stops the whole flow: the runner marks every host it did not reach
+    // "cancelled", and reading that below as "unreadable, will try anyway" would send those
+    // hosts the configuration for real right after the user asked for nothing to happen.
+    // "cancelled" is therefore not a refusal to be retried like "failed" is - it is the stop
+    // itself, and the apply phase does not start.
+    if (dry->wasCanceled())
+    {
+        MsgBox::information(self, RouterHostsWidget::tr(
+            "The dry run was cancelled. Nothing was applied."));
+        return;
+    }
 
     QList<RouterHostBulkTarget> apply_targets;
     QList<RouterHostBulkPreviewRow> preview;
@@ -866,6 +932,13 @@ void RouterHostsWidget::onHostsUpdateConfig()
     if (hosts.isEmpty())
         return;
 
+    // The telemetry and profile fetches below are not modal: without the flag a second press
+    // while they run would start a second flow over the same selection.
+    if (bulk_flow_in_flight_)
+        return;
+
+    const ScopedFlowFlag flow(&bulk_flow_in_flight_);
+
     const QMap<HostId, BulkTeleInfo> telemetries = fetchBulkTelemetries(hosts, this);
 
     QSet<QString> channels, servers;
@@ -1035,6 +1108,13 @@ void RouterHostsWidget::onHostsFullConfig()
     if (hosts.isEmpty())
         return;
 
+    // The profile fetch below is not modal: without the flag a second press while it runs
+    // would start a second flow over the same selection.
+    if (bulk_flow_in_flight_)
+        return;
+
+    const ScopedFlowFlag flow(&bulk_flow_in_flight_);
+
     // The configuration comes either from a file of this machine or from a host_config profile
     // of the router. With no profiles to offer the question is not asked at all and the flow is
     // the one it always was.
@@ -1054,15 +1134,23 @@ void RouterHostsWidget::onHostsFullConfig()
                                .arg(profile.value("version").toInteger()));
         }
 
-        bool ok = false;
-        const QString choice = QInputDialog::getItem(this, tr("Host Configuration"),
-                                                     tr("Take the configuration from:"),
-                                                     choices, 0, false, &ok);
-        if (!ok)
+        // The row and not the text: two profiles can carry the same label, and the static
+        // getItem() hands back only the string - matching it back could land on another row
+        // and take the configuration of a different profile (or of the file entry at row 0).
+        // The same dialog, driven by hand, lets the row be read straight off the combo box.
+        QInputDialog dialog(this);
+        dialog.setInputMode(QInputDialog::TextInput);
+        dialog.setWindowTitle(tr("Host Configuration"));
+        dialog.setLabelText(tr("Take the configuration from:"));
+        dialog.setComboBoxItems(choices);
+        dialog.setComboBoxEditable(false);
+
+        if (dialog.exec() != QDialog::Accepted)
             return;
 
-        const int index = choices.indexOf(choice);
-        if (index > 0)
+        const QComboBox* combo = dialog.findChild<QComboBox*>();
+        const int index = combo ? combo->currentIndex() : choices.indexOf(dialog.textValue());
+        if (index > 0 && index <= profile_sources.size())
         {
             const QJsonObject profile = profile_sources.at(index - 1).toObject();
             cfg = profile.value("payload").toObject();
@@ -1683,6 +1771,13 @@ void RouterHostsWidget::onHostsAddUser()
     if (hosts.isEmpty())
         return;
 
+    // The profile fetch below is not modal: without the flag a second press while it runs
+    // would start a second flow over the same selection.
+    if (bulk_flow_in_flight_)
+        return;
+
+    const ScopedFlowFlag flow(&bulk_flow_in_flight_);
+
     // The profiles to take users from are read before the dialog opens; with none to offer the
     // dialog leaves the source out and stays the one it always was.
     const QJsonArray profile_sources = fetchProfiles(this, "credentials");
@@ -1722,8 +1817,9 @@ void RouterHostsWidget::onHostsAddUser()
     user_params["bulk_id"] = bulk_id;
 
     const QList<RouterHostBulkTarget> targets = bulkOnlineTargets(hosts);
+    const QSet<HostId> no_mod = noModHosts(hosts);
     const QList<RouterHostBulkResult> fetched =
-        fetchUserListsParallel(targets, noModHosts(hosts), this);
+        fetchUserListsParallel(targets, no_mod, this);
 
     QList<RouterHostBulkTarget> apply_targets;
     QList<RouterHostBulkPreviewRow> preview;
@@ -1744,7 +1840,16 @@ void RouterHostsWidget::onHostsAddUser()
             break;
         const int target_index = fetched_index++;
         const RouterHostBulkResult& f = fetched[target_index];
-        if (f.status != "ok")
+
+        // A host without the mod was never asked (noModHosts), so its placeholder status is
+        // empty by design and not a list that failed to read: it is kept out of the run
+        // instead of being sent a command it has no code for.
+        if (no_mod.contains(targets[target_index].host_id))
+        {
+            row.will_run = false;
+            row.detail = tr("The host does not run the mod.");
+        }
+        else if (f.status != "ok")
         {
             row.will_run = true;
             row.target_index = apply_targets.size();

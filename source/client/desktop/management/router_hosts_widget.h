@@ -127,6 +127,11 @@ private:
     PageModel hosts_page_;
     bool shown_ = false;
 
+    // A bulk flow is going: its profile and telemetry fetches spin nested event loops that are
+    // not modal, so the window stays live while one runs and a second entry into a flow would
+    // start a second one over the same selection. Held by ScopedFlowFlag for the whole flow.
+    bool bulk_flow_in_flight_ = false;
+
     Q_DISABLE_COPY_MOVE(RouterHostsWidget)
 };
 

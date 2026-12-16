@@ -53,6 +53,14 @@ public:
     {
         return dialog.configIsValid();
     }
+    static QJsonObject settingsFromForm(const RouterProfileEditDialog& dialog)
+    {
+        return dialog.settingsFromForm();
+    }
+    static QString formValidationError(const RouterProfileEditDialog& dialog)
+    {
+        return dialog.formValidationError();
+    }
 };
 
 namespace {
@@ -434,4 +442,81 @@ TEST(RouterProfileEditDialogTest, UnlockPasswordRoundTripsAndHashesLikeTheHost)
                                  SecureString("UnlockPass1234"), salt),
               hash);
     EXPECT_NE(database.value("password_hash").toString(), existing_hash);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The interval goes out under the same gates its own editors stand behind: the confirmation is
+// part of the profile and required, and the interval itself is checked for. Taking the
+// confirmation out of the profile only disables the boxes below it - their state is kept - so
+// gating the interval on the value of "Require confirmation" alone used to let it travel
+// without the confirmation it configures.
+TEST(RouterProfileEditDialogTest, TheIntervalTravelsOnlyWithTheConfirmationItConfigures)
+{
+    RouterProfileEditDialog dialog(false, "host_config", "servers", QJsonObject{}, nullptr);
+
+    QCheckBox* include_confirmation =
+        dialog.findChild<QCheckBox*>(QStringLiteral("include_connect_confirmation"));
+    QCheckBox* editor_confirmation =
+        dialog.findChild<QCheckBox*>(QStringLiteral("editor_connect_confirmation"));
+    QCheckBox* include_interval =
+        dialog.findChild<QCheckBox*>(QStringLiteral("include_auto_confirmation_interval"));
+    QSpinBox* editor_interval =
+        dialog.findChild<QSpinBox*>(QStringLiteral("editor_auto_confirmation_interval"));
+    ASSERT_NE(include_confirmation, nullptr);
+    ASSERT_NE(editor_confirmation, nullptr);
+    ASSERT_NE(include_interval, nullptr);
+    ASSERT_NE(editor_interval, nullptr);
+
+    // The confirmation is not part of the profile, but the boxes below keep the state they
+    // were left with - the way they stand after opening a profile that carries the interval
+    // without the confirmation.
+    include_confirmation->setChecked(false);
+    editor_confirmation->setChecked(true);
+    include_interval->setChecked(true);
+    editor_interval->setValue(30);
+
+    QJsonObject settings = RouterProfileEditDialogTestPeer::settingsFromForm(dialog);
+    EXPECT_FALSE(settings.contains("connect_confirmation"));
+    EXPECT_FALSE(settings.contains("auto_confirmation_interval"));
+
+    // Part of the profile and required: the interval goes with it.
+    include_confirmation->setChecked(true);
+    editor_confirmation->setChecked(true);
+    include_interval->setChecked(true);
+
+    settings = RouterProfileEditDialogTestPeer::settingsFromForm(dialog);
+    EXPECT_TRUE(settings.contains("connect_confirmation"));
+    EXPECT_EQ(settings.value("auto_confirmation_interval").toInteger(), 30);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Every refusal of the settings rules gets its own words, named after the rule that refused
+// it. The old reply blamed the check frequency for everything else too - including a password
+// pair this dialog cannot save at all - which sent the user looking in the wrong place.
+TEST(RouterProfileEditDialogTest, TheValidationNamesWhatIsWrong)
+{
+    const QString hash(64, QLatin1Char('a')); // 32 bytes of hex: what the host writes
+    const QString short_salt(20, QLatin1Char('b')); // 10 bytes: what the host will not take
+
+    const QJsonObject database{ { "password_hash", hash },
+                                { "password_hash_salt", short_salt } };
+    const QJsonObject payload{ { "system", QJsonObject{} }, { "database", database } };
+
+    RouterProfileEditDialog broken(false, "host_config", "servers", payload, nullptr);
+
+    const QString error = RouterProfileEditDialogTestPeer::formValidationError(broken);
+    EXPECT_EQ(error, QStringLiteral(
+                         "The protection password hash and salt are not in the format "
+                         "the host writes."));
+    EXPECT_NE(error, QStringLiteral("The check frequency can be 1, 7 or 30 days."));
+    EXPECT_FALSE(RouterProfileEditDialogTestPeer::configIsValid(broken));
+
+    // The pair the host takes: the same dialog shape with a salt of the right size is valid.
+    const QJsonObject good_database{ { "password_hash", hash },
+                                     { "password_hash_salt", QString(512, QLatin1Char('b')) } };
+    const QJsonObject good_payload{ { "system", QJsonObject{} },
+                                    { "database", good_database } };
+
+    RouterProfileEditDialog good(false, "host_config", "servers", good_payload, nullptr);
+    EXPECT_TRUE(RouterProfileEditDialogTestPeer::formValidationError(good).isEmpty());
 }

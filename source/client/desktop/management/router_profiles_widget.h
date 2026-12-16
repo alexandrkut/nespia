@@ -103,11 +103,13 @@ private:
     void fetchHostsPage(int generation, qint64 offset);
 
     // Sends one profile command; on success hands the parsed result root to |on_ok| (when given)
-    // and refreshes the section. A failure is shown in words.
+    // and refreshes the section. A failure is shown in words and |on_failed| is called (when
+    // given) - the run of the draft has to learn that it stopped.
     void sendProfileCommand(const char* command_name,
                             const QJsonObject& params,
                             const std::function<void(const QJsonObject&)>& on_ok,
-                            const QString& failure_title);
+                            const QString& failure_title,
+                            const std::function<void()>& on_failed = {});
 
     void rebuildProfilesList();
     void rebuildAssignments();
@@ -135,6 +137,12 @@ private:
     // the draft as the router answers it; a failure stops the run with the rest still staged.
     void sendDraftEntries();
 
+    // Ends the run of the draft: the flag that keeps Apply and Discard out of the way of a run
+    // in flight goes down and the buttons take their state from the draft again. Called on
+    // every way a run can stop - the last entry, a refusal, a lost connection - so the flag
+    // cannot outlive the run it stands for.
+    void endDraftRun();
+
     void updateDraftButtons();
 
     std::unique_ptr<Ui::RouterProfilesWidget> ui;
@@ -154,6 +162,11 @@ private:
     bool assignments_columns_sized_ = false;
 
     RouterProfileDraft draft_;
+
+    // A run of the draft is going out: Apply and Discard are off for as long as it stands, so
+    // a second run cannot take a second snapshot of the same entries and a discard cannot
+    // clear the draft under a run that is still sending it.
+    bool draft_run_in_flight_ = false;
 
     // The self-refresh of the application journal while the section is shown (the updates
     // section pattern): ticking is skipped while a fetch is already in flight.

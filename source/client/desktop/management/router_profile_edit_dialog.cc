@@ -784,8 +784,17 @@ QJsonObject RouterProfileEditDialog::settingsFromForm() const
         settings.insert("no_user_action", checkbox_no_user_action_->isChecked() ? 1 : 0);
     }
 
-    if (checkbox_connect_confirmation_->isChecked() && check_auto_confirmation_->isChecked())
+    // The interval goes out under the same gates its own editors stand behind (see
+    // updateFormEditors): the confirmation is part of the profile and is required, and the
+    // interval itself is checked for. Gating it on the value of the "Require confirmation"
+    // box instead let an interval travel without the confirmation it configures - the box is
+    // only disabled when the confirmation is not included, its state is not reset.
+    if (check_connect_confirmation_->isChecked() &&
+        checkbox_connect_confirmation_->isChecked() &&
+        check_auto_confirmation_->isChecked())
+    {
         settings.insert("auto_confirmation_interval", spin_auto_confirmation_->value());
+    }
 
     if (check_shutdown_disabled_->isChecked())
         settings.insert("application_shutdown_disabled", true);
@@ -961,15 +970,50 @@ QString RouterProfileEditDialog::formValidationError() const
     if (settings.isEmpty())
         return tr("Select at least one field to include in the host profile.");
 
-    if (!RouterProfileParams::hostConfigSettingsValid(settings))
+    const RouterProfileParams::HostConfigSettingsError settings_error =
+        RouterProfileParams::checkHostConfigSettings(settings);
+    if (settings_error != RouterProfileParams::HostConfigSettingsError::kNone)
     {
-        if (settings.contains("one_time_password_expire") &&
-            settings.value("one_time_password_expire").toInteger() <= 0)
+        // Every refusal gets its own words, named after the rule that refused it. The old
+        // reply blamed the check frequency for everything else too - including a password
+        // pair this dialog cannot save at all - which sent the user looking in the wrong
+        // place for a problem that is not there.
+        using Error = RouterProfileParams::HostConfigSettingsError;
+
+        switch (settings_error)
         {
-            return tr("The one-time password lifetime must be greater than zero.");
+            case Error::kUpdateCheckFrequency:
+                return tr("The check frequency can be 1, 7 or 30 days.");
+
+            case Error::kOneTimePasswordLength:
+                return tr("The one-time password length cannot be negative.");
+
+            case Error::kOneTimePasswordCharacters:
+                return tr("The number of one-time password characters cannot be negative.");
+
+            case Error::kOneTimePasswordExpire:
+                return tr("The one-time password lifetime must be greater than zero.");
+
+            case Error::kAutoConfirmationInterval:
+                return tr("The connection confirmation interval cannot be negative.");
+
+            case Error::kPasswordPairIncomplete:
+                return tr("The protection password and its salt must be set together.");
+
+            case Error::kPasswordPairFormat:
+                return tr(
+                    "The protection password hash and salt are not in the format "
+                    "the host writes.");
+
+            case Error::kNone:
+            case Error::kEmpty:
+            default:
+                break;
         }
 
-        return tr("The check frequency can be 1, 7 or 30 days.");
+        // Nothing above names it: an empty settings map is answered at the top of this
+        // function, so this is a refusal no rule of the dialog repeats.
+        return tr("Select at least one field to include in the host profile.");
     }
 
     if (settings.contains("update_server") &&

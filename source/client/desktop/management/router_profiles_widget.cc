@@ -20,6 +20,7 @@
 
 #include <QBrush>
 #include <QColor>
+#include <QComboBox>
 #include <QDateTime>
 #include <QHash>
 #include <QHeaderView>
@@ -335,7 +336,12 @@ void RouterProfilesWidget::fetchTreeData()
         // tree uses, so the two never read the router differently.
         const auto next_workspace = std::make_shared<std::function<void(size_t)>>(
             [this, generation](size_t index) { /* replaced below */ });
-        *next_workspace = [this, generation, next_workspace](size_t index)
+        // The chain holds only a weak reference to its own holder: a strong one is a cycle
+        // that never drops, one leaked block per fetchTreeData. While an answer is on its way
+        // the strong reference lives in the callback waiting for it, so the chain cannot die
+        // mid-run and dies by itself when the tree has been read.
+        const std::weak_ptr<std::function<void(size_t)>> weak_next = next_workspace;
+        *next_workspace = [this, generation, weak_next](size_t index)
         {
             if (generation != tree_generation_)
                 return;
@@ -351,8 +357,12 @@ void RouterProfilesWidget::fetchTreeData()
                 return;
 
             const qint64 workspace_id = workspaces_.at(static_cast<int>(index)).entry_id;
+
+            // What keeps the chain alive while this answer is on its way.
+            const std::shared_ptr<std::function<void(size_t)>> keep_alive = weak_next.lock();
+
             session->listGroups(RouterSession::CachePolicy::RELOAD, workspace_id,
-                { this, [this, generation, index, next_workspace](const RouterGroupList& result)
+                { this, [this, generation, index, keep_alive](const RouterGroupList& result)
             {
                 if (generation != tree_generation_)
                     return;
@@ -367,7 +377,9 @@ void RouterProfilesWidget::fetchTreeData()
                 }
 
                 rebuildAssignments();
-                (*next_workspace)(index + 1);
+
+                if (keep_alive)
+                    (*keep_alive)(index + 1);
             } });
         };
         (*next_workspace)(0);
@@ -419,19 +431,22 @@ void RouterProfilesWidget::sendProfileCommand(
     const char* command_name,
     const QJsonObject& params,
     const std::function<void(const QJsonObject&)>& on_ok,
-    const QString& failure_title)
+    const QString& failure_title,
+    const std::function<void()>& on_failed)
 {
     RouterSession* session = RouterController::session();
     if (!session)
     {
         MsgBox::warning(this, tr("No session to the router."));
+        if (on_failed)
+            on_failed();
         return;
     }
 
     session->profileCommand(
         command_name,
         QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact)).toStdString(),
-        { this, [this, on_ok, failure_title](const proto::router::ProfileResult& result)
+        { this, [this, on_ok, on_failed, failure_title](const proto::router::ProfileResult& result)
     {
         if (result.error_code() != proto::router::kErrorOk)
         {
@@ -439,6 +454,13 @@ void RouterProfilesWidget::sendProfileCommand(
             const QString text = RouterProfileParams::profileErrorText(
                 code, QString::fromStdString(result.result()));
             MsgBox::warning(this, text.isEmpty() ? failure_title.arg(code) : text);
+
+            // The run stops here: the entry that failed and everything after it stay staged.
+            // The caller is told so it can let go of the run instead of leaving the buttons
+            // disabled forever.
+            if (on_failed)
+                on_failed();
+
             return;
         }
 
@@ -1261,14 +1283,23 @@ void RouterProfilesWidget::onSnapshotPressed()
     for (const RouterHost& host : std::as_const(hosts_))
         labels.append(hostLabel(host));
 
-    bool ok = false;
-    const QString choice = QInputDialog::getItem(this, tr("Save current host users as profile"),
-                                                 tr("Host:"), labels, 0, false, &ok);
-    if (!ok)
+    // The row and not the text: two hosts can carry the same label, and the static getItem()
+    // hands back only the string the user picked - matching that string back would take the
+    // first of the two and save the users of the wrong host. The same dialog, driven by hand,
+    // lets the row be read straight off the combo box.
+    QInputDialog dialog(this);
+    dialog.setInputMode(QInputDialog::TextInput);
+    dialog.setWindowTitle(tr("Save current host users as profile"));
+    dialog.setLabelText(tr("Host:"));
+    dialog.setComboBoxItems(labels);
+    dialog.setComboBoxEditable(false);
+
+    if (dialog.exec() != QDialog::Accepted)
         return;
 
-    const int index = labels.indexOf(choice);
-    if (index < 0)
+    const QComboBox* combo = dialog.findChild<QComboBox*>();
+    const int index = combo ? combo->currentIndex() : labels.indexOf(dialog.textValue());
+    if (index < 0 || index >= hosts_.size())
         return;
 
     const RouterHost host = hosts_.at(index);
@@ -1674,9 +1705,23 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
 void RouterProfilesWidget::updateDraftButtons()
 {
     const int count = draft_.size();
-    ui->button_apply->setEnabled(count > 0);
+
+    // A run in flight owns the draft: it sends the entries it snapshotted and takes them out
+    // of the draft as the router answers. Both buttons stay off for as long as it stands, so
+    // a second Apply cannot take a second snapshot of the same entries and a Discard cannot
+    // empty the draft underneath a run that is still sending it.
+    const bool usable = count > 0 && !draft_run_in_flight_;
+
+    ui->button_apply->setEnabled(usable);
     ui->button_apply->setText(count > 0 ? tr("Apply (%1)").arg(count) : tr("Apply"));
-    ui->button_discard->setEnabled(count > 0);
+    ui->button_discard->setEnabled(usable);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::endDraftRun()
+{
+    draft_run_in_flight_ = false;
+    updateDraftButtons();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1716,16 +1761,27 @@ void RouterProfilesWidget::sendDraftEntries()
     if (entries->isEmpty())
         return;
 
+    // The run owns the draft until it stops: Apply and Discard go off with the flag and come
+    // back with endDraftRun, which every path of the run calls - the last entry, a refusal,
+    // a lost connection.
+    draft_run_in_flight_ = true;
+    updateDraftButtons();
+
     // The ids the router assigned to profiles created by this run, by name - an assignment of
     // such a profile carries no id of its own until its creation has answered.
     const auto created_ids = std::make_shared<QHash<QString, QString>>();
 
     const auto send_next = std::make_shared<std::function<void(size_t)>>();
-    *send_next = [this, entries, created_ids, send_next](size_t index)
+    // The chain holds only a weak reference to its own holder: a strong one is a cycle that
+    // never drops, one leaked block per Apply. While an answer is on its way the strong
+    // reference lives in the callback waiting for it, so the chain cannot die mid-run and
+    // dies by itself when the run is over.
+    const std::weak_ptr<std::function<void(size_t)>> weak_next = send_next;
+    *send_next = [this, entries, created_ids, weak_next](size_t index)
     {
         if (index >= static_cast<size_t>(entries->size()))
         {
-            updateDraftButtons();
+            endDraftRun();
             fetchProfileList();
             return;
         }
@@ -1772,10 +1828,13 @@ void RouterProfilesWidget::sendDraftEntries()
             }
         }
 
+        // What keeps the chain alive while this answer is on its way.
+        const std::shared_ptr<std::function<void(size_t)>> keep_alive = weak_next.lock();
+
         // A failure inside sendProfileCommand is shown there and the run stops: the entry that
         // failed and everything after it stay in the draft, the sent ones are already out.
         sendProfileCommand(command_name, RouterProfileDraft::paramsOf(entry, resolved_id),
-            [this, send_next, entries, created_ids, index, entry](const QJsonObject& root)
+            [this, keep_alive, entries, created_ids, index, entry](const QJsonObject& root)
         {
             if (entry.operation == RouterProfileDraft::Operation::ADD)
                 (*created_ids)[entry.profile_name] = root.value("profile_id").toString();
@@ -1783,9 +1842,11 @@ void RouterProfilesWidget::sendDraftEntries()
             draft_.removeBySeq(entry.seq);
             updateDraftButtons();
 
-            (*send_next)(index + 1);
+            if (keep_alive)
+                (*keep_alive)(index + 1);
         },
-            failure_title);
+            failure_title,
+            [this] { endDraftRun(); });
     };
 
     (*send_next)(0);
@@ -1822,7 +1883,11 @@ void RouterProfilesWidget::hideEvent(QHideEvent* event)
     shown_ = false;
     apply_timer_->stop();
 
-    if (!draft_.isEmpty() &&
+    // A run in flight takes the entries of the draft one by one out of it, from the snapshot it
+    // took at the start: clearing the draft here would drop the entries not sent yet while the
+    // run still sends them - the user would see an empty draft that goes on applying. The draft
+    // empties itself as the run finishes, so the question is asked only when no run is going.
+    if (!draft_run_in_flight_ && !draft_.isEmpty() &&
         MsgBox::question(this, tr("Discard unsaved profile changes?")) == MsgBox::Yes)
     {
         draft_.clear();

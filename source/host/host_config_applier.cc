@@ -688,6 +688,27 @@ HostConfigApplier::Result HostConfigApplier::applySetAccessConfig(const QJsonObj
         return result;
     }
 
+    // Judged before anything is written: the setters take the values as they come, so an
+    // unknown value would be cast into the enum instead of being refused. The rules are the
+    // ones the profile editor applies on its side (hostConfigSettingsValid).
+    if (params.contains("no_user_action"))
+    {
+        const qint64 action = params.value("no_user_action").toInteger();
+        if (action != static_cast<qint64>(Database::NoUserAction::ACCEPT) &&
+            action != static_cast<qint64>(Database::NoUserAction::REJECT))
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+    }
+
+    if (params.contains("auto_confirmation_interval") &&
+        params.value("auto_confirmation_interval").toInteger() < 0)
+    {
+        result.error_code = kInvalidData;
+        return result;
+    }
+
     if (params.contains("connect_confirmation"))
         db.setConnectConfirmation(params.value("connect_confirmation").toBool());
     if (params.contains("no_user_action"))
@@ -711,8 +732,34 @@ HostConfigApplier::Result HostConfigApplier::applySetOnetimeConfig(const QJsonOb
         return result;
     }
 
+    // Judged before anything is written: the setters take the values as they come, so a value
+    // outside its range would be clamped into place instead of being refused. The rules are
+    // the ones the profile editor applies on its side (hostConfigSettingsValid).
+    if (params.contains("one_time_password_expire") &&
+        params.value("one_time_password_expire").toInteger() <= 0)
+    {
+        result.error_code = kInvalidData;
+        return result;
+    }
+
+    if (params.contains("one_time_password_length") &&
+        params.value("one_time_password_length").toInteger() < 0)
+    {
+        result.error_code = kInvalidData;
+        return result;
+    }
+
+    if (params.contains("one_time_password_characters") &&
+        params.value("one_time_password_characters").toInteger() < 0)
+    {
+        result.error_code = kInvalidData;
+        return result;
+    }
+
     if (params.contains("one_time_password"))
         db.setOneTimePassword(params.value("one_time_password").toBool());
+    // The ceiling of 12 hours stays a clamp, not a refusal: the editor accepts anything up to
+    // it and the host has always cut longer values down.
     if (params.contains("one_time_password_expire"))
         db.setOneTimePasswordExpire(qMin(MilliSeconds(params.value("one_time_password_expire").toInteger()), MilliSeconds(Hours(12))));
     if (params.contains("one_time_password_length"))
@@ -754,8 +801,12 @@ HostConfigApplier::Result HostConfigApplier::applyReplaceUsers(const QJsonObject
         // field, and a caller that does not mean the account disabled gets exactly that.)
         u.flags = static_cast<quint32>(o.value("flags").toInteger());
 
+        // Any bit beyond the one this build knows is not a flags value, refused the same way
+        // add_user and modify_user refuse it - a zero (a deliberately disabled account) is
+        // still accepted, as the comment above says.
         if (!u.isValid() || u.name.isEmpty() || u.name.startsWith('#') ||
-            !validateGroup(u.group) || !validateSessionMask(u.sessions))
+            !validateGroup(u.group) || !validateSessionMask(u.sessions) ||
+            (u.flags & ~static_cast<quint32>(User::ENABLED)))
         {
             result.error_code = kInvalidData;
             return result;
@@ -984,6 +1035,70 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
                 new_password_hash = hash_bytes;
                 new_password_salt = salt_bytes;
             }
+        }
+    }
+
+    // The scalar settings of the database, judged before anything is written: the setters
+    // below take the values as they come - a port into quint16, a duration into milliseconds,
+    // an int into the enum - so a value outside its range would be truncated or wrapped
+    // instead of being refused, and a refusal after the first write would leave the settings
+    // half applied. The rules are the ones the profile editor applies on its side
+    // (RouterProfileParams::hostConfigSettingsValid), plus the range of the port and of the
+    // enum, which only the host knows.
+    if (!keep.contains("database") && cfg.contains("database") && cfg["database"].isObject())
+    {
+        const QJsonObject db_obj = cfg["database"].toObject();
+
+        if (db_obj.contains("tcp_port"))
+        {
+            const qint64 port = db_obj["tcp_port"].toInteger();
+            if (port < 1 || port > 65535)
+            {
+                result.error_code = kInvalidData;
+                return result;
+            }
+        }
+
+        if (db_obj.contains("no_user_action"))
+        {
+            const qint64 action = db_obj["no_user_action"].toInteger();
+            if (action != static_cast<qint64>(Database::NoUserAction::ACCEPT) &&
+                action != static_cast<qint64>(Database::NoUserAction::REJECT))
+            {
+                result.error_code = kInvalidData;
+                return result;
+            }
+        }
+
+        if (db_obj.contains("auto_confirmation_interval") &&
+            db_obj["auto_confirmation_interval"].toInteger() < 0)
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+
+        // Above zero the way the editor requires it: a password that expires at once is not a
+        // password. The ceiling of 12 hours stays a clamp, not a refusal - the editor accepts
+        // anything up to it and the host has always cut longer values down.
+        if (db_obj.contains("one_time_password_expire") &&
+            db_obj["one_time_password_expire"].toInteger() <= 0)
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+
+        if (db_obj.contains("one_time_password_length") &&
+            db_obj["one_time_password_length"].toInteger() < 0)
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+
+        if (db_obj.contains("one_time_password_characters") &&
+            db_obj["one_time_password_characters"].toInteger() < 0)
+        {
+            result.error_code = kInvalidData;
+            return result;
         }
     }
 

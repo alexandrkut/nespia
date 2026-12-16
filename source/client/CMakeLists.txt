@@ -73,6 +73,7 @@ list(APPEND SOURCE_CLIENT_TESTS
     desktop/management/local_host_list_model_unittest.cc
     desktop/management/profile_combo_box_unittest.cc
     desktop/management/relay_list_model_unittest.cc
+    desktop/management/router_host_bulk_unittest.cc
     desktop/management/router_host_dialog_unittest.cc
     desktop/management/router_host_user_dialog_unittest.cc
     desktop/management/router_profile_draft_unittest.cc

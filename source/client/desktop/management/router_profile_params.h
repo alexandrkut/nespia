@@ -219,6 +219,26 @@ QJsonObject hostConfigFromSettings(const QJsonObject& settings);
 // are not carried over - the form writes what it shows. False when the payload is not an object.
 bool hostConfigToSettings(const QJsonObject& payload, QJsonObject* settings);
 
+// Which rule of checkHostConfigSettings refused the settings, or kNone when they stand. The
+// dialog turns the reason into words of its own, so the rules themselves stay in one place
+// and the message can name what is actually wrong.
+enum class HostConfigSettingsError
+{
+    kNone,
+    kEmpty,
+    kUpdateCheckFrequency,
+    kOneTimePasswordLength,
+    kOneTimePasswordCharacters,
+    kOneTimePasswordExpire,
+    kAutoConfirmationInterval,
+    kPasswordPairIncomplete,
+    kPasswordPairFormat
+};
+
+// The settings checked against every rule of hostConfigSettingsValid, in the order the rules
+// stand there, with the first refusal reported.
+HostConfigSettingsError checkHostConfigSettings(const QJsonObject& settings);
+
 // Whether the flat settings can go out as a profile: at least one field, the check frequency
 // one of the values the host accepts (1, 7 or 30 days), every number non-negative, and the
 // one-time password lifetime - when included - positive.

@@ -22,6 +22,7 @@
 
 #include "base/crypto/big_num.h"
 #include "base/crypto/password_hash.h"
+#include "base/crypto/password_generator.h"
 #include "base/crypto/secure_string.h"
 #include "base/crypto/random.h"
 #include "base/crypto/srp_math.h"
@@ -157,6 +158,140 @@ protected:
 };
 
 //--------------------------------------------------------------------------------------------------
+// The settings commands against a real database in a temporary directory, the same way the user
+// list commands are tested: every value is judged before it is written, so a value outside its
+// range is refused and the settings read back are the ones that were accepted.
+class HostConfigApplierSettingsTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(temp_dir_.isValid());
+
+        Database::setDirectoryPathForTesting(temp_dir_.path() + "/secure");
+        ASSERT_TRUE(Database::instance().isValid());
+    }
+
+    void TearDown() override
+    {
+        Database::setDirectoryPathForTesting(QString());
+    }
+
+    static HostConfigApplier::Result apply(const char* command, const QJsonObject& params)
+    {
+        return HostConfigApplier::apply(command, params, "admin");
+    }
+
+    // One database section of an apply_full_config, carrying a single key.
+    static QJsonObject fullConfigWith(const char* key, const QJsonValue& value)
+    {
+        QJsonObject params;
+        params.insert("database", QJsonObject{ { key, value } });
+        return params;
+    }
+
+    QTemporaryDir temp_dir_;
+};
+
+//--------------------------------------------------------------------------------------------------
+// The access settings: an unknown no_user_action would be cast straight into the enum and a
+// negative interval stored as one - both refused instead, and the values the host itself
+// offers still stand.
+TEST_F(HostConfigApplierSettingsTest, SetAccessConfigRefusesValuesOutsideTheirRange)
+{
+    QJsonObject unknown_action;
+    unknown_action.insert("no_user_action", 2);
+    EXPECT_EQ(apply("set_access_config", unknown_action).error_code, "invalid_data");
+
+    QJsonObject negative_action;
+    negative_action.insert("no_user_action", -1);
+    EXPECT_EQ(apply("set_access_config", negative_action).error_code, "invalid_data");
+
+    QJsonObject negative_interval;
+    negative_interval.insert("auto_confirmation_interval", -1);
+    EXPECT_EQ(apply("set_access_config", negative_interval).error_code, "invalid_data");
+
+    QJsonObject good;
+    good.insert("connect_confirmation", true);
+    good.insert("no_user_action", 1);
+    good.insert("auto_confirmation_interval", 0);
+    ASSERT_EQ(apply("set_access_config", good).error_code, "ok");
+
+    EXPECT_TRUE(Database::instance().connectConfirmation());
+    EXPECT_EQ(Database::instance().noUserAction(), Database::NoUserAction::REJECT);
+    EXPECT_EQ(Database::instance().autoConfirmationInterval().count(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The one-time password settings: a lifetime of zero or less makes every password expire at
+// once, and a negative length or characters value would be clamped into place instead of being
+// refused. The 12-hour ceiling stays a clamp - a longer value is cut down, as it always was.
+// (The characters value is the bitmask of PasswordGenerator the host reads back, not a count.)
+TEST_F(HostConfigApplierSettingsTest, SetOnetimeConfigRefusesValuesOutsideTheirRange)
+{
+    QJsonObject zero_expire;
+    zero_expire.insert("one_time_password_expire", 0);
+    EXPECT_EQ(apply("set_onetime_config", zero_expire).error_code, "invalid_data");
+
+    QJsonObject negative_expire;
+    negative_expire.insert("one_time_password_expire", -1);
+    EXPECT_EQ(apply("set_onetime_config", negative_expire).error_code, "invalid_data");
+
+    QJsonObject negative_length;
+    negative_length.insert("one_time_password_length", -1);
+    EXPECT_EQ(apply("set_onetime_config", negative_length).error_code, "invalid_data");
+
+    QJsonObject negative_characters;
+    negative_characters.insert("one_time_password_characters", -1);
+    EXPECT_EQ(apply("set_onetime_config", negative_characters).error_code, "invalid_data");
+
+    QJsonObject good;
+    good.insert("one_time_password_expire", 60000);
+    good.insert("one_time_password_length", 12);
+    good.insert("one_time_password_characters",
+                PasswordGenerator::DIGITS | PasswordGenerator::LOWER_CASE |
+                    PasswordGenerator::UPPER_CASE);
+    ASSERT_EQ(apply("set_onetime_config", good).error_code, "ok");
+
+    EXPECT_EQ(Database::instance().oneTimePasswordExpire().count(), 60000);
+    EXPECT_EQ(Database::instance().oneTimePasswordLength(), 12);
+    EXPECT_EQ(Database::instance().oneTimePasswordCharacters(),
+              static_cast<quint32>(PasswordGenerator::DIGITS | PasswordGenerator::LOWER_CASE |
+                                   PasswordGenerator::UPPER_CASE));
+}
+
+//--------------------------------------------------------------------------------------------------
+// apply_full_config judges the scalar settings before it writes any of them: a port outside the
+// range the host can listen on used to be cut down to a different port (70000 became 4464), and
+// a refusal after the first write would have left the settings half applied.
+TEST_F(HostConfigApplierSettingsTest, FullConfigRefusesValuesOutsideTheirRange)
+{
+    EXPECT_EQ(apply("apply_full_config", fullConfigWith("tcp_port", 70000)).error_code,
+              "invalid_data");
+    EXPECT_EQ(apply("apply_full_config", fullConfigWith("tcp_port", -1)).error_code,
+              "invalid_data");
+    EXPECT_EQ(apply("apply_full_config", fullConfigWith("no_user_action", 5)).error_code,
+              "invalid_data");
+    EXPECT_EQ(apply("apply_full_config", fullConfigWith("auto_confirmation_interval", -1))
+                  .error_code,
+              "invalid_data");
+    EXPECT_EQ(
+        apply("apply_full_config", fullConfigWith("one_time_password_expire", 0)).error_code,
+        "invalid_data");
+    EXPECT_EQ(
+        apply("apply_full_config", fullConfigWith("one_time_password_length", -1)).error_code,
+        "invalid_data");
+    EXPECT_EQ(
+        apply("apply_full_config", fullConfigWith("one_time_password_characters", -1))
+            .error_code,
+        "invalid_data");
+
+    // The port the host's own dialog offers stands, and with it the rest of the section.
+    ASSERT_EQ(apply("apply_full_config", fullConfigWith("tcp_port", 8060)).error_code, "ok");
+    EXPECT_EQ(Database::instance().tcpPort(), static_cast<quint16>(8060));
+}
+
+//--------------------------------------------------------------------------------------------------
 // An empty replacement is a legal final list: every user taken off the host.
 TEST_F(HostConfigApplierUsersTest, ReplaceUsersAcceptsAnEmptyList)
 {
@@ -180,6 +315,29 @@ TEST_F(HostConfigApplierUsersTest, ReplaceUsersKeepsADisabledUserDisabled)
                                        userEntry("off", 0) });
 
     EXPECT_EQ(apply("replace_users", params).error_code, "ok");
+    EXPECT_EQ(flagsOf("alice"), User::ENABLED);
+    EXPECT_EQ(flagsOf("off"), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// replace_users validates the flags the way add_user and modify_user do: a value with bits this
+// build does not know is refused before anything is written, while a zero - a deliberately
+// disabled account - still goes through.
+TEST_F(HostConfigApplierUsersTest, ReplaceUsersRejectsFlagsBeyondTheKnownBits)
+{
+    QJsonObject bad;
+    bad.insert("users", QJsonArray{ userEntry("alice", 3) });
+    EXPECT_EQ(apply("replace_users", bad).error_code, "invalid_data");
+    EXPECT_TRUE(Database::instance().userList().isEmpty());
+
+    QJsonObject negative;
+    negative.insert("users", QJsonArray{ userEntry("alice", -1) });
+    EXPECT_EQ(apply("replace_users", negative).error_code, "invalid_data");
+    EXPECT_TRUE(Database::instance().userList().isEmpty());
+
+    QJsonObject good;
+    good.insert("users", QJsonArray{ userEntry("alice", User::ENABLED), userEntry("off", 0) });
+    ASSERT_EQ(apply("replace_users", good).error_code, "ok");
     EXPECT_EQ(flagsOf("alice"), User::ENABLED);
     EXPECT_EQ(flagsOf("off"), 0);
 }

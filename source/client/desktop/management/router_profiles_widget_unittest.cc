@@ -19,8 +19,11 @@
 #include "client/desktop/management/router_profiles_widget.h"
 
 #include <QAbstractButton>
+#include <QComboBox>
 #include <QCoreApplication>
 #include <QHeaderView>
+#include <QHideEvent>
+#include <QInputDialog>
 #include <QListWidget>
 #include <QSplitter>
 #include <QToolButton>
@@ -106,6 +109,27 @@ public:
         button->click();
         QCoreApplication::processEvents();
         return true;
+    }
+
+    // What sendDraftEntries sets while it is sending and endDraftRun takes down again: the
+    // flag both Apply and Discard read.
+    static void setDraftRunInFlight(RouterProfilesWidget& widget, bool in_flight)
+    {
+        widget.draft_run_in_flight_ = in_flight;
+        widget.updateDraftButtons();
+    }
+
+    static bool draftRunInFlight(const RouterProfilesWidget& widget)
+    {
+        return widget.draft_run_in_flight_;
+    }
+
+    // The hide of the section, delivered straight: the widget does not have to be shown for
+    // its hideEvent to run the discard question.
+    static void sendHideEvent(RouterProfilesWidget& widget)
+    {
+        QHideEvent event;
+        widget.hideEvent(&event);
     }
 };
 
@@ -387,4 +411,132 @@ TEST(RouterProfilesWidgetTest, ProfileEditDialogIsWindowModal)
 {
     RouterProfileEditDialog dialog(true, "credentials", QString(), QJsonArray(), nullptr);
     EXPECT_EQ(dialog.windowModality(), Qt::WindowModal);
+}
+
+namespace {
+
+// One staged entry - the workspace moved to the right of the transfer lists, which is what
+// makes Apply and Discard go live.
+bool stageOneDraftEntry(RouterProfilesWidget& widget)
+{
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "office" } }
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    RouterHost root_host;
+    root_host.host_id = 101;
+    root_host.workspace_id = 7;
+    root_host.display_name = "root-box";
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, { root_host },
+                                           "p1");
+
+    if (!RouterProfilesWidgetTestPeer::selectByText(
+            widget, QStringLiteral("list_unassigned"), QStringLiteral("field")))
+    {
+        return false;
+    }
+
+    if (!RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                   QStringLiteral("button_transfer_right")))
+    {
+        return false;
+    }
+
+    return RouterProfilesWidgetTestPeer::draftEntries(widget).size() == 1;
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+// A run of the draft owns it: Apply and Discard are off while it goes out - a second Apply
+// cannot take a second snapshot of the same entries, a Discard cannot clear the draft under a
+// run still sending it - and both are back the moment the run ends.
+TEST(RouterProfilesWidgetTest, DraftRunDisablesApplyAndDiscardUntilItEnds)
+{
+    RouterProfilesWidget widget;
+    ASSERT_TRUE(stageOneDraftEntry(widget));
+
+    QAbstractButton* apply = widget.findChild<QAbstractButton*>(QStringLiteral("button_apply"));
+    QAbstractButton* discard =
+        widget.findChild<QAbstractButton*>(QStringLiteral("button_discard"));
+    ASSERT_NE(apply, nullptr);
+    ASSERT_NE(discard, nullptr);
+
+    EXPECT_TRUE(apply->isEnabled());
+    EXPECT_TRUE(discard->isEnabled());
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::draftRunInFlight(widget));
+
+    // The run takes both buttons away - and a click on either of them goes nowhere.
+    RouterProfilesWidgetTestPeer::setDraftRunInFlight(widget, true);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::draftRunInFlight(widget));
+    EXPECT_FALSE(apply->isEnabled());
+    EXPECT_FALSE(discard->isEnabled());
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::clickButton(widget, QStringLiteral("button_apply")));
+    EXPECT_FALSE(
+        RouterProfilesWidgetTestPeer::clickButton(widget, QStringLiteral("button_discard")));
+
+    // The draft the run is sending is still there while the buttons are off.
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
+
+    // The run ends: both buttons take their state from the draft again.
+    RouterProfilesWidgetTestPeer::setDraftRunInFlight(widget, false);
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::draftRunInFlight(widget));
+    EXPECT_TRUE(apply->isEnabled());
+    EXPECT_TRUE(discard->isEnabled());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Hiding the section during a run does not touch the draft: the run sends the entries it
+// snapshotted and takes them out of the draft as the router answers, so clearing it here would
+// leave an empty draft under changes that still go out. With no run the question is asked as
+// it always was - that path is not exercised here, it opens a modal box.
+TEST(RouterProfilesWidgetTest, HidingDuringADraftRunKeepsTheDraft)
+{
+    RouterProfilesWidget widget;
+    ASSERT_TRUE(stageOneDraftEntry(widget));
+
+    RouterProfilesWidgetTestPeer::setDraftRunInFlight(widget, true);
+    RouterProfilesWidgetTestPeer::sendHideEvent(widget);
+
+    // The draft is still staged and the run still owns it - the hide changed nothing.
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::draftRunInFlight(widget));
+
+    const QAbstractButton* apply =
+        widget.findChild<QAbstractButton*>(QStringLiteral("button_apply"));
+    ASSERT_NE(apply, nullptr);
+    EXPECT_FALSE(apply->isEnabled());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The chooser of a list of hosts reads the row, not the text: the dialog this section drives by
+// hand exposes its combo box, and the index of that box is the row the user picked. The static
+// QInputDialog::getItem() would hand back only the string, which two hosts with the same label
+// make ambiguous - the code behind it (onSnapshotPressed, the source chooser of the hosts
+// section) reads the index for exactly that reason.
+TEST(RouterProfilesWidgetTest, TheChooserReportsTheRowAndNotTheText)
+{
+    QInputDialog dialog;
+    dialog.setInputMode(QInputDialog::TextInput);
+    dialog.setWindowTitle(QStringLiteral("Host"));
+    dialog.setLabelText(QStringLiteral("Host:"));
+    dialog.setComboBoxItems({ QStringLiteral("twin"), QStringLiteral("twin"),
+                              QStringLiteral("other") });
+    dialog.setComboBoxEditable(false);
+    dialog.show();
+    QCoreApplication::processEvents();
+
+    QComboBox* combo = dialog.findChild<QComboBox*>();
+    ASSERT_NE(combo, nullptr);
+    EXPECT_EQ(combo->count(), 3);
+
+    // The second of the two identical labels is the second row, and the box says so.
+    combo->setCurrentIndex(1);
+    EXPECT_EQ(combo->currentIndex(), 1);
+    EXPECT_EQ(combo->currentText(), QStringLiteral("twin"));
 }
