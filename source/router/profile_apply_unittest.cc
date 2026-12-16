@@ -592,6 +592,72 @@ TEST_F(ProfileApplyTest, AWaitingUnapplyStaysQueued)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The answer of a removal that finds the row re-queued must not drop it: the profile was
+// assigned again while the removal was on its way, and the row is a pending application now.
+// Deleting it would lose the re-assignment - the run would have nothing left to send and the
+// users of the profile would stay off the host for good.
+TEST_F(ProfileApplyTest, AnUnapplicationAnswerDoesNotDropARequeuedRow)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"}])");
+    enqueue("h1", id, 1);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice" }), proto::router::kErrorOk);
+
+    Transport transport;
+    transport.answer_now = false;
+
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1); // the read of what the host has
+    ASSERT_TRUE(transport.waiting);
+
+    // The profile is assigned again under the run: the row becomes pending, same version.
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    {
+        const QList<ProfileStorage::ApplyState> queued = statesOf("h1");
+        ASSERT_EQ(queued.size(), 1);
+        EXPECT_EQ(queued.constFirst().state, ProfileStorage::kStatePending);
+        EXPECT_TRUE(queued.constFirst().host_has_profile);
+    }
+
+    // The removal answers: the users the profile owed come off the host...
+    const auto answer_users = transport.waiting;
+    answer_users(proto::router::kErrorOk,
+                 R"([{"entry_id":1,"name":"alice","group":"8192","salt":"a",)"
+                 R"("verifier":"v","sessions":63,"flags":1}])");
+    ASSERT_EQ(transport.sent.size(), 2); // the replacement of the host's users
+
+    const auto answer_replace = transport.waiting;
+    answer_replace(proto::router::kErrorOk, "{}");
+
+    // ...and the row re-queued under the removal is still there: the run picks it up on its
+    // own and sends the application the host is owed, alice back on it.
+    ASSERT_EQ(transport.sent.size(), 3);
+    const QJsonObject reapply =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(2).params)).object();
+    const QJsonArray reapply_users = reapply.value("users").toArray();
+    ASSERT_EQ(reapply_users.size(), 1);
+    EXPECT_EQ(reapply_users.first().toObject().value("name").toString(), "alice");
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_EQ(rows.constFirst().version, 1);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+
+    // The answer of that application marks it applied, the flag saying the host has it.
+    const auto answer_apply = transport.waiting;
+    answer_apply(proto::router::kErrorOk, "{}");
+
+    const QList<ProfileStorage::ApplyState> after = statesOf("h1");
+    ASSERT_EQ(after.size(), 1);
+    EXPECT_EQ(after.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_TRUE(after.constFirst().host_has_profile);
+    EXPECT_FALSE(apply.isRunning("h1"));
+}
+
+//--------------------------------------------------------------------------------------------------
 // A disabled user inside a union passes through the builder as it stands - the flags are the
 // profile's business, and the builder does not rewrite them.
 TEST_F(ProfileApplyTest, CommandForUnionKeepsDisabledUsersAsTheyAre)

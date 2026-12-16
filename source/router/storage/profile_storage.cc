@@ -37,6 +37,60 @@
 namespace {
 
 //--------------------------------------------------------------------------------------------------
+// The flag column of a file that was created before it existed: CREATE TABLE IF NOT EXISTS does
+// not add columns to a table that is already there, so an existing file gets it with ALTER
+// TABLE. The rows that already say "applied" were written before the flag existed and their
+// hosts do carry the profile - marking them here is the point of the migration. An "unapply"
+// row says the same by its own meaning (it exists because something was applied), and leaving
+// it at zero would keep the very bug the flag is there to fix: the delete of the profile would
+// drop the queued removal with it. Every other row starts as one whose host does not.
+bool ensureHostHasProfileColumn(SqlDatabase& db)
+{
+    bool present = false;
+
+    {
+        SqlQuery query(db, "PRAGMA table_info(\"profile_apply_state\")");
+        while (true)
+        {
+            const SqlQuery::StepResult step = query.next();
+            if (step == SqlQuery::StepResult::FAILED)
+            {
+                LOG(ERROR) << "Unable to read the columns of the profile apply state table:"
+                           << db.lastError();
+                return false;
+            }
+            if (step == SqlQuery::StepResult::DONE)
+                break;
+
+            if (query.columnText(1) == QLatin1String("host_has_profile"))
+            {
+                present = true;
+                break;
+            }
+        }
+    }
+
+    if (present)
+        return true;
+
+    if (!db.exec("ALTER TABLE \"profile_apply_state\" ADD COLUMN \"host_has_profile\" "
+                 "INTEGER NOT NULL DEFAULT 0"))
+    {
+        LOG(ERROR) << "Unable to add the host_has_profile column:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("UPDATE \"profile_apply_state\" SET \"host_has_profile\"=1 "
+                 "WHERE \"state\" IN ('applied', 'unapply')"))
+    {
+        LOG(ERROR) << "Unable to mark the rows that already carry the profile:" << db.lastError();
+        return false;
+    }
+
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
 bool ensureSchema(SqlDatabase& db)
 {
     if (!db.exec("CREATE TABLE IF NOT EXISTS \"profiles\" ("
@@ -77,7 +131,9 @@ bool ensureSchema(SqlDatabase& db)
 
     // What every host owes every profile: the queue of the commands still to send and the journal
     // of the answers, in one row per pair. The primary key reads by host, which is the way the
-    // queue is drained.
+    // queue is drained. host_has_profile says whether the host really carries the profile,
+    // independently of the state - the delete of a profile needs it to tell a row that owes a
+    // removal from one that owes nothing.
     if (!db.exec("CREATE TABLE IF NOT EXISTS \"profile_apply_state\" ("
                  "\"host_id\" TEXT NOT NULL,"
                  "\"profile_id\" TEXT NOT NULL,"
@@ -85,11 +141,15 @@ bool ensureSchema(SqlDatabase& db)
                  "\"state\" TEXT NOT NULL,"
                  "\"last_attempt\" INTEGER NOT NULL,"
                  "\"detail\" TEXT NOT NULL,"
+                 "\"host_has_profile\" INTEGER NOT NULL DEFAULT 0,"
                  "PRIMARY KEY (\"host_id\", \"profile_id\"))"))
     {
         LOG(ERROR) << "Unable to create the profile apply state table:" << db.lastError();
         return false;
     }
+
+    if (!ensureHostHasProfileColumn(db))
+        return false;
 
     return true;
 }
@@ -439,37 +499,62 @@ std::string_view ProfileStorage::remove(const std::string& id)
                 names.append(user.toObject().value("name").toString());
         }
 
-        // Only a row that reached the host owes its users removal: an applied row becomes an
-        // unapplication carrying the names to take off. A pending row was never sent - nothing
-        // of the profile is on the host, and its names could match the manual users of the
-        // host, so converting it would ask for removals that were never owed; it goes, and an
-        // unapplication already queued goes with it (the profile is gone and its payload can
-        // no longer say which of those names were really applied). An error row's content is
-        // unknown - it stays as it is. The unsent rows go first, so the conversion below only
-        // ever sees rows that were applied.
+        // What the row owes is read off the flag, not off the state alone: the state says what
+        // is queued, the flag says what the host actually carries.
+        //  - A row the flag says never reached the host goes: there is nothing to take off, and
+        //    its names could match the manual users of that host. (Dropping by state alone is
+        //    what used to drop a queued removal too, and the users then stayed on the host.)
+        //  - An applied row becomes an unapplication carrying the names to take off, as it
+        //    always did - the flag goes with it, the host does carry the profile.
+        //  - A pending row whose host carries the profile - applied earlier and only re-queued
+        //    since - becomes one as well: dropping it would leave the profile's users on the
+        //    host with nothing queued to take them off.
+        //  - An unapplication already queued keeps the names it was queued with: they were
+        //    recorded when the removal became owed, and the payload of the profile being
+        //    deleted now may have moved past them since.
+        //  - An error row's content is unknown - it stays as it is.
+        // The three sets are disjoint - the delete takes only flagless rows, the conversions
+        // only rows the flag says the host carries - so the order does not decide anything;
+        // the delete goes first the way it did.
+        const std::string names_json =
+            QString::fromUtf8(QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString();
+
         SqlQuery drop_query(db_, "DELETE FROM profile_apply_state "
-                                 "WHERE profile_id=? AND state IN (?, ?)");
+                                 "WHERE profile_id=? AND state IN (?, ?) AND host_has_profile=0");
         drop_query.addText(id);
         drop_query.addText(std::string_view(kStatePending));
         drop_query.addText(std::string_view(kStateUnapply));
 
         if (!drop_query.exec())
         {
-            LOG(ERROR) << "Unable to drop the unsent rows of the profile:" << db_.lastError();
+            LOG(ERROR) << "Unable to drop the rows that owe nothing:" << db_.lastError();
             return proto::router::kErrorInternalError;
         }
 
-        SqlQuery state_query(db_, "UPDATE profile_apply_state SET state=?, detail=? "
-                                  "WHERE profile_id=? AND state=?");
-        state_query.addText(std::string_view(kStateUnapply));
-        state_query.addText(QString::fromUtf8(
-            QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString());
-        state_query.addText(id);
-        state_query.addText(std::string_view(kStateApplied));
+        SqlQuery applied_query(db_, "UPDATE profile_apply_state SET state=?, detail=?, "
+                                    "host_has_profile=1 WHERE profile_id=? AND state=?");
+        applied_query.addText(std::string_view(kStateUnapply));
+        applied_query.addText(names_json);
+        applied_query.addText(id);
+        applied_query.addText(std::string_view(kStateApplied));
 
-        if (!state_query.exec())
+        if (!applied_query.exec())
         {
             LOG(ERROR) << "Unable to queue the unapplication of the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+
+        SqlQuery owed_query(db_, "UPDATE profile_apply_state SET state=?, detail=? "
+                                 "WHERE profile_id=? AND state=? AND host_has_profile=1");
+        owed_query.addText(std::string_view(kStateUnapply));
+        owed_query.addText(names_json);
+        owed_query.addText(id);
+        owed_query.addText(std::string_view(kStatePending));
+
+        if (!owed_query.exec())
+        {
+            LOG(ERROR) << "Unable to queue the unapplication of the re-queued profile:"
+                       << db_.lastError();
             return proto::router::kErrorInternalError;
         }
     }
@@ -801,8 +886,8 @@ std::string_view ProfileStorage::enqueue(const std::string& host_id, const std::
     else
     {
         SqlQuery query(db_, "INSERT INTO profile_apply_state "
-                            "(host_id, profile_id, version, state, last_attempt, detail) "
-                            "VALUES (?, ?, ?, ?, 0, '')");
+                            "(host_id, profile_id, version, state, last_attempt, detail, "
+                            "host_has_profile) VALUES (?, ?, ?, ?, 0, '', 0)");
         query.addText(host_id);
         query.addText(profile_id);
         query.addInt64(version);
@@ -846,10 +931,14 @@ std::string_view ProfileStorage::enqueueUnapply(const std::string& host_id,
     const std::string detail =
         QString::fromUtf8(QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString();
 
+    // The flag is written only for a row created here: a removal is queued because the host
+    // carries the profile. A row that is already there keeps what it says about the host -
+    // re-purposing it into an unapplication says nothing about what is on the host, and the
+    // flag is the record of that (an error row, for one, may hold anything).
     SqlQuery query(db_,
                    "INSERT INTO profile_apply_state "
-                   "(host_id, profile_id, version, state, last_attempt, detail) "
-                   "VALUES (?, ?, ?, ?, 0, ?) "
+                   "(host_id, profile_id, version, state, last_attempt, detail, "
+                   "host_has_profile) VALUES (?, ?, ?, ?, 0, ?, 1) "
                    "ON CONFLICT(host_id, profile_id) DO UPDATE SET "
                    "version=excluded.version, state=excluded.state, detail=excluded.detail");
     query.addText(host_id);
@@ -893,10 +982,102 @@ std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::
 }
 
 //--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::completeUnapply(const std::string& host_id,
+                                                 const std::string& profile_id, qint64 version)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty() || profile_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    SqlTransaction transaction(db_);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    std::string row_state;
+    qint64 row_version = 0;
+
+    {
+        SqlQuery current(db_, "SELECT state, version FROM profile_apply_state "
+                              "WHERE host_id=? AND profile_id=?");
+        current.addText(host_id);
+        current.addText(profile_id);
+
+        const SqlQuery::StepResult step = current.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+        if (step != SqlQuery::StepResult::ROW)
+        {
+            // Nothing to record - the row was dropped while the command was on its way, which
+            // is what a delete of the profile does. Not an error: the removal is done.
+            return proto::router::kErrorOk;
+        }
+
+        row_state = current.columnTextView(0);
+        row_version = current.columnInt64(1);
+    }
+
+    if (row_state != kStateUnapply || row_version != version)
+    {
+        // Somebody has re-purposed the row since the command was sent - a re-assignment queued
+        // the profile again, or a newer version replaced it. That newer work owns the row now,
+        // flag included: it is its own lifecycle that decides what the host carries, and taking
+        // the flag away here would say the host holds nothing while an apply may be on its way,
+        // which would make a later delete of the profile drop the row and lose the cleanup.
+        LOG(INFO) << "The unapplication of profile" << profile_id << "for host" << host_id
+                  << "found the row re-purposed (" << row_state << "v" << row_version
+                  << "instead of unapply v" << version << "), it stays";
+        return proto::router::kErrorOk;
+    }
+
+    // The row is still the unapplication this answer belongs to: its work is done and it goes.
+    SqlQuery drop(db_, "DELETE FROM profile_apply_state WHERE host_id=? AND profile_id=? "
+                       "AND version=? AND state=?");
+    drop.addText(host_id);
+    drop.addText(profile_id);
+    drop.addInt64(version);
+    drop.addText(std::string_view(kStateUnapply));
+
+    if (!drop.exec())
+    {
+        LOG(ERROR) << "Unable to drop the finished unapplication:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (db_.changes() == 0)
+    {
+        // The row moved between the read above and the delete - impossible inside one immediate
+        // transaction, but a row that is not there to delete is not a row to worry about.
+        LOG(WARNING) << "The unapplication of profile" << profile_id << "for host" << host_id
+                     << "changed while its answer was written";
+        return proto::router::kErrorConflict;
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
 namespace {
 
 //--------------------------------------------------------------------------------------------------
-// Fills |state| from the row the query is standing on.
+// Fills |state| from the row the query is standing on. The query has to carry the columns in
+// the order the readers below ask for them, host_has_profile last.
 void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
 {
     state->host_id = query.columnText(0).toStdString();
@@ -905,6 +1086,7 @@ void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
     state->state = query.columnText(3).toStdString();
     state->last_attempt = query.columnInt64(4);
     state->detail = query.columnText(5).toStdString();
+    state->host_has_profile = query.columnInt64(6) != 0;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -913,10 +1095,14 @@ void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
 // command a newer queued version has superseded must not mark the newer version as sent, and
 // an answer whose row has been re-purposed since the send (an apply answered after the row
 // became an unapplication) must not overwrite the work the row owes now.
+//
+// |has_profile| is what the answer says about the host carrying the profile: 0 or 1 to write
+// it, negative to leave the flag as it stands (a failure decides nothing about what the host
+// holds).
 std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
                            const std::string& profile_id, qint64 version,
                            const std::string& expected_state, const char* state,
-                           const std::string& detail)
+                           const std::string& detail, int has_profile)
 {
     SqlTransaction transaction(db);
     if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
@@ -964,11 +1150,16 @@ std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
         }
     }
 
-    SqlQuery query(db, "UPDATE profile_apply_state SET state=?, last_attempt=?, detail=? "
+    SqlQuery query(db, "UPDATE profile_apply_state SET state=?, last_attempt=?, detail=?, "
+                       "host_has_profile=COALESCE(?, host_has_profile) "
                        "WHERE host_id=? AND profile_id=? AND version=? AND state=?");
     query.addText(std::string_view(state));
     query.addInt64(QDateTime::currentSecsSinceEpoch());
     query.addText(detail);
+    if (has_profile >= 0)
+        query.addInt64(has_profile);
+    else
+        query.addNull();
     query.addText(host_id);
     query.addText(profile_id);
     query.addInt64(version);
@@ -1019,7 +1210,8 @@ std::string_view ProfileStorage::pendingForHost(const std::string& host_id,
 
     // Both the applications and the unapplications waiting for the host: an unapply row is
     // pending work exactly like a pending one, only its command is built differently.
-    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
+                        "host_has_profile "
                         "FROM profile_apply_state WHERE host_id=? AND state IN (?, ?) "
                         "ORDER BY profile_id");
     query.addText(host_id);
@@ -1062,7 +1254,8 @@ std::string_view ProfileStorage::statesForHost(const std::string& host_id,
     if (host_id.empty())
         return proto::router::kErrorInvalidData;
 
-    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
+                        "host_has_profile "
                         "FROM profile_apply_state WHERE host_id=? ORDER BY profile_id");
     query.addText(host_id);
 
@@ -1098,7 +1291,8 @@ std::string_view ProfileStorage::applyStates(QList<ApplyState>* out) const
         return proto::router::kErrorInternalError;
     }
 
-    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail "
+    SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
+                        "host_has_profile "
                         "FROM profile_apply_state ORDER BY host_id, profile_id");
 
     while (true)
@@ -1132,7 +1326,13 @@ std::string_view ProfileStorage::markApplied(const std::string& host_id,
         return proto::router::kErrorInternalError;
     }
 
-    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateApplied, detail);
+    // A success decides the flag: an apply says the host carries the profile, an unapplication
+    // says it does not any more. An answer sent from the applied state - the idempotent
+    // re-confirm of a row that is already applied - says the host has it, like any apply.
+    const int has_profile = (expected_state == kStateUnapply) ? 0 : 1;
+
+    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateApplied, detail,
+                     has_profile);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1146,7 +1346,8 @@ std::string_view ProfileStorage::markError(const std::string& host_id, const std
         return proto::router::kErrorInternalError;
     }
 
-    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateError, detail);
+    // A failure says nothing about what the host holds: the flag stays as it stands.
+    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateError, detail, -1);
 }
 
 //--------------------------------------------------------------------------------------------------

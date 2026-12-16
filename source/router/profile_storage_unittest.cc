@@ -18,10 +18,12 @@
 
 #include "router/storage/profile_storage.h"
 
+#include <QHash>
 #include <QTemporaryDir>
 
 #include <gtest/gtest.h>
 
+#include "base/sql/sql_database.h"
 #include "proto/router_constants.h"
 
 namespace {
@@ -94,6 +96,29 @@ protected:
         QList<ProfileStorage::Assignment> list;
         EXPECT_EQ(storage_.assignments(&list), proto::router::kErrorOk);
         return list;
+    }
+
+    // The rows of one host, the queue and the journal together.
+    QList<ProfileStorage::ApplyState> rowsOf(const std::string& host_id)
+    {
+        QList<ProfileStorage::ApplyState> rows;
+        EXPECT_EQ(storage_.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        return rows;
+    }
+
+    // The row of one host and profile, or a defaulted one - with the failure the test then
+    // reports - when there is none.
+    ProfileStorage::ApplyState rowOf(const std::string& host_id, const std::string& profile_id)
+    {
+        const QList<ProfileStorage::ApplyState> rows = rowsOf(host_id);
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == profile_id)
+                return row;
+        }
+
+        ADD_FAILURE() << "no queue row of host " << host_id << " for profile " << profile_id;
+        return ProfileStorage::ApplyState();
     }
 
     QTemporaryDir temp_dir_;
@@ -751,4 +776,175 @@ TEST_F(ProfileStorageTest, DeletingAProfileLeavesErrorRowsAndDropsUnapplications
     EXPECT_EQ(rows.constFirst().profile_id, error_id);
     EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateError);
     EXPECT_EQ(rows.constFirst().detail, "invalid_data");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The flag column of a file written before it existed: CREATE TABLE IF NOT EXISTS does not add
+// columns to a table that is already there, so opening such a file has to. The rows that
+// already say the host carries the profile are marked - one that was applied, and one that
+// already owes a removal, which exists only because something was applied - while every other
+// row starts as one whose host does not: a pending row may never have been sent and an error
+// row's content is unknown.
+TEST_F(ProfileStorageTest, TheFlagColumnIsAddedToAFileWrittenBeforeItExisted)
+{
+    const QString path = temp_dir_.path() + "/old-profiles.db3";
+
+    {
+        SqlDatabase old_db;
+        ASSERT_TRUE(old_db.open(path));
+        ASSERT_TRUE(old_db.exec(
+            "CREATE TABLE \"profile_apply_state\" ("
+            "\"host_id\" TEXT NOT NULL,"
+            "\"profile_id\" TEXT NOT NULL,"
+            "\"version\" INTEGER NOT NULL,"
+            "\"state\" TEXT NOT NULL,"
+            "\"last_attempt\" INTEGER NOT NULL,"
+            "\"detail\" TEXT NOT NULL,"
+            "PRIMARY KEY (\"host_id\", \"profile_id\"))"));
+        ASSERT_TRUE(old_db.exec(
+            "INSERT INTO \"profile_apply_state\" VALUES "
+            "('h1','applied',1,'applied',0,'{}'),"
+            "('h1','unapply',1,'unapply',0,'[\"alice\"]'),"
+            "('h1','pending',1,'pending',0,''),"
+            "('h1','error',1,'error',0,'failed')"));
+        old_db.close();
+    }
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open(path));
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 4);
+
+    QHash<QString, bool> flag;
+    for (const ProfileStorage::ApplyState& row : rows)
+        flag.insert(QString::fromStdString(row.profile_id), row.host_has_profile);
+
+    EXPECT_TRUE(flag.value("applied"));
+    EXPECT_TRUE(flag.value("unapply"));
+    EXPECT_FALSE(flag.value("pending"));
+    EXPECT_FALSE(flag.value("error"));
+
+    // A row written after the migration starts as one whose host does not carry the profile.
+    ASSERT_EQ(storage.enqueue("h1", "fresh", 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 5);
+
+    bool fresh_seen = false;
+    for (const ProfileStorage::ApplyState& row : rows)
+    {
+        if (row.profile_id == "fresh")
+        {
+            fresh_seen = true;
+            EXPECT_FALSE(row.host_has_profile);
+        }
+    }
+    EXPECT_TRUE(fresh_seen);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The flag follows what the host was told: a row created from nothing says the host does not
+// carry the profile, a successful apply says it does, re-queueing a newer version says nothing
+// about the host (it still carries the profile), a failure decides nothing, and a successful
+// unapplication says it does not any more.
+TEST_F(ProfileStorageTest, TheFlagFollowsWhatTheHostWasTold)
+{
+    const std::string id = addProfile();
+
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    EXPECT_FALSE(rowOf("h1", id).host_has_profile);
+
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    EXPECT_TRUE(rowOf("h1", id).host_has_profile);
+
+    // The profile is edited and the new version queued: the host still carries the profile.
+    ASSERT_EQ(storage_.enqueue("h1", id, 2), proto::router::kErrorOk);
+    EXPECT_EQ(rowOf("h1", id).state, ProfileStorage::kStatePending);
+    EXPECT_TRUE(rowOf("h1", id).host_has_profile);
+
+    // A refused command says nothing about what the host holds - the flag stands.
+    ASSERT_EQ(storage_.markError("h1", id, 2, "invalid_data"), proto::router::kErrorOk);
+    EXPECT_EQ(rowOf("h1", id).state, ProfileStorage::kStateError);
+    EXPECT_TRUE(rowOf("h1", id).host_has_profile);
+
+    // The removal is queued and answered successfully: the host carries nothing any more.
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 2, { "alice" }), proto::router::kErrorOk);
+    EXPECT_TRUE(rowOf("h1", id).host_has_profile);
+
+    ASSERT_EQ(storage_.markApplied("h1", id, 2, "{}", ProfileStorage::kStateUnapply),
+              proto::router::kErrorOk);
+    EXPECT_FALSE(rowOf("h1", id).host_has_profile);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a profile keeps a removal that is owed and drops one that is not - the flag is what
+// tells the two apart, not the state: both rows stand in "unapply" here, one for a host the
+// profile reached and one for a host it never did. Dropping the first would leave its users on
+// the host, keeping the second would ask for the removal of users that were never added (and
+// whose names could belong to the manual users of that host).
+TEST_F(ProfileStorageTest, DeletingAProfileKeepsARemovalThatIsOwedAndDropsOneThatIsNot)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"}])");
+
+    // The host has the profile: applied, then the assignment dropped, so a removal is queued.
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice" }), proto::router::kErrorOk);
+    ASSERT_EQ(rowOf("h1", id).state, ProfileStorage::kStateUnapply);
+    ASSERT_TRUE(rowOf("h1", id).host_has_profile);
+
+    // The host never got it: queued only, and the reconcile queued the same removal for it.
+    ASSERT_EQ(storage_.enqueue("h2", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h2", id, 1, { "alice" }), proto::router::kErrorOk);
+    ASSERT_EQ(rowOf("h2", id).state, ProfileStorage::kStateUnapply);
+    ASSERT_FALSE(rowOf("h2", id).host_has_profile);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+
+    // h1 keeps its removal with the names recorded - the run takes alice off when it returns.
+    const QList<ProfileStorage::ApplyState> h1_rows = rowsOf("h1");
+    ASSERT_EQ(h1_rows.size(), 1);
+    EXPECT_EQ(h1_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(h1_rows.constFirst().detail, "[\"alice\"]");
+    EXPECT_TRUE(h1_rows.constFirst().host_has_profile);
+
+    // h2 has nothing to remove: its row goes with the profile.
+    EXPECT_TRUE(rowsOf("h2").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// An application that was applied and only re-queued since - the profile was edited while the
+// host kept the version it had - is owed a removal when the profile is deleted: the users of
+// that version are on the host. Dropping the pending row would leave them there with nothing
+// queued to take them off.
+TEST_F(ProfileStorageTest, DeletingAProfileTurnsARequeuedApplicationIntoARemoval)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"}])");
+
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorOk);
+
+    // The profile is edited: the row is queued again as pending, under a new version, while
+    // the host still carries the old one.
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(id, 1, std::nullopt,
+                              R"([{"name":"alice"},{"name":"bob"}])", "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    ASSERT_EQ(storage_.enqueue("h1", id, 2), proto::router::kErrorOk);
+
+    const ProfileStorage::ApplyState queued = rowOf("h1", id);
+    ASSERT_EQ(queued.state, ProfileStorage::kStatePending);
+    ASSERT_TRUE(queued.host_has_profile);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+
+    const QList<ProfileStorage::ApplyState> rows = rowsOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
 }

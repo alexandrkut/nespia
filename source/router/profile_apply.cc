@@ -353,8 +353,12 @@ void ProfileApply::sendNext(const std::string& host_id)
                     if (replace_error == proto::router::kErrorOk)
                     {
                         // The users are off the host and the profile is gone from it: the row
-                        // has done its work and goes, instead of being marked applied.
-                        storage_.dequeue(host_id, state.profile_id);
+                        // has done its work and goes, instead of being marked applied - but
+                        // only while it is still the unapplication this answer was sent from.
+                        // A row somebody has re-purposed since (the profile assigned again
+                        // while this removal was on its way) belongs to that newer work and
+                        // stays, or the re-assignment would be lost with it.
+                        storage_.completeUnapply(host_id, state.profile_id, state.version);
                         LOG(INFO) << "Profile" << state.profile_id << "unapplied on host"
                                   << host_id;
                     }

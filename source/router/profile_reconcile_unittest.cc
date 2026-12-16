@@ -372,6 +372,52 @@ TEST_F(ProfileReconcileTest, ReconcileQueuesDropsAndKeepsTheRows)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The re-queue a reconcile makes after the profile changed keeps the flag that says the host
+// carries it - re-queueing says nothing about what is on the host. Deleting the profile then
+// turns that pending row into the removal it owes instead of dropping it, which is the path
+// the users of the version the host still holds would otherwise be lost on.
+TEST_F(ProfileReconcileTest, ARequeuedApplicationStillKnowsTheHostCarriesTheProfile)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-1");
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string profile_id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                              R"([{"name":"alice"}])");
+    assign(profile_id, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, profile_id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(statesOf(host_text).size(), 1);
+    ASSERT_TRUE(statesOf(host_text).constFirst().host_has_profile);
+
+    // The profile is edited: the reconcile queues the new version for the same host.
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(profile_id, 1, std::nullopt,
+                               std::string(R"([{"name":"alice"},{"name":"bob"}])"), "admin",
+                               &version),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    const QList<ProfileStorage::ApplyState> queued = statesOf(host_text);
+    ASSERT_EQ(queued.size(), 1);
+    EXPECT_EQ(queued.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_TRUE(queued.constFirst().host_has_profile);
+
+    // Deleting the profile turns that row into the removal it owes, with the names recorded.
+    ASSERT_EQ(profiles_.remove(profile_id), proto::router::kErrorOk);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+}
+
+//--------------------------------------------------------------------------------------------------
 // An assignment on the host itself wins over the folder, and the queue follows the winner: when
 // the assignment of the host goes, the host falls back to the folder and owes it again.
 TEST_F(ProfileReconcileTest, ReconcileFollowsTheWinnerOfTheResolution)
@@ -644,10 +690,11 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 
     EXPECT_TRUE(statesOf(excluded_text).isEmpty());
 
-    // Deleting the profile leaves the applied row of own as the unapplication it owes - the
-    // only removal this delete is sure of; plain's queued unapplication was never backed by an
-    // applied row (the folder default went before its host ever came back), so it is dropped
-    // with the profile instead of asking the host to take off users it never got.
+    // Deleting the profile leaves both removals queued: own's applied row becomes one, and the
+    // unapplication plain already owes stays as it is - its flag says the host carries the
+    // profile (the folder default went after the host had it, see the mark above), so dropping
+    // it would leave alice and bob on that host with nothing left to take them off. Only a row
+    // whose host never got the profile is dropped with the profile.
     const QList<HostId> affected = reconcile().hostsOfProfile(users);
     ASSERT_EQ(profiles_.remove(users), proto::router::kErrorOk);
     reconcile().reconcileHosts(affected);
@@ -656,5 +703,9 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     ASSERT_EQ(own_after.size(), 1);
     EXPECT_EQ(own_after.constFirst().state, ProfileStorage::kStateUnapply);
 
-    EXPECT_TRUE(statesOf(plain_text).isEmpty());
+    const QList<ProfileStorage::ApplyState> plain_after = statesOf(plain_text);
+    ASSERT_EQ(plain_after.size(), 1);
+    EXPECT_EQ(plain_after.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(plain_after.constFirst().detail, "[\"alice\",\"bob\"]");
+    EXPECT_TRUE(plain_after.constFirst().host_has_profile);
 }

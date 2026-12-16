@@ -72,6 +72,14 @@ public:
         std::string state;         // kStatePending | kStateApplied | kStateError
         qint64 last_attempt = 0;   // Unix seconds of the last answer, 0 while it was never sent
         std::string detail;        // The answer of the host, or why it failed
+
+        // Whether the host really carries this profile - independent of what the state says
+        // right now, which is what makes the delete of a profile tell a row that owes a
+        // removal from one that owes nothing. Set by a successful apply, kept across a
+        // re-queue of a newer version (the host still has the old one), cleared by a
+        // successful unapplication, and left alone by an answer that failed - what the host
+        // holds after a failed command is not known.
+        bool host_has_profile = false;
     };
 
     static constexpr const char* kKindCredentials = "credentials";
@@ -113,7 +121,13 @@ public:
                             const std::optional<std::string>& payload,
                             const std::string& updated_by, qint64* version);
 
-    // Removes the profile and, in the same transaction, the assignments that point at it.
+    // Removes the profile and, in the same transaction, the assignments that point at it. The
+    // queue rows of a credentials profile are decided by the flag that says whether the host
+    // carries the profile: an applied row, and a pending one whose host has the profile from
+    // an earlier application, become unapplications carrying the user names to take off; a row
+    // the flag says never reached the host goes - there is nothing to remove and its names
+    // could belong to the manual users of that host. An error row's content is unknown and is
+    // left as it stands. A host_config profile leaves no users behind, so its rows go with it.
     std::string_view remove(const std::string& id);
 
     std::string_view find(const std::string& id, Profile* profile) const;
@@ -140,19 +154,36 @@ public:
     // Puts the profile of |version| into the queue of |host_id| as pending. The row that is
     // already there is kept when it says the same version has been applied - the host has it and
     // nothing changed - and overwritten in every other case, so an error or an unfinished run of
-    // the same version is tried again and a newer version replaces an older one.
+    // the same version is tried again and a newer version replaces an older one. The flag that
+    // says whether the host carries the profile is never touched here: re-queueing a version
+    // says nothing about what is on the host, and an applied row re-queued as pending still
+    // describes a host that has the profile. A row created from nothing says the host does not.
     std::string_view enqueue(const std::string& host_id, const std::string& profile_id,
                              qint64 version);
 
     // Queues the removal of the users of a credentials profile from |host_id|: the row becomes
     // (or is created as) unapply, with |user_names| recorded in its detail - the names the
-    // application run takes off the host when it comes back. Replaces whatever the row said.
+    // application run takes off the host when it comes back. Replaces whatever the row said,
+    // except the flag: a row that already stood there keeps what it says about the host, and a
+    // row created from nothing starts as one whose host carries the profile - a removal is
+    // queued because there is something to remove.
     std::string_view enqueueUnapply(const std::string& host_id, const std::string& profile_id,
                                     qint64 version, const QStringList& user_names);
 
     // Drops the row: the assignment is gone or the profile is deleted. What the host already has
     // is left alone - the retroactive rollback of what was applied was dropped by the user.
     std::string_view dequeue(const std::string& host_id, const std::string& profile_id);
+
+    // Records that the unapplication of |version| has done its work: the row goes, but only
+    // while it is still the unapplication the command was sent from. A row somebody has
+    // re-purposed since - a re-assignment that queued it again, a newer version that replaced
+    // it - belongs to that newer work and is left exactly as it stands, flag included: it is
+    // the newer work's own lifecycle that decides what the host has, and taking the flag away
+    // here would say the host holds nothing while an apply may be on its way, which would make
+    // a later delete of the profile drop the row and lose the cleanup. Answering with
+    // kErrorNotFound when the row is already gone is not an error: there was nothing to record.
+    std::string_view completeUnapply(const std::string& host_id, const std::string& profile_id,
+                                     qint64 version);
 
     // The rows of |host_id| that are waiting to be sent, in the order they are sent in (the
     // ascending profile id).
@@ -169,6 +200,10 @@ public:
     // answer to a command that a newer queued version has already superseded, or one whose row
     // has been re-purposed since (an apply answered after the row became an unapplication),
     // is dropped with kErrorConflict instead of overwriting the newer work.
+    //
+    // A success also decides the flag: an apply (from pending, or a re-confirm of a row that is
+    // already applied) says the host carries the profile, an unapplication says it does not any
+    // more. A failure decides nothing - what the host holds after a refused command is unknown.
     std::string_view markApplied(const std::string& host_id, const std::string& profile_id,
                                  qint64 version, const std::string& detail,
                                  const std::string& expected_state = kStatePending);
