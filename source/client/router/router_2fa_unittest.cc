@@ -20,7 +20,9 @@
 
 #include <gtest/gtest.h>
 
+#include <QCoreApplication>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QObject>
 #include <QTemporaryDir>
@@ -676,9 +678,13 @@ TEST_F(Router2FATest, ExpiredBlockReasksTheQuestion)
     ASSERT_NE(login_.twoFactorPrompt(), nullptr);
     EXPECT_EQ(prompts_required_, 1);
 
-    QEventLoop loop;
-    QTimer::singleShot(1200, &loop, &QEventLoop::quit);
-    loop.exec();
+    // Wait for the announcement itself, with a generous deadline: a fixed sleep raced the
+    // one-second precise timer under load (the loop came back on other pending work and the
+    // block had not run out yet).
+    QElapsedTimer timer;
+    timer.start();
+    while (prompts_required_ < 2 && timer.elapsed() < 5000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents | QEventLoop::WaitForMoreEvents, 100);
 
     EXPECT_EQ(prompts_required_, 2);
     TwoFactorPrompt* prompt = login_.twoFactorPrompt();

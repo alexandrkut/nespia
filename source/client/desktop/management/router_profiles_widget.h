@@ -82,10 +82,10 @@ private slots:
     void onDeleteProfile();
     void onSnapshotPressed();
     void onAssignmentCurrentChanged(QTreeWidgetItem* current, QTreeWidgetItem* previous);
-    void onAssignmentItemChanged(QTreeWidgetItem* item, int column);
-    void onAssignPressed();
     void onExcludePressed();
-    void onRemoveAssignmentPressed();
+    void onTransferRightPressed();
+    void onTransferLeftPressed();
+    void onTransferSelectionChanged();
     void onAssignmentContextMenu(const QPoint& pos);
     void onRefreshPressed();
     void onApplyPressed();
@@ -117,6 +117,8 @@ private:
     QString selectedProfileId() const;
     QJsonObject nodeData(const QTreeWidgetItem* item) const;
     void updateAssignmentButtons();
+    void rebuildTransferLists();
+    void updateTransferButtons();
 
     void assignNode(const QJsonObject& node, bool is_default, bool excluded);
     void unassignNode(const QJsonObject& node);
@@ -148,6 +150,8 @@ private:
     QString selected_profile_id_;
     bool shown_ = false;
     bool rebuilding_assignments_ = false;
+    bool assignments_columns_restored_ = false;
+    bool assignments_columns_sized_ = false;
 
     RouterProfileDraft draft_;
 

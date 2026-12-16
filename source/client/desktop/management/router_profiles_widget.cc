@@ -141,12 +141,13 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
     ui->tree_assignments->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tree_apply->setContextMenuPolicy(Qt::NoContextMenu);
 
-    // The assignments tree: the name column takes the slack, the two profile columns size to
-    // their content - host names must not come up cut at opening.
+    // The assignments tree: all three columns are manually resizable and start out equal
+    // (see showEvent) - a saved header state, when there is one, restores the user's widths
+    // instead and only the modes are forced back to Interactive.
     QHeaderView* assignments_header = ui->tree_assignments->header();
-    assignments_header->setSectionResizeMode(0, QHeaderView::Stretch);
-    assignments_header->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    assignments_header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    assignments_header->setSectionResizeMode(0, QHeaderView::Interactive);
+    assignments_header->setSectionResizeMode(1, QHeaderView::Interactive);
+    assignments_header->setSectionResizeMode(2, QHeaderView::Interactive);
 
     // The section opens narrower than it used to: the profiles list keeps a modest share and
     // the assignments/applications side gets the rest.
@@ -170,14 +171,20 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
 
     connect(ui->tree_assignments, &QTreeWidget::currentItemChanged,
             this, &RouterProfilesWidget::onAssignmentCurrentChanged);
-    connect(ui->tree_assignments, &QTreeWidget::itemChanged,
-            this, &RouterProfilesWidget::onAssignmentItemChanged);
     connect(ui->tree_assignments, &QWidget::customContextMenuRequested,
             this, &RouterProfilesWidget::onAssignmentContextMenu);
-    connect(ui->button_assign, &QPushButton::clicked, this, &RouterProfilesWidget::onAssignPressed);
     connect(ui->button_exclude, &QPushButton::clicked, this, &RouterProfilesWidget::onExcludePressed);
-    connect(ui->button_unassign, &QPushButton::clicked,
-            this, &RouterProfilesWidget::onRemoveAssignmentPressed);
+
+    ui->list_unassigned->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    ui->list_assigned->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    connect(ui->button_transfer_right, &QToolButton::clicked, this,
+            &RouterProfilesWidget::onTransferRightPressed);
+    connect(ui->button_transfer_left, &QToolButton::clicked, this,
+            &RouterProfilesWidget::onTransferLeftPressed);
+    connect(ui->list_unassigned, &QListWidget::itemSelectionChanged, this,
+            &RouterProfilesWidget::onTransferSelectionChanged);
+    connect(ui->list_assigned, &QListWidget::itemSelectionChanged, this,
+            &RouterProfilesWidget::onTransferSelectionChanged);
 
     connect(ui->button_refresh, &QPushButton::clicked, this, &RouterProfilesWidget::onRefreshPressed);
     connect(ui->button_apply, &QPushButton::clicked, this, &RouterProfilesWidget::onApplyPressed);
@@ -231,7 +238,18 @@ void RouterProfilesWidget::restoreState(const QVariantMap& state)
     const QByteArray assignments_columns_state =
         state.value(kAssignmentsColumnsKey).toByteArray();
     if (!assignments_columns_state.isEmpty())
-        ui->tree_assignments->header()->restoreState(assignments_columns_state);
+    {
+        assignments_columns_restored_ = true;
+
+        QHeaderView* header = ui->tree_assignments->header();
+        header->restoreState(assignments_columns_state);
+
+        // The saved widths stay, the modes do not: every column must remain manually
+        // resizable even when the state was saved by a build with other modes.
+        header->setSectionResizeMode(0, QHeaderView::Interactive);
+        header->setSectionResizeMode(1, QHeaderView::Interactive);
+        header->setSectionResizeMode(2, QHeaderView::Interactive);
+    }
 
     const QByteArray apply_columns_state = state.value(kApplyColumnsKey).toByteArray();
     if (!apply_columns_state.isEmpty())
@@ -541,21 +559,12 @@ void RouterProfilesWidget::rebuildAssignments()
 
         item->setIcon(0, QIcon(QStringLiteral(":/img/workspace.svg")));
         item->setText(0, name.isEmpty() ? tr("No workspace") : name);
+        item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
         item->setData(0, Qt::UserRole,
                       QJsonObject{ { "node", "workspace" },
                                    { "workspace_id", workspace_id } });
 
-        // A workspace carries a default the way a folder does: the checkbox of the selected
-        // profile, and the two columns name the defaults of the workspace by kind.
-        const RouterProfileParams::AssignmentKind kind = RouterProfileParams::assignmentKind(
-            effective, profile_id, QLatin1String(kScopeWorkspace),
-            QString::number(workspace_id));
-
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::WORKSPACE
-                                   ? Qt::Checked
-                                   : Qt::Unchecked);
-
+        // The two columns name the defaults of the workspace by kind.
         const auto workspace_column = [this, &effective, workspace_id](const char* kind_name)
         {
             const RouterProfileParams::AssignmentNames names =
@@ -585,6 +594,7 @@ void RouterProfilesWidget::rebuildAssignments()
         auto* item = new QTreeWidgetItem(root);
         item->setIcon(0, QIcon(QStringLiteral(":/img/folder.svg")));
         item->setText(0, group.name);
+        item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
         item->setData(0, Qt::UserRole,
                       QJsonObject{ { "node", "group" },
                                    { "workspace_id", group.workspace_id },
@@ -609,14 +619,6 @@ void RouterProfilesWidget::rebuildAssignments()
                                     .toJsonObject()
                                     .value("group_id")
                                     .toInteger();
-        const RouterProfileParams::AssignmentKind kind = RouterProfileParams::assignmentKind(
-            effective, profile_id, QLatin1String(kScopeSpace), QString::number(group_id));
-
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::SPACE
-                                   ? Qt::Checked
-                                   : Qt::Unchecked);
-
         // The two profile columns name the defaults of this folder by kind.
         const auto folder_column = [this, &effective, group_id](const char* kind_name)
         {
@@ -645,6 +647,7 @@ void RouterProfilesWidget::rebuildAssignments()
             item->setIcon(0, QIcon(host.online ? QStringLiteral(":/img/computer-online.svg")
                                                : QStringLiteral(":/img/computer-offline.svg")));
             item->setText(0, hostLabel(host));
+            item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
             item->setData(0, Qt::UserRole,
                           QJsonObject{ { "node", "host" },
                                        { "host_id", host_id },
@@ -654,10 +657,6 @@ void RouterProfilesWidget::rebuildAssignments()
             const RouterProfileParams::AssignmentKind kind =
                 RouterProfileParams::assignmentKind(effective, profile_id,
                                                     QLatin1String(kScopeHost), host_id);
-            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-            item->setCheckState(0, kind == RouterProfileParams::AssignmentKind::HOST
-                                       ? Qt::Checked
-                                       : Qt::Unchecked);
 
             // The two profile columns name what this host takes, by kind; an exclusion is
             // marked in the column of its kind.
@@ -747,6 +746,7 @@ void RouterProfilesWidget::rebuildAssignments()
     ui->tree_assignments->expandAll();
     rebuilding_assignments_ = false;
 
+    rebuildTransferLists();
     updateAssignmentButtons();
 }
 
@@ -857,40 +857,161 @@ QJsonObject RouterProfilesWidget::nodeData(const QTreeWidgetItem* item) const
 void RouterProfilesWidget::updateAssignmentButtons()
 {
     const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
-    const QString node_kind = node.value("node").toString();
     const bool has_profile = !selected_profile_id_.isEmpty();
-    const bool is_group = node_kind == QLatin1String("group");
-    const bool is_workspace = node_kind == QLatin1String("workspace");
-    const bool is_host = node_kind == QLatin1String("host");
 
-    ui->button_assign->setEnabled(has_profile && (is_group || is_workspace || is_host));
-    ui->button_exclude->setEnabled(has_profile && is_host);
+    ui->button_exclude->setEnabled(has_profile && node.value("node").toString() ==
+                                                  QLatin1String("host"));
+}
 
-    bool assigned = false;
+//--------------------------------------------------------------------------------------------------
+// The two transfer lists under the tree: every place of the section (workspaces, folders,
+// hosts) stands on the side its assignment to the selected profile is on - assigned places on
+// the right, the rest on the left. An excluded host stands on the left, marked so: moving it
+// right assigns it explicitly, which replaces the exclusion, like the tree actions did.
+void RouterProfilesWidget::rebuildTransferLists()
+{
+    const QSignalBlocker unassigned_blocker(ui->list_unassigned);
+    const QSignalBlocker assigned_blocker(ui->list_assigned);
+
+    ui->list_unassigned->clear();
+    ui->list_assigned->clear();
+
+    if (selected_profile_id_.isEmpty())
+    {
+        updateTransferButtons();
+        return;
+    }
+
     const QJsonArray effective = effectiveAssignments();
-    if (is_group)
+
+    const auto add_place = [this, &effective](const QJsonObject& node, const QString& label,
+                                              bool assigned)
     {
-        assigned = RouterProfileParams::assignmentKind(
-                       effective, selected_profile_id_, QLatin1String(kScopeSpace),
-                       QString::number(node.value("group_id").toInteger())) !=
-                   RouterProfileParams::AssignmentKind::NONE;
-    }
-    else if (is_workspace)
+        auto* item = new QListWidgetItem(label,
+                                         assigned ? ui->list_assigned : ui->list_unassigned);
+        item->setData(Qt::UserRole, node);
+    };
+
+    const auto assigned_kind = [this, &effective](const char* scope, const QString& scope_id)
     {
-        assigned = RouterProfileParams::assignmentKind(
-                       effective, selected_profile_id_, QLatin1String(kScopeWorkspace),
-                       QString::number(node.value("workspace_id").toInteger())) !=
-                   RouterProfileParams::AssignmentKind::NONE;
-    }
-    else if (is_host)
+        return RouterProfileParams::assignmentKind(effective, selected_profile_id_,
+                                                  QLatin1String(scope), scope_id);
+    };
+
+    for (const RouterWorkspace& workspace : std::as_const(workspaces_))
     {
-        assigned = RouterProfileParams::assignmentKind(
-                       effective, selected_profile_id_, QLatin1String(kScopeHost),
-                       node.value("host_id").toString()) !=
-                   RouterProfileParams::AssignmentKind::NONE;
+        const RouterProfileParams::AssignmentKind kind = assigned_kind(
+            kScopeWorkspace, QString::number(workspace.entry_id));
+
+        add_place(QJsonObject{ { "node", "workspace" },
+                               { "workspace_id", workspace.entry_id } },
+                  workspace.name, kind == RouterProfileParams::AssignmentKind::WORKSPACE);
     }
 
-    ui->button_unassign->setEnabled(has_profile && assigned);
+    // The path of a folder for its label: the workspace and the parent folders above it, so
+    // two folders of one name in different places stay apart.
+    QHash<qint64, RouterGroup> group_by_id;
+    for (const RouterGroup& group : std::as_const(groups_))
+        group_by_id.insert(group.entry_id, group);
+
+    const auto folder_path = [&group_by_id, this](qint64 group_id)
+    {
+        QStringList parts;
+
+        for (int depth = 0; group_id > 0 && depth < 64; ++depth)
+        {
+            const auto it = group_by_id.constFind(group_id);
+            if (it == group_by_id.constEnd())
+                break;
+
+            parts.prepend(it->name);
+            group_id = it->parent_id;
+        }
+
+        return parts.join(QLatin1String(" / "));
+    };
+
+    for (const RouterGroup& group : std::as_const(groups_))
+    {
+        const RouterProfileParams::AssignmentKind kind =
+            assigned_kind(kScopeSpace, QString::number(group.entry_id));
+
+        QString label = folder_path(group.entry_id);
+
+        for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        {
+            if (workspace.entry_id == group.workspace_id)
+                label = workspace.name + QLatin1String(" / ") + label;
+        }
+
+        add_place(QJsonObject{ { "node", "group" },
+                               { "workspace_id", group.workspace_id },
+                               { "group_id", group.entry_id } },
+                  label, kind == RouterProfileParams::AssignmentKind::SPACE);
+    }
+
+    for (const RouterHost& host : std::as_const(hosts_))
+    {
+        const QString host_id = hostIdToString(host.host_id);
+        const RouterProfileParams::AssignmentKind kind = assigned_kind(kScopeHost, host_id);
+
+        QString label = hostLabel(host);
+        QString context;
+
+        if (!host.memberships.isEmpty())
+        {
+            const QPair<qint64, qint64>& membership = host.memberships.first();
+
+            for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+            {
+                if (workspace.entry_id == membership.first)
+                    context = workspace.name;
+            }
+
+            if (membership.second > 0)
+            {
+                const QString path = folder_path(membership.second);
+                if (!path.isEmpty())
+                    context = context.isEmpty() ? path
+                                                : context + QLatin1String(" / ") + path;
+            }
+        }
+        else
+        {
+            for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+            {
+                if (workspace.entry_id == host.workspace_id)
+                    context = workspace.name;
+            }
+        }
+
+        if (!context.isEmpty())
+            label += QStringLiteral(" — ") + context;
+
+        if (kind == RouterProfileParams::AssignmentKind::EXCLUDED)
+            label += tr(" (excluded)");
+
+        const QPair<qint64, qint64> membership =
+            host.memberships.isEmpty() ? QPair<qint64, qint64>(host.workspace_id, 0)
+                                       : host.memberships.first();
+
+        add_place(QJsonObject{ { "node", "host" },
+                               { "host_id", host_id },
+                               { "workspace_id", membership.first },
+                               { "group_id", membership.second } },
+                  label, kind == RouterProfileParams::AssignmentKind::HOST);
+    }
+
+    updateTransferButtons();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::updateTransferButtons()
+{
+    ui->button_transfer_right->setEnabled(!selected_profile_id_.isEmpty() &&
+                                          !ui->list_unassigned->selectedItems().isEmpty());
+    ui->button_transfer_left->setEnabled(!selected_profile_id_.isEmpty() &&
+                                         !ui->list_assigned->selectedItems().isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1243,50 +1364,45 @@ void RouterProfilesWidget::onAssignmentCurrentChanged(QTreeWidgetItem* /* curren
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterProfilesWidget::onAssignmentItemChanged(QTreeWidgetItem* item, int column)
+void RouterProfilesWidget::onTransferSelectionChanged()
 {
-    if (rebuilding_assignments_ || column != 0 || selected_profile_id_.isEmpty())
-        return;
+    updateTransferButtons();
+}
 
-    const QJsonObject node = nodeData(item);
-    const QString node_kind = node.value("node").toString();
-    const bool checked = item->checkState(0) == Qt::Checked;
+//--------------------------------------------------------------------------------------------------
+// The nodes of the selected items of a transfer list, taken before any staging rebuilds the
+// lists (and with them the items) from under the loop.
+static QList<QJsonObject> selectedNodes(QListWidget* list)
+{
+    QList<QJsonObject> nodes;
 
-    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace"))
+    for (const QListWidgetItem* item : list->selectedItems())
+        nodes.append(item->data(Qt::UserRole).toJsonObject());
+
+    return nodes;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onTransferRightPressed()
+{
+    // A folder and a workspace are both defaults: moving either right assigns the selected
+    // profile as its default, moving a host right assigns it explicitly.
+    for (const QJsonObject& node : selectedNodes(ui->list_unassigned))
     {
-        // A folder and a workspace are both defaults: checking either assigns the selected
-        // profile as the default of the node, unchecking takes it away.
-        if (checked)
+        const QString node_kind = node.value("node").toString();
+
+        if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace"))
             assignNode(node, true, false);
-        else
-            unassignNode(node);
-    }
-    else if (node_kind == QLatin1String("host"))
-    {
-        if (checked)
-        {
+        else if (node_kind == QLatin1String("host"))
             assignNode(node, false, false);
-        }
-        else if (RouterProfileParams::assignmentKind(
-                     effectiveAssignments(), selected_profile_id_, QLatin1String(kScopeHost),
-                     node.value("host_id").toString()) ==
-                 RouterProfileParams::AssignmentKind::HOST)
-        {
-            unassignNode(node);
-        }
     }
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterProfilesWidget::onAssignPressed()
+void RouterProfilesWidget::onTransferLeftPressed()
 {
-    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
-    const QString node_kind = node.value("node").toString();
-
-    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace"))
-        assignNode(node, true, false);
-    else if (node_kind == QLatin1String("host"))
-        assignNode(node, false, false);
+    for (const QJsonObject& node : selectedNodes(ui->list_assigned))
+        unassignNode(node);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1320,19 +1436,6 @@ void RouterProfilesWidget::onExcludePressed()
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterProfilesWidget::onRemoveAssignmentPressed()
-{
-    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
-    const QString node_kind = node.value("node").toString();
-
-    if (node_kind == QLatin1String("group") || node_kind == QLatin1String("workspace") ||
-        node_kind == QLatin1String("host"))
-    {
-        unassignNode(node);
-    }
-}
-
-//--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
 {
     QTreeWidgetItem* item = ui->tree_assignments->itemAt(pos);
@@ -1342,30 +1445,18 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
     ui->tree_assignments->setCurrentItem(item);
 
     const QJsonObject node = nodeData(item);
-    const QString node_kind = node.value("node").toString();
-    if (selected_profile_id_.isEmpty() ||
-        (node_kind != QLatin1String("group") && node_kind != QLatin1String("workspace") &&
-         node_kind != QLatin1String("host")))
-    {
+
+    // Assigning and removing live in the transfer lists under the tree now; the menu keeps
+    // the one action they cannot express - excluding a host.
+    if (selected_profile_id_.isEmpty() || node.value("node").toString() != QLatin1String("host"))
         return;
-    }
 
     AutoQPointer<QMenu> menu(new QMenu(this));
 
-    QAction* action_assign = menu->addAction(tr("Assign"));
-    QAction* action_exclude = nullptr;
-    if (node_kind == QLatin1String("host"))
-        action_exclude = menu->addAction(tr("Exclude host"));
-    QAction* action_remove = menu->addAction(tr("Remove assignment"));
-    action_remove->setEnabled(ui->button_unassign->isEnabled());
+    QAction* action_exclude = menu->addAction(tr("Exclude host"));
 
-    QAction* chosen = menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos));
-    if (chosen == action_assign)
-        onAssignPressed();
-    else if (chosen == action_exclude)
+    if (menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos)) == action_exclude)
         onExcludePressed();
-    else if (chosen == action_remove)
-        onRemoveAssignmentPressed();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1701,6 +1792,21 @@ void RouterProfilesWidget::sendDraftEntries()
 void RouterProfilesWidget::showEvent(QShowEvent* event)
 {
     ContentWidget::showEvent(event);
+
+    // No saved header state: the three columns start out equal. Done here, on the first show,
+    // because only now does the viewport have its real width; a restored state is left alone.
+    if (!assignments_columns_restored_ && !assignments_columns_sized_)
+    {
+        assignments_columns_sized_ = true;
+
+        QHeaderView* header = ui->tree_assignments->header();
+        const int width = ui->tree_assignments->viewport()->width() / 3;
+        if (width > 0)
+        {
+            for (int section = 0; section < 3; ++section)
+                header->resizeSection(section, width);
+        }
+    }
 
     // The journal refreshes itself while the section is open, the way the updates section
     // polls its progress - and only then: a hidden section asks the router for nothing.
