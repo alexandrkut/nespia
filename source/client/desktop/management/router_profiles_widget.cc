@@ -777,7 +777,10 @@ void RouterProfilesWidget::rebuildApply()
         const QString detail = row.value("detail").toString();
 
         auto* item = new QTreeWidgetItem(ui->tree_apply);
-        item->setText(0, host_labels.value(host_id, host_id));
+        const auto known = host_labels.constFind(host_id);
+        item->setText(0, known != host_labels.constEnd()
+                             ? QStringLiteral("%1 (%2)").arg(*known, host_id)
+                             : host_id);
         item->setText(1, profile_names.value(profile_id, profile_id));
         item->setText(3, QStringLiteral("v%1").arg(row.value("version").toInteger()));
 

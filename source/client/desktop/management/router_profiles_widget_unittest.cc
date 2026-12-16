@@ -37,15 +37,17 @@ public:
     static void setState(RouterProfilesWidget& widget, const QJsonArray& profiles,
                          const QJsonArray& assignments, const QList<RouterWorkspace>& workspaces,
                          const QList<RouterHost>& hosts, const QString& selected_profile_id,
-                         const QList<RouterGroup>& groups = {})
+                         const QList<RouterGroup>& groups = {}, const QJsonArray& apply = {})
     {
         widget.profiles_ = profiles;
         widget.assignments_ = assignments;
         widget.workspaces_ = workspaces;
         widget.groups_ = groups;
         widget.hosts_ = hosts;
+        widget.apply_ = apply;
         widget.selected_profile_id_ = selected_profile_id;
         widget.rebuildAssignments();
+        widget.rebuildApply();
     }
 
     static QList<RouterProfileDraft::Entry> draftEntries(RouterProfilesWidget& widget)
@@ -339,6 +341,43 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
         EXPECT_TRUE(in_assignments) << name;
         EXPECT_FALSE(in_profiles) << name;
     }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The Host column of the apply-status table writes the host label with its id in
+// parentheses, and falls back to the bare id for a host the section does not know.
+TEST(RouterProfilesWidgetTest, ApplyTableHostColumnShowsNameAndId)
+{
+    RouterProfilesWidget widget;
+
+    RouterHost known;
+    known.host_id = 101;
+    known.display_name = "root-box";
+
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "detail", "{}" },
+                     { "version", 3 },
+                     { "last_attempt", 0 } },
+        QJsonObject{ { "host_id", "555" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "detail", "{}" },
+                     { "version", 1 },
+                     { "last_attempt", 0 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {}, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 2);
+
+    // The label, the id in parentheses - and a bare id when there is no host to name.
+    EXPECT_EQ(tree->topLevelItem(0)->text(0), QStringLiteral("root-box (101)"));
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("555"));
 }
 
 //--------------------------------------------------------------------------------------------------
