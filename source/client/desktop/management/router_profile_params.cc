@@ -20,6 +20,7 @@
 
 #include <QCoreApplication>
 #include <QJsonDocument>
+#include <QSet>
 
 #include <optional>
 
@@ -268,6 +269,211 @@ AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJs
     result.assigned.sort();
     result.excluded.sort();
     return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const QJsonArray& profiles,
+                                          const QString& scope, const QString& scope_id,
+                                          const QStringList& space_chain,
+                                          const QStringList& workspace_chain,
+                                          const QString& kind)
+{
+    QList<EffectiveProfile> result;
+
+    if (scope_id.isEmpty() || kind.isEmpty())
+        return result;
+
+    // The profiles of the kind asked for, by their name. A place has at most one row per
+    // profile, so an assignment and an exclusion of the same profile can never both stand.
+    QHash<QString, QString> name_of;
+    for (const QJsonValue& value : profiles)
+    {
+        const QJsonObject profile = value.toObject();
+        if (profile.value("kind").toString() == kind)
+            name_of.insert(profile.value("id").toString(), profile.value("name").toString());
+    }
+
+    // The profiles this place refuses to take: an exclusion is a row of a host and of nothing
+    // else, so a folder or a workspace is never refused by one.
+    QSet<QString> refused;
+    if (scope == QLatin1String("host"))
+    {
+        for (const QJsonValue& value : assignments)
+        {
+            const QJsonObject assignment = value.toObject();
+            if (assignment.value("scope").toString() == QLatin1String("host") &&
+                assignment.value("scope_id").toString() == scope_id &&
+                assignment.value("excluded").toBool())
+            {
+                refused.insert(assignment.value("profile_id").toString());
+            }
+        }
+    }
+
+    QSet<QString> taken;
+
+    const auto append_candidates = [&](QStringList candidates, const QString& source_scope,
+                                       const QString& source_id)
+    {
+        // Candidates of one step in the ascending order of the profile id: two assignments of
+        // one step resolve the same way every time, and a profile already taken by an earlier
+        // step is not repeated - the rule ProfileStorage::resolveAll follows.
+        candidates.sort();
+
+        for (const QString& candidate : candidates)
+        {
+            if (taken.contains(candidate) || !name_of.contains(candidate) ||
+                refused.contains(candidate))
+            {
+                continue;
+            }
+
+            taken.insert(candidate);
+
+            EffectiveProfile entry;
+            entry.profile_id = candidate;
+            entry.profile_name = name_of.value(candidate);
+            entry.own = source_scope.isEmpty();
+            entry.source_scope = source_scope;
+            entry.source_id = source_id;
+            result.append(entry);
+        }
+    };
+
+    // The assignments of the place itself come before every inherited default.
+    QStringList candidates;
+    for (const QJsonValue& value : assignments)
+    {
+        const QJsonObject assignment = value.toObject();
+        if (assignment.value("scope").toString() != scope ||
+            assignment.value("scope_id").toString() != scope_id ||
+            assignment.value("excluded").toBool())
+        {
+            continue;
+        }
+
+        // A non-default assignment of a folder or a workspace is never taken, so it is not a
+        // name of the column either.
+        if (scope != QLatin1String("host") && !assignment.value("is_default").toBool())
+            continue;
+
+        candidates.append(assignment.value("profile_id").toString());
+    }
+    append_candidates(candidates, QString(), QString());
+
+    // Then the folders in the order given - the nearest first - and then the workspaces: a
+    // folder default of any membership stands before a workspace default, and a host in no
+    // folder at all is reached by the second pass alone.
+    for (const QString& space : space_chain)
+    {
+        candidates.clear();
+
+        for (const QJsonValue& value : assignments)
+        {
+            const QJsonObject assignment = value.toObject();
+            if (assignment.value("scope").toString() == QLatin1String("space") &&
+                assignment.value("scope_id").toString() == space &&
+                assignment.value("is_default").toBool())
+            {
+                candidates.append(assignment.value("profile_id").toString());
+            }
+        }
+
+        append_candidates(candidates, QLatin1String("space"), space);
+    }
+
+    for (const QString& workspace : workspace_chain)
+    {
+        candidates.clear();
+
+        for (const QJsonValue& value : assignments)
+        {
+            const QJsonObject assignment = value.toObject();
+            if (assignment.value("scope").toString() == QLatin1String("workspace") &&
+                assignment.value("scope_id").toString() == workspace &&
+                assignment.value("is_default").toBool())
+            {
+                candidates.append(assignment.value("profile_id").toString());
+            }
+        }
+
+        append_candidates(candidates, QLatin1String("workspace"), workspace);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_id)
+{
+    QStringList chain;
+
+    // The folder first, then its parents, and so on to the root: the nearest ancestor is the
+    // first of the chain that carries a default profile. The depth bound turns a loop in the
+    // tree of the groups into a chain that simply stops, the way the router bounds it.
+    for (int depth = 0; group_id > 0 && depth < 64; ++depth)
+    {
+        chain.append(QString::number(group_id));
+
+        qint64 parent_id = 0;
+        for (const RouterGroup& group : groups)
+        {
+            if (group.entry_id == group_id)
+            {
+                parent_id = group.parent_id;
+                break;
+            }
+        }
+
+        if (parent_id <= 0)
+            break;
+
+        group_id = parent_id;
+    }
+
+    return chain;
+}
+
+//--------------------------------------------------------------------------------------------------
+QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost& host)
+{
+    QStringList chain;
+
+    // Every membership in the order the router reported them - the order its own spaceChain
+    // walks them in - each one contributing its folder and then the parents of that folder.
+    // A host the router reported no membership for stands in no folder, so it gets none here:
+    // its workspace chain is what reaches it.
+    for (const QPair<qint64, qint64>& membership : host.memberships)
+        chain += spaceChainForFolder(groups, membership.second);
+
+    return chain;
+}
+
+//--------------------------------------------------------------------------------------------------
+QStringList workspaceChainForHost(const RouterHost& host)
+{
+    QStringList chain;
+
+    if (host.memberships.isEmpty())
+    {
+        // The router reported no membership: the tree draws the host at the root of its
+        // workspace, and that workspace - its scalar field - is the only chain that reaches it.
+        if (host.workspace_id > 0)
+            chain.append(QString::number(host.workspace_id));
+
+        return chain;
+    }
+
+    // Every membership counts, the root ones (group 0) included: the workspace of a host in no
+    // folder at all is the only chain that reaches it. Duplicates cost nothing - the second
+    // pass over a workspace takes nothing that is already taken.
+    for (const QPair<qint64, qint64>& membership : host.memberships)
+    {
+        if (membership.first > 0)
+            chain.append(QString::number(membership.first));
+    }
+
+    return chain;
 }
 
 //--------------------------------------------------------------------------------------------------

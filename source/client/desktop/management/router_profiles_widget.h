@@ -28,6 +28,7 @@
 
 #include "client/desktop/management/content_widget.h"
 #include "client/desktop/management/router_profile_draft.h"
+#include "client/desktop/management/router_profile_params.h"
 #include "client/router/router_types.h"
 
 namespace Ui {
@@ -52,8 +53,10 @@ class QTreeWidgetItem;
 // Assignments are edited in place: checking a folder makes the selected profile its default,
 // checking a host assigns it explicitly, and excluding a host is the separate button, because
 // the router keeps at most one row per profile and place - a host is assigned or excluded,
-// never both. A host that sits in no folder (the root of its workspace) is marked as such: only
-// an explicit assignment of its own reaches it.
+// never both. The two profile columns name what a node actually takes: its own assignments
+// first, then what it inherits up the chain of folders and from its workspace, in the order
+// the router resolves them - an inherited profile marked with "*" and its source named in the
+// tooltip. What is checked is what Apply will send, the draft included.
 //
 // Nothing is sent at once: creations, edits, deletions and assignment changes are staged in a
 // draft (RouterProfileDraft) and go out only from the Apply button, after a confirmation that
@@ -87,6 +90,7 @@ private slots:
     void onTransferLeftPressed();
     void onTransferSelectionChanged();
     void onAssignmentContextMenu(const QPoint& pos);
+    void onResetToInheritedPressed();
     void onRefreshPressed();
     void onApplyPressed();
     void onDiscardPressed();
@@ -124,6 +128,39 @@ private:
 
     void assignNode(const QJsonObject& node, bool is_default, bool excluded);
     void unassignNode(const QJsonObject& node);
+
+    // One profile column of the assignments tree: the text to draw and the tooltip that says
+    // where every entry comes from.
+    struct ProfileColumn
+    {
+        QString text;
+        QString tooltip;
+    };
+
+    // The column of |kind| for a node the profiles of |in_effect| are in effect for: the names
+    // in the order the router applies them, an inherited one marked with "*", a tooltip naming
+    // the folder or workspace it comes from, and the names of |excluded| - the profiles the
+    // node refuses - listed after the ones it takes, marked "Excluded" as they always were.
+    ProfileColumn profileColumn(const QList<RouterProfileParams::EffectiveProfile>& in_effect,
+                                const QStringList& excluded) const;
+
+    // What the tooltip says an inherited profile comes from: the folder with the path that
+    // tells it apart from a folder of the same name elsewhere, or the workspace. The
+    // confirmation of the reset asks with the same words.
+    QString sourcePhrase(const RouterProfileParams::EffectiveProfile& entry) const;
+
+    // Whether the host of |node| can be reset to the profile it inherits: it has to carry an
+    // explicit assignment of the selected profile right now, draft included.
+    bool canResetToInherited(const QJsonObject& node) const;
+
+    // The question "Reset to inherited" asks: where the host gets the selected profile from
+    // after the reset, or that it gets nothing of it at all.
+    QString resetToInheritedText(const QString& host_id) const;
+
+    // Stages the reset of |node|: the explicit assignment goes, in the very record the transfer
+    // to the left stages - Apply and the router see one and the same thing under two names.
+    // The confirmation is asked before this is called, not here.
+    void stageResetToInherited(const QJsonObject& node);
 
     // The assignments the tree shows: the ones the router reported, overlaid with the staged
     // assignment changes of the draft.

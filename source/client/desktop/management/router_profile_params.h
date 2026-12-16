@@ -28,6 +28,7 @@
 #include <QString>
 
 #include "base/crypto/secure_string.h"
+#include "client/router/router_types.h"
 
 class CredentialConfig;
 
@@ -88,6 +89,52 @@ struct AssignmentNames
 AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJsonArray& profiles,
                                          const QString& scope, const QString& scope_id,
                                          const QString& kind);
+
+//--------------------------------------------------------------------------------------------------
+// Inheritance, the way the router resolves it (ProfileStorage::resolveAll) - the client side of
+// it, so the columns of the assignments tree can show what a place actually takes instead of
+// only the rows that name it.
+
+// One profile that is in effect for a place, and where it comes from: assigned on the place
+// itself, or taken over from the default of a folder or of a workspace above it.
+struct EffectiveProfile
+{
+    QString profile_id;
+    QString profile_name;
+    bool own = false;     // Assigned on the place itself rather than inherited.
+    QString source_scope; // "" when own, otherwise kScopeSpace or kScopeWorkspace.
+    QString source_id;    // The id of that folder or workspace, "" when own.
+};
+
+// The profiles of |kind| in effect for the place (|scope|, |scope_id|), in the order the
+// router builds them: the assignments of the place itself first, then the defaults of
+// |space_chain| in the order given (nearest folder first), then the defaults of
+// |workspace_chain| - every step in the ascending order of the profile id, a profile already
+// taken not repeated, and a profile the place refuses (an exclusion, host scope only) never
+// taken. A non-default assignment of a folder or a workspace is not taken, the same way the
+// resolution ignores it.
+//
+// |assignments| is the list the tree shows - the loaded rows overlaid with the draft - so what
+// comes back is what Apply would send, not only what the router holds today.
+QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const QJsonArray& profiles,
+                                          const QString& scope, const QString& scope_id,
+                                          const QStringList& space_chain,
+                                          const QStringList& workspace_chain,
+                                          const QString& kind);
+
+// The folders |host| sits in, nearest first and then their parents up to the root - the order
+// the router's spaceChain walks them, the memberships in the order the router reported them.
+// A host the router reported no membership for is resolved by the workspace and the folder it
+// is drawn under, which is where the tree puts it.
+QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost& host);
+
+// The workspaces |host| belongs to in the order of its memberships, the root ones (group 0)
+// included: the workspace of a host in no folder at all is the only chain that reaches it.
+QStringList workspaceChainForHost(const RouterHost& host);
+
+// |group_id| and then its parents up to the root: the chain a folder resolves by - a folder
+// takes what its hosts would, minus their explicit assignments, which the host column shows.
+QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_id);
 
 //--------------------------------------------------------------------------------------------------
 // What is wrong with a new password typed twice, in the order the user dialog checks it: the

@@ -9952,32 +9952,32 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>RouterProfileParams</name>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="332"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="538"/>
         <source>The host profile was changed by someone else. Refresh the list and try again.</source>
         <translation>Профиль хоста изменил кто-то другой. Обновите список и попробуйте ещё раз.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="338"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="544"/>
         <source>A host profile with this name already exists on the router.</source>
         <translation>Профиль хоста с таким именем уже есть на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="342"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="548"/>
         <source>The host profile is no longer on the router.</source>
         <translation>Профиля хоста больше нет на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="346"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="552"/>
         <source>The router refused the data.</source>
         <translation>Роутер отклонил данные.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="365"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="571"/>
         <source>The user name &quot;%1&quot; is already used in the host profile &quot;%2&quot;.</source>
         <translation>Имя пользователя &quot;%1&quot; уже используется в профиле хоста &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="373"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="579"/>
         <source>The user name &quot;%1&quot; appears twice in the profile.</source>
         <translation>Имя пользователя &quot;%1&quot; встречается в профиле дважды.</translation>
     </message>
@@ -10023,8 +10023,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1292"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1337"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1360"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1405"/>
         <source>Save current host users as profile</source>
         <translation>Сохранить текущих пользователей хоста как профиль</translation>
     </message>
@@ -10045,7 +10045,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="228"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1716"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1923"/>
         <source>Apply</source>
         <translation>Применить</translation>
     </message>
@@ -10076,7 +10076,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="218"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1490"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1562"/>
         <source>Exclude host</source>
         <translation>Исключить хост</translation>
     </message>
@@ -10116,7 +10116,8 @@ Sections: %2. Users: %3.</source>
         <translation>Подробнее</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="694"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="850"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="851"/>
         <source>Excluded</source>
         <translation>Исключён</translation>
     </message>
@@ -10127,7 +10128,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.cc" line="440"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1278"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1346"/>
         <source>No session to the router.</source>
         <translation>Нет подключения к роутеру.</translation>
     </message>
@@ -10156,113 +10157,150 @@ Sections: %2. Users: %3.</source>
 %3</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="583"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="616"/>
         <source>No workspace</source>
         <translation>Без рабочего пространства</translation>
     </message>
     <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="810"/>
         <location filename="../client/desktop/management/router_profiles_widget.cc" line="820"/>
+        <source>from folder &quot;%1&quot;</source>
+        <translation>из папки &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="824"/>
+        <source>from workspace &quot;%1&quot;</source>
+        <translation>из пространства &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="905"/>
         <source>Applied</source>
         <translation>Применён</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="826"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="911"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="833"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="918"/>
         <source>Unapply</source>
         <translation>Снятие</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="839"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="924"/>
         <source>Pending</source>
         <translation>Ожидает</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1017"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1085"/>
         <source> (excluded)</source>
         <translation> (исключён)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1389"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1457"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation>Профиль в черновике. Нажмите «Применить», чтобы сохранить его на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1716"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1559"/>
+        <source>Reset to inherited</source>
+        <translation>Сбросить к наследуемому</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1644"/>
+        <source>Reset %1 to the profile it inherits?
+After the reset the host will stop getting the profile &quot;%2&quot;.</source>
+        <translation>Вернуть %1 к наследуемому профилю?
+После сброса хост перестанет получать профиль &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1650"/>
+        <source>Reset %1 to the profile it inherits?
+After the reset the host will get the profile &quot;%2&quot; (%3).</source>
+        <translation>Вернуть %1 к наследуемому профилю?
+После сброса хост будет получать профиль &quot;%2&quot; (%3).</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1674"/>
+        <source>
+The host is excluded from this profile; the exclusion stays.</source>
+        <translation>
+Хост исключён из этого профиля; исключение остаётся.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1923"/>
         <source>Apply (%1)</source>
         <translation>Применить (%1)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1747"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1954"/>
         <source>Discard all staged changes?</source>
         <translation>Отменить все подготовленные изменения?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1820"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2027"/>
         <source>Failed to assign the host profile: %1</source>
         <translation>Не удалось назначить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1826"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2033"/>
         <source>Failed to remove the assignment: %1</source>
         <translation>Не удалось снять назначение: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1891"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2098"/>
         <source>Discard unsaved profile changes?</source>
         <translation>Отменить неприменённые изменения профилей?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1802"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1808"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2009"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2015"/>
         <source>Failed to save the host profile: %1</source>
         <translation>Не удалось сохранить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1814"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2021"/>
         <source>Failed to delete the host profile: %1</source>
         <translation>Не удалось удалить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1271"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1339"/>
         <source>No host is known to the router yet.</source>
         <translation>Роутеру пока не известен ни один хост.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="742"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="766"/>
         <source>This host sits in the root of its workspace: the default profiles of the workspace reach it.</source>
         <translation>Этот хост находится в корне пространства: до него доходят профили по умолчанию этого пространства.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1293"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1361"/>
         <source>Host:</source>
         <translation>Хост:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1313"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1381"/>
         <source>The host did not answer: %1</source>
         <translation>Хост не ответил: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1327"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1395"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation>Хост не сообщил пользователей с их учётными данными. Снимок возможен только с хоста, который их сообщает.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1337"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1405"/>
         <source>Profile name:</source>
         <translation>Имя профиля:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1345"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1413"/>
         <source>The profile name can not be empty.</source>
         <translation>Имя профиля не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1462"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1530"/>
         <source>Exclude %1 from the selected host profile? An excluded host is also not assigned explicitly - the two can not stand together.</source>
         <translation>Исключить %1 из выбранного профиля хоста? Исключённый хост также не назначается явно — то и другое одновременно невозможно.</translation>
     </message>

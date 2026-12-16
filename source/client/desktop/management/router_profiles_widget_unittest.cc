@@ -131,6 +131,28 @@ public:
         QHideEvent event;
         widget.hideEvent(&event);
     }
+
+    // What the "Reset to inherited" action works on: whether it is available for a node, what
+    // it asks before it goes, and what it stages once the answer is yes.
+    static bool canResetToInherited(const RouterProfilesWidget& widget, const QJsonObject& node)
+    {
+        return widget.canResetToInherited(node);
+    }
+
+    static QString resetToInheritedText(const RouterProfilesWidget& widget, const QString& host_id)
+    {
+        return widget.resetToInheritedText(host_id);
+    }
+
+    static void stageResetToInherited(RouterProfilesWidget& widget, const QJsonObject& node)
+    {
+        widget.stageResetToInherited(node);
+    }
+
+    static void unassignNode(RouterProfilesWidget& widget, const QJsonObject& node)
+    {
+        widget.unassignNode(node);
+    }
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -191,9 +213,10 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
 
 //--------------------------------------------------------------------------------------------------
 // The workspace node carries a default like a folder does: the two columns name the workspace
-// defaults by kind - and a host at the root of the workspace names them too, with the tooltip
-// saying so. The transfer lists under the tree agree: assigned workspace on the right, the
-// (explicitly unassigned) root host on the left with its workspace as context.
+// defaults by kind - and a host at the root of the workspace takes them over by inheritance,
+// marked with "*" and with the tooltip naming the workspace they come from. The transfer lists
+// under the tree agree: assigned workspace on the right, the (explicitly unassigned) root host
+// on the left with its workspace as context.
 TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
 {
     RouterProfilesWidget widget;
@@ -242,9 +265,12 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
     QTreeWidgetItem* host_item = workspace_item->child(0);
     EXPECT_EQ(host_item->flags() & Qt::ItemIsUserCheckable, Qt::ItemFlags());
     EXPECT_EQ(host_item->text(0), "root-box");
-    EXPECT_EQ(host_item->text(1), "office");
-    EXPECT_EQ(host_item->text(2), "servers");
+    // Inherited, and marked as such: the workspace carries both and the host takes them over.
+    EXPECT_EQ(host_item->text(1), "*office");
+    EXPECT_EQ(host_item->text(2), "*servers");
     EXPECT_TRUE(host_item->toolTip(0).contains(QLatin1String("default profiles of the workspace")));
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from workspace \"field\"")));
+    EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
 
     QListWidget* assigned = widget.findChild<QListWidget*>(QStringLiteral("list_assigned"));
     QListWidget* unassigned = widget.findChild<QListWidget*>(QStringLiteral("list_unassigned"));
@@ -539,4 +565,418 @@ TEST(RouterProfilesWidgetTest, TheChooserReportsTheRowAndNotTheText)
     combo->setCurrentIndex(1);
     EXPECT_EQ(combo->currentIndex(), 1);
     EXPECT_EQ(combo->currentText(), QStringLiteral("twin"));
+}
+
+namespace {
+
+// A profile record the tree lists: an id, a kind and a name.
+QJsonObject profileRecord(const char* id, const char* kind, const char* name)
+{
+    QJsonObject profile;
+    profile.insert("id", id);
+    profile.insert("kind", kind);
+    profile.insert("name", name);
+    return profile;
+}
+
+// An assignment row the way the router keeps one.
+QJsonObject assignmentRow(const char* profile_id, const char* scope, const QString& scope_id,
+                          bool is_default, bool excluded = false)
+{
+    QJsonObject row;
+    row.insert("profile_id", profile_id);
+    row.insert("scope", scope);
+    row.insert("scope_id", scope_id);
+    row.insert("is_default", is_default);
+    row.insert("excluded", excluded);
+    return row;
+}
+
+RouterGroup folderRecord(qint64 entry_id, qint64 workspace_id, qint64 parent_id,
+                         const char* name)
+{
+    RouterGroup group;
+    group.entry_id = entry_id;
+    group.workspace_id = workspace_id;
+    group.parent_id = parent_id;
+    group.name = name;
+    return group;
+}
+
+// The node of a host the way the tree records it in the item data.
+QJsonObject hostNode(const QString& host_id, qint64 workspace_id, qint64 group_id)
+{
+    return QJsonObject{ { "node", "host" },
+                        { "host_id", host_id },
+                        { "workspace_id", workspace_id },
+                        { "group_id", group_id } };
+}
+
+// The item at |path| down from the single workspace of a one-workspace fixture: {} is the
+// workspace, {0} its first child, and so on. Null when the tree is not shaped that way.
+QTreeWidgetItem* itemAt(QTreeWidget* tree, const QList<int>& path)
+{
+    QTreeWidgetItem* item = tree->topLevelItemCount() > 0 ? tree->topLevelItem(0) : nullptr;
+
+    for (const int row : path)
+    {
+        if (!item || row < 0 || row >= item->childCount())
+            return nullptr;
+        item = item->child(row);
+    }
+
+    return item;
+}
+
+// The staged records of a widget as plain objects, so two widgets can be compared field by
+// field without an operator== on the entry.
+QJsonArray stagedRecords(RouterProfilesWidget& widget)
+{
+    QJsonArray records;
+    for (const RouterProfileDraft::Entry& entry : RouterProfilesWidgetTestPeer::draftEntries(widget))
+    {
+        records.append(QJsonObject{ { "operation", static_cast<int>(entry.operation) },
+                                    { "profile_id", entry.profile_id },
+                                    { "scope", entry.scope },
+                                    { "scope_id", entry.scope_id },
+                                    { "is_default", entry.is_default },
+                                    { "excluded", entry.excluded } });
+    }
+    return records;
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+// The columns name what a node actually takes, by inheritance: a host in a chain of folders
+// takes the default of the nearest folder first, then of the folders above it, then of its
+// workspace - every inherited name marked with "*" and the tooltip naming the folder it comes
+// over from. The folder columns agree: a folder takes what its hosts would, its own default
+// first.
+TEST(RouterProfilesWidgetTest, HostColumnShowsTheChainOfFolders)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        profileRecord("cred-branch", "credentials", "branch"),
+        profileRecord("cred-field", "credentials", "field"),
+        profileRecord("cred-office", "credentials", "office"),
+        profileRecord("cfg-servers", "host_config", "servers")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-field", "space", "12", true),
+        assignmentRow("cred-branch", "space", "11", true),
+        assignmentRow("cred-office", "workspace", "1", true),
+        assignmentRow("cfg-servers", "workspace", "1", true)
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup outer = folderRecord(11, 1, 0, "root");
+    const RouterGroup inner = folderRecord(12, 1, 11, "leaf");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 12));
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-office", { outer, inner });
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    // The host, drawn under the innermost folder: nearest folder first, then its parent, then
+    // the workspace - all of them inherited, all of them marked.
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(1), "*field, *branch, *office");
+    EXPECT_EQ(host_item->text(2), "*servers");
+    EXPECT_TRUE(host_item->toolTip(1).contains(
+        QLatin1String("from folder \"field / root / leaf\"")));
+    EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
+
+    // The inner folder: its own default unmarked, the ones above it and the workspace marked.
+    QTreeWidgetItem* inner_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(inner_item, nullptr);
+    EXPECT_EQ(inner_item->text(1), "field, *branch, *office");
+
+    // The outer folder: its own default and the workspace, the inner folder's out of reach.
+    QTreeWidgetItem* outer_item = itemAt(tree, { 0 });
+    ASSERT_NE(outer_item, nullptr);
+    EXPECT_EQ(outer_item->text(1), "branch, *office");
+
+    // The workspace node itself has nothing above it: its defaults stand unmarked, as before.
+    QTreeWidgetItem* workspace_item = tree->topLevelItem(0);
+    ASSERT_NE(workspace_item, nullptr);
+    EXPECT_EQ(workspace_item->text(1), "office");
+}
+
+//--------------------------------------------------------------------------------------------------
+// An explicit assignment of the host is what it takes first - the inheritance behind it is
+// still there and still named, because both reach the host: the explicit one wins, the rest
+// is what it would fall back to.
+TEST(RouterProfilesWidgetTest, HostColumnKeepsTheExplicitAssignmentFirst)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        profileRecord("cred-branch", "credentials", "branch"),
+        profileRecord("cred-field", "credentials", "field"),
+        profileRecord("cred-office", "credentials", "office")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-office", "host", "42", false),
+        assignmentRow("cred-branch", "space", "11", true),
+        assignmentRow("cred-field", "workspace", "1", true)
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-office", { folder });
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(1), "office, *branch, *field");
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("office\n")));
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from folder \"field / servers\"")));
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from workspace \"field\"")));
+}
+
+//--------------------------------------------------------------------------------------------------
+// An exclusion outranks every default above the host: the profile it refuses is taken from
+// nowhere - not listed, only the mark of the exclusion is, in the column of its kind.
+TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        profileRecord("cred-branch", "credentials", "branch"),
+        profileRecord("cred-office", "credentials", "office")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-office", "host", "42", false, true),
+        assignmentRow("cred-office", "space", "11", true),
+        assignmentRow("cred-branch", "workspace", "1", true)
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-office", { folder });
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+
+    // The branch of the workspace still reaches the host; the office does not, from anywhere.
+    EXPECT_EQ(host_item->text(1), "*branch, Excluded");
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("Excluded")));
+
+    // The folder keeps its own office: the exclusion is the host's and reaches nobody else.
+    QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
+    ASSERT_NE(folder_item, nullptr);
+    EXPECT_EQ(folder_item->text(1), "office, *branch");
+}
+
+//--------------------------------------------------------------------------------------------------
+// What the draft stages shows in the columns before anything is applied - a folder default
+// taken from the transfer list reaches the folder column as its own and the host column as
+// inherited, with no Apply in between.
+TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = { profileRecord("cred-office", "credentials", "office") };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    // Nothing is assigned on the router yet.
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, QJsonArray(), { workspace }, { host },
+                                           "cred-office", { folder });
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_NE(itemAt(tree, { 0 }), nullptr);
+    ASSERT_NE(itemAt(tree, { 0, 0 }), nullptr);
+    ASSERT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("—"));
+    ASSERT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("—"));
+
+    // The folder default goes into the draft through the transfer list, the way a user stages it.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByText(
+        widget, QStringLiteral("list_unassigned"), QStringLiteral("field / servers")));
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    ASSERT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
+
+    // The tree is rebuilt from the draft: the folder owns it, the host inherits it.
+    tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
+    ASSERT_NE(folder_item, nullptr);
+    EXPECT_EQ(folder_item->text(1), "office");
+
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(1), "*office");
+    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from folder \"field / servers\"")));
+}
+
+//--------------------------------------------------------------------------------------------------
+// "Reset to inherited" is only there for a host that carries an explicit assignment of the
+// selected profile, and it says where that profile comes over from once the assignment is
+// gone - the folder, the workspace, or nowhere at all.
+TEST(RouterProfilesWidgetTest, ResetToInheritedNamesWhereTheProfileComesFrom)
+{
+    const QJsonArray profiles = {
+        profileRecord("cred-branch", "credentials", "branch"),
+        profileRecord("cred-office", "credentials", "office")
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    const QJsonObject node = hostNode(QStringLiteral("42"), 1, 11);
+
+    // The host carries the profile explicitly and the folder would carry it too.
+    RouterProfilesWidget widget;
+    RouterProfilesWidgetTestPeer::setState(
+        widget, profiles,
+        QJsonArray{ assignmentRow("cred-office", "host", "42", false),
+                    assignmentRow("cred-office", "space", "11", true),
+                    assignmentRow("cred-branch", "workspace", "1", true) },
+        { workspace }, { host }, "cred-office", { folder });
+
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::canResetToInherited(widget, node));
+
+    const QString question = RouterProfilesWidgetTestPeer::resetToInheritedText(widget,
+                                                                                "42");
+    EXPECT_TRUE(question.contains(QLatin1String("box")));
+    EXPECT_TRUE(question.contains(QLatin1String("office")));
+    EXPECT_TRUE(question.contains(QLatin1String("from folder \"field / servers\"")));
+
+    // Staging the reset takes the explicit assignment out, so there is nothing left to reset.
+    RouterProfilesWidgetTestPeer::stageResetToInherited(widget, node);
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::canResetToInherited(widget, node));
+
+    // A host with the profile only of its own, and nothing above it to fall back to: the
+    // question says the host stops getting the profile instead of naming a source.
+    RouterProfilesWidget alone;
+    RouterHost root_host;
+    root_host.host_id = 43;
+    root_host.display_name = "lone";
+    root_host.memberships.append(QPair<qint64, qint64>(1, 0));
+
+    RouterProfilesWidgetTestPeer::setState(
+        alone, profiles, QJsonArray{ assignmentRow("cred-office", "host", "43", false) },
+        { workspace }, { root_host }, "cred-office", { folder });
+
+    const QJsonObject alone_node = hostNode(QStringLiteral("43"), 1, 0);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::canResetToInherited(alone, alone_node));
+
+    const QString alone_question =
+        RouterProfilesWidgetTestPeer::resetToInheritedText(alone, "43");
+    EXPECT_TRUE(alone_question.contains(QLatin1String("will stop getting the profile")));
+    EXPECT_FALSE(alone_question.contains(QLatin1String("from folder")));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The reset stages the very record the transfer to the left stages: Apply and the router see
+// one and the same thing under two names, and the two paths are pinned to each other here so
+// they can not drift apart.
+TEST(RouterProfilesWidgetTest, ResetToInheritedStagesWhatTheTransferLeftStages)
+{
+    const QJsonArray profiles = { profileRecord("cred-office", "credentials", "office") };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    const QJsonObject node = hostNode(QStringLiteral("42"), 1, 11);
+
+    const auto setUp = [&](RouterProfilesWidget& widget)
+    {
+        RouterProfilesWidgetTestPeer::setState(
+            widget, profiles,
+            QJsonArray{ assignmentRow("cred-office", "host", "42", false),
+                        assignmentRow("cred-office", "space", "11", true) },
+            { workspace }, { host }, "cred-office", { folder });
+    };
+
+    RouterProfilesWidget via_reset;
+    setUp(via_reset);
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::canResetToInherited(via_reset, node));
+    RouterProfilesWidgetTestPeer::stageResetToInherited(via_reset, node);
+
+    RouterProfilesWidget via_left;
+    setUp(via_left);
+    RouterProfilesWidgetTestPeer::unassignNode(via_left, node);
+
+    const QJsonArray reset_records = stagedRecords(via_reset);
+    const QJsonArray left_records = stagedRecords(via_left);
+
+    ASSERT_EQ(reset_records.size(), 1);
+    EXPECT_EQ(reset_records, left_records);
+
+    const QJsonObject record = reset_records.first().toObject();
+    EXPECT_EQ(record.value("operation").toInt(),
+              static_cast<int>(RouterProfileDraft::Operation::UNASSIGN));
+    EXPECT_EQ(record.value("profile_id").toString(), QStringLiteral("cred-office"));
+    EXPECT_EQ(record.value("scope").toString(), QStringLiteral("host"));
+    EXPECT_EQ(record.value("scope_id").toString(), QStringLiteral("42"));
+    EXPECT_FALSE(record.value("excluded").toBool());
 }

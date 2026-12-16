@@ -544,6 +544,39 @@ void RouterProfilesWidget::rebuildProfilesList()
 }
 
 //--------------------------------------------------------------------------------------------------
+// The name of a workspace, empty when the id is not one this section knows.
+QString workspaceNameOf(const QList<RouterWorkspace>& workspaces, qint64 workspace_id)
+{
+    for (const RouterWorkspace& workspace : workspaces)
+    {
+        if (workspace.entry_id == workspace_id)
+            return workspace.name;
+    }
+
+    return QString();
+}
+
+// The path of a folder for its label: the parent folders above it up to the root, so two
+// folders of one name in different places stay apart. The workspace is not part of it - who
+// needs it adds it, the way the transfer lists do.
+QString folderPathOf(const QHash<qint64, RouterGroup>& group_by_id, qint64 group_id)
+{
+    QStringList parts;
+
+    for (int depth = 0; group_id > 0 && depth < 64; ++depth)
+    {
+        const auto it = group_by_id.constFind(group_id);
+        if (it == group_by_id.constEnd())
+            break;
+
+        parts.prepend(it->name);
+        group_id = it->parent_id;
+    }
+
+    return parts.join(QLatin1String(" / "));
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::rebuildAssignments()
 {
     const QSignalBlocker blocker(ui->tree_assignments);
@@ -637,23 +670,33 @@ void RouterProfilesWidget::rebuildAssignments()
 
     for (auto* item : group_items)
     {
-        const qint64 group_id = item->data(0, Qt::UserRole)
-                                    .toJsonObject()
-                                    .value("group_id")
-                                    .toInteger();
-        // The two profile columns name the defaults of this folder by kind.
-        const auto folder_column = [this, &effective, group_id](const char* kind_name)
+        const QJsonObject node = item->data(0, Qt::UserRole).toJsonObject();
+        const qint64 group_id = node.value("group_id").toInteger();
+        const qint64 workspace_id = node.value("workspace_id").toInteger();
+
+        // The two profile columns name what this folder takes: its own defaults first, then the
+        // defaults of the folders above it and of its workspace - what its hosts would take if
+        // none of them carried an assignment of their own, which is what the host column shows
+        // next to it.
+        const auto folder_column = [this, &effective, group_id,
+                                    workspace_id](const char* kind_name)
         {
-            const RouterProfileParams::AssignmentNames names =
-                RouterProfileParams::assignmentNamesForPlace(
-                    effective, profiles_, QLatin1String(kScopeSpace),
-                    QString::number(group_id), QLatin1String(kind_name));
-            return names.assigned.isEmpty() ? QStringLiteral("—") : names.assigned.join(", ");
+            const QList<RouterProfileParams::EffectiveProfile> in_effect =
+                RouterProfileParams::effectiveProfiles(
+                    effective, profiles_, QLatin1String(kScopeSpace), QString::number(group_id),
+                    RouterProfileParams::spaceChainForFolder(groups_, group_id),
+                    QStringList{ QString::number(workspace_id) }, QLatin1String(kind_name));
+
+            return profileColumn(in_effect, QStringList());
         };
-        item->setText(1, folder_column(kKindCredentials));
-        item->setText(2, folder_column(kKindHostConfig));
-        item->setToolTip(1, item->text(1));
-        item->setToolTip(2, item->text(2));
+
+        const ProfileColumn credentials = folder_column(kKindCredentials);
+        const ProfileColumn settings = folder_column(kKindHostConfig);
+
+        item->setText(1, credentials.text);
+        item->setText(2, settings.text);
+        item->setToolTip(1, credentials.tooltip);
+        item->setToolTip(2, settings.tooltip);
     }
 
     // The hosts under every folder they sit in. A host of several folders appears under each of
@@ -680,54 +723,35 @@ void RouterProfilesWidget::rebuildAssignments()
                 RouterProfileParams::assignmentKind(effective, profile_id,
                                                     QLatin1String(kScopeHost), host_id);
 
-            // The two profile columns name what this host takes, by kind; an exclusion is
-            // marked in the column of its kind.
-            const auto host_column = [this, &effective, &host_id](const char* kind_name)
+            // The two profile columns name what this host takes, by kind: its own assignments
+            // first, then what it inherits up the chain of folders and from its workspace, in
+            // the order the router resolves them. A profile the host is excluded from is not
+            // taken and not listed - only the mark of the exclusion is, in the column of its
+            // kind, as it always was.
+            const auto host_column = [this, &effective, &host, &host_id](const char* kind_name)
             {
+                const QList<RouterProfileParams::EffectiveProfile> in_effect =
+                    RouterProfileParams::effectiveProfiles(
+                        effective, profiles_, QLatin1String(kScopeHost), host_id,
+                        RouterProfileParams::spaceChainForHost(groups_, host),
+                        RouterProfileParams::workspaceChainForHost(host),
+                        QLatin1String(kind_name));
+
                 const RouterProfileParams::AssignmentNames names =
                     RouterProfileParams::assignmentNamesForPlace(
                         effective, profiles_, QLatin1String(kScopeHost), host_id,
                         QLatin1String(kind_name));
 
-                QStringList parts = names.assigned;
-                if (!names.excluded.isEmpty())
-                    parts.append(tr("Excluded"));
-                return parts.join(", ");
+                return profileColumn(in_effect, names.excluded);
             };
 
-            QString credentials_text = host_column(kKindCredentials);
-            QString settings_text = host_column(kKindHostConfig);
+            const ProfileColumn credentials = host_column(kKindCredentials);
+            const ProfileColumn settings = host_column(kKindHostConfig);
 
-            if (credentials_text.isEmpty() && settings_text.isEmpty())
-            {
-                if (workspace_root)
-                {
-                    // A host at the root of a workspace sits in no folder, so what reaches it
-                    // by inheritance is the default of the workspace - named here the same way
-                    // the workspace node itself names it.
-                    const auto workspace_column = [this, &effective,
-                                                   workspace_id](const char* kind_name)
-                    {
-                        const RouterProfileParams::AssignmentNames names =
-                            RouterProfileParams::assignmentNamesForPlace(
-                                effective, profiles_, QLatin1String(kScopeWorkspace),
-                                QString::number(workspace_id), QLatin1String(kind_name));
-                        return names.assigned.join(", ");
-                    };
-                    credentials_text = workspace_column(kKindCredentials);
-                    settings_text = workspace_column(kKindHostConfig);
-                }
-
-                if (credentials_text.isEmpty())
-                    credentials_text = QStringLiteral("—");
-                if (settings_text.isEmpty())
-                    settings_text = QStringLiteral("—");
-            }
-
-            item->setText(1, credentials_text);
-            item->setText(2, settings_text);
-            item->setToolTip(1, credentials_text);
-            item->setToolTip(2, settings_text);
+            item->setText(1, credentials.text);
+            item->setText(2, settings.text);
+            item->setToolTip(1, credentials.tooltip);
+            item->setToolTip(2, settings.tooltip);
 
             if (kind == RouterProfileParams::AssignmentKind::EXCLUDED)
             {
@@ -741,7 +765,6 @@ void RouterProfilesWidget::rebuildAssignments()
             {
                 item->setToolTip(0, tr("This host sits in the root of its workspace: the "
                                        "default profiles of the workspace reach it."));
-                item->setToolTip(1, item->toolTip(0));
             }
         };
 
@@ -770,6 +793,68 @@ void RouterProfilesWidget::rebuildAssignments()
 
     rebuildTransferLists();
     updateAssignmentButtons();
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::sourcePhrase(
+    const RouterProfileParams::EffectiveProfile& entry) const
+{
+    QHash<qint64, RouterGroup> group_by_id;
+    for (const RouterGroup& group : groups_)
+        group_by_id.insert(group.entry_id, group);
+
+    if (entry.source_scope == QLatin1String(kScopeSpace))
+    {
+        const auto it = group_by_id.constFind(entry.source_id.toLongLong());
+        if (it == group_by_id.constEnd())
+            return tr("from folder \"%1\"").arg(entry.source_id);
+
+        // The whole path, not only the name: two workspaces can hold folders of one name, and
+        // the tooltip has to say which of them the profile comes over from.
+        QString path = folderPathOf(group_by_id, it->entry_id);
+
+        const QString workspace = workspaceNameOf(workspaces_, it->workspace_id);
+        if (!workspace.isEmpty())
+            path = workspace + QLatin1String(" / ") + path;
+
+        return tr("from folder \"%1\"").arg(path);
+    }
+
+    const QString name = workspaceNameOf(workspaces_, entry.source_id.toLongLong());
+    return tr("from workspace \"%1\"").arg(name.isEmpty() ? entry.source_id : name);
+}
+
+//--------------------------------------------------------------------------------------------------
+RouterProfilesWidget::ProfileColumn RouterProfilesWidget::profileColumn(
+    const QList<RouterProfileParams::EffectiveProfile>& in_effect, const QStringList& excluded) const
+{
+    QStringList texts;
+    QStringList tips;
+
+    for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
+    {
+        // The mark is a single character on purpose: the three columns take a fixed share of
+        // the viewport, and a "(from ...)" suffix on every inherited name would push the rest
+        // of them out of the column. What the mark stands for is spelled out in the tooltip.
+        const QString name =
+            entry.own ? entry.profile_name : QStringLiteral("*") + entry.profile_name;
+
+        texts.append(name);
+        tips.append(entry.own || entry.source_id.isEmpty()
+                        ? name
+                        : name + QLatin1String(" — ") + sourcePhrase(entry));
+    }
+
+    if (!excluded.isEmpty())
+    {
+        texts.append(tr("Excluded"));
+        tips.append(tr("Excluded"));
+    }
+
+    ProfileColumn column;
+    column.text = texts.isEmpty() ? QStringLiteral("—") : texts.join(QStringLiteral(", "));
+    column.tooltip = tips.isEmpty() ? column.text : tips.join(QStringLiteral("\n"));
+    return column;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -939,29 +1024,12 @@ void RouterProfilesWidget::rebuildTransferLists()
     for (const RouterGroup& group : std::as_const(groups_))
         group_by_id.insert(group.entry_id, group);
 
-    const auto folder_path = [&group_by_id, this](qint64 group_id)
-    {
-        QStringList parts;
-
-        for (int depth = 0; group_id > 0 && depth < 64; ++depth)
-        {
-            const auto it = group_by_id.constFind(group_id);
-            if (it == group_by_id.constEnd())
-                break;
-
-            parts.prepend(it->name);
-            group_id = it->parent_id;
-        }
-
-        return parts.join(QLatin1String(" / "));
-    };
-
     for (const RouterGroup& group : std::as_const(groups_))
     {
         const RouterProfileParams::AssignmentKind kind =
             assigned_kind(kScopeSpace, QString::number(group.entry_id));
 
-        QString label = folder_path(group.entry_id);
+        QString label = folderPathOf(group_by_id, group.entry_id);
 
         for (const RouterWorkspace& workspace : std::as_const(workspaces_))
         {
@@ -995,7 +1063,7 @@ void RouterProfilesWidget::rebuildTransferLists()
 
             if (membership.second > 0)
             {
-                const QString path = folder_path(membership.second);
+                const QString path = folderPathOf(group_by_id, membership.second);
                 if (!path.isEmpty())
                     context = context.isEmpty() ? path
                                                 : context + QLatin1String(" / ") + path;
@@ -1480,17 +1548,156 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
 
     const QJsonObject node = nodeData(item);
 
-    // Assigning and removing live in the transfer lists under the tree now; the menu keeps
-    // the one action they cannot express - excluding a host.
+    // Assigning and removing live in the transfer lists under the tree now; the menu keeps the
+    // two actions they can not express - excluding a host, and putting a host back to whatever
+    // inherits the selected profile.
     if (selected_profile_id_.isEmpty() || node.value("node").toString() != QLatin1String("host"))
         return;
 
     AutoQPointer<QMenu> menu(new QMenu(this));
 
+    QAction* action_reset = menu->addAction(tr("Reset to inherited"));
+    action_reset->setEnabled(canResetToInherited(node));
+
     QAction* action_exclude = menu->addAction(tr("Exclude host"));
 
-    if (menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos)) == action_exclude)
+    const QAction* chosen = menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos));
+    if (chosen == action_exclude)
         onExcludePressed();
+    else if (chosen == action_reset)
+        onResetToInheritedPressed();
+}
+
+//--------------------------------------------------------------------------------------------------
+bool RouterProfilesWidget::canResetToInherited(const QJsonObject& node) const
+{
+    if (selected_profile_id_.isEmpty() || node.value("node").toString() != QLatin1String("host"))
+        return false;
+
+    // Only a host that carries an explicit assignment of the selected profile has anything to
+    // reset, and only the state the tree shows counts: an assignment already staged for
+    // removal is not one, and an exclusion is a row of its own that this action does not take
+    // off (that is what "Exclude host" is for).
+    return RouterProfileParams::assignmentKind(effectiveAssignments(), selected_profile_id_,
+                                               QLatin1String(kScopeHost),
+                                               node.value("host_id").toString()) ==
+           RouterProfileParams::AssignmentKind::HOST;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
+{
+    const RouterHost* host = nullptr;
+    for (const RouterHost& candidate : std::as_const(hosts_))
+    {
+        if (hostIdToString(candidate.host_id) == host_id)
+        {
+            host = &candidate;
+            break;
+        }
+    }
+
+    const QString host_label = host ? hostLabel(*host) : host_id;
+    const QJsonObject profile = selectedProfile();
+    const QString profile_name = profile.value("name").toString();
+
+    // What the host gets for this profile once the explicit assignment is gone: the same
+    // resolution the columns show, but over the assignments without that one row - so the
+    // question and the tree after the staging can not disagree about where the profile comes
+    // over from. A profile the host would simply keep taking from a folder above is named
+    // there; one it would stop taking altogether is not.
+    QJsonArray without = effectiveAssignments();
+    for (int i = without.size() - 1; i >= 0; --i)
+    {
+        const QJsonObject row = without.at(i).toObject();
+        if (row.value("profile_id").toString() == selected_profile_id_ &&
+            row.value("scope").toString() == QLatin1String(kScopeHost) &&
+            row.value("scope_id").toString() == host_id && !row.value("excluded").toBool())
+        {
+            without.removeAt(i);
+        }
+    }
+
+    QString source;
+    if (host)
+    {
+        const QList<RouterProfileParams::EffectiveProfile> in_effect =
+            RouterProfileParams::effectiveProfiles(
+                without, profiles_, QLatin1String(kScopeHost), host_id,
+                RouterProfileParams::spaceChainForHost(groups_, *host),
+                RouterProfileParams::workspaceChainForHost(*host),
+                profile.value("kind").toString());
+
+        for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
+        {
+            if (entry.profile_id == selected_profile_id_)
+            {
+                source = sourcePhrase(entry);
+                break;
+            }
+        }
+    }
+
+    QString text;
+    if (source.isEmpty())
+    {
+        text = tr("Reset %1 to the profile it inherits?\n"
+                  "After the reset the host will stop getting the profile \"%2\".")
+                   .arg(host_label, profile_name);
+    }
+    else
+    {
+        text = tr("Reset %1 to the profile it inherits?\n"
+                  "After the reset the host will get the profile \"%2\" (%3).")
+                   .arg(host_label, profile_name, source);
+    }
+
+    // The router keeps at most one row per profile and host, so an exclusion and an explicit
+    // assignment can not stand together - but the loaded row can still be the exclusion while
+    // the draft already replaced it with an assignment. The reset takes the assignment off and
+    // leaves the exclusion where it is; the two facts are both worth saying.
+    bool excluded = false;
+    for (const QJsonValue& value : assignments_)
+    {
+        const QJsonObject assignment = value.toObject();
+        if (assignment.value("profile_id").toString() == selected_profile_id_ &&
+            assignment.value("scope").toString() == QLatin1String(kScopeHost) &&
+            assignment.value("scope_id").toString() == host_id &&
+            assignment.value("excluded").toBool())
+        {
+            excluded = true;
+            break;
+        }
+    }
+
+    if (excluded)
+        text += tr("\nThe host is excluded from this profile; the exclusion stays.");
+
+    return text;
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onResetToInheritedPressed()
+{
+    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
+    if (!canResetToInherited(node))
+        return;
+
+    if (MsgBox::question(this, resetToInheritedText(node.value("host_id").toString())) !=
+        MsgBox::Yes)
+    {
+        return;
+    }
+
+    stageResetToInherited(node);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::stageResetToInherited(const QJsonObject& node)
+{
+    // The record the transfer to the left stages, by name: Apply and the router see one and the
+    // same thing under two names, and a test pins the two to each other.
+    unassignNode(node);
 }
 
 //--------------------------------------------------------------------------------------------------

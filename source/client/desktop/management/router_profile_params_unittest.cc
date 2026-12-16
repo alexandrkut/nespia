@@ -726,6 +726,212 @@ TEST(RouterProfileParamsTest, AssignmentNamesSplitByKindAndExclusion)
     EXPECT_TRUE(other_workspace.assigned.isEmpty());
 }
 
+namespace {
+
+// A profile record the resolution reads: an id, a kind and a name.
+QJsonObject profileRecord(const char* id, const char* kind, const char* name)
+{
+    QJsonObject profile;
+    profile.insert("id", id);
+    profile.insert("kind", kind);
+    profile.insert("name", name);
+    return profile;
+}
+
+// An assignment row the way the router keeps one.
+QJsonObject assignmentRow(const char* profile_id, const char* scope, const QString& scope_id,
+                          bool is_default, bool excluded = false)
+{
+    QJsonObject row;
+    row.insert("profile_id", profile_id);
+    row.insert("scope", scope);
+    row.insert("scope_id", scope_id);
+    row.insert("is_default", is_default);
+    row.insert("excluded", excluded);
+    return row;
+}
+
+RouterGroup makeGroup(qint64 entry_id, qint64 workspace_id, qint64 parent_id, const char* name)
+{
+    RouterGroup group;
+    group.entry_id = entry_id;
+    group.workspace_id = workspace_id;
+    group.parent_id = parent_id;
+    group.name = name;
+    return group;
+}
+
+// The names of the profiles in effect, in order, with the "*" of an inherited one - the shape
+// the column of the tree draws.
+QStringList drawnNames(const QList<RouterProfileParams::EffectiveProfile>& in_effect)
+{
+    QStringList names;
+    for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
+        names.append(entry.own ? entry.profile_name : QStringLiteral("*") + entry.profile_name);
+    return names;
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+// The resolution the columns stand on, in the order the router builds it: the assignments of
+// the place itself, then the folder chain nearest first, then the workspaces - a profile
+// already taken not repeated, every step in the ascending order of the profile id.
+TEST(RouterProfileParamsTest, EffectiveProfilesFollowTheResolveOrder)
+{
+    const QJsonArray profiles = {
+        profileRecord("cred-a", "credentials", "office"),
+        profileRecord("cred-b", "credentials", "branch"),
+        profileRecord("cred-c", "credentials", "field"),
+        profileRecord("cfg-a", "host_config", "servers")
+    };
+
+    const QJsonArray assignments = {
+        // The explicit assignment of the host comes before every folder.
+        assignmentRow("cred-b", "host", "42", false),
+        // The nearest folder first, then its parent.
+        assignmentRow("cred-a", "space", "g2", true),
+        assignmentRow("cred-c", "space", "g1", true),
+        // The workspace last - and its office is already taken, so it is not repeated.
+        assignmentRow("cred-a", "workspace", "w1", true),
+        assignmentRow("cfg-a", "workspace", "w1", true)
+    };
+
+    const QList<RouterProfileParams::EffectiveProfile> in_effect =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "host", "42",
+                                               { "g2", "g1" }, { "w1" }, "credentials");
+
+    EXPECT_EQ(drawnNames(in_effect), QStringList({ "branch", "*office", "*field" }));
+
+    ASSERT_EQ(in_effect.size(), 3);
+    EXPECT_TRUE(in_effect.at(0).own);
+    EXPECT_EQ(in_effect.at(0).profile_id, QStringLiteral("cred-b"));
+    EXPECT_FALSE(in_effect.at(1).own);
+    EXPECT_EQ(in_effect.at(1).source_scope, QStringLiteral("space"));
+    EXPECT_EQ(in_effect.at(1).source_id, QStringLiteral("g2"));
+    EXPECT_EQ(in_effect.at(2).source_scope, QStringLiteral("space"));
+    EXPECT_EQ(in_effect.at(2).source_id, QStringLiteral("g1"));
+
+    // The settings column of the same host: nothing explicit, only what the workspace carries.
+    const QList<RouterProfileParams::EffectiveProfile> settings =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "host", "42",
+                                               { "g2", "g1" }, { "w1" }, "host_config");
+
+    ASSERT_EQ(settings.size(), 1);
+    EXPECT_FALSE(settings.at(0).own);
+    EXPECT_EQ(settings.at(0).profile_name, QStringLiteral("servers"));
+    EXPECT_EQ(settings.at(0).source_scope, QStringLiteral("workspace"));
+    EXPECT_EQ(settings.at(0).source_id, QStringLiteral("w1"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A profile the host refuses is never taken, whatever carries it above - the exclusion is the
+// host's own word about the profile, and it outranks every default.
+TEST(RouterProfileParamsTest, AnExcludedHostRefusesWhatItInherits)
+{
+    const QJsonArray profiles = {
+        profileRecord("cred-a", "credentials", "office"),
+        profileRecord("cred-b", "credentials", "branch")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-a", "host", "42", false, true),
+        assignmentRow("cred-a", "space", "g1", true),
+        assignmentRow("cred-a", "workspace", "w1", true),
+        assignmentRow("cred-b", "workspace", "w1", true)
+    };
+
+    const QList<RouterProfileParams::EffectiveProfile> in_effect =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "host", "42",
+                                               { "g1" }, { "w1" }, "credentials");
+
+    // Only the branch the host does not refuse is left - the office is gone from every step.
+    EXPECT_EQ(drawnNames(in_effect), QStringList({ "*branch" }));
+
+    // A folder is never refused by an exclusion of a host: the same rows resolve for it, and
+    // the office it carries as its own default comes back.
+    const QList<RouterProfileParams::EffectiveProfile> for_folder =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "space", "g1",
+                                               { "g1" }, { "w1" }, "credentials");
+    EXPECT_EQ(drawnNames(for_folder), QStringList({ "office", "*branch" }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A folder takes what its hosts would: its own defaults, then the defaults of the folders
+// above it, then the ones of its workspace - and a non-default assignment of a folder is not
+// taken, the way the resolution ignores it.
+TEST(RouterProfileParamsTest, AFolderTakesTheChainOfItsParents)
+{
+    const QJsonArray profiles = {
+        profileRecord("cred-a", "credentials", "office"),
+        profileRecord("cred-b", "credentials", "branch"),
+        profileRecord("cfg-a", "host_config", "servers")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-a", "space", "g2", true),
+        assignmentRow("cred-b", "space", "g1", true),
+        // A folder can hold a row that is not a default - it never reaches the column.
+        assignmentRow("cfg-a", "space", "g2", false),
+        assignmentRow("cfg-a", "workspace", "w1", true)
+    };
+
+    const QList<RouterProfileParams::EffectiveProfile> in_effect =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "space", "g2",
+                                               { "g2", "g1" }, { "w1" }, "credentials");
+
+    EXPECT_EQ(drawnNames(in_effect), QStringList({ "office", "*branch" }));
+    EXPECT_TRUE(in_effect.at(0).own);
+    EXPECT_EQ(in_effect.at(1).source_id, QStringLiteral("g1"));
+
+    const QList<RouterProfileParams::EffectiveProfile> settings =
+        RouterProfileParams::effectiveProfiles(assignments, profiles, "space", "g2",
+                                               { "g2", "g1" }, { "w1" }, "host_config");
+
+    EXPECT_EQ(drawnNames(settings), QStringList({ "*servers" }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The chains the resolution walks, the way the router builds them: the folders of a host
+// nearest first and then their parents, every membership's workspace, and a host the router
+// reported no membership for resolved by the workspace it is drawn under.
+TEST(RouterProfileParamsTest, ChainsWalkTheFoldersUpTheRootAndEveryMembership)
+{
+    const QList<RouterGroup> groups = {
+        makeGroup(11, 1, 0, "root"),
+        makeGroup(12, 1, 11, "middle"),
+        makeGroup(13, 1, 12, "leaf")
+    };
+
+    RouterHost member;
+    member.host_id = 42;
+    member.workspace_id = 1;
+    member.memberships.append(QPair<qint64, qint64>(1, 13));
+    member.memberships.append(QPair<qint64, qint64>(2, 0));
+
+    EXPECT_EQ(RouterProfileParams::spaceChainForHost(groups, member),
+              QStringList({ "13", "12", "11" }));
+    EXPECT_EQ(RouterProfileParams::workspaceChainForHost(member),
+              QStringList({ "1", "2" }));
+
+    // The folder chain of a folder is the folder itself and then its parents.
+    EXPECT_EQ(RouterProfileParams::spaceChainForFolder(groups, 13),
+              QStringList({ "13", "12", "11" }));
+    EXPECT_EQ(RouterProfileParams::spaceChainForFolder(groups, 11), QStringList({ "11" }));
+
+    // The router reported no membership: no folder reaches the host, its workspace does - and
+    // that is the workspace the tree draws it under.
+    RouterHost root;
+    root.host_id = 43;
+    root.workspace_id = 7;
+
+    EXPECT_TRUE(RouterProfileParams::spaceChainForHost(groups, root).isEmpty());
+    EXPECT_EQ(RouterProfileParams::workspaceChainForHost(root), QStringList({ "7" }));
+
+    root.workspace_id = 0;
+    EXPECT_TRUE(RouterProfileParams::workspaceChainForHost(root).isEmpty());
+}
+
 //--------------------------------------------------------------------------------------------------
 // The checks of the change-password pair, in the order the add-user dialog makes them:
 // matching first, then the length the host accepts, then the safety requirements.
