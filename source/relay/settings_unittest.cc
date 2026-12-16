@@ -103,7 +103,7 @@ TEST_F(RelaySettingsTest, MinimalConfigGetsEveryKnownKey)
     const QStringList expected =
     {
         "peer/idle_timeout", "peer/listen_interface", "peer/max_count", "peer/port",
-        "peer/public_address", "router/address", "router/port"
+        "peer/public_address", "router/address", "router/port", "update/address", "update/channel"
     };
 
     EXPECT_EQ(keysOf(readConfig()), expected);
@@ -131,6 +131,8 @@ TEST_F(RelaySettingsTest, FilledValuesAreTheGettersDefaults)
     EXPECT_EQ(settings.peerPort(), kDefaultRelayPeerTcpPort);
     EXPECT_EQ(settings.peerIdleTimeout().count(), 5);
     EXPECT_EQ(settings.maxPeerCount(), 100u);
+    EXPECT_EQ(settings.updateAddress(), QString(kUpdateServer));
+    EXPECT_EQ(settings.updateChannel(), QString(kStableUpdateChannel));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -161,10 +163,21 @@ TEST_F(RelaySettingsTest, MissingFileIsNotCreated)
 }
 
 //--------------------------------------------------------------------------------------------------
-TEST_F(RelaySettingsTest, UpdateDefaultsAreEmptyAddressAndStableChannel)
+TEST_F(RelaySettingsTest, UpdateDefaultsAreThePrimaryAddressAndStableChannel)
 {
-    EXPECT_TRUE(Settings().updateAddress().isEmpty());
+    EXPECT_EQ(Settings().updateAddress(), QString(kUpdateServer));
     EXPECT_EQ(Settings().updateChannel(), QString(kStableUpdateChannel));
+
+    writeConfig("[update]\naddress=\n");
+    EXPECT_EQ(Settings().updateAddress(), QString(kUpdateServer));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A trailing slash is not part of the address, the same normalization the router applies.
+TEST_F(RelaySettingsTest, UpdateAddressStripsTrailingSlashes)
+{
+    writeConfig("[update]\naddress=https://example.org/updates//\n");
+    EXPECT_EQ(Settings().updateAddress(), QStringLiteral("https://example.org/updates"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -198,4 +211,64 @@ TEST_F(RelaySettingsTest, ResetWritesTheUpdateKeys)
     EXPECT_TRUE(content.contains("[update]"));
     EXPECT_TRUE(content.contains("\naddress="));
     EXPECT_TRUE(content.contains("\nchannel=stable"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The hint next to [update] address names the other server, exactly once, right before the
+// address line - and repeated syncs do not double it. The text is the English line itself.
+TEST_F(RelaySettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
+{
+    {
+        Settings settings;
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 0);
+    EXPECT_TRUE(content.contains(QStringLiteral("; mirror: %1\naddress=").arg(
+        QString(kMirrorUpdateServer))));
+
+    // The same through a fresh settings object (a restart rewriting the file).
+    {
+        Settings settings;
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_EQ(QString::fromUtf8(readConfig()).count(QLatin1String("; mirror:")), 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+// With the mirror itself configured, the hint names the primary server instead.
+TEST_F(RelaySettingsTest, UpdateAddressHintNamesThePrimaryWhenTheMirrorIsConfigured)
+{
+    writeConfig(QByteArray("[update]\naddress=") + kMirrorUpdateServer.data() + "/\n");
+
+    {
+        Settings settings;
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 0);
+    EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\naddress=").arg(
+        QString(kUpdateServer))));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A configuration that predates [update] gains its keys on load, hint included.
+TEST_F(RelaySettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
+{
+    writeConfig("[router]\n");
+
+    Settings::load();
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_TRUE(content.contains(QLatin1String("[update]")));
+    EXPECT_TRUE(content.contains(QLatin1String("\naddress=")));
+    EXPECT_TRUE(content.contains(QLatin1String("\nchannel=stable")));
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
 }

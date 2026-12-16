@@ -24,6 +24,7 @@
 #include "base/logging.h"
 #include "base/files/base_paths.h"
 #include "base/files/file_util.h"
+#include "base/update/update_address_hint.h"
 #include "base/update/update_channel.h"
 
 namespace {
@@ -153,7 +154,11 @@ void Settings::reset()
 //--------------------------------------------------------------------------------------------------
 bool Settings::sync()
 {
-    return ini_.sync();
+    if (!ini_.sync())
+        return false;
+
+    ensureUpdateAddressHint(ini_.filePath(), ini_.stringValue(kUpdateSection, "address"));
+    return true;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -332,7 +337,11 @@ void Settings::setUpdateAddress(const QString& address)
 //--------------------------------------------------------------------------------------------------
 QString Settings::updateAddress() const
 {
-    return ini_.stringValue(kUpdateSection, "address");
+    QString address = ini_.stringValue(kUpdateSection, "address");
+    while (address.endsWith('/'))
+        address.chop(1);
+
+    return address.isEmpty() ? QString(kUpdateServer) : address;
 }
 
 //--------------------------------------------------------------------------------------------------

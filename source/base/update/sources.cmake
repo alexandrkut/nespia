@@ -19,6 +19,8 @@
 collect_sources(SOURCE_BASE_UPDATE
     console_updater.cc
     console_updater.h
+    update_address_hint.cc
+    update_address_hint.h
     update_channel.cc
     update_channel.h
     update_checker.cc
