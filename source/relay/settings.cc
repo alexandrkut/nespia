@@ -157,7 +157,9 @@ bool Settings::sync()
     if (!ini_.sync())
         return false;
 
-    ensureUpdateAddressHint(ini_.filePath(), ini_.stringValue(kUpdateSection, "address"));
+    if (!ensureUpdateAddressHint(ini_.filePath(), ini_.stringValue(kUpdateSection, "address")))
+        LOG(WARNING) << "The update address hint was not written to" << ini_.filePath();
+
     return true;
 }
 

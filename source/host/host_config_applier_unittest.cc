@@ -20,9 +20,11 @@
 
 #include <gtest/gtest.h>
 
+#include "base/crypto/big_num.h"
 #include "base/crypto/password_hash.h"
 #include "base/crypto/secure_string.h"
 #include "base/crypto/random.h"
+#include "base/crypto/srp_math.h"
 #include "base/peer/user.h"
 #include "host/database.h"
 #include "host/system_settings.h"
@@ -213,6 +215,114 @@ TEST_F(HostConfigApplierUsersTest, AddUserAcceptsDisabledAndRejectsGarbage)
     QJsonObject replace_bad;
     replace_bad.insert("users", QJsonArray{ bad_mask });
     EXPECT_EQ(apply("replace_users", replace_bad).error_code, "invalid_data");
+}
+
+//--------------------------------------------------------------------------------------------------
+// modify_user validates the flags the way add_user does: a value with bits this build does not
+// know is refused before anything is written, while a disabled account (zero) goes through.
+TEST_F(HostConfigApplierUsersTest, ModifyUserRejectsFlagsBeyondTheKnownBits)
+{
+    ASSERT_EQ(apply("add_user", userEntry("alice", User::ENABLED)).error_code, "ok");
+    ASSERT_EQ(apply("add_user", userEntry("bob", User::ENABLED)).error_code, "ok");
+    const qint64 alice_id = Database::instance().findUser("alice").entry_id;
+
+    QJsonObject garbage;
+    garbage.insert("entry_id", alice_id);
+    garbage.insert("flags", -1);
+    EXPECT_EQ(apply("modify_user", garbage).error_code, "invalid_data");
+    EXPECT_EQ(flagsOf("alice"), static_cast<qint64>(User::ENABLED));
+
+    QJsonObject other_bit;
+    other_bit.insert("entry_id", alice_id);
+    other_bit.insert("flags", 3);
+    EXPECT_EQ(apply("modify_user", other_bit).error_code, "invalid_data");
+    EXPECT_EQ(flagsOf("alice"), static_cast<qint64>(User::ENABLED));
+
+    // The zero of a deliberately disabled account is still accepted: bob keeps the host usable.
+    QJsonObject disable;
+    disable.insert("entry_id", alice_id);
+    disable.insert("flags", 0);
+    EXPECT_EQ(apply("modify_user", disable).error_code, "ok");
+    EXPECT_EQ(flagsOf("alice"), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A verifier the group does not accept is refused - the account it would leave can never sign
+// in - and the stored pair is not touched.
+TEST_F(HostConfigApplierUsersTest, ModifyUserRejectsAVerifierTheGroupDoesNotAccept)
+{
+    ASSERT_EQ(apply("add_user", userEntry("alice", User::ENABLED)).error_code, "ok");
+    const User before = Database::instance().findUser("alice");
+
+    QJsonObject garbage_verifier;
+    garbage_verifier.insert("entry_id", before.entry_id);
+    garbage_verifier.insert("verifier", QString("00").repeated(64));
+    EXPECT_EQ(apply("modify_user", garbage_verifier).error_code, "invalid_data");
+
+    const User after = Database::instance().findUser("alice");
+    EXPECT_EQ(after.verifier, before.verifier);
+    EXPECT_EQ(after.salt, before.salt);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A fresh, valid pair passes - and so does the flags of a known value: the change of the
+// password of a user through the host dialog is this command.
+TEST_F(HostConfigApplierUsersTest, ModifyUserTakesAValidPairAndKnownFlags)
+{
+    ASSERT_EQ(apply("add_user", userEntry("alice", User::ENABLED)).error_code, "ok");
+    ASSERT_EQ(apply("add_user", userEntry("bob", User::ENABLED)).error_code, "ok");
+    const qint64 alice_id = Database::instance().findUser("alice").entry_id;
+
+    const User fresh = User::create("alice", SecureString("NewPass1234!"));
+
+    QJsonObject pair;
+    pair.insert("entry_id", alice_id);
+    pair.insert("salt", QString::fromLatin1(fresh.salt.toHex()));
+    pair.insert("verifier", QString::fromLatin1(fresh.verifier.toHex()));
+    EXPECT_EQ(apply("modify_user", pair).error_code, "ok");
+
+    const User stored = Database::instance().findUser("alice");
+    EXPECT_EQ(stored.salt, fresh.salt);
+    EXPECT_EQ(stored.verifier, fresh.verifier);
+    EXPECT_EQ(stored.group, fresh.group);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The verifier belongs to its group: moving the user without a freshly computed pair would
+// leave an account that can never sign in, so the command is refused - and a move with the
+// pair for the new group goes through.
+TEST_F(HostConfigApplierUsersTest, ModifyUserRefusesAGroupChangeWithoutAPair)
+{
+    ASSERT_EQ(apply("add_user", userEntry("alice", User::ENABLED)).error_code, "ok");
+    const User before = Database::instance().findUser("alice");
+
+    QJsonObject move_alone;
+    move_alone.insert("entry_id", before.entry_id);
+    move_alone.insert("group", QStringLiteral("4096"));
+    EXPECT_EQ(apply("modify_user", move_alone).error_code, "invalid_data");
+    EXPECT_EQ(Database::instance().findUser("alice").group, before.group);
+
+    // The same move with the pair computed for the new group is the shape the callers send.
+    const std::optional<SrpMath::NgPair> ng = SrpMath::pairByGroup(QStringLiteral("4096"));
+    ASSERT_TRUE(ng.has_value());
+
+    const QByteArray salt = Random::byteArray(64);
+    const BigNum verifier =
+        SrpMath::calc_v(QStringLiteral("alice"), SecureString("Password1234!"),
+                        BigNum::fromByteArray(salt), BigNum::fromStdString(ng->first),
+                        BigNum::fromStdString(ng->second));
+
+    QJsonObject move_with_pair;
+    move_with_pair.insert("entry_id", before.entry_id);
+    move_with_pair.insert("group", QStringLiteral("4096"));
+    move_with_pair.insert("salt", QString::fromLatin1(salt.toHex()));
+    move_with_pair.insert("verifier", QString::fromLatin1(verifier.toByteArray().toHex()));
+    EXPECT_EQ(apply("modify_user", move_with_pair).error_code, "ok");
+
+    const User moved = Database::instance().findUser("alice");
+    EXPECT_EQ(moved.group, QStringLiteral("4096"));
+    EXPECT_EQ(moved.salt, salt);
+    EXPECT_EQ(moved.verifier, verifier.toByteArray());
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -424,6 +424,16 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
     if (params.contains("flags"))
     {
         const quint32 new_flags = static_cast<quint32>(params.value("flags").toInteger());
+
+        // Zero flags is a disabled user and is accepted as one - the caller that disables an
+        // account deliberately means it. Any other bit is not a flags value this build knows,
+        // refused here so it never reaches the database (the same rule add_user has).
+        if (new_flags & ~static_cast<quint32>(User::ENABLED))
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
+
         if (!(new_flags & User::ENABLED) && (target.flags & User::ENABLED))
         {
             int enabled_count = 0;
@@ -461,6 +471,10 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
         target.name = new_name;
     }
 
+    bool group_changed = false;
+    bool salt_changed = false;
+    bool verifier_changed = false;
+
     if (params.contains("group"))
     {
         const QString g = params.value("group").toString().trimmed();
@@ -469,6 +483,7 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
             result.error_code = kInvalidData;
             return result;
         }
+        group_changed = g != target.group;
         target.group = g;
     }
 
@@ -482,6 +497,7 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
             return result;
         }
         target.salt = salt;
+        salt_changed = true;
     }
 
     if (params.contains("verifier"))
@@ -494,6 +510,31 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
             return result;
         }
         target.verifier = verifier;
+        verifier_changed = true;
+    }
+
+    // The verifier belongs to the parameters of its group: moving the user without a freshly
+    // computed pair would leave an account that can never sign in, so a group change goes only
+    // together with a new salt and verifier - the shape every caller that changes it sends.
+    if (group_changed && !(salt_changed && verifier_changed))
+    {
+        result.error_code = kInvalidData;
+        return result;
+    }
+
+    // The verifier must be one the group it will be used with accepts - the same check add_user
+    // makes. Only a pair or a group that moved is judged: a rename or a session change never
+    // re-judges what the host already holds.
+    if (group_changed || salt_changed || verifier_changed)
+    {
+        const std::optional<SrpMath::NgPair> ng = SrpMath::pairByGroup(target.group);
+        if (!ng.has_value() ||
+            !SrpMath::verify_v(BigNum::fromByteArray(target.verifier),
+                               BigNum::fromStdString(ng->first)))
+        {
+            result.error_code = kInvalidData;
+            return result;
+        }
     }
 
     if (params.contains("sessions"))
@@ -509,6 +550,7 @@ HostConfigApplier::Result HostConfigApplier::applyModifyUser(const QJsonObject& 
 
     if (params.contains("flags"))
     {
+        // The bits are validated where the flags are first read, before the guards above.
         target.flags = static_cast<quint32>(params.value("flags").toInteger());
     }
 

@@ -29,6 +29,10 @@
 // immediately before the address line, which makes repeated syncs leave exactly the current
 // hint set in place. The text is English only, by design - it is a comment in a configuration
 // file, not an interface string.
-void ensureUpdateAddressHint(const QString& file_path, const QString& configured_address);
+//
+// The new content is written to a file beside the config and moved over it, so a failure
+// (full disk, permissions) leaves the original untouched; false is returned for such a
+// failure, true when the hint stands (or there was nothing to place).
+bool ensureUpdateAddressHint(const QString& file_path, const QString& configured_address);
 
 #endif // BASE_UPDATE_UPDATE_ADDRESS_HINT_H

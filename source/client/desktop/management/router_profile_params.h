@@ -201,6 +201,16 @@ QJsonArray usersWithPassword(const QJsonArray& users, const QString& user_name,
 // it has - and the form writes it only as true (the checkbox is the inclusion), an explicit
 // false remaining the JSON mode's business. preferred_video_capturer stays excluded.
 
+// The payload of a host_config profile in Form mode: the keys of |form_result| (what
+// hostConfigFromSettings builds from the form) over |base| (what the JSON view holds - the
+// payload the dialog was opened with). Every key the form knows is the form's to decide: its
+// value wins when the field is included, and the key leaves the profile when the field is not
+// checked - exactly what replacing the whole payload did for those keys. Every key outside the
+// form (the users, the port, a section a future version grows) is kept from |base|: opening a
+// profile and pressing OK must not silently drop what the form cannot show.
+QJsonObject hostConfigMerged(const QJsonObject& base, const QJsonObject& form_result);
+
+//--------------------------------------------------------------------------------------------------
 // The payload of a host_config profile built from the flat settings of the form. Sections with
 // nothing in them are omitted; a settings map with nothing in it gives an empty object.
 QJsonObject hostConfigFromSettings(const QJsonObject& settings);

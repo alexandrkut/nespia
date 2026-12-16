@@ -232,6 +232,9 @@ TEST_F(RelaySettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
     EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\n; mirror: %2\naddress=")
                                      .arg(QString(kUpdateServer), QString(kMirrorUpdateServer))));
 
+    // The hint went in through its own temp file, which is gone with the rename.
+    EXPECT_FALSE(QFileInfo(file_path_ + QLatin1String(".tmp")).exists());
+
     // The same through a fresh settings object (a restart rewriting the file).
     {
         Settings settings;

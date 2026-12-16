@@ -18,6 +18,7 @@
 
 #include "router/settings.h"
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
@@ -26,6 +27,7 @@
 
 #include "base/build_config.h"
 #include "base/crypto/secure_byte_array.h"
+#include "base/update/update_address_hint.h"
 #include "proto/router.h"
 
 class RouterSettingsTest : public testing::Test
@@ -787,6 +789,9 @@ TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
     EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\n; mirror: %2\naddress=")
                                      .arg(QString(kUpdateServer), QString(kMirrorUpdateServer))));
 
+    // The hint went in through its own temp file, which is gone with the rename.
+    EXPECT_FALSE(QFileInfo(file_path_ + QLatin1String(".tmp")).exists());
+
     // The same through a fresh settings object (a restart rewriting the file).
     {
         Settings settings;
@@ -796,6 +801,33 @@ TEST_F(RouterSettingsTest, UpdateAddressHintIsWrittenOnceBeforeTheAddress)
     const QString rewritten = QString::fromUtf8(readConfig());
     EXPECT_EQ(rewritten.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(rewritten.count(QLatin1String("; mirror:")), 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The hint is written beside the config and moved over it: when the move cannot happen, the
+// config stays byte for byte what it was and the caller is told - nothing is left half-written.
+TEST_F(RouterSettingsTest, AHintThatCannotBeWrittenLeavesTheConfigUntouched)
+{
+    {
+        Settings settings;
+        settings.reset();
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QByteArray original = readConfig();
+    ASSERT_FALSE(original.isEmpty());
+
+    // The path the hint writes through is occupied by a directory: the write fails before
+    // anything of the config is touched.
+    ASSERT_TRUE(QDir().mkpath(file_path_ + QLatin1String(".tmp")));
+
+    EXPECT_FALSE(
+        ensureUpdateAddressHint(file_path_, QStringLiteral("https://example.org/updates")));
+
+    EXPECT_EQ(readConfig(), original);
+    EXPECT_TRUE(QFileInfo(file_path_ + QLatin1String(".tmp")).isDir());
+
+    ASSERT_TRUE(QDir().rmdir(file_path_ + QLatin1String(".tmp")));
 }
 
 //--------------------------------------------------------------------------------------------------

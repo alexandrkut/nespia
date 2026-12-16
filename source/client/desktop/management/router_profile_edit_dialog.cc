@@ -404,9 +404,24 @@ QJsonValue RouterProfileEditDialog::profilePayload() const
         return QJsonValue(users_);
 
     if (combo_config_mode_->currentIndex() == 0)
-        return QJsonValue(RouterProfileParams::hostConfigFromSettings(settingsFromForm()));
+        return QJsonValue(formMergedConfig());
 
     return QJsonValue(configObject());
+}
+
+//--------------------------------------------------------------------------------------------------
+QJsonObject RouterProfileEditDialog::formMergedConfig() const
+{
+    // The JSON view holds the payload the dialog was opened with - and whatever was typed in
+    // the JSON mode - so it is the base the form writes over: the form's keys win or leave, the
+    // keys the form does not show stay.
+    QJsonObject base;
+    const QJsonDocument doc = QJsonDocument::fromJson(edit_config_->toPlainText().toUtf8());
+    if (doc.isObject())
+        base = doc.object();
+
+    return RouterProfileParams::hostConfigMerged(
+        base, RouterProfileParams::hostConfigFromSettings(settingsFromForm()));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -990,9 +1005,9 @@ void RouterProfileEditDialog::onConfigModeChanged(int index)
 {
     if (index == 1)
     {
-        // To the JSON: show exactly what the form would write.
-        const QJsonObject config =
-            RouterProfileParams::hostConfigFromSettings(settingsFromForm());
+        // To the JSON: what OK would write - the form's keys over the view - so a key the form
+        // does not show is not lost by the switch.
+        const QJsonObject config = formMergedConfig();
         edit_config_->setPlainText(
             QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Indented)));
         config_stack_->setCurrentIndex(1);

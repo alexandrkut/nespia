@@ -18,14 +18,41 @@
 
 #include "base/update/update_address_hint.h"
 
+#include <QDir>
 #include <QFile>
 #include <QStringList>
+
+#include <cstdio>
+
+#if defined(Q_OS_WINDOWS)
+#include <qt_windows.h>
+#endif
 
 #include "base/build_config.h"
 #include "base/logging.h"
 
+namespace {
+
 //--------------------------------------------------------------------------------------------------
-void ensureUpdateAddressHint(const QString& file_path, const QString& configured_address)
+// Moves |from| over |to|, replacing it: the config must never be without a copy of itself for
+// longer than the rename takes. QFile::rename refuses to overwrite, so the platforms go their
+// own way - MoveFileEx replaces on Windows, POSIX rename replaces atomically.
+bool replaceFile(const QString& from, const QString& to)
+{
+#if defined(Q_OS_WINDOWS)
+    return MoveFileExW(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(from).utf16()),
+                       reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(to).utf16()),
+                       MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    return ::rename(QFile::encodeName(from).constData(),
+                    QFile::encodeName(to).constData()) == 0;
+#endif
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
+bool ensureUpdateAddressHint(const QString& file_path, const QString& configured_address)
 {
     const auto strip_slashes = [](QString value)
     {
@@ -53,7 +80,7 @@ void ensureUpdateAddressHint(const QString& file_path, const QString& configured
     // would land a carriage return away from the line it belongs to.
     QFile file(file_path);
     if (!file.open(QFile::ReadOnly))
-        return;
+        return true; // nothing read, nothing to place - the config is not ours to touch here
 
     QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
     file.close();
@@ -119,12 +146,45 @@ void ensureUpdateAddressHint(const QString& file_path, const QString& configured
     if (!content.endsWith(QLatin1Char('\n')))
         content += QLatin1Char('\n');
 
-    if (!file.open(QFile::WriteOnly))
+    // Written beside the config and moved over it: open(WriteOnly) on the config itself would
+    // truncate it before the first byte is there, and a crash mid-write would leave the
+    // configuration of the router or the relay half a file. The temp file carries the whole
+    // new content before anything of the old one is replaced; any failure leaves the original
+    // exactly as it was and takes the temp away.
+    const QString temp_path = file_path + QLatin1String(".tmp");
+
     {
-        LOG(WARNING) << "Unable to write the update address hint to" << file_path << ":"
-                     << file.errorString();
-        return;
+        QFile out(temp_path);
+        if (!out.open(QFile::WriteOnly | QFile::Truncate))
+        {
+            LOG(WARNING) << "Unable to write the update address hint to" << temp_path << ":"
+                         << out.errorString();
+            return false;
+        }
+
+        const QByteArray bytes = content.toUtf8();
+        const bool written = out.write(bytes) == bytes.size() && out.flush();
+        const QFileDevice::FileError error = out.error();
+        const QString error_text = out.errorString();
+        out.close();
+
+        if (!written || error != QFileDevice::NoError)
+        {
+            LOG(WARNING) << "Unable to write the update address hint to" << temp_path << ":"
+                         << (error != QFileDevice::NoError
+                                 ? error_text
+                                 : QStringLiteral("a short write"));
+            QFile::remove(temp_path);
+            return false;
+        }
     }
 
-    file.write(content.toUtf8());
+    if (!replaceFile(temp_path, file_path))
+    {
+        LOG(WARNING) << "Unable to move the update address hint into" << file_path;
+        QFile::remove(temp_path);
+        return false;
+    }
+
+    return true;
 }

@@ -600,6 +600,46 @@ QString userListLabel(const QJsonObject& user)
 }
 
 //--------------------------------------------------------------------------------------------------
+QJsonObject hostConfigMerged(const QJsonObject& base, const QJsonObject& form_result)
+{
+    QJsonObject merged = base;
+
+    const auto merge_section = [&merged, &form_result](const char* section_name,
+                                                       const char* const* known_keys,
+                                                       size_t known_count)
+    {
+        QJsonObject section = merged.value(section_name).toObject();
+        const QJsonObject form_section = form_result.value(section_name).toObject();
+
+        // The form decides every key it knows: absent from its result (the field is not
+        // included) the key leaves the profile, present its value wins.
+        for (size_t i = 0; i < known_count; ++i)
+            section.remove(QLatin1String(known_keys[i]));
+
+        for (auto it = form_section.begin(); it != form_section.end(); ++it)
+            section.insert(it.key(), it.value());
+
+        if (!section.isEmpty() || form_result.contains(section_name))
+            merged.insert(section_name, section);
+    };
+
+    merge_section("system", kSystemKeys, std::size(kSystemKeys));
+    merge_section("database", kDatabaseKeys, std::size(kDatabaseKeys));
+
+    // A section the form does not write into at all (a payload of a newer format) is kept as
+    // it stands; a top-level key of the form's own result, if it ever grows one, wins.
+    for (auto it = form_result.begin(); it != form_result.end(); ++it)
+    {
+        if (it.key() == QLatin1String("system") || it.key() == QLatin1String("database"))
+            continue;
+
+        merged.insert(it.key(), it.value());
+    }
+
+    return merged;
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonObject hostConfigFromSettings(const QJsonObject& settings)
 {
     QJsonObject system;

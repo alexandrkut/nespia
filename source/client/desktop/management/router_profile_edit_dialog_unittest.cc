@@ -21,7 +21,9 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
+#include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QSpinBox>
 
@@ -144,9 +146,9 @@ TEST(RouterProfileEditDialogTest, AHostConfigProfileIsValidatedAsAConfiguration)
 
 //--------------------------------------------------------------------------------------------------
 // The form opens filled from the payload of an existing profile - the keys it carries stand
-// checked with their values - and writes back only the fields of the form: the two settings
-// the form does not offer never reach the payload it builds.
-TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndDropsTheExcludedKeys)
+// checked with their values - and writes back its own fields over the payload: the settings the
+// form does not offer stay in it, opening and saving must not drop them.
+TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndKeepsTheExcludedKeys)
 {
     const QJsonObject payload{
         { "system",
@@ -200,8 +202,71 @@ TEST(RouterProfileEditDialogTest, TheFormIsFilledFromThePayloadAndDropsTheExclud
     EXPECT_EQ(database.value("one_time_password_length").toInteger(), 10);
     EXPECT_EQ(database.value("auto_confirmation_interval").toInteger(), 45000);
     EXPECT_FALSE(database.contains("one_time_password_expire"));
-    EXPECT_FALSE(database.contains("preferred_video_capturer"));
+
+    // The keys the form never shows are still there after an open-and-save.
+    EXPECT_EQ(database.value("preferred_video_capturer").toInteger(), 2);
     EXPECT_FALSE(system.contains("preferred_video_capturer"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// Opening a profile with keys outside the form and pressing OK keeps them, while the fields the
+// form does know stay the form's to change - and switching to the JSON view shows what OK
+// would write, so the switch alone loses nothing either.
+TEST(RouterProfileEditDialogTest, FormModeKeepsWhatTheFormCannotShow)
+{
+    const QJsonObject payload{
+        { "system", QJsonObject{ { "update_channel", "beta" },
+                                 { "preferred_video_capturer", 2 } } },
+        { "database", QJsonObject{ { "tcp_port", 8060 },
+                                   { "users", QJsonArray{ QJsonObject{ { "name", "alice" } } } } } }
+    };
+
+    RouterProfileEditDialog dialog(false, "host_config", "servers", payload, nullptr);
+
+    const auto check = [&dialog](const char* name)
+    { return dialog.findChild<QCheckBox*>(QLatin1String(name)); };
+    const auto edit = [&dialog](const char* name)
+    { return dialog.findChild<QLineEdit*>(QLatin1String(name)); };
+
+    // As opened: the keys outside the form survive the roundtrip through the form.
+    QJsonObject built = dialog.profilePayload().toObject();
+    EXPECT_EQ(built.value("system").toObject().value("preferred_video_capturer").toInteger(), 2);
+    EXPECT_EQ(built.value("system").toObject().value("update_channel").toString(), "beta");
+    EXPECT_EQ(built.value("database").toObject().value("tcp_port").toInteger(), 8060);
+    ASSERT_TRUE(built.value("database").toObject().value("users").isArray());
+    EXPECT_EQ(built.value("database").toObject().value("users").toArray().size(), 1);
+
+    // A field the form knows is the form's to write - over whatever the payload carried.
+    check("include_update_server")->setChecked(true);
+    edit("editor_update_server")->setText(QStringLiteral("https://updates.example"));
+
+    built = dialog.profilePayload().toObject();
+    EXPECT_EQ(built.value("system").toObject().value("update_server").toString(),
+              QStringLiteral("https://updates.example"));
+    EXPECT_EQ(built.value("database").toObject().value("tcp_port").toInteger(), 8060);
+
+    // Unchecking a field takes its key out of the profile - the form decides the keys it
+    // knows - and takes nothing else with it.
+    check("include_update_channel")->setChecked(false);
+
+    built = dialog.profilePayload().toObject();
+    EXPECT_FALSE(built.value("system").toObject().contains("update_channel"));
+    EXPECT_EQ(built.value("system").toObject().value("preferred_video_capturer").toInteger(), 2);
+    EXPECT_EQ(built.value("database").toObject().value("tcp_port").toInteger(), 8060);
+
+    // The JSON view shows what OK would write: the keys outside the form are in the text, so
+    // the switch alone loses nothing.
+    RouterProfileEditDialogTestPeer::modeBox(dialog)->setCurrentIndex(1);
+    const QString text = RouterProfileEditDialogTestPeer::configEdit(dialog)->toPlainText();
+    EXPECT_TRUE(text.contains(QLatin1String("tcp_port")));
+    EXPECT_TRUE(text.contains(QLatin1String("preferred_video_capturer")));
+    EXPECT_TRUE(text.contains(QLatin1String("updates.example")));
+    EXPECT_FALSE(text.contains(QLatin1String("update_channel")));
+
+    // JSON mode as before: what the text says is what the payload is.
+    const QJsonObject text_object = QJsonDocument::fromJson(text.toUtf8()).object();
+    EXPECT_FALSE(text_object.isEmpty());
+    EXPECT_EQ(dialog.profilePayload().toObject(), text_object);
 }
 
 //--------------------------------------------------------------------------------------------------

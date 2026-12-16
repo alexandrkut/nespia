@@ -95,6 +95,9 @@ private:
 
     // The form mode of the host_config page.
     QJsonObject settingsFromForm() const;
+    // What OK writes in Form mode: the keys of the form over the JSON view, so the keys the
+    // form cannot show survive an open-and-save (see RouterProfileParams::hostConfigMerged).
+    QJsonObject formMergedConfig() const;
     void applySettingsToForm(const QJsonObject& settings);
     void updateFormEditors();
     QString formValidationError() const;
