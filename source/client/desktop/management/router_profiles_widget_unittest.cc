@@ -24,10 +24,11 @@
 #include <QHeaderView>
 #include <QHideEvent>
 #include <QInputDialog>
-#include <QListWidget>
 #include <QSplitter>
 #include <QToolButton>
 #include <QTreeWidget>
+
+#include <functional>
 
 #include <gtest/gtest.h>
 
@@ -64,39 +65,39 @@ public:
         widget.rebuildAssignments();
     }
 
-    static bool selectByText(RouterProfilesWidget& widget, const QString& list_name,
-                             const QString& exact_text)
+    static bool selectAssignmentNode(RouterProfilesWidget& widget, const QString& text)
     {
-        QListWidget* list = widget.findChild<QListWidget*>(list_name);
-        if (!list)
+        QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+        if (!tree)
             return false;
 
-        for (int i = 0; i < list->count(); ++i)
+        // Depth-first over the places of the tree: the workspace, its folders and the hosts
+        // under them. The first item whose label matches is the one the user would have
+        // clicked.
+        const std::function<bool(QTreeWidgetItem*)> visit =
+            [&visit, tree, &text](QTreeWidgetItem* item) -> bool
         {
-            if (list->item(i)->text() == exact_text)
+            if (item->text(0) == text)
             {
-                list->setCurrentItem(list->item(i));
+                tree->setCurrentItem(item);
                 return true;
             }
-        }
-        return false;
-    }
 
-    static bool selectByContains(RouterProfilesWidget& widget, const QString& list_name,
-                                 const QString& needle)
-    {
-        QListWidget* list = widget.findChild<QListWidget*>(list_name);
-        if (!list)
+            for (int i = 0; i < item->childCount(); ++i)
+            {
+                if (visit(item->child(i)))
+                    return true;
+            }
+
             return false;
+        };
 
-        for (int i = 0; i < list->count(); ++i)
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
         {
-            if (list->item(i)->text().contains(needle))
-            {
-                list->setCurrentItem(list->item(i));
+            if (visit(tree->topLevelItem(i)))
                 return true;
-            }
         }
+
         return false;
     }
 
@@ -180,12 +181,14 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
     ASSERT_NE(splitter, nullptr);
 
     // At a realistic width the right side (assignments and applications) gets the larger
-    // share - the section opens narrower on the profiles list than it used to.
+    // share, the profiles panel keeps a modest one, and the narrow middle column holds the
+    // staging arrows.
     widget.resize(1000, 600);
     widget.show();
     QCoreApplication::processEvents();
-    ASSERT_GE(splitter->sizes().size(), 2);
-    EXPECT_LT(splitter->sizes().at(0), splitter->sizes().at(1));
+    ASSERT_EQ(splitter->sizes().size(), 3);
+    EXPECT_LT(splitter->sizes().at(0), splitter->sizes().at(2));
+    EXPECT_LT(splitter->sizes().at(1), splitter->sizes().at(0));
     EXPECT_EQ(widget.minimumWidth(), 640);
 
     // First show with no saved state: the three columns are equal.
@@ -214,9 +217,7 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
 //--------------------------------------------------------------------------------------------------
 // The workspace node carries a default like a folder does: the two columns name the workspace
 // defaults by kind - and a host at the root of the workspace takes them over by inheritance,
-// marked with "*" and with the tooltip naming the workspace they come from. The transfer lists
-// under the tree agree: assigned workspace on the right, the (explicitly unassigned) root host
-// on the left with its workspace as context.
+// marked with "*" and with the tooltip naming the workspace they come from.
 TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
 {
     RouterProfilesWidget widget;
@@ -256,7 +257,7 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
 
     QTreeWidgetItem* workspace_item = tree->topLevelItem(0);
     EXPECT_EQ(workspace_item->text(0), "field");
-    // No checkboxes anywhere in the tree anymore: assignment goes through the transfer lists.
+    // No checkboxes anywhere in the tree anymore: assignment goes through the arrows.
     EXPECT_EQ(workspace_item->flags() & Qt::ItemIsUserCheckable, Qt::ItemFlags());
     EXPECT_EQ(workspace_item->text(1), "office");
     EXPECT_EQ(workspace_item->text(2), "servers");
@@ -271,24 +272,15 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
     EXPECT_TRUE(host_item->toolTip(0).contains(QLatin1String("default profiles of the workspace")));
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from workspace \"field\"")));
     EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
-
-    QListWidget* assigned = widget.findChild<QListWidget*>(QStringLiteral("list_assigned"));
-    QListWidget* unassigned = widget.findChild<QListWidget*>(QStringLiteral("list_unassigned"));
-    ASSERT_NE(assigned, nullptr);
-    ASSERT_NE(unassigned, nullptr);
-    ASSERT_EQ(assigned->count(), 1);
-    EXPECT_EQ(assigned->item(0)->text(), "field");
-    ASSERT_EQ(unassigned->count(), 1);
-    EXPECT_EQ(unassigned->item(0)->text(),
-              QStringLiteral("root-box ") + QChar(0x2014) + QStringLiteral(" field"));
 }
 
 //--------------------------------------------------------------------------------------------------
-// Moving a place across the transfer lists stages the same draft entries the checkboxes used
-// to: a workspace or a folder to the right is its default, to the left is its removal, a host
-// to the right is an explicit assignment. The old Assign/Remove buttons are gone, and Apply
-// and Discard live under the assignments tree now.
-TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
+// Staging a place over with the arrows works on the place selected in the tree, and stages the
+// same draft entries the checkboxes used to: a workspace or a folder over the right arrow is
+// its default, over the left arrow is its removal, a host over the right arrow is an explicit
+// assignment. The old Assign/Remove buttons are gone, and Apply and Discard live under the
+// assignments tree now.
+TEST(RouterProfilesWidgetTest, ArrowsStageAssignAndUnassign)
 {
     RouterProfilesWidget widget;
 
@@ -319,9 +311,9 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
 
     const auto staged = [&widget]() { return RouterProfilesWidgetTestPeer::draftEntries(widget); };
 
-    // Folder to the right: a default of the folder, labelled with its path.
-    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByContains(
-        widget, QStringLiteral("list_unassigned"), QStringLiteral("servers-folder")));
+    // Folder selected in the tree, right arrow: a default of the folder.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("servers-folder")));
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
                                                           QStringLiteral("button_transfer_right")));
     ASSERT_EQ(staged().size(), 1);
@@ -331,9 +323,9 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
     EXPECT_TRUE(staged().constFirst().is_default);
     RouterProfilesWidgetTestPeer::clearDraft(widget);
 
-    // Workspace to the right: a default of the workspace.
-    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByText(
-        widget, QStringLiteral("list_unassigned"), QStringLiteral("field")));
+    // Workspace selected, right arrow: a default of the workspace.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("field")));
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
                                                           QStringLiteral("button_transfer_right")));
     ASSERT_EQ(staged().size(), 1);
@@ -343,9 +335,9 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
     EXPECT_TRUE(staged().constFirst().is_default);
     RouterProfilesWidgetTestPeer::clearDraft(widget);
 
-    // Host to the right: an explicit assignment, no default flag.
-    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByContains(
-        widget, QStringLiteral("list_unassigned"), QStringLiteral("root-box")));
+    // Host selected, right arrow: an explicit assignment, no default flag.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("root-box")));
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
                                                           QStringLiteral("button_transfer_right")));
     ASSERT_EQ(staged().size(), 1);
@@ -354,8 +346,8 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
     EXPECT_FALSE(staged().constFirst().is_default);
     RouterProfilesWidgetTestPeer::clearDraft(widget);
 
-    // And back left: with the workspace default in place, moving the workspace left stages
-    // its removal.
+    // And back: with the workspace default in place, the left arrow on the selected workspace
+    // stages its removal.
     RouterProfilesWidgetTestPeer::setState(
         widget, profiles,
         QJsonArray{ QJsonObject{ { "profile_id", "p1" },
@@ -365,12 +357,20 @@ TEST(RouterProfilesWidgetTest, TransferListsStageAssignAndUnassign)
                                  { "excluded", false } } },
         { workspace }, { root_host }, "p1", { folder });
 
-    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByText(
-        widget, QStringLiteral("list_assigned"), QStringLiteral("field")));
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("field")));
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
                                                           QStringLiteral("button_transfer_left")));
     ASSERT_EQ(staged().size(), 1);
     EXPECT_EQ(staged().constFirst().operation, RouterProfileDraft::Operation::UNASSIGN);
+    EXPECT_EQ(staged().constFirst().scope, "workspace");
+
+    // The rebuild that the staging caused kept the place selected: the next arrow works on it
+    // without a fresh selection, and the assignment over the removal replaces it in the draft.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    ASSERT_EQ(staged().size(), 1);
+    EXPECT_EQ(staged().constFirst().operation, RouterProfileDraft::Operation::ASSIGN);
     EXPECT_EQ(staged().constFirst().scope, "workspace");
 
     // Apply and Discard sit under the assignments tree (the right panel), not in the left
@@ -441,8 +441,8 @@ TEST(RouterProfilesWidgetTest, ProfileEditDialogIsWindowModal)
 
 namespace {
 
-// One staged entry - the workspace moved to the right of the transfer lists, which is what
-// makes Apply and Discard go live.
+// One staged entry - the workspace selected in the tree and moved over with the right arrow,
+// which is what makes Apply and Discard go live.
 bool stageOneDraftEntry(RouterProfilesWidget& widget)
 {
     const QJsonArray profiles = {
@@ -461,8 +461,7 @@ bool stageOneDraftEntry(RouterProfilesWidget& widget)
     RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, { root_host },
                                            "p1");
 
-    if (!RouterProfilesWidgetTestPeer::selectByText(
-            widget, QStringLiteral("list_unassigned"), QStringLiteral("field")))
+    if (!RouterProfilesWidgetTestPeer::selectAssignmentNode(widget, QStringLiteral("field")))
     {
         return false;
     }
@@ -810,8 +809,8 @@ TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
 
 //--------------------------------------------------------------------------------------------------
 // What the draft stages shows in the columns before anything is applied - a folder default
-// taken from the transfer list reaches the folder column as its own and the host column as
-// inherited, with no Apply in between.
+// staged from the selected node over the right arrow reaches the folder column as its own and
+// the host column as inherited, with no Apply in between.
 TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
 {
     RouterProfilesWidget widget;
@@ -840,9 +839,9 @@ TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
     ASSERT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("—"));
     ASSERT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("—"));
 
-    // The folder default goes into the draft through the transfer list, the way a user stages it.
-    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectByText(
-        widget, QStringLiteral("list_unassigned"), QStringLiteral("field / servers")));
+    // The folder default goes into the draft through the arrows, the way a user stages it.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("servers")));
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
                                                           QStringLiteral("button_transfer_right")));
     ASSERT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
@@ -979,4 +978,130 @@ TEST(RouterProfilesWidgetTest, ResetToInheritedStagesWhatTheTransferLeftStages)
     EXPECT_EQ(record.value("scope").toString(), QStringLiteral("host"));
     EXPECT_EQ(record.value("scope_id").toString(), QStringLiteral("42"));
     EXPECT_FALSE(record.value("excluded").toBool());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The staging arrows live in their own narrow column between the profiles panel and the right
+// side - not inside either of them, the splitter carries three children, and the profiles
+// panel keeps a modest width. The arrows work only when a profile is selected and a place is
+// current in the tree.
+TEST(RouterProfilesWidgetTest, ArrowsLiveBetweenThePanelsAndFollowTheSelection)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "office" } }
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, {}, "p1");
+
+    for (const char* name : { "button_transfer_right", "button_transfer_left" })
+    {
+        QAbstractButton* button = widget.findChild<QAbstractButton*>(QString::fromLatin1(name));
+        ASSERT_NE(button, nullptr) << name;
+
+        bool in_profiles = false;
+        bool in_assignments = false;
+        bool in_transfer = false;
+        for (const QObject* ancestor = button; ancestor; ancestor = ancestor->parent())
+        {
+            in_profiles = in_profiles || ancestor->objectName() == "panel_profiles";
+            in_assignments = in_assignments || ancestor->objectName() == "panel_assignments";
+            in_transfer = in_transfer || ancestor->objectName() == "panel_transfer";
+        }
+
+        EXPECT_FALSE(in_profiles) << name;
+        EXPECT_FALSE(in_assignments) << name;
+        EXPECT_TRUE(in_transfer) << name;
+
+        // A profile is selected, but no place is yet: the arrows wait.
+        EXPECT_FALSE(button->isEnabled()) << name;
+    }
+
+    QSplitter* splitter = widget.findChild<QSplitter*>(QStringLiteral("splitter"));
+    ASSERT_NE(splitter, nullptr);
+    EXPECT_EQ(splitter->count(), 3);
+    ASSERT_NE(splitter->widget(1), nullptr);
+    EXPECT_EQ(splitter->widget(1)->objectName(), QStringLiteral("panel_transfer"));
+
+    QWidget* profiles_panel = widget.findChild<QWidget*>(QStringLiteral("panel_profiles"));
+    ASSERT_NE(profiles_panel, nullptr);
+    EXPECT_EQ(profiles_panel->maximumWidth(), 340);
+
+    // With a place selected in the tree both arrows go live.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("field")));
+    for (const char* name : { "button_transfer_right", "button_transfer_left" })
+    {
+        const QAbstractButton* button =
+            widget.findChild<QAbstractButton*>(QString::fromLatin1(name));
+        ASSERT_NE(button, nullptr) << name;
+        EXPECT_TRUE(button->isEnabled()) << name;
+    }
+
+    // Without a selected profile nothing stages, place or not.
+    RouterProfilesWidget no_profile;
+    RouterProfilesWidgetTestPeer::setState(no_profile, profiles, {}, { workspace }, {},
+                                           QString());
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(no_profile,
+                                                                   QStringLiteral("field")));
+    for (const char* name : { "button_transfer_right", "button_transfer_left" })
+    {
+        const QAbstractButton* button =
+            no_profile.findChild<QAbstractButton*>(QString::fromLatin1(name));
+        ASSERT_NE(button, nullptr) << name;
+        EXPECT_FALSE(button->isEnabled()) << name;
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The apply-status table: six manually resizable columns, none of them stretched, equal at
+// the first show; a saved header state restores the user's widths and the modes come back
+// Interactive.
+TEST(RouterProfilesWidgetTest, ApplyTreeColumnsAreInteractiveAndEqual)
+{
+    RouterProfilesWidget widget;
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->columnCount(), 6);
+
+    QHeaderView* header = tree->header();
+    EXPECT_FALSE(header->stretchLastSection());
+    for (int section = 0; section < 6; ++section)
+        EXPECT_EQ(header->sectionResizeMode(section), QHeaderView::Interactive) << section;
+
+    widget.resize(1000, 600);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    // First show with no saved state: the six columns are equal.
+    const int first_width = header->sectionSize(0);
+    EXPECT_GT(first_width, 0);
+    for (int section = 1; section < 6; ++section)
+        EXPECT_NEAR(header->sectionSize(section), first_width, 2) << section;
+
+    // A user-resized width saved into the state survives a restore untouched.
+    header->resizeSection(3, 123);
+    const QVariantMap state = widget.saveState();
+
+    RouterProfilesWidget restored;
+    restored.restoreState(state);
+    restored.resize(1000, 600);
+    restored.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* restored_tree = restored.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(restored_tree, nullptr);
+    EXPECT_EQ(restored_tree->header()->sectionSize(3), 123);
+    EXPECT_FALSE(restored_tree->header()->stretchLastSection());
+    for (int section = 0; section < 6; ++section)
+    {
+        EXPECT_EQ(restored_tree->header()->sectionResizeMode(section),
+                  QHeaderView::Interactive) << section;
+    }
 }

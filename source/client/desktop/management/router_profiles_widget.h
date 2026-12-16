@@ -50,13 +50,14 @@ class QTreeWidgetItem;
 // the workspaces, folders and hosts above, and below that the application journal of every
 // profile - the queue and the answers of phase 2.
 //
-// Assignments are edited in place: checking a folder makes the selected profile its default,
-// checking a host assigns it explicitly, and excluding a host is the separate button, because
-// the router keeps at most one row per profile and place - a host is assigned or excluded,
-// never both. The two profile columns name what a node actually takes: its own assignments
-// first, then what it inherits up the chain of folders and from its workspace, in the order
-// the router resolves them - an inherited profile marked with "*" and its source named in the
-// tooltip. What is checked is what Apply will send, the draft included.
+// Assignments are staged from the selected place of the tree: the arrows between the panels
+// make the selected profile the default of a folder or a workspace, assign it to a host
+// explicitly, or take the assignment back, and excluding a host is the separate button,
+// because the router keeps at most one row per profile and place - a host is assigned or
+// excluded, never both. The two profile columns name what a node actually takes: its own
+// assignments first, then what it inherits up the chain of folders and from its workspace, in
+// the order the router resolves them - an inherited profile marked with "*" and its source
+// named in the tooltip. What is checked is what Apply will send, the draft included.
 //
 // Nothing is sent at once: creations, edits, deletions and assignment changes are staged in a
 // draft (RouterProfileDraft) and go out only from the Apply button, after a confirmation that
@@ -88,7 +89,6 @@ private slots:
     void onExcludePressed();
     void onTransferRightPressed();
     void onTransferLeftPressed();
-    void onTransferSelectionChanged();
     void onAssignmentContextMenu(const QPoint& pos);
     void onResetToInheritedPressed();
     void onRefreshPressed();
@@ -123,8 +123,10 @@ private:
     QString selectedProfileId() const;
     QJsonObject nodeData(const QTreeWidgetItem* item) const;
     void updateAssignmentButtons();
-    void rebuildTransferLists();
-    void updateTransferButtons();
+
+    // The item of the assignments tree whose node data is |node|, or nullptr - the way
+    // rebuildAssignments finds the selected place again after the tree was rebuilt under it.
+    QTreeWidgetItem* assignmentItemOf(const QJsonObject& node) const;
 
     void assignNode(const QJsonObject& node, bool is_default, bool excluded);
     void unassignNode(const QJsonObject& node);
@@ -157,8 +159,8 @@ private:
     // after the reset, or that it gets nothing of it at all.
     QString resetToInheritedText(const QString& host_id) const;
 
-    // Stages the reset of |node|: the explicit assignment goes, in the very record the transfer
-    // to the left stages - Apply and the router see one and the same thing under two names.
+    // Stages the reset of |node|: the explicit assignment goes, in the very record the left
+    // arrow stages - Apply and the router see one and the same thing under two names.
     // The confirmation is asked before this is called, not here.
     void stageResetToInherited(const QJsonObject& node);
 
@@ -197,6 +199,8 @@ private:
     bool rebuilding_assignments_ = false;
     bool assignments_columns_restored_ = false;
     bool assignments_columns_sized_ = false;
+    bool apply_columns_restored_ = false;
+    bool apply_columns_sized_ = false;
 
     RouterProfileDraft draft_;
 

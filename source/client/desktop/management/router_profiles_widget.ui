@@ -107,6 +107,58 @@
        </item>
              </layout>
      </widget>
+     <widget class="QWidget" name="panel_transfer">
+      <layout class="QVBoxLayout" name="layout_transfer">
+       <item>
+        <spacer name="spacer_transfer_top">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QToolButton" name="button_transfer_right">
+         <property name="toolTip">
+          <string>Assign the selected places to the profile</string>
+         </property>
+         <property name="icon">
+          <iconset resource="../../../common/resources/common.qrc">
+           <normaloff>:/img/arrow-right.svg</normaloff>:/img/arrow-right.svg</iconset>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="button_transfer_left">
+         <property name="toolTip">
+          <string>Remove the assignment from the selected places</string>
+         </property>
+         <property name="icon">
+          <iconset resource="../../../common/resources/common.qrc">
+           <normaloff>:/img/arrow-left.svg</normaloff>:/img/arrow-left.svg</iconset>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="spacer_transfer_bottom">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="panel_right">
       <layout class="QVBoxLayout" name="layout_right">
        <item>
@@ -148,68 +200,6 @@
              </column>
             </widget>
            </item>
-            <item>
-             <layout class="QHBoxLayout" name="layout_transfer">
-              <item>
-               <widget class="QListWidget" name="list_unassigned"/>
-              </item>
-              <item>
-               <layout class="QVBoxLayout" name="layout_transfer_buttons">
-                <item>
-                 <spacer name="spacer_transfer_top">
-                  <property name="orientation">
-                   <enum>Qt::Orientation::Vertical</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>20</width>
-                    <height>40</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="button_transfer_right">
-                  <property name="toolTip">
-                   <string>Assign the selected places to the profile</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../../../common/resources/common.qrc">
-                    <normaloff>:/img/arrow-right.svg</normaloff>:/img/arrow-right.svg</iconset>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="button_transfer_left">
-                  <property name="toolTip">
-                   <string>Remove the assignment from the selected places</string>
-                  </property>
-                  <property name="icon">
-                   <iconset resource="../../../common/resources/common.qrc">
-                    <normaloff>:/img/arrow-left.svg</normaloff>:/img/arrow-left.svg</iconset>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <spacer name="spacer_transfer_bottom">
-                  <property name="orientation">
-                   <enum>Qt::Orientation::Vertical</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>20</width>
-                    <height>40</height>
-                   </size>
-                  </property>
-                 </spacer>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <widget class="QListWidget" name="list_assigned"/>
-              </item>
-             </layout>
-            </item>
            <item>
             <layout class="QHBoxLayout" name="layout_assignment_buttons">
                           <item>
@@ -240,16 +230,6 @@
           </widget>
          </item>
                          </layout>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_assignments_hint">
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-             <property name="text">
-              <string>Move a place to the right to assign the selected profile to it: a workspace or a folder takes it as its default, a host explicitly. Move it back left to remove the assignment. A host is assigned explicitly or excluded, never both. A host in the root of a workspace takes the default profiles of the workspace.</string>
-             </property>
-            </widget>
            </item>
           </layout>
          </widget>
