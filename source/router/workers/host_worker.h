@@ -40,6 +40,7 @@
 
 class Host;
 class TcpServer;
+class QTimer;
 
 class HostWorker final : public Worker
 {
@@ -94,7 +95,6 @@ public:
     // Called when a host answers a configuration command.
     void onHostConfigResult(Host* host, const std::string& command_name, const std::string& error_code,
                             const std::string& result);
-
     // Approves the temporary host |host_id|: persists its key and drops the temporary connection
     // so the host reconnects and receives its permanent id.
     void approveHost(HostId host_id, QObject* context, ErrorCodeCallback callback);
@@ -149,7 +149,27 @@ private:
     std::vector<Host*> hosts_;
 
     // Pending configuration-command callbacks, keyed by host id. One command at a time per host.
-    std::unordered_map<HostId, std::pair<QPointer<QObject>, HostConfigCallback>> pending_config_callbacks_;
+    // The timer belongs to its command: it is stopped with the slot, and its generation tells a
+    // stale timeout apart from the command it was armed for.
+    struct PendingConfigCommand
+    {
+        QPointer<QObject> context;
+        HostConfigCallback callback;
+        QTimer* timer = nullptr;  // Owned by the worker; stopped and dropped with the slot.
+        quint64 generation = 0;   // Identifies the command for its own timeout.
+    };
+
+    std::unordered_map<HostId, PendingConfigCommand> pending_config_callbacks_;
+
+    // Hands the failure of the connection to the caller waiting on |host_id| - the slot is
+    // taken, its timer stopped - and drops it, so a reconnect may send again. No-op when
+    // nothing is pending.
+    void failPendingConfigCommand(HostId host_id, std::string_view error_code);
+
+    // The timeout of one configuration command. Tests shorten it; the production value is the
+    // 15 seconds the host has always had to answer.
+    int config_command_timeout_ms_ = 15000;
+    quint64 config_command_serial_ = 0;
 
     // The holder of each assigned host id. At most one holder per id at any moment; a reconnecting
     // host displaces its stale predecessor. Kept next to |hosts_| so that lookups and duplicate

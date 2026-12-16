@@ -326,7 +326,10 @@ void ProfileApply::sendNext(const std::string& host_id)
                     else if (!detail.empty())
                         answer += ": " + detail.substr(0, 256);
 
-                    storage_.markError(host_id, state.profile_id, state.version, answer);
+                    // The row owes the removal it was sent from; only an answer to that
+                    // unapplication may turn it into an error.
+                    storage_.markError(host_id, state.profile_id, state.version, answer,
+                                       ProfileStorage::kStateUnapply);
                     LOG(WARNING) << "Profile" << state.profile_id << "unapplication on host"
                                  << host_id << "failed: " << answer;
                     sendNext(host_id);
@@ -368,7 +371,8 @@ void ProfileApply::sendNext(const std::string& host_id)
                         if (!replace_detail.empty())
                             answer += ": " + replace_detail.substr(0, 256);
 
-                        storage_.markError(host_id, state.profile_id, state.version, answer);
+                        storage_.markError(host_id, state.profile_id, state.version, answer,
+                                           ProfileStorage::kStateUnapply);
                         LOG(WARNING) << "Profile" << state.profile_id << "unapplication on host"
                                      << host_id << "failed: " << answer;
                     }
@@ -437,14 +441,50 @@ void ProfileApply::sendNext(const std::string& host_id)
             }
 
             QList<ProfileStorage::ApplyState> participants;
+
+            // Each row is marked from the state it is in right now, which is the state its
+            // part of the command goes out from: a row already applied confirms idempotently,
+            // a row somebody has re-purposed since the run started (an unapplication queued
+            // under the union) is left to the work it owes now.
+            QList<ProfileStorage::ApplyState> rows;
+            if (storage_.statesForHost(host_id, &rows) != proto::router::kErrorOk)
+            {
+                LOG(ERROR) << "Unable to read the queue of host" << host_id
+                           << ", the union is not sent";
+                sendNext(host_id);
+                return;
+            }
+
+            QHash<std::string, ProfileStorage::ApplyState> row_of;
+            for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+                row_of.insert(row.profile_id, row);
+
             for (const ProfileStorage::Profile& source : sources)
             {
+                const auto row = row_of.constFind(source.id);
+                if (row == row_of.constEnd() ||
+                    row->state == ProfileStorage::kStateUnapply)
+                {
+                    continue;
+                }
+
                 ProfileStorage::ApplyState participant;
                 participant.host_id = host_id;
                 participant.profile_id = source.id;
-                participant.version = source.version;
-                participant.state = ProfileStorage::kStatePending;
+                participant.version = row->version;
+                participant.state = row->state;
                 participants.append(participant);
+            }
+
+            if (participants.isEmpty())
+            {
+                // Nothing of the union is owed a mark - every row is gone or re-purposed.
+                // The run still goes on with whatever else the queue holds.
+                LOG(INFO) << "No queue row of host" << host_id << "is waiting on the credentials"
+                          << "union, nothing is marked";
+                it->second.credentials_sent = true;
+                sendNext(host_id);
+                return;
             }
 
             it->second.credentials_sent = true;
@@ -493,11 +533,12 @@ void ProfileApply::onAnswer(const std::string& host_id,
     if (error_code == proto::router::kErrorOk)
     {
         // Every row the command applied - one for a host_config, every source of a credentials
-        // union - is marked with the version it was sent at, each checked against its own row.
+        // union - is marked with the version it was sent at, each checked against its own row
+        // and the state it was sent from.
         for (const ProfileStorage::ApplyState& state : states)
         {
             const std::string_view marked = storage_.markApplied(
-                host_id, state.profile_id, state.version, detail);
+                host_id, state.profile_id, state.version, detail, state.state);
 
             if (marked == proto::router::kErrorOk)
             {
@@ -516,6 +557,13 @@ void ProfileApply::onAnswer(const std::string& host_id,
     }
     else if (leavesPending(error_code))
     {
+        if (states.isEmpty())
+        {
+            // Nothing was owed a mark from this send - there is no row to keep pending.
+            finish(host_id);
+            return;
+        }
+
         const ProfileStorage::ApplyState& state = states.constFirst();
         LOG(INFO) << "Profile" << state.profile_id << "of host" << host_id
                   << "stays pending (" << error_code << ")";
@@ -524,6 +572,13 @@ void ProfileApply::onAnswer(const std::string& host_id,
     }
     else
     {
+        if (states.isEmpty())
+        {
+            LOG(WARNING) << "The refused command of host" << host_id << "carried no queue row";
+            sendNext(host_id);
+            return;
+        }
+
         // The answer of a refused command carries the snapshot of the configuration of the host -
         // the whole of it, the users included. What the row has to say is the reason, so the code
         // is always kept and the payload is cut short after it.
@@ -539,7 +594,8 @@ void ProfileApply::onAnswer(const std::string& host_id,
         for (const ProfileStorage::ApplyState& state : states)
         {
             const std::string_view marked =
-                storage_.markError(host_id, state.profile_id, state.version, answer);
+                storage_.markError(host_id, state.profile_id, state.version, answer,
+                                   state.state);
 
             if (marked == proto::router::kErrorOk)
             {

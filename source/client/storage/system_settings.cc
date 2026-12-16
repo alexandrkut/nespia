@@ -32,9 +32,18 @@ const QString kCheckUpdatesParam = "update/check_updates";
 const QString kUpdateServerParam = "update/address";
 const QString kUpdateChannelParam = "update/channel";
 
+// The keys of the per-user client.ini they moved out of, and the file itself.
+const char kLegacyCheckUpdatesKey[] = "check_updates";
+const char kLegacyUpdateChannelKey[] = "update_channel";
+
+QString g_test_file_path;
+
 //--------------------------------------------------------------------------------------------------
 QString filePath()
 {
+    if (!g_test_file_path.isEmpty())
+        return g_test_file_path;
+
 #if defined(Q_OS_WINDOWS)
     // Only administrators can write next to the installed application.
     return QCoreApplication::applicationDirPath() + "/client.ini";
@@ -54,6 +63,66 @@ SystemSettings::SystemSettings()
 
 //--------------------------------------------------------------------------------------------------
 SystemSettings::~SystemSettings() = default;
+
+//--------------------------------------------------------------------------------------------------
+// static
+void SystemSettings::setFilePathForTesting(const QString& file_path)
+{
+    g_test_file_path = file_path;
+}
+
+//--------------------------------------------------------------------------------------------------
+// static
+void SystemSettings::importLegacyUpdateSettings(const QString& user_file_path)
+{
+    const QString user_path = user_file_path.isEmpty()
+        ? QSettings(QSettings::IniFormat, QSettings::UserScope, "aspia", "client").fileName()
+        : user_file_path;
+
+    QSettings user(user_path, QSettings::IniFormat);
+    if (user.status() != QSettings::NoError)
+        return;
+
+    const bool has_check = user.contains(kLegacyCheckUpdatesKey);
+    const bool has_channel = user.contains(kLegacyUpdateChannelKey);
+
+    if (!has_check && !has_channel)
+        return;
+
+    SystemSettings settings;
+    bool changed = false;
+
+    if (has_check && !settings.containsCheckUpdates())
+    {
+        settings.setCheckUpdatesEnabled(user.value(kLegacyCheckUpdatesKey).toBool());
+        changed = true;
+    }
+
+    if (has_channel && !settings.containsUpdateChannel())
+    {
+        const QString channel = user.value(kLegacyUpdateChannelKey).toString();
+        if (!channel.isEmpty())
+        {
+            settings.setUpdateChannel(channel);
+            changed = true;
+        }
+    }
+
+    if (changed && !settings.sync())
+        LOG(ERROR) << "Unable to move the update settings to the machine-wide file";
+
+    // The old keys are dropped either way: the machine-wide file carries the value now (or the
+    // user never wanted one), and a second start must not see them again.
+    user.remove(kLegacyCheckUpdatesKey);
+    user.remove(kLegacyUpdateChannelKey);
+    user.sync();
+}
+
+//--------------------------------------------------------------------------------------------------
+bool SystemSettings::containsCheckUpdates() const
+{
+    return settings_.contains(kCheckUpdatesParam);
+}
 
 //--------------------------------------------------------------------------------------------------
 bool SystemSettings::sync()
@@ -113,4 +182,10 @@ QString SystemSettings::updateChannel() const
 void SystemSettings::setUpdateChannel(const QString& channel)
 {
     settings_.setValue(kUpdateChannelParam, channel);
+}
+
+//--------------------------------------------------------------------------------------------------
+bool SystemSettings::containsUpdateChannel() const
+{
+    return settings_.contains(kUpdateChannelParam);
 }

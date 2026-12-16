@@ -41,6 +41,7 @@
 #include "client/storage/router_host_store.h"
 #include "client/storage/router_store.h"
 #include "client/storage/settings_store.h"
+#include "client/storage/system_settings.h"
 #include "client/storage/user_settings.h"
 #include "proto/peer.h"
 #include "proto/router.h"
@@ -107,6 +108,15 @@ protected:
         ASSERT_TRUE(dir_.isValid());
         old_path_ = dir_.filePath("client.db3");
         dir_path_ = dir_.filePath("client");
+
+        // The machine-wide settings of the client write into the test directory, never next to
+        // the test binary.
+        SystemSettings::setFilePathForTesting(dir_.filePath("machine.ini"));
+    }
+
+    void TearDown() override
+    {
+        SystemSettings::setFilePathForTesting(QString());
     }
 
     QString firstPath() const { return dir_path_ + '/' + kFirstGuid + ".db3"; }
@@ -435,11 +445,93 @@ TEST_F(DatabaseMigrationTest, SettingsOfTheUserAreMovedToTheUser)
     EXPECT_FALSE(settings.isMcpSignInEnabled());
     EXPECT_EQ(settings.mcpSessionTypes(), static_cast<quint32>(proto::peer::SESSION_TYPE_CHAT));
 
+    // The update settings of the old book moved to the machine-wide file: the opt-out stands
+    // (the old "0" is not the default) and so does the channel.
+    SystemSettings system;
+    EXPECT_FALSE(system.isCheckUpdatesEnabled());
+    EXPECT_EQ(system.updateChannel(), QString("beta"));
+
     SqlDatabase db;
     ASSERT_TRUE(db.open(firstPath(), SqlDatabase::OpenMode::READ_ONLY));
     SqlQuery query(db, "SELECT name FROM settings WHERE name LIKE 'mcp_%' OR name IN ('confirm_close', "
                        "'check_updates', 'update_channel')");
     EXPECT_EQ(query.next(), SqlQuery::StepResult::DONE);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The machine-wide file already carries a choice - the user made it in the new dialog - and the
+// old book must not take it over: the migration copies only where nothing is set yet.
+TEST_F(DatabaseMigrationTest, TheUpdateSettingsOfTheBookDoNotOverwriteTheChosenOnes)
+{
+    {
+        SystemSettings system;
+        system.setCheckUpdatesEnabled(true);
+        system.setUpdateChannel("alpha");
+        ASSERT_TRUE(system.sync());
+    }
+
+    createOldBook();
+    addOldRouter(1, "first", kFirstGuid);
+    addOldSetting("check_updates", "0");
+    addOldSetting("update_channel", "beta");
+    closeOldBook();
+
+    ASSERT_EQ(DatabaseMigration::migrate(old_path_, dir_path_), DatabaseMigration::Result::DONE);
+
+    SystemSettings system;
+    EXPECT_TRUE(system.isCheckUpdatesEnabled());
+    EXPECT_EQ(system.updateChannel(), QString("alpha"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The update keys of the per-user client.ini move to the machine-wide file once, and leave the
+// user file behind - a second start finds nothing to move and never overwrites the choice the
+// new dialog made in the meantime.
+TEST_F(DatabaseMigrationTest, TheUpdateSettingsOfTheUserFileMoveOnce)
+{
+    const QString user_path = dir_.filePath("user.ini");
+
+    const auto write_user_file = [&user_path]()
+    {
+        QFile user(user_path);
+        EXPECT_TRUE(user.open(QFile::WriteOnly | QFile::Truncate));
+        user.write("[General]\ncheck_updates=false\nupdate_channel=beta\n");
+        user.close();
+    };
+
+    write_user_file();
+
+    SystemSettings::importLegacyUpdateSettings(user_path);
+
+    {
+        SystemSettings system;
+        EXPECT_FALSE(system.isCheckUpdatesEnabled());
+        EXPECT_EQ(system.updateChannel(), QString("beta"));
+    }
+
+    // The old keys are gone from the user file.
+    {
+        QFile user(user_path);
+        ASSERT_TRUE(user.open(QFile::ReadOnly));
+        const QString content = QString::fromUtf8(user.readAll());
+        EXPECT_FALSE(content.contains(QLatin1String("check_updates")));
+        EXPECT_FALSE(content.contains(QLatin1String("update_channel")));
+    }
+
+    // A choice made in the machine-wide file after the move is never taken over.
+    {
+        SystemSettings system;
+        system.setCheckUpdatesEnabled(true);
+        system.setUpdateChannel("alpha");
+        ASSERT_TRUE(system.sync());
+    }
+
+    write_user_file();
+    SystemSettings::importLegacyUpdateSettings(user_path);
+
+    SystemSettings system;
+    EXPECT_TRUE(system.isCheckUpdatesEnabled());
+    EXPECT_EQ(system.updateChannel(), QString("alpha"));
 }
 
 //--------------------------------------------------------------------------------------------------

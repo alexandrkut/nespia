@@ -606,6 +606,53 @@ TEST_F(ProfileStorageTest, StaleAnswerIsDropped)
 }
 
 //--------------------------------------------------------------------------------------------------
+// An answer is taken only from the row in the state its command was sent from: an apply that
+// was on its way when the row became an unapplication must not overwrite the removal the row
+// owes now - the same version does not make the answer belong to the new state.
+TEST_F(ProfileStorageTest, AnswerFromAnotherStateIsRefused)
+{
+    const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                      R"([{"name":"alice"}])");
+
+    // The apply command goes out from pending...
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+
+    // ...and while it is on its way the profile stops applying: the row owes a removal now,
+    // under the same version the answer still carries.
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, { "alice" }), proto::router::kErrorOk);
+
+    // The late answers of the apply are refused - neither the success nor the failure may turn
+    // the unapplication into something else.
+    EXPECT_EQ(storage_.markApplied("h1", id, 1, "{}"), proto::router::kErrorConflict);
+    EXPECT_EQ(storage_.markError("h1", id, 1, "failed"), proto::router::kErrorConflict);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\"]");
+
+    // The refused answers left the row where it was - and it stays in the queue the run reads:
+    // an unapplication is work to send exactly like a pending one.
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+
+    // The answer to the unapplication itself - sent from the unapply state - is taken.
+    EXPECT_EQ(storage_.markError("h1", id, 1, "host refused", ProfileStorage::kStateUnapply),
+              proto::router::kErrorOk);
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateError);
+
+    // After a refused answer the row is not stuck: the reconcile queues it again (an error row
+    // is overwritten by the next enqueue, the way any answer that is not "applied" is).
+    EXPECT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.pendingForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+}
+
+//--------------------------------------------------------------------------------------------------
 // Deleting a profile takes its queue rows with it: a row pointing at nothing would never be
 // drained and would show up in the list of the rollout forever.
 TEST_F(ProfileStorageTest, DeletingAProfileDropsItsQueueRows)
@@ -653,9 +700,11 @@ TEST_F(ProfileStorageTest, UnapplyIsQueuedWithItsUserNames)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Deleting a credentials profile does not drop its queue rows: they become unapplications with
-// the profile's user names recorded, so the hosts it reached are cleaned when they come back.
-TEST_F(ProfileStorageTest, DeletingACredentialsProfileQueuesItsUnapplication)
+// Deleting a credentials profile queues removals only where they are owed: a host the profile
+// was applied to gets an unapplication with the user names recorded, while a host that only
+// had the profile queued - it never reached it - keeps no row at all: there is nothing to take
+// off, and its names could belong to the manual users of that host.
+TEST_F(ProfileStorageTest, DeletingACredentialsProfileQueuesOnlyTheRemovalsItOwed)
 {
     const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
                                       R"([{"name":"alice"},{"name":"bob"}])");
@@ -665,12 +714,41 @@ TEST_F(ProfileStorageTest, DeletingACredentialsProfileQueuesItsUnapplication)
 
     ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
 
-    for (const char* host_id : { "h1", "h2" })
-    {
-        QList<ProfileStorage::ApplyState> rows;
-        ASSERT_EQ(storage_.statesForHost(host_id, &rows), proto::router::kErrorOk);
-        ASSERT_EQ(rows.size(), 1) << host_id;
-        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply) << host_id;
-        EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]") << host_id;
-    }
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+
+    // The pending row of h2 - the profile never reached that host - is gone with the profile.
+    ASSERT_EQ(storage_.statesForHost("h2", &rows), proto::router::kErrorOk);
+    EXPECT_TRUE(rows.isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// An error row's content is unknown - the profile may or may not have reached the host - so the
+// delete leaves it as it is instead of turning it into a removal nobody can justify; a row that
+// is already an unapplication is dropped with the rest of the unsent work, its detail no longer
+// backed by a profile that could say what was really applied.
+TEST_F(ProfileStorageTest, DeletingAProfileLeavesErrorRowsAndDropsUnapplications)
+{
+    const std::string error_id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                            R"([{"name":"alice"}])");
+    ASSERT_EQ(storage_.enqueue("h1", error_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markError("h1", error_id, 1, "invalid_data"), proto::router::kErrorOk);
+
+    const std::string unapply_id = addProfile(ProfileStorage::kKindCredentials, "users",
+                                              R"([{"name":"bob"}])");
+    ASSERT_EQ(storage_.enqueue("h1", unapply_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", unapply_id, 1, { "bob" }), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.remove(error_id), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.remove(unapply_id), proto::router::kErrorOk);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, error_id);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateError);
+    EXPECT_EQ(rows.constFirst().detail, "invalid_data");
 }

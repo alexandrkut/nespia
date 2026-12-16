@@ -439,12 +439,33 @@ std::string_view ProfileStorage::remove(const std::string& id)
                 names.append(user.toObject().value("name").toString());
         }
 
+        // Only a row that reached the host owes its users removal: an applied row becomes an
+        // unapplication carrying the names to take off. A pending row was never sent - nothing
+        // of the profile is on the host, and its names could match the manual users of the
+        // host, so converting it would ask for removals that were never owed; it goes, and an
+        // unapplication already queued goes with it (the profile is gone and its payload can
+        // no longer say which of those names were really applied). An error row's content is
+        // unknown - it stays as it is. The unsent rows go first, so the conversion below only
+        // ever sees rows that were applied.
+        SqlQuery drop_query(db_, "DELETE FROM profile_apply_state "
+                                 "WHERE profile_id=? AND state IN (?, ?)");
+        drop_query.addText(id);
+        drop_query.addText(std::string_view(kStatePending));
+        drop_query.addText(std::string_view(kStateUnapply));
+
+        if (!drop_query.exec())
+        {
+            LOG(ERROR) << "Unable to drop the unsent rows of the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+
         SqlQuery state_query(db_, "UPDATE profile_apply_state SET state=?, detail=? "
-                                  "WHERE profile_id=?");
+                                  "WHERE profile_id=? AND state=?");
         state_query.addText(std::string_view(kStateUnapply));
         state_query.addText(QString::fromUtf8(
             QJsonDocument(names).toJson(QJsonDocument::Compact)).toStdString());
         state_query.addText(id);
+        state_query.addText(std::string_view(kStateApplied));
 
         if (!state_query.exec())
         {
@@ -887,11 +908,14 @@ void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Writes the answer of the host into its row, but only while the row still carries |version|: an
-// answer to a command that a newer queued version has superseded must not mark the newer version
-// as sent.
+// Writes the answer of the host into its row, but only while the row still carries |version|
+// and still stands in |expected_state| - the state the command was sent from. An answer to a
+// command a newer queued version has superseded must not mark the newer version as sent, and
+// an answer whose row has been re-purposed since the send (an apply answered after the row
+// became an unapplication) must not overwrite the work the row owes now.
 std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
-                           const std::string& profile_id, qint64 version, const char* state,
+                           const std::string& profile_id, qint64 version,
+                           const std::string& expected_state, const char* state,
                            const std::string& detail)
 {
     SqlTransaction transaction(db);
@@ -902,7 +926,7 @@ std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
     }
 
     {
-        SqlQuery current(db, "SELECT version FROM profile_apply_state "
+        SqlQuery current(db, "SELECT state, version FROM profile_apply_state "
                              "WHERE host_id=? AND profile_id=?");
         current.addText(host_id);
         current.addText(profile_id);
@@ -920,28 +944,49 @@ std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
             return proto::router::kErrorNotFound;
         }
 
-        if (current.columnInt64(0) != version)
+        const std::string row_state(current.columnTextView(0));
+        const qint64 row_version = current.columnInt64(1);
+
+        if (row_version != version)
         {
             LOG(WARNING) << "Dropping a stale answer for profile" << profile_id << "of host"
-                         << host_id << "(stored version" << current.columnInt64(0) << ", answer for"
+                         << host_id << "(stored version" << row_version << ", answer for"
                          << version << ")";
+            return proto::router::kErrorConflict;
+        }
+
+        if (row_state != expected_state)
+        {
+            LOG(WARNING) << "Dropping an answer for profile" << profile_id << "of host" << host_id
+                         << "(the row is" << row_state << ", the command was sent from"
+                         << expected_state << ")";
             return proto::router::kErrorConflict;
         }
     }
 
     SqlQuery query(db, "UPDATE profile_apply_state SET state=?, last_attempt=?, detail=? "
-                       "WHERE host_id=? AND profile_id=? AND version=?");
+                       "WHERE host_id=? AND profile_id=? AND version=? AND state=?");
     query.addText(std::string_view(state));
     query.addInt64(QDateTime::currentSecsSinceEpoch());
     query.addText(detail);
     query.addText(host_id);
     query.addText(profile_id);
     query.addInt64(version);
+    query.addText(expected_state);
 
     if (!query.exec())
     {
         LOG(ERROR) << "Unable to record the answer:" << db.lastError();
         return proto::router::kErrorInternalError;
+    }
+
+    if (db.changes() == 0)
+    {
+        // The row moved between the read above and the update - impossible inside one
+        // immediate transaction, but a row that is not there to write is never an answer.
+        LOG(WARNING) << "The queue row of profile" << profile_id << "for host" << host_id
+                     << "changed while its answer was written";
+        return proto::router::kErrorConflict;
     }
 
     if (!transaction.commit())
@@ -1078,7 +1123,8 @@ std::string_view ProfileStorage::applyStates(QList<ApplyState>* out) const
 //--------------------------------------------------------------------------------------------------
 std::string_view ProfileStorage::markApplied(const std::string& host_id,
                                              const std::string& profile_id, qint64 version,
-                                             const std::string& detail)
+                                             const std::string& detail,
+                                             const std::string& expected_state)
 {
     if (!isValid())
     {
@@ -1086,12 +1132,13 @@ std::string_view ProfileStorage::markApplied(const std::string& host_id,
         return proto::router::kErrorInternalError;
     }
 
-    return setAnswer(db_, host_id, profile_id, version, kStateApplied, detail);
+    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateApplied, detail);
 }
 
 //--------------------------------------------------------------------------------------------------
 std::string_view ProfileStorage::markError(const std::string& host_id, const std::string& profile_id,
-                                           qint64 version, const std::string& detail)
+                                           qint64 version, const std::string& detail,
+                                           const std::string& expected_state)
 {
     if (!isValid())
     {
@@ -1099,7 +1146,7 @@ std::string_view ProfileStorage::markError(const std::string& host_id, const std
         return proto::router::kErrorInternalError;
     }
 
-    return setAnswer(db_, host_id, profile_id, version, kStateError, detail);
+    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateError, detail);
 }
 
 //--------------------------------------------------------------------------------------------------

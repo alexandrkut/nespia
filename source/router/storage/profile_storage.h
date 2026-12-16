@@ -165,12 +165,16 @@ public:
     std::string_view applyStates(QList<ApplyState>* out) const;
 
     // Records the answer of the host. The row only takes the answer while it still carries
-    // |version|: an answer to a command that a newer queued version has already superseded is
-    // dropped instead of marking the newer version as applied.
+    // |version| and is still in |expected_state| - the state the command was sent from: an
+    // answer to a command that a newer queued version has already superseded, or one whose row
+    // has been re-purposed since (an apply answered after the row became an unapplication),
+    // is dropped with kErrorConflict instead of overwriting the newer work.
     std::string_view markApplied(const std::string& host_id, const std::string& profile_id,
-                                 qint64 version, const std::string& detail);
+                                 qint64 version, const std::string& detail,
+                                 const std::string& expected_state = kStatePending);
     std::string_view markError(const std::string& host_id, const std::string& profile_id,
-                               qint64 version, const std::string& detail);
+                               qint64 version, const std::string& detail,
+                               const std::string& expected_state = kStatePending);
 
     // Every profile of |kind| that |host_id| takes, in the order the union of a credentials
     // application is assembled in: explicit assignments of the host first (in the ascending order

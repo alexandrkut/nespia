@@ -644,8 +644,10 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 
     EXPECT_TRUE(statesOf(excluded_text).isEmpty());
 
-    // Deleting the profile unapplies it on the host that still has it explicitly; plain's
-    // queued unapplication survives the delete (it was converted when the profile went).
+    // Deleting the profile leaves the applied row of own as the unapplication it owes - the
+    // only removal this delete is sure of; plain's queued unapplication was never backed by an
+    // applied row (the folder default went before its host ever came back), so it is dropped
+    // with the profile instead of asking the host to take off users it never got.
     const QList<HostId> affected = reconcile().hostsOfProfile(users);
     ASSERT_EQ(profiles_.remove(users), proto::router::kErrorOk);
     reconcile().reconcileHosts(affected);
@@ -654,7 +656,5 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     ASSERT_EQ(own_after.size(), 1);
     EXPECT_EQ(own_after.constFirst().state, ProfileStorage::kStateUnapply);
 
-    const QList<ProfileStorage::ApplyState> plain_after = statesOf(plain_text);
-    ASSERT_EQ(plain_after.size(), 1);
-    EXPECT_EQ(plain_after.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_TRUE(statesOf(plain_text).isEmpty());
 }

@@ -107,7 +107,27 @@ public:
             done = true;
             finished.notify_one();
         });
+        std::unique_lock guard(lock);
+        finished.wait(guard, [&]() { return done; });
+    }
 
+    // Shortens the timeout of the configuration commands for a test: the production 15 seconds
+    // is not something a suite can wait out. Applied in the worker thread before the next
+    // command is armed.
+    void setConfigTimeout(int milliseconds)
+    {
+        std::mutex lock;
+        std::condition_variable finished;
+        bool done = false;
+
+        worker_->post([&]()
+        {
+            worker_->config_command_timeout_ms_ = milliseconds;
+
+            std::lock_guard guard(lock);
+            done = true;
+            finished.notify_one();
+        });
         std::unique_lock guard(lock);
         finished.wait(guard, [&]() { return done; });
     }
@@ -252,6 +272,12 @@ protected:
         // Written by the thread of the peer before the flag is raised.
         std::string update_params;
         std::atomic<bool> update_command_received { false };
+
+        // A configuration command (anything but the update one): its name and params, and how
+        // many arrived - also written by the thread of the peer before the counter is raised.
+        std::string config_command_name;
+        std::string config_command_params;
+        std::atomic<int> config_commands_received { 0 };
     };
 
     // What the router stores for a host is the hash of the key the host presents.
@@ -318,6 +344,12 @@ protected:
                 {
                     peer->update_params = message.host_command().params();
                     peer->update_command_received = true;
+                }
+                else if (message.has_host_command())
+                {
+                    peer->config_command_name = message.host_command().command_name();
+                    peer->config_command_params = message.host_command().params();
+                    peer->config_commands_received++;
                 }
             });
 
@@ -473,6 +505,53 @@ protected:
         host_worker_->post([this, params]() { host_worker_->onUpdateHost(host_id_, params); });
     }
 
+    // Sends a configuration command the way ProfileApply does. The answers arrive on the peer
+    // worker - a thread whose event loop runs while the test waits - and are collected under
+    // |config_answers_lock_|, written there and read here.
+    void sendHostConfig(const std::string& command_name, const std::string& params)
+    {
+        host_worker_->post([this, command_name, params]()
+        {
+            host_worker_->setHostConfig(host_id_, command_name, params, peer_worker_,
+                [this](std::string_view error_code, const std::string& result)
+            {
+                std::lock_guard guard(config_answers_lock_);
+                config_answers_.emplace_back(std::string(error_code), result);
+            });
+        });
+    }
+
+    // How many configuration answers have arrived.
+    [[nodiscard]] int configAnswerCount()
+    {
+        std::lock_guard guard(config_answers_lock_);
+        return static_cast<int>(config_answers_.size());
+    }
+
+    // The |index|-th configuration answer, as (error code, result).
+    [[nodiscard]] std::pair<std::string, std::string> configAnswerAt(int index)
+    {
+        std::lock_guard guard(config_answers_lock_);
+        return config_answers_.at(static_cast<size_t>(index));
+    }
+
+    // Answers the configuration command |peer| received, the way the host does.
+    void replyToConfig(Peer* peer, const std::string& error_code,
+                       const std::string& result = "{}")
+    {
+        const std::string command_name = peer->config_command_name;
+
+        peer_worker_->invoke([peer, command_name, error_code, result]()
+        {
+            proto::router::HostToRouter message;
+            proto::router::HostConfigResult* reply = message.mutable_host_config_result();
+            reply->set_command_name(command_name);
+            reply->set_error_code(error_code);
+            reply->set_result(result);
+            peer->channel->send(0, serialize(message));
+        });
+    }
+
     // Removes the host the way the administrator console does, from another worker thread.
     void removeHost()
     {
@@ -536,6 +615,11 @@ protected:
     RouterTestWorker* peer_worker_ = nullptr;
     HostWorker* host_worker_ = nullptr;
     std::vector<std::unique_ptr<Peer>> peers_;
+
+    // The configuration answers of sendHostConfig, guarded: written in the thread of the peer
+    // worker (the context they are invoked on), read in the thread of the test.
+    std::mutex config_answers_lock_;
+    std::vector<std::pair<std::string, std::string>> config_answers_;
 };
 
 // The router of a new installation: --create-config starts from the defaults, which leave the
@@ -1020,4 +1104,68 @@ TEST_F(HostWorkerTest, UpdateCommandForHostBeingRemovedIsDropped)
 
     updateHost(R"({"version":"3.8.1"})");
     EXPECT_FALSE(waitFor([peer]() { return peer->update_command_received.load(); }, Seconds(1)));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The timeout of a configuration command belongs to that command: answered before it fires, it
+// must not be there to answer the next command with "timeout" - the first command's timer used
+// to outlive its slot and kill whatever was pending when it finally fired.
+TEST_F(HostWorkerTest, AnAnsweredCommandTakesItsTimeoutWithIt)
+{
+    Peer* peer = connectHost();
+    ASSERT_TRUE(peer);
+
+    HostWorkerTestPeer(host_worker_).setConfigTimeout(1500);
+
+    // The first command is answered while its timeout is still armed.
+    sendHostConfig(proto::router::kCommandHostGetUsers, "{}");
+    ASSERT_TRUE(waitFor([peer]() { return peer->config_commands_received.load() == 1; }));
+    replyToConfig(peer, proto::router::kErrorOk, R"([])");
+    ASSERT_TRUE(waitFor([this]() { return configAnswerCount() == 1; }));
+    EXPECT_EQ(configAnswerAt(0).first, std::string(proto::router::kErrorOk));
+
+    // The second command goes out just before the first command's timeout would have fired.
+    std::this_thread::sleep_for(std::chrono::milliseconds(1200));
+    sendHostConfig(proto::router::kCommandHostGetUsers, "{}");
+    ASSERT_TRUE(waitFor([peer]() { return peer->config_commands_received.load() == 2; }));
+
+    // Through the moment of the first command's deadline the second command hears nothing:
+    // with the stale timer it would have been answered "timeout" here.
+    EXPECT_EQ(configAnswerCount(), 1);
+    std::this_thread::sleep_for(std::chrono::milliseconds(600));
+    EXPECT_EQ(configAnswerCount(), 1);
+
+    // Its own timeout is still its own: the answer comes from the host, not from a stale timer.
+    replyToConfig(peer, proto::router::kErrorOk, R"([])");
+    ASSERT_TRUE(waitFor([this]() { return configAnswerCount() == 2; }, Seconds(5)));
+    EXPECT_EQ(configAnswerAt(1).first, std::string(proto::router::kErrorOk));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The connection a configuration command waits on is gone: its caller is failed at once with
+// the lost connection instead of sitting until the timeout, and the host that comes back can be
+// configured again - the slot does not hold the reconnect hostage until the timer runs out.
+TEST_F(HostWorkerTest, LosingTheConnectionFailsThePendingCommandAtOnce)
+{
+    Peer* peer = connectHost();
+    ASSERT_TRUE(peer);
+
+    sendHostConfig(proto::router::kCommandHostGetUsers, "{}");
+    ASSERT_TRUE(waitFor([peer]() { return peer->config_commands_received.load() == 1; }));
+
+    closePeer(peer);
+
+    ASSERT_TRUE(waitFor([this]() { return configAnswerCount() == 1; }, Seconds(5)));
+    EXPECT_EQ(configAnswerAt(0).first, std::string(proto::router::kErrorLostConnection));
+
+    // A host that reconnects is configurable right away - no conflict with a stale slot.
+    Peer* second = connectHost();
+    ASSERT_TRUE(second);
+
+    sendHostConfig(proto::router::kCommandHostGetUsers, "{}");
+    ASSERT_TRUE(waitFor([second]() { return second->config_commands_received.load() == 1; }));
+    replyToConfig(second, proto::router::kErrorOk, R"([])");
+
+    ASSERT_TRUE(waitFor([this]() { return configAnswerCount() == 2; }, Seconds(5)));
+    EXPECT_EQ(configAnswerAt(1).first, std::string(proto::router::kErrorOk));
 }

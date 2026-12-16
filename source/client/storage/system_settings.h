@@ -31,6 +31,11 @@ public:
     // Returns false when the settings did not reach the file.
     bool sync();
 
+    // Whether the machine-wide file carries the key at all: the default a missing key falls
+    // back to is not the same as a value somebody chose.
+    bool containsCheckUpdates() const;
+    bool containsUpdateChannel() const;
+
     bool isCheckUpdatesEnabled() const;
     void setCheckUpdatesEnabled(bool enable);
 
@@ -39,6 +44,16 @@ public:
 
     QString updateChannel() const;
     void setUpdateChannel(const QString& channel);
+
+    // One-time move of the update keys the per-user client.ini carried before they became
+    // machine-wide: each key is copied over only when the machine-wide file does not carry it
+    // yet, and the old keys are dropped from the user file either way - a second start sees
+    // nothing to move and never overwrites a choice made in the new dialog. An empty
+    // |user_file_path| names the real per-user file.
+    static void importLegacyUpdateSettings(const QString& user_file_path = QString());
+
+    // Points the settings at |file_path|; an empty path restores the real one. Tests only.
+    static void setFilePathForTesting(const QString& file_path);
 
 private:
     QSettings settings_;

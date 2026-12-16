@@ -39,6 +39,7 @@
 #include "client/storage/database.h"
 #include "client/storage/database_migration.h"
 #include "client/storage/instance_settings.h"
+#include "client/storage/system_settings.h"
 #include "client/storage/user_settings.h"
 #include "client/workers/router_worker.h"
 #include "client/workers/sync_worker.h"
@@ -154,6 +155,11 @@ Application::Application(int& argc, char* argv[])
 
     setLocale(locale);
     setTheme(settings.theme());
+
+    // The update settings became machine-wide in 3.9.1: a value the user chose before that
+    // moves over once, and the old keys leave the per-user file - a second start sees nothing
+    // to move and never overwrites what the new dialog wrote.
+    SystemSettings::importLegacyUpdateSettings();
 
     // A portable Quick Support client keeps its own address book next to the executable. It must
     // not pick up the full client's old database from the user profile.

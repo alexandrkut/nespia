@@ -146,18 +146,45 @@ void HostWorker::setHostConfig(HostId host_id, const std::string& command_name, 
 
         // Store the pending callback keyed by host id. Commands are serialized per host, so a
         // single pending slot is enough.
-        pending_config_callbacks_[host_id] = { QPointer<QObject>(context), std::move(callback) };
+        PendingConfigCommand slot;
+        slot.context = QPointer<QObject>(context);
+        slot.callback = std::move(callback);
+        slot.generation = ++config_command_serial_;
 
-        // Arm a 15-second timeout in case the host never answers.
-        QTimer::singleShot(15000, this, [this, host_id]()
+        // Arm a timeout in case the host never answers. The timer belongs to this command: it
+        // is stopped when the slot leaves (answered or failed on a lost connection), and the
+        // generation tells a stale timeout apart from the command it was armed for - a timer
+        // outliving its command must not answer the next one with "timeout".
+        slot.timer = new QTimer(this);
+        slot.timer->setSingleShot(true);
+        slot.timer->setInterval(config_command_timeout_ms_);
+
+        const quint64 generation = slot.generation;
+        connect(slot.timer, &QTimer::timeout, this, [this, host_id, generation]()
         {
-            auto it = pending_config_callbacks_.find(host_id);
-            if (it == pending_config_callbacks_.end())
+            const auto it = pending_config_callbacks_.find(host_id);
+            if (it == pending_config_callbacks_.end() || it->second.generation != generation)
                 return;
-            auto& [ctx, cb] = it->second;
-            QMetaObject::invokeMethod(ctx, [cb]() { cb("timeout", ""); }, Qt::QueuedConnection);
+
+            PendingConfigCommand expired = std::move(it->second);
             pending_config_callbacks_.erase(it);
+
+            if (expired.timer)
+            {
+                expired.timer->stop();
+                expired.timer->deleteLater();
+            }
+
+            if (expired.context)
+            {
+                QMetaObject::invokeMethod(expired.context,
+                    [callback = std::move(expired.callback)]() { callback("timeout", ""); },
+                    Qt::QueuedConnection);
+            }
         });
+
+        slot.timer->start();
+        pending_config_callbacks_[host_id] = std::move(slot);
 
         host->sendConfigCommand(command_name, params);
     });
@@ -323,6 +350,14 @@ void HostWorker::onStop()
     const bool listening = server_ != nullptr;
     server_.reset();
 
+    // Every configuration command waiting on a connection of this worker loses it: the callers
+    // are failed now rather than left to a timeout that a stopped worker will never fire.
+    while (!pending_config_callbacks_.empty())
+    {
+        failPendingConfigCommand(pending_config_callbacks_.begin()->first,
+                                 proto::router::kErrorLostConnection);
+    }
+
     for (auto* host : std::as_const(hosts_))
     {
         host->disconnect();
@@ -452,6 +487,11 @@ void HostWorker::removeHostSession(Host* host)
         // entries go away, and the publication below then keeps the newcomer announced.
         if (hostByHostId(host_id) == host)
             hosts_by_id_.erase(host_id);
+
+        // The configuration command waiting on this connection will never be answered: its
+        // caller gets the failure now instead of sitting until the timeout, and the slot is
+        // free for the host's next connection - a reconnect must be able to configure again.
+        failPendingConfigCommand(host_id, proto::router::kErrorLostConnection);
 
         publishHostState(host_id);
     }
@@ -677,17 +717,57 @@ void HostWorker::onHostConfigResult(Host* host, const std::string& /*command_nam
     if (!host)
         return;
 
-    auto it = pending_config_callbacks_.find(host->hostId());
+    const auto it = pending_config_callbacks_.find(host->hostId());
     if (it == pending_config_callbacks_.end())
         return;
 
-    auto& [context, callback] = it->second;
-    QMetaObject::invokeMethod(context, [callback, error_code, result]()
-    {
-        callback(error_code, result);
-    }, Qt::QueuedConnection);
-
+    // The slot is taken before the answer goes out: its timer belongs to the command that has
+    // now been answered and must not fire over the next one.
+    PendingConfigCommand answered = std::move(it->second);
     pending_config_callbacks_.erase(it);
+
+    if (answered.timer)
+    {
+        answered.timer->stop();
+        answered.timer->deleteLater();
+    }
+
+    if (answered.context)
+    {
+        QMetaObject::invokeMethod(answered.context,
+            [callback = std::move(answered.callback), error_code, result]()
+            {
+                callback(error_code, result);
+            }, Qt::QueuedConnection);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+void HostWorker::failPendingConfigCommand(HostId host_id, std::string_view error_code)
+{
+    const auto it = pending_config_callbacks_.find(host_id);
+    if (it == pending_config_callbacks_.end())
+        return;
+
+    // The connection the command was waiting on is gone: answer its caller now instead of
+    // letting the slot sit until the timeout, and leave the slot free so a host that comes
+    // back right away can be configured again.
+    PendingConfigCommand failed = std::move(it->second);
+    pending_config_callbacks_.erase(it);
+
+    if (failed.timer)
+    {
+        failed.timer->stop();
+        failed.timer->deleteLater();
+    }
+
+    if (failed.context)
+    {
+        const std::string error(error_code);
+        QMetaObject::invokeMethod(failed.context,
+            [callback = std::move(failed.callback), error]() { callback(error, ""); },
+            Qt::QueuedConnection);
+    }
 }
 
 //--------------------------------------------------------------------------------------------------

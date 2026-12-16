@@ -37,6 +37,7 @@
 #include "base/sql/sql_transaction.h"
 #include "client/storage/router_host_store.h"
 #include "client/storage/router_store.h"
+#include "client/storage/system_settings.h"
 #include "client/storage/user_settings.h"
 #include "proto/router.h"
 #include "proto/storage.h"
@@ -249,6 +250,26 @@ void copyUserSettings(SqlDatabase& db)
         if (name == "confirm_close")
         {
             settings.setConfirmCloseEnabled(value == "1");
+        }
+        else if (name == "check_updates")
+        {
+            // The update settings are machine-wide now: the old book's value moves there, and
+            // only when the machine-wide file carries no choice of its own yet.
+            SystemSettings system;
+            if (!system.containsCheckUpdates())
+            {
+                system.setCheckUpdatesEnabled(value.empty() || value == "1");
+                system.sync();
+            }
+        }
+        else if (name == "update_channel")
+        {
+            SystemSettings system;
+            if (!system.containsUpdateChannel())
+            {
+                system.setUpdateChannel(query.columnText(1));
+                system.sync();
+            }
         }
         else if (name == "mcp_enabled")
         {
