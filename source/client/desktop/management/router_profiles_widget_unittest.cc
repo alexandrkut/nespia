@@ -1469,3 +1469,47 @@ TEST(RouterProfilesWidgetTest, ApplyTreeColumnsAreInteractiveAndEqual)
                   QHeaderView::Interactive) << section;
     }
 }
+
+//--------------------------------------------------------------------------------------------------
+// The journal is read as a timeline: the newest attempt on top, and the rows that were never
+// attempted - last_attempt is 0, the smallest value there is - at the end. The order the
+// router lists the rows in says nothing about when they happened, so the sort is over a copy
+// of them and the list itself stays what the router sent.
+TEST(RouterProfilesWidgetTest, ApplyJournalListsTheNewestAttemptFirst)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "detail", QString() },
+                     { "version", 1 },
+                     { "last_attempt", 100 } },
+        QJsonObject{ { "host_id", "102" },
+                     { "profile_id", "p1" },
+                     { "state", "applied" },
+                     { "detail", "{}" },
+                     { "version", 1 },
+                     { "last_attempt", 300 } },
+        QJsonObject{ { "host_id", "103" },
+                     { "profile_id", "p1" },
+                     { "state", "error" },
+                     { "detail", "failed" },
+                     { "version", 1 },
+                     { "last_attempt", 0 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), QList<RouterWorkspace>(),
+                                           QList<RouterHost>(), QString(), QList<RouterGroup>(),
+                                           apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 3);
+
+    // 300 first, then 100, and the row that was never sent last.
+    EXPECT_EQ(tree->topLevelItem(0)->text(0), QStringLiteral("102"));
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("101"));
+    EXPECT_EQ(tree->topLevelItem(2)->text(0), QStringLiteral("103"));
+}

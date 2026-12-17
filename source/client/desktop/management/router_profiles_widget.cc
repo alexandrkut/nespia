@@ -40,6 +40,7 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 
+#include <algorithm>
 #include <utility>
 
 #include "base/auto_qpointer.h"
@@ -213,8 +214,16 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             this, &RouterProfilesWidget::onAssignmentContextMenu);
     connect(ui->button_enable_inheritance, &QPushButton::clicked,
             this, &RouterProfilesWidget::onEnableInheritancePressed);
+    connect(ui->button_disable_inheritance, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onDisableInheritancePressed);
     connect(ui->button_global_reset, &QPushButton::clicked,
             this, &RouterProfilesWidget::onGlobalResetPressed);
+
+    // A double click on a profile opens it for editing - the same path as the Edit button. The
+    // signal only carries a real item; the guard keeps a click on the empty part of the list
+    // (which carries no item either) from ever reaching the dialog.
+    connect(ui->tree_profiles, &QTreeWidget::itemDoubleClicked, this,
+            &RouterProfilesWidget::onProfileDoubleClicked);
 
     connect(ui->button_transfer_right, &QToolButton::clicked, this,
             &RouterProfilesWidget::onTransferRightPressed);
@@ -468,7 +477,17 @@ void RouterProfilesWidget::fetchHostsPage(int generation, qint64 offset)
 
         const qint64 received = list.hosts.size();
         if (received > 0 && offset + received < list.total_count)
+        {
             fetchHostsPage(generation, offset + received);
+            return;
+        }
+
+        // The last page: the list of hosts is complete and the journal can name them. It was
+        // drawn while hosts_ was still filling - the profile fetch draws it first and the
+        // pages come after - so without this the table would keep the bare ids until the next
+        // tick of apply_timer_, seven seconds later, for no reason. The timer stays as it is:
+        // it is there for the journal, not for the names.
+        rebuildApply();
     } });
 }
 
@@ -962,9 +981,25 @@ void RouterProfilesWidget::rebuildApply()
                              profile.value("name").toString());
     }
 
+    // Newest first: the journal is read as a timeline, and the router lists the rows in the
+    // order it keeps them, not in the order they were attempted. This is a copy - apply_ stays
+    // exactly what the router sent, and the next fetch replaces it anyway; nothing else reads
+    // it in this order. A row with no attempt yet carries 0, the smallest value there is, so
+    // it lands at the end of the list on its own.
+    QList<QJsonObject> rows;
+    rows.reserve(apply_.size());
     for (const QJsonValue& value : apply_)
+        rows.append(value.toObject());
+
+    std::stable_sort(rows.begin(), rows.end(),
+                     [](const QJsonObject& left, const QJsonObject& right)
+                     {
+                         return left.value("last_attempt").toInteger() >
+                                right.value("last_attempt").toInteger();
+                     });
+
+    for (const QJsonObject& row : rows)
     {
-        const QJsonObject row = value.toObject();
         const QString host_id = row.value("host_id").toString();
         const QString profile_id = row.value("profile_id").toString();
         const QString state = row.value("state").toString();
@@ -1141,7 +1176,14 @@ void RouterProfilesWidget::updateAssignmentButtons()
     ui->button_transfer_left->setEnabled(has_profile && !nodes.isEmpty());
 
     // The inheritance buttons work without a profile: they stage nothing, they turn the
-    // stored state of the selected hosts.
+    // stored state of the selected hosts and folders. Each direction is live whenever the
+    // selection holds a place that can still make it - a folder is either enabled or
+    // disabled, a host in "auto" can be turned either way, so both buttons light up for it.
+    // A workspace has no flag of its own: it is reached through its groups and hosts, and
+    // gives nothing to either direction.
+    bool can_enable = false;
+    bool can_disable = false;
+
     const QSet<QString> hosts_with_explicit = [&]
     {
         QSet<QString> ids;
@@ -1154,49 +1196,42 @@ void RouterProfilesWidget::updateAssignmentButtons()
         return ids;
     }();
 
-    bool can_enable = false;
-    bool can_global = false;
-
     for (const QJsonObject& node : nodes)
     {
-        if (node.value("node").toString() != QLatin1String("host"))
+        const QString kind = node.value("node").toString();
+        if (kind != QLatin1String("host") && kind != QLatin1String("group"))
             continue;
 
-        const QString host_id = node.value("host_id").toString();
+        const qint64 state = storedInheritanceState(node);
+        if (state != 1)
+            can_enable = true;
+        if (state != 2)
+            can_disable = true;
+    }
 
-        for (const RouterHost& host : std::as_const(hosts_))
+    // The global reset is worth offering while it has anything to do: a flag that is not
+    // enabled yet, or an explicit assignment of one of the hosts it touches to take away.
+    bool can_global = false;
+
+    const GlobalResetScope scope = globalResetScope(nodes);
+    if (!scope.requests.isEmpty())
+    {
+        can_global = true;
+    }
+    else
+    {
+        for (const QString& host_id : scope.host_ids)
         {
-            if (hostIdToString(host.host_id) != host_id)
-                continue;
-
-            // Every workspace of the host, the scalar one included: the global reset turns
-            // the state of all of them.
-            QSet<qint64> workspaces;
-            for (const QPair<qint64, qint64>& membership : host.memberships)
-                workspaces.insert(membership.first);
-            for (auto it = host.workspace_inheritance.constBegin();
-                 it != host.workspace_inheritance.constEnd(); ++it)
+            if (hosts_with_explicit.contains(host_id))
             {
-                workspaces.insert(it.key());
-            }
-            if (host.workspace_id > 0)
-                workspaces.insert(host.workspace_id);
-
-            bool all_enabled = true;
-            for (const qint64 workspace_id : workspaces)
-            {
-                if (host.workspace_inheritance.value(workspace_id, 0) != 1)
-                    all_enabled = false;
-            }
-
-            if (storedInheritanceState(node) != 1)
-                can_enable = true;
-            if (!all_enabled || hosts_with_explicit.contains(host_id))
                 can_global = true;
+                break;
+            }
         }
     }
 
     ui->button_enable_inheritance->setEnabled(can_enable);
+    ui->button_disable_inheritance->setEnabled(can_disable);
     ui->button_global_reset->setEnabled(can_global);
 }
 
@@ -1393,6 +1428,23 @@ void RouterProfilesWidget::onNewProfile()
 
     draft_.stage(entry);
     updateDraftButtons();
+}
+
+//--------------------------------------------------------------------------------------------------
+// A double click on a profile opens it for editing - the same path as the Edit button. The
+// signal only ever carries a real item; the guard keeps a double click on the empty part of
+// the list, which carries none, from ever reaching the dialog. The selection is moved to the
+// item that was clicked first, so the dialog edits what was double-clicked and not whatever
+// happened to be current.
+void RouterProfilesWidget::onProfileDoubleClicked(QTreeWidgetItem* item, int /* column */)
+{
+    if (!item)
+        return;
+
+    if (ui->tree_profiles->currentItem() != item)
+        ui->tree_profiles->setCurrentItem(item);
+
+    onEditProfile();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1748,81 +1800,300 @@ void RouterProfilesWidget::sendInheritanceRequests(
 // router has answered every command of the batch.
 void RouterProfilesWidget::onEnableInheritancePressed()
 {
-    QList<QJsonObject> hosts;
-    for (const QJsonObject& node : selectedAssignmentNodes())
-    {
-        if (node.value("node").toString() == QLatin1String("host") &&
-            storedInheritanceState(node) != 1)
-        {
-            hosts.append(node);
-        }
-    }
-
-    if (hosts.isEmpty())
-        return;
-
-    QStringList labels;
-    QStringList workspace_names;
-    for (const QJsonObject& node : hosts)
-    {
-        for (const RouterHost& host : std::as_const(hosts_))
-        {
-            if (hostIdToString(host.host_id) == node.value("host_id").toString())
-            {
-                labels.append(hostLabel(host));
-
-                for (const RouterWorkspace& workspace : std::as_const(workspaces_))
-                {
-                    if (workspace.entry_id == node.value("workspace_id").toInteger())
-                        workspace_names.append(workspace.name);
-                }
-            }
-        }
-    }
-
-    QString question;
-    if (labels.size() == 1)
-    {
-        question = tr("Enable inheritance for %1 in the workspace %2?\n"
-                      "The host will get the default profiles of it and of its folders again; "
-                      "the profiles assigned to it by name stay.")
-                       .arg(labels.constFirst(),
-                            workspace_names.isEmpty() ? QString() : workspace_names.constFirst());
-    }
-    else
-    {
-        question = tr("Enable inheritance for %1 in the workspaces of the selected places?\n"
-                      "The hosts will get the default profiles of them and of their folders "
-                      "again; the profiles assigned to them by name stay.")
-                       .arg(labels.join(QStringLiteral(", ")));
-    }
-
-    if (MsgBox::question(this, question) != MsgBox::Yes)
-        return;
-
-    sendInheritanceRequests(inheritanceRequestsForNodes(hosts, true));
+    toggleInheritanceForSelection(true);
 }
 
 //--------------------------------------------------------------------------------------------------
-// The global reset turns the inheritance on in every workspace of the selected hosts and
-// stages the removal of every profile they carry by name. The flags go out at once, the
-// removals wait for Apply - and that is not a desync: a flag only governs the defaults of the
-// workspaces, an explicit assignment keeps applying however the flag stands, so the profiles
-// named in the confirmation stay on the hosts until Apply sends their removal.
-void RouterProfilesWidget::onGlobalResetPressed()
+void RouterProfilesWidget::onDisableInheritancePressed()
 {
-    QList<QJsonObject> hosts;
+    toggleInheritanceForSelection(false);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The toggle of the inheritance goes out at once, not through the draft: it is not a change of
+// the profiles or of their assignments, and the section reads the new states back when the
+// router has answered every command of the batch. Both panel buttons and the item of the
+// context menu come through here; only turning it off asks a word first, about what the hosts
+// and the folders stop getting.
+void RouterProfilesWidget::toggleInheritanceForSelection(bool enable)
+{
+    // The hosts and the folders of the selection, each in the workspace of its node; the
+    // workspaces in the selection give nothing - they have no flag of their own.
+    QList<QJsonObject> places;
     for (const QJsonObject& node : selectedAssignmentNodes())
     {
-        if (node.value("node").toString() == QLatin1String("host"))
-            hosts.append(node);
+        const QString kind = node.value("node").toString();
+        if (kind == QLatin1String("host") || kind == QLatin1String("group"))
+            places.append(node);
     }
 
-    if (hosts.isEmpty())
+    if (places.isEmpty())
         return;
 
-    // Every profile each selected host carries by name right now, draft included.
-    QStringList profile_names;
+    if (!enable)
+    {
+        // Disabling needs a word before: what the hosts and the folders stop getting.
+        QStringList host_labels;
+        QStringList group_labels;
+        for (const QJsonObject& node : places)
+        {
+            if (node.value("node").toString() == QLatin1String("group"))
+            {
+                for (const RouterGroup& group : std::as_const(groups_))
+                {
+                    if (group.entry_id == node.value("group_id").toInteger())
+                        group_labels.append(group.name);
+                }
+                continue;
+            }
+
+            for (const RouterHost& host : std::as_const(hosts_))
+            {
+                if (hostIdToString(host.host_id) == node.value("host_id").toString())
+                    host_labels.append(hostLabel(host));
+            }
+        }
+
+        QString question;
+        if (!group_labels.isEmpty() && host_labels.isEmpty())
+        {
+            question = tr("Disable inheritance for the folder %1?\n"
+                          "The hosts of it will stop getting the default profiles of it, "
+                          "of the folders above it and of the workspace; the profiles "
+                          "assigned to them by name stay.")
+                           .arg(group_labels.join(QStringLiteral(", ")));
+        }
+        else if (host_labels.size() == 1 && group_labels.isEmpty())
+        {
+            question = tr("Disable inheritance for %1?\n"
+                          "The host will stop getting the default profiles of the "
+                          "workspace of the selected place and of its folders; the "
+                          "profiles assigned to it by name stay.")
+                           .arg(host_labels.constFirst());
+        }
+        else
+        {
+            question = tr("Disable inheritance for %1?\n"
+                          "The hosts and the folders will stop getting the default "
+                          "profiles of their workspaces and folders; the profiles "
+                          "assigned to them by name stay.")
+                           .arg((host_labels + group_labels)
+                                    .join(QStringLiteral(", ")));
+        }
+
+        if (MsgBox::question(this, question) != MsgBox::Yes)
+            return;
+    }
+
+    sendInheritanceRequests(inheritanceRequestsForNodes(places, enable));
+}
+
+//--------------------------------------------------------------------------------------------------
+// What the global reset of |nodes| touches: the commands that turn the inheritance on, the
+// hosts they reach, and the words the confirmation is built from. A host reaches every
+// workspace of it, a folder the hosts of its subtree in the workspace of the folder, a
+// workspace every group and every host of it - a selection of several kinds merges into one
+// scope, each place counted once.
+RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
+    const QList<QJsonObject>& nodes) const
+{
+    GlobalResetScope scope;
+    QSet<QString> flagged; // the flags already turned on for this selection
+
+    // The workspaces a host is flagged in: its memberships, the flags it already carries and
+    // its scalar workspace - the set the reset of a host turns, walked the way it always was.
+    const auto workspaces_of = [](const RouterHost& host)
+    {
+        QSet<qint64> workspaces;
+        for (const QPair<qint64, qint64>& membership : host.memberships)
+            workspaces.insert(membership.first);
+        for (auto it = host.workspace_inheritance.constBegin();
+             it != host.workspace_inheritance.constEnd(); ++it)
+        {
+            workspaces.insert(it.key());
+        }
+        if (host.workspace_id > 0)
+            workspaces.insert(host.workspace_id);
+        return workspaces;
+    };
+
+    // The folder and every folder below it: the subtree a reset of a folder reaches.
+    const auto subtree_of = [this](qint64 root_id)
+    {
+        QSet<qint64> ids;
+        ids.insert(root_id);
+
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            for (const RouterGroup& group : std::as_const(groups_))
+            {
+                if (!ids.contains(group.entry_id) && ids.contains(group.parent_id))
+                {
+                    ids.insert(group.entry_id);
+                    grew = true;
+                }
+            }
+        }
+
+        return ids;
+    };
+
+    const auto find_host = [this](const QString& host_id) -> const RouterHost*
+    {
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (hostIdToString(host.host_id) == host_id)
+                return &host;
+        }
+        return nullptr;
+    };
+
+    // One host of the scope: named for the question and collected for the removals whether or
+    // not its flag has to change, and sent only when it does.
+    const auto add_host = [&](const RouterHost& host, qint64 workspace_id)
+    {
+        const QString host_id = hostIdToString(host.host_id);
+
+        if (!scope.host_ids.contains(host_id))
+        {
+            scope.host_ids.append(host_id);
+            scope.host_labels.append(hostLabel(host));
+        }
+
+        const QString key = host_id + QLatin1Char('/') + QString::number(workspace_id);
+        if (flagged.contains(key) || host.workspace_inheritance.value(workspace_id, 0) == 1)
+            return;
+
+        flagged.insert(key);
+
+        QJsonObject params;
+        params.insert("host_id", host_id);
+        params.insert("workspace_id", workspace_id);
+        params.insert("state", QStringLiteral("enabled"));
+        scope.requests.append({ proto::router::kCommandProfileSetHostInheritance, params });
+    };
+
+    // One folder of the scope: a folder is stored enabled or disabled - the tree reads
+    // anything else as enabled (storedInheritanceState) - so only a disabled one has a flag
+    // to turn.
+    const auto add_group = [&](const RouterGroup& group)
+    {
+        const QString key = QStringLiteral("g/") + QString::number(group.entry_id);
+        if (flagged.contains(key) || group.inheritance != 2)
+            return;
+
+        flagged.insert(key);
+
+        QJsonObject params;
+        params.insert("group_id", group.entry_id);
+        params.insert("state", QStringLiteral("enabled"));
+        scope.requests.append({ proto::router::kCommandProfileSetGroupInheritance, params });
+
+        if (!scope.group_labels.contains(group.name))
+            scope.group_labels.append(group.name);
+    };
+
+    const auto place_of = [&](const QString& name)
+    {
+        if (!scope.place.isEmpty())
+            scope.place += QStringLiteral(", ");
+        scope.place += name;
+    };
+
+    for (const QJsonObject& node : nodes)
+    {
+        const QString kind = node.value("node").toString();
+
+        if (kind == QLatin1String("host"))
+        {
+            const RouterHost* host = find_host(node.value("host_id").toString());
+            if (!host)
+                continue;
+
+            place_of(hostLabel(*host));
+
+            // Every workspace of the host: the reset turns all of them, as it always did.
+            for (const qint64 workspace_id : workspaces_of(*host))
+                add_host(*host, workspace_id);
+
+            continue;
+        }
+
+        if (kind == QLatin1String("group"))
+        {
+            const qint64 group_id = node.value("group_id").toInteger();
+
+            for (const RouterGroup& group : std::as_const(groups_))
+            {
+                if (group.entry_id == group_id)
+                {
+                    place_of(group.name);
+                    add_group(group);
+                    break;
+                }
+            }
+
+            // The hosts of the subtree - the folder and every folder below it - each flagged
+            // in the workspace of its own membership, which is the workspace of the folder.
+            const QSet<qint64> subtree = subtree_of(group_id);
+            for (const RouterHost& host : std::as_const(hosts_))
+            {
+                for (const QPair<qint64, qint64>& membership : host.memberships)
+                {
+                    if (subtree.contains(membership.second))
+                    {
+                        add_host(host, membership.first);
+                        break;
+                    }
+                }
+            }
+
+            continue;
+        }
+
+        if (kind != QLatin1String("workspace"))
+            continue;
+
+        const qint64 workspace_id = node.value("workspace_id").toInteger();
+
+        for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+        {
+            if (workspace.entry_id == workspace_id)
+            {
+                place_of(workspace.name);
+                break;
+            }
+        }
+
+        for (const RouterGroup& group : std::as_const(groups_))
+        {
+            if (group.workspace_id == workspace_id)
+                add_group(group);
+        }
+
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (workspaces_of(host).contains(workspace_id))
+                add_host(host, workspace_id);
+        }
+    }
+
+    return scope;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The global reset turns the inheritance on wherever the selection reaches - every workspace
+// of a selected host, the subtree of a selected folder, every group and host of a selected
+// workspace - and stages the removal of every profile those hosts carry by name. The flags go
+// out at once, the removals wait for Apply - and that is not a desync: a flag only governs the
+// defaults of the workspaces, an explicit assignment keeps applying however the flag stands,
+// so the profiles named in the confirmation stay on the hosts until Apply sends their removal.
+void RouterProfilesWidget::onGlobalResetPressed()
+{
+    const GlobalResetScope scope = globalResetScope(selectedAssignmentNodes());
+
+    // Every profile the hosts of the scope carry by name right now, draft included.
     QHash<QString, QJsonObject> profile_of_id;
     for (const QJsonValue& value : profiles_)
     {
@@ -1837,14 +2108,15 @@ void RouterProfilesWidget::onGlobalResetPressed()
         if (row.value("scope").toString() != QLatin1String(kScopeHost))
             continue;
 
-        for (const QJsonObject& node : hosts)
-        {
-            if (node.value("host_id").toString() == row.value("scope_id").toString())
-                removals.append({ row.value("scope_id").toString(),
-                                  row.value("profile_id").toString() });
-        }
+        if (scope.host_ids.contains(row.value("scope_id").toString()))
+            removals.append({ row.value("scope_id").toString(),
+                              row.value("profile_id").toString() });
     }
 
+    if (scope.requests.isEmpty() && removals.isEmpty())
+        return;
+
+    QStringList profile_names;
     for (const QPair<QString, QString>& removal : removals)
     {
         const QString name = profile_of_id.value(removal.second)
@@ -1854,72 +2126,68 @@ void RouterProfilesWidget::onGlobalResetPressed()
     }
     profile_names.sort();
 
-    QString question;
-    QStringList labels;
-    for (const QJsonObject& node : hosts)
+    // A question has to stay readable when the reset reaches hundreds of places: the first
+    // few names and a count of the rest.
+    const auto shortened = [](const QStringList& names)
     {
-        for (const RouterHost& host : std::as_const(hosts_))
+        constexpr int kLimit = 5;
+        if (names.size() <= kLimit)
+            return names.join(QStringLiteral(", "));
+
+        return tr("%1 and %2 more")
+            .arg(names.mid(0, kLimit).join(QStringLiteral(", ")))
+            .arg(names.size() - kLimit);
+    };
+
+    // A selection of folders or a workspace reaches the groups as well, and the question says
+    // so; a selection of hosts alone keeps the wording it has always had.
+    bool reaches_groups = false;
+    for (const QJsonObject& node : selectedAssignmentNodes())
+    {
+        const QString kind = node.value("node").toString();
+        if (kind == QLatin1String("group") || kind == QLatin1String("workspace"))
         {
-            if (hostIdToString(host.host_id) == node.value("host_id").toString())
-                labels.append(hostLabel(host));
+            reaches_groups = true;
+            break;
         }
     }
 
-    const QString host_list =
-        labels.size() == 1 ? labels.constFirst() : labels.join(QStringLiteral(", "));
-    if (profile_names.isEmpty())
+    QString question;
+    if (!reaches_groups)
     {
-        question = tr("Enable inheritance for %1 in all of its workspaces?")
-                       .arg(host_list);
+        if (profile_names.isEmpty())
+        {
+            question = tr("Enable inheritance for %1 in all of its workspaces?")
+                           .arg(scope.place);
+        }
+        else
+        {
+            question = tr("Enable inheritance for %1 in all of its workspaces and remove the "
+                          "profiles %2 from it?")
+                           .arg(scope.place, shortened(profile_names));
+        }
     }
     else
     {
-        question = tr("Enable inheritance for %1 in all of its workspaces and remove the "
-                      "profiles %2 from it?")
-                       .arg(host_list, profile_names.join(QStringLiteral(", ")));
+        question = tr("Enable inheritance in %1 (groups: %2; hosts: %3)?")
+                       .arg(scope.place,
+                            scope.group_labels.isEmpty() ? QStringLiteral("—")
+                                                         : shortened(scope.group_labels),
+                            scope.host_labels.isEmpty() ? QStringLiteral("—")
+                                                        : shortened(scope.host_labels));
+
+        if (!profile_names.isEmpty())
+        {
+            question += QStringLiteral("\n") +
+                        tr("Remove the profiles %1 from them?").arg(shortened(profile_names));
+        }
     }
 
     if (MsgBox::question(this, question) != MsgBox::Yes)
         return;
 
     // The flags first - they go out at once.
-    QList<QPair<std::string, QJsonObject>> requests;
-
-    for (const QJsonObject& node : hosts)
-    {
-        const QString host_id = node.value("host_id").toString();
-
-        for (const RouterHost& host : std::as_const(hosts_))
-        {
-            if (hostIdToString(host.host_id) != host_id)
-                continue;
-
-            QSet<qint64> workspaces;
-            for (const QPair<qint64, qint64>& membership : host.memberships)
-                workspaces.insert(membership.first);
-            for (auto it = host.workspace_inheritance.constBegin();
-                 it != host.workspace_inheritance.constEnd(); ++it)
-            {
-                workspaces.insert(it.key());
-            }
-            if (host.workspace_id > 0)
-                workspaces.insert(host.workspace_id);
-
-            for (const qint64 workspace_id : workspaces)
-            {
-                if (host.workspace_inheritance.value(workspace_id, 0) == 1)
-                    continue;
-
-                QJsonObject params;
-                params.insert("host_id", host_id);
-                params.insert("workspace_id", static_cast<qint64>(workspace_id));
-                params.insert("state", QStringLiteral("enabled"));
-                requests.append({ proto::router::kCommandProfileSetHostInheritance, params });
-            }
-        }
-    }
-
-    sendInheritanceRequests(requests);
+    sendInheritanceRequests(scope.requests);
 
     // The removals go with the draft, one entry per host and profile, in the very shape the
     // left arrow stages.
@@ -2001,77 +2269,9 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
 
     if (chosen == action_toggle)
     {
-        // The hosts and the folders of the selection, each in the workspace of its node; the
-        // workspaces in the selection give nothing - they have no flag of their own.
-        QList<QJsonObject> places;
-        for (const QJsonObject& node : selectedAssignmentNodes())
-        {
-            const QString kind = node.value("node").toString();
-            if (kind == QLatin1String("host") || kind == QLatin1String("group"))
-                places.append(node);
-        }
-
-        if (places.isEmpty())
-            return;
-
-        const bool enabled = clicked_disabled;
-
-        if (!enabled)
-        {
-            // Disabling needs a word before: what the hosts and the folders stop getting.
-            QStringList host_labels;
-            QStringList group_labels;
-            for (const QJsonObject& node : places)
-            {
-                if (node.value("node").toString() == QLatin1String("group"))
-                {
-                    for (const RouterGroup& group : std::as_const(groups_))
-                    {
-                        if (group.entry_id == node.value("group_id").toInteger())
-                            group_labels.append(group.name);
-                    }
-                    continue;
-                }
-
-                for (const RouterHost& host : std::as_const(hosts_))
-                {
-                    if (hostIdToString(host.host_id) == node.value("host_id").toString())
-                        host_labels.append(hostLabel(host));
-                }
-            }
-
-            QString question;
-            if (!group_labels.isEmpty() && host_labels.isEmpty())
-            {
-                question = tr("Disable inheritance for the folder %1?\n"
-                              "The hosts of it will stop getting the default profiles of it, "
-                              "of the folders above it and of the workspace; the profiles "
-                              "assigned to them by name stay.")
-                               .arg(group_labels.join(QStringLiteral(", ")));
-            }
-            else if (host_labels.size() == 1 && group_labels.isEmpty())
-            {
-                question = tr("Disable inheritance for %1?\n"
-                              "The host will stop getting the default profiles of the "
-                              "workspace of the selected place and of its folders; the "
-                              "profiles assigned to it by name stay.")
-                               .arg(host_labels.constFirst());
-            }
-            else
-            {
-                question = tr("Disable inheritance for %1?\n"
-                              "The hosts and the folders will stop getting the default "
-                              "profiles of their workspaces and folders; the profiles "
-                              "assigned to them by name stay.")
-                               .arg((host_labels + group_labels)
-                                        .join(QStringLiteral(", ")));
-            }
-
-            if (MsgBox::question(this, question) != MsgBox::Yes)
-                return;
-        }
-
-        sendInheritanceRequests(inheritanceRequestsForNodes(places, enabled));
+        // The same handler the two panel buttons use: the hosts and the folders of the
+        // selection, each in the workspace of its own node.
+        toggleInheritanceForSelection(clicked_disabled);
     }
 }
 

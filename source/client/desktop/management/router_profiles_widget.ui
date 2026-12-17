@@ -208,10 +208,23 @@
                  <bool>false</bool>
                 </property>
                 <property name="toolTip">
-                 <string>Put the selected hosts back to the default profiles of their workspaces</string>
+                 <string>Put the selected hosts and folders back to the default profiles of their workspaces</string>
                 </property>
                 <property name="text">
                  <string>Enable inheritance</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="button_disable_inheritance">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Stop the selected hosts and folders from taking the default profiles of their workspaces</string>
+                </property>
+                <property name="text">
+                 <string>Disable inheritance</string>
                 </property>
                </widget>
               </item>

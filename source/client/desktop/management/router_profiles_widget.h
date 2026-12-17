@@ -92,7 +92,9 @@ private slots:
     void onDeleteProfile();
     void onSnapshotPressed();
     void onAssignmentCurrentChanged(QTreeWidgetItem* current, QTreeWidgetItem* previous);
+    void onProfileDoubleClicked(QTreeWidgetItem* item, int column);
     void onEnableInheritancePressed();
+    void onDisableInheritancePressed();
     void onGlobalResetPressed();
     void onTransferRightPressed();
     void onTransferLeftPressed();
@@ -157,6 +159,28 @@ private:
     // host for the workspace of its node, every folder for its own workspace.
     QList<QPair<std::string, QJsonObject>> inheritanceRequestsForNodes(
         const QList<QJsonObject>& nodes, bool enabled) const;
+
+    // The toggle of the inheritance for the whole selection, hosts and folders alike, each in
+    // the workspace of its own node - the one handler the two panel buttons and the item of
+    // the context menu all go through. |enable| is the direction; only turning it off asks a
+    // word first, about what the places stop getting.
+    void toggleInheritanceForSelection(bool enable);
+
+    // What the global reset of |nodes| touches: the commands that turn the inheritance on, the
+    // hosts they reach (in the order the commands name them, without repeats), and the words
+    // the confirmation is built from. A host reaches every workspace of it, a folder the hosts
+    // of its subtree in the workspace of the folder, a workspace every group and every host of
+    // it - a selection of several kinds merges into one scope, each place counted once.
+    struct GlobalResetScope
+    {
+        QList<QPair<std::string, QJsonObject>> requests;
+        QStringList host_ids;
+        QStringList host_labels;
+        QStringList group_labels;
+        QString place; // the workspace, the folder or the host the question names
+    };
+
+    GlobalResetScope globalResetScope(const QList<QJsonObject>& nodes) const;
 
     // The item of the assignments tree whose node data is |node|, or nullptr - the way
     // rebuildAssignments finds the selected place again after the tree was rebuilt under it.
