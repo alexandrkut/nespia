@@ -19,6 +19,7 @@
 #include "router/storage/host_store.h"
 
 #include <algorithm>
+#include <tuple>
 #include <unordered_map>
 
 #include "base/logging.h"
@@ -1712,12 +1713,13 @@ void HostStore::attachMemberships(const std::vector<quint64>& host_ids, List* li
 
     // One query for the whole page instead of one per host.
     SqlQuery query(db(),
-        "SELECT host_id, workspace_id, group_id FROM host_workspaces WHERE host_id IN (" +
+        "SELECT host_id, workspace_id, group_id, inherit_state FROM host_workspaces "
+        "WHERE host_id IN (" +
         placeholders + ") ORDER BY host_id, rowid");
     for (quint64 host_id : host_ids)
         query.addUInt64(host_id);
 
-    std::unordered_map<quint64, std::vector<std::pair<qint64, qint64>>> memberships;
+    std::unordered_map<quint64, std::vector<std::tuple<qint64, qint64, qint64>>> memberships;
     for (;;)
     {
         const SqlQuery::StepResult step = query.next();
@@ -1728,11 +1730,13 @@ void HostStore::attachMemberships(const std::vector<quint64>& host_ids, List* li
             break;
         }
         memberships[query.columnUInt64(0)].emplace_back(query.columnInt64(1),
-                                                       query.columnInt64(2));
+                                                        query.columnInt64(2),
+                                                        query.columnInt64(3));
     }
 
     // The scalar workspace_id/group_id on each host stay the primary membership; this fills the
-    // repeated memberships with every workspace the host belongs to.
+    // repeated memberships with every workspace the host belongs to, and with the state the host
+    // keeps for each of them - the decision the profiles section and the reconcile read.
     auto* hosts = list->mutable_host();
     for (int i = 0; i < hosts->size(); ++i)
     {
@@ -1744,8 +1748,9 @@ void HostStore::attachMemberships(const std::vector<quint64>& host_ids, List* li
         for (const auto& membership : it->second)
         {
             proto::router::HostMembership* added = host->add_memberships();
-            added->set_workspace_id(membership.first);
-            added->set_group_id(membership.second);
+            added->set_workspace_id(std::get<0>(membership));
+            added->set_group_id(std::get<1>(membership));
+            added->set_inheritance(std::get<2>(membership));
         }
     }
 }
@@ -1877,4 +1882,41 @@ void HostStore::hostsOutside(qint64 workspace_id, const proto::router::HostSort&
     attachMemberships(page_ids, out);
 
     out->set_error_code(proto::router::kErrorOk);
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view HostStore::setMembershipInheritance(HostId host_id, qint64 workspace_id, int state)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Database is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id == kInvalidHostId || workspace_id <= 0 || state < 0 || state > 2)
+    {
+        LOG(ERROR) << "Invalid membership inheritance of host" << host_id << "in workspace"
+                   << workspace_id << ":" << state;
+        return proto::router::kErrorInvalidData;
+    }
+
+    SqlQuery query(db(),
+                   "UPDATE host_workspaces SET inherit_state=? WHERE host_id=? AND workspace_id=?");
+    query.addInt64(state);
+    query.addUInt64(host_id);
+    query.addInt64(workspace_id);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to execute query:" << db().lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (db().changes() == 0)
+    {
+        LOG(WARNING) << "No membership of host" << host_id << "in workspace" << workspace_id;
+        return proto::router::kErrorNotFound;
+    }
+
+    return proto::router::kErrorOk;
 }

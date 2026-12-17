@@ -559,7 +559,6 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
         assign_union.insert("scope", QLatin1String("space"));
         assign_union.insert("scope_id", QString::number(second_group));
         assign_union.insert("is_default", true);
-        assign_union.insert("excluded", false);
         EXPECT_EQ(admin.profile("profile_assign", assign_union).error_code,
                   proto::router::kErrorOk);
 
@@ -568,7 +567,6 @@ TEST(LiveProfileClientCheck, FromTheAddressBookToTheHostAndBack)
         assign_own.insert("scope", QLatin1String("host"));
         assign_own.insert("scope_id", QLatin1String(host_id.c_str()));
         assign_own.insert("is_default", false);
-        assign_own.insert("excluded", false);
         EXPECT_EQ(admin.profile("profile_assign", assign_own).error_code,
                   proto::router::kErrorOk);
 

@@ -19,6 +19,7 @@
 #include "router/storage/profile_storage.h"
 
 #include <QHash>
+#include <QSet>
 #include <QTemporaryDir>
 
 #include <gtest/gtest.h>
@@ -47,15 +48,13 @@ ProfileStorage::Profile makeProfile(const char* kind, const char* name, const ch
 }
 
 ProfileStorage::Assignment makeAssignment(const char* profile_id, const char* scope,
-                                          const char* scope_id, bool is_default = false,
-                                          bool excluded = false)
+                                          const char* scope_id, bool is_default = false)
 {
     ProfileStorage::Assignment assignment;
     assignment.profile_id = profile_id;
     assignment.scope = scope;
     assignment.scope_id = scope_id;
     assignment.is_default = is_default;
-    assignment.excluded = excluded;
     return assignment;
 }
 
@@ -212,24 +211,38 @@ TEST_F(ProfileStorageTest, HostTakesTheDefaultOfItsSpace)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The exclusion the user asked for: a host inside a shared folder that keeps its own access does
-// not take the profile of the folder, while the hosts next to it still do.
-TEST_F(ProfileStorageTest, ExcludedHostTakesNothingFromTheSpace)
+// The decision the caller works out from the inheritance flags: a workspace the host does not
+// take defaults from contributes nothing - not its own default, not the defaults of the folders
+// of it - while the hosts next to it still take them. This is the resolveAll side of the rule;
+// the side that reads the flags of the database is ProfileReconcile::noDefaultPlaces.
+TEST_F(ProfileStorageTest, AWorkspaceTheHostRefusesContributesNoDefaults)
 {
     const QList<ProfileStorage::Profile> profiles = {
-        makeProfile(ProfileStorage::kKindHostConfig, "cfg", kConfigPayload, "cfg")
+        makeProfile(ProfileStorage::kKindHostConfig, "folder", kConfigPayload, "folder"),
+        makeProfile(ProfileStorage::kKindHostConfig, "ws", kConfigPayload, "ws-cfg")
     };
     const QList<ProfileStorage::Assignment> assignments = {
-        makeAssignment("cfg", ProfileStorage::kScopeSpace, "g1", true),
-        makeAssignment("cfg", ProfileStorage::kScopeHost, "h1", false, true)
+        makeAssignment("folder", ProfileStorage::kScopeSpace, "g1", true),
+        makeAssignment("ws-cfg", ProfileStorage::kScopeWorkspace, "w1", true)
     };
 
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, {},
-                                      ProfileStorage::kKindHostConfig),
+    // The host refuses the defaults of the workspace: both passes give nothing.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, { "w1" },
+                                      ProfileStorage::kKindHostConfig, { "w1", "g1" }),
               std::string());
-    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" }, {},
+
+    // The host next to it, with no refusal, takes them as before.
+    EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h2", { "g1" }, { "w1" },
                                       ProfileStorage::kKindHostConfig),
-              "cfg");
+              "folder");
+
+    // An explicit assignment of the host is never touched by the refusal.
+    QList<ProfileStorage::Assignment> with_own = assignments;
+    with_own.append(makeAssignment("folder", ProfileStorage::kScopeHost, "h1"));
+
+    EXPECT_EQ(ProfileStorage::resolve(profiles, with_own, "h1", { "g1" }, { "w1" },
+                                      ProfileStorage::kKindHostConfig, { "w1", "g1" }),
+              "folder");
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -300,8 +313,7 @@ TEST_F(ProfileStorageTest, TwoDefaultsOfOneSpaceResolveByProfileId)
 
 //--------------------------------------------------------------------------------------------------
 // The union of a credentials application: every profile that applies to the host, explicit
-// assignment first, then the folders in the order of the chain - and an excluded profile never,
-// not even the one of a folder in the chain.
+// assignment first, then the folders in the order of the chain.
 TEST_F(ProfileStorageTest, ResolveAllCollectsTheUnionInOrder)
 {
     const QList<ProfileStorage::Profile> profiles = {
@@ -316,21 +328,25 @@ TEST_F(ProfileStorageTest, ResolveAllCollectsTheUnionInOrder)
         makeAssignment("cred-a", ProfileStorage::kScopeSpace, "g1", true),
         makeAssignment("cred-own", ProfileStorage::kScopeHost, "h1"),
         makeAssignment("cred-off", ProfileStorage::kScopeSpace, "g1", true),
-        makeAssignment("cred-off", ProfileStorage::kScopeHost, "h1", false, true),
         makeAssignment("cfg-a", ProfileStorage::kScopeSpace, "g1", true)
     };
 
     EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g1", "g2" }, {},
                                          ProfileStorage::kKindCredentials),
-              (QList<std::string>{ "cred-own", "cred-a", "cred-b" }));
+              (QList<std::string>{ "cred-own", "cred-a", "cred-off", "cred-b" }));
 
     // The order follows the chain: with the memberships the other way round the folders swap.
     EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g2", "g1" }, {},
                                          ProfileStorage::kKindCredentials),
-              (QList<std::string>{ "cred-own", "cred-b", "cred-a" }));
+              (QList<std::string>{ "cred-own", "cred-b", "cred-a", "cred-off" }));
 
-    // Without the explicit assignment the union is the folders alone - still without the
-    // profile h1 excluded, which for h2 takes its place in the first folder as usual.
+    // The host that refuses the defaults of its workspaces takes the explicit one alone - the
+    // caller passed the refusal, the resolution only follows it.
+    EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h1", { "g1", "g2" }, {},
+                                         ProfileStorage::kKindCredentials, { "g1", "g2" }),
+              (QList<std::string>{ "cred-own" }));
+
+    // Without the explicit assignment the union is the folders alone.
     EXPECT_EQ(ProfileStorage::resolveAll(profiles, assignments, "h2", { "g1", "g2" }, {},
                                          ProfileStorage::kKindCredentials),
               (QList<std::string>{ "cred-a", "cred-off", "cred-b" }));
@@ -431,15 +447,12 @@ TEST_F(ProfileStorageTest, TwoWorkspacesResolveInTheOrderOfTheChain)
 
 //--------------------------------------------------------------------------------------------------
 // A workspace assignment is a default by definition: without the flag it would quietly mean
-// nothing, and an exclusion belongs to a host alone - both refused, the default itself stored.
+// nothing - refused, the default itself stored.
 TEST_F(ProfileStorageTest, WorkspaceAssignmentsAreValidated)
 {
     const std::string id = addProfile();
 
     EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1")),
-              proto::router::kErrorInvalidData);
-    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1",
-                                              true, true)),
               proto::router::kErrorInvalidData);
 
     assign(makeAssignment(id.c_str(), ProfileStorage::kScopeWorkspace, "w1", true));
@@ -449,7 +462,6 @@ TEST_F(ProfileStorageTest, WorkspaceAssignmentsAreValidated)
     EXPECT_EQ(stored.constFirst().scope, ProfileStorage::kScopeWorkspace);
     EXPECT_EQ(stored.constFirst().scope_id, "w1");
     EXPECT_TRUE(stored.constFirst().is_default);
-    EXPECT_FALSE(stored.constFirst().excluded);
 
     // And the database read resolves through the workspace chain (the root host: no spaces).
     EXPECT_EQ(storage_.resolveForHost("h1", {}, { "w1" }, ProfileStorage::kKindHostConfig), id);
@@ -486,8 +498,8 @@ TEST_F(ProfileStorageTest, ResolveReadsTheAssignmentsFromTheDatabase)
 }
 
 //--------------------------------------------------------------------------------------------------
-// An assignment can only point at a profile that exists, and the flags of the two scopes are not
-// interchangeable: a space has defaults and a host has exclusions, never the other way round.
+// An assignment can only point at a profile that exists, and the is_default flag belongs to the
+// places that have defaults, to none of the others.
 TEST_F(ProfileStorageTest, AssignmentsAreValidated)
 {
     EXPECT_EQ(storage_.assign(makeAssignment("missing", ProfileStorage::kScopeSpace, "g1", true)),
@@ -496,9 +508,6 @@ TEST_F(ProfileStorageTest, AssignmentsAreValidated)
     const std::string id = addProfile();
 
     EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeHost, "h1", true)),
-              proto::router::kErrorInvalidData);
-    EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), ProfileStorage::kScopeSpace, "g1", false,
-                                             true)),
               proto::router::kErrorInvalidData);
     EXPECT_EQ(storage_.assign(makeAssignment(id.c_str(), "somewhere", "g1")),
               proto::router::kErrorInvalidData);
@@ -841,6 +850,80 @@ TEST_F(ProfileStorageTest, TheFlagColumnIsAddedToAFileWrittenBeforeItExisted)
         }
     }
     EXPECT_TRUE(fresh_seen);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The rows of the exclusion a host used to carry: they go when the file is opened, and the
+// unapplication rows they queued go with them - the exclusion reads as "the host inherits
+// again" now, and a queued removal would have taken the users off right before the next
+// reconcile queued the profile again. An unapplication of a pair that never was an exclusion
+// stays.
+TEST_F(ProfileStorageTest, TheRowsOfTheExclusionAreRemovedByTheMigration)
+{
+    const QString path = temp_dir_.path() + "/exclusion-profiles.db3";
+
+    {
+        SqlDatabase old_db;
+        ASSERT_TRUE(old_db.open(path));
+        ASSERT_TRUE(old_db.exec(
+            "CREATE TABLE \"profiles\" ("
+            "\"id\" TEXT PRIMARY KEY,"
+            "\"kind\" TEXT NOT NULL,"
+            "\"name\" TEXT NOT NULL,"
+            "\"payload\" TEXT NOT NULL,"
+            "\"version\" INTEGER NOT NULL,"
+            "\"updated_by\" TEXT NOT NULL,"
+            "\"updated_at\" INTEGER NOT NULL)"));
+        ASSERT_TRUE(old_db.exec(
+            "CREATE TABLE \"profile_assignments\" ("
+            "\"profile_id\" TEXT NOT NULL,"
+            "\"scope\" TEXT NOT NULL,"
+            "\"scope_id\" TEXT NOT NULL,"
+            "\"is_default\" INTEGER NOT NULL,"
+            "\"excluded\" INTEGER NOT NULL,"
+            "PRIMARY KEY (\"profile_id\", \"scope\", \"scope_id\"))"));
+        ASSERT_TRUE(old_db.exec(
+            "CREATE TABLE \"profile_apply_state\" ("
+            "\"host_id\" TEXT NOT NULL,"
+            "\"profile_id\" TEXT NOT NULL,"
+            "\"version\" INTEGER NOT NULL,"
+            "\"state\" TEXT NOT NULL,"
+            "\"last_attempt\" INTEGER NOT NULL,"
+            "\"detail\" TEXT NOT NULL,"
+            "\"host_has_profile\" INTEGER NOT NULL DEFAULT 0,"
+            "PRIMARY KEY (\"host_id\", \"profile_id\"))"));
+        ASSERT_TRUE(old_db.exec(
+            "INSERT INTO \"profile_assignments\" VALUES "
+            "('kept', 'space', 'g1', 1, 0),"
+            "('excluded', 'host', 'h1', 0, 1),"
+            "('plain', 'host', 'h2', 0, 0)"));
+        ASSERT_TRUE(old_db.exec(
+            "INSERT INTO \"profile_apply_state\" VALUES "
+            "('h1', 'excluded', 1, 'unapply', 0, '[\"alice\"]', 1),"
+            "('h1', 'plain', 1, 'unapply', 0, '[\"bob\"]', 1)"));
+        old_db.close();
+    }
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open(path));
+
+    QList<ProfileStorage::Assignment> assignments;
+    ASSERT_EQ(storage.assignments(&assignments), proto::router::kErrorOk);
+    ASSERT_EQ(assignments.size(), 2);
+
+    QSet<QString> scopes;
+    for (const ProfileStorage::Assignment& assignment : assignments)
+        scopes.insert(QString::fromStdString(assignment.profile_id));
+    EXPECT_TRUE(scopes.contains("kept"));
+    EXPECT_TRUE(scopes.contains("plain"));
+    EXPECT_FALSE(scopes.contains("excluded"));
+
+    // The unapplication the exclusion queued is gone with it, the other one stays.
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, "plain");
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -22,12 +22,20 @@
 #include <string>
 
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
 #include "base/peer/host_id.h"
 #include "router/storage/database_store.h"
 #include "router/storage/profile_storage.h"
+
+// The states of inheritance, as host_workspaces.inherit_state and host_groups.inherit_state keep
+// them. A host state of auto says the host made no choice of its own and the flags of its groups
+// decide; a group has no auto - its rows carry enabled or disabled only.
+constexpr int kInheritAuto = 0;
+constexpr int kInheritEnabled = 1;
+constexpr int kInheritDisabled = 2;
 
 // Works out which hosts a change to the profiles reaches, and what each of them owes after it.
 // The tree of the hosts comes from the router database (host_workspaces and host_groups), the
@@ -61,9 +69,19 @@ public:
 
     // The credentials profiles that apply to |host_id|, in the order their users are assembled
     // into the union the host is sent: explicit assignments first, then the defaults of the
-    // folders in the order of the memberships, then the defaults of the workspaces, an excluded
-    // profile never. This is the source list of the one replace_users of the application run.
+    // folders in the order of the memberships, then the defaults of the workspaces - a workspace
+    // the host does not take defaults from, and the folders of it, contribute nothing.
     QList<ProfileStorage::Profile> credentialsProfilesOf(HostId host_id) const;
+
+    // The places whose defaults |host_id| does not take, as the ids the resolution compares
+    // against: the workspaces the host turned the inheritance off in (or whose groups did),
+    // and every folder of those workspaces. The rule, per membership of the host: a membership
+    // the host turned off (inherit_state 2) refuses its workspace; one the host turned on (1)
+    // refuses nothing however the groups flag; an auto one (0) refuses its workspace when any
+    // group of its folder chain up to the root carries the disabled flag. The folders of a
+    // refused workspace are refused with it, so the resolution skips the defaults of the
+    // whole chain.
+    QSet<QString> noDefaultPlaces(HostId host_id) const;
 
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the
     // profiles it no longer resolves to. Idempotent: a host that already has the right version

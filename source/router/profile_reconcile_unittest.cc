@@ -515,8 +515,8 @@ TEST_F(ProfileReconcileTest, EveryKindIsReconciledOnItsOwn)
 //--------------------------------------------------------------------------------------------------
 // The credentials of a host in two folders are the union of both folder profiles - and of its
 // own explicit assignment - not the winner of one folder alone. A change of the second folder's
-// profile re-queues that profile (the applied rows of the others stay), and excluding a profile
-// on the host drops its row and its users from the union.
+// profile re-queues that profile (the applied rows of the others stay), and turning the
+// inheritance of one workspace off drops its defaults from the union and queues their removal.
 TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -599,21 +599,18 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     EXPECT_EQ(sources.at(1).id, first_users);
     EXPECT_EQ(sources.at(2).id, second_users);
 
-    // Excluding the second folder's profile on this host takes it out of the union: its row
-    // becomes an unapplication - the users it put on the host are owed removal - and the
-    // sources of the union no longer carry it.
-    ProfileStorage::Assignment exclusion;
-    exclusion.profile_id = second_users;
-    exclusion.scope = ProfileStorage::kScopeHost;
-    exclusion.scope_id = host_text;
-    exclusion.excluded = true;
-    ASSERT_EQ(profiles_.assign(exclusion), proto::router::kErrorOk);
+    // Disabling the host's inheritance in its first workspace takes that workspace's defaults
+    // out of the union: the profile of its folder turns into an unapplication - the users it put
+    // on the host are owed removal - and the sources of the union no longer carry it. The other
+    // membership is untouched.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
     reconcile().reconcileHost(host);
 
     bool saw_unapply = false;
     for (const ProfileStorage::ApplyState& row : statesOf(host_text))
     {
-        if (row.profile_id == second_users)
+        if (row.profile_id == first_users)
         {
             saw_unapply = true;
             EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
@@ -624,13 +621,36 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     const QList<ProfileStorage::Profile> after_exclusion = reconcile().credentialsProfilesOf(host);
     ASSERT_EQ(after_exclusion.size(), 2);
     EXPECT_EQ(after_exclusion.at(0).id, own_users);
-    EXPECT_EQ(after_exclusion.at(1).id, first_users);
+    EXPECT_EQ(after_exclusion.at(1).id, second_users);
+
+    // Turning the inheritance back on puts the defaults into the queue again.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    const QList<ProfileStorage::Profile> after_enable = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(after_enable.size(), 3);
+    EXPECT_EQ(after_enable.at(0).id, own_users);
+    EXPECT_EQ(after_enable.at(1).id, first_users);
+    EXPECT_EQ(after_enable.at(2).id, second_users);
+
+    bool saw_pending_again = false;
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+    {
+        if (row.profile_id == first_users)
+        {
+            saw_pending_again = true;
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+        }
+    }
+    EXPECT_TRUE(saw_pending_again);
 }
 
 //--------------------------------------------------------------------------------------------------
 // Taking a folder's default away unapplies its profile on the hosts of the folder - except the
-// ones that keep the profile by an assignment of their own, and except the excluded ones, which
-// were never given it. Deleting the profile afterwards unapplies it everywhere it was assigned.
+// ones that keep the profile by an assignment of their own, and except the ones whose inheritance
+// is off, which were never given it. Deleting the profile afterwards unapplies it everywhere it
+// was assigned.
 TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -641,12 +661,17 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     ASSERT_EQ(moveHost(plain, workspace, folder), proto::router::kErrorOk);
     const HostId own = addHost("key-own");
     ASSERT_EQ(moveHost(own, workspace, folder), proto::router::kErrorOk);
-    const HostId excluded = addHost("key-excluded");
-    ASSERT_EQ(moveHost(excluded, workspace, folder), proto::router::kErrorOk);
+    const HostId refusing = addHost("key-refusing");
+    ASSERT_EQ(moveHost(refusing, workspace, folder), proto::router::kErrorOk);
+
+    // The third host turned the inheritance of the whole workspace off: nothing of the folder
+    // or the workspace reaches it, only what it is assigned by name.
+    ASSERT_EQ(hosts_.setMembershipInheritance(refusing, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
 
     const std::string plain_text = hostIdToString(plain).toStdString();
     const std::string own_text = hostIdToString(own).toStdString();
-    const std::string excluded_text = hostIdToString(excluded).toStdString();
+    const std::string refusing_text = hostIdToString(refusing).toStdString();
 
     const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
                                          R"([{"name":"alice"},{"name":"bob"}])");
@@ -654,30 +679,23 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     assign(users, ProfileStorage::kScopeSpace, std::to_string(folder), true);
     assign(users, ProfileStorage::kScopeHost, own_text);
 
-    ProfileStorage::Assignment exclusion;
-    exclusion.profile_id = users;
-    exclusion.scope = ProfileStorage::kScopeHost;
-    exclusion.scope_id = excluded_text;
-    exclusion.excluded = true;
-    ASSERT_EQ(profiles_.assign(exclusion), proto::router::kErrorOk);
-
-    for (const HostId host : { plain, own, excluded })
+    for (const HostId host : { plain, own, refusing })
         reconcile().reconcileHost(host);
 
-    // Applied everywhere it applies: plain and own have it, the excluded one never got a row.
+    // Applied everywhere it applies: plain and own have it, the refusing one never got a row.
     for (const std::string& host_text : { plain_text, own_text })
     {
         ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
     }
-    EXPECT_TRUE(statesOf(excluded_text).isEmpty());
+    EXPECT_TRUE(statesOf(refusing_text).isEmpty());
 
     // The folder default goes: plain is owed the unapplication (with the profile's user names
-    // recorded), own keeps its explicit assignment and stays applied, excluded is untouched.
+    // recorded), own keeps its explicit assignment and stays applied, refusing is untouched.
     unassign(users, ProfileStorage::kScopeSpace, std::to_string(folder));
 
     reconcile().reconcileHost(plain);
     reconcile().reconcileHost(own);
-    reconcile().reconcileHost(excluded);
+    reconcile().reconcileHost(refusing);
 
     const QList<ProfileStorage::ApplyState> plain_rows = statesOf(plain_text);
     ASSERT_EQ(plain_rows.size(), 1);
@@ -688,13 +706,13 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     ASSERT_EQ(own_rows.size(), 1);
     EXPECT_EQ(own_rows.constFirst().state, ProfileStorage::kStateApplied);
 
-    EXPECT_TRUE(statesOf(excluded_text).isEmpty());
+    EXPECT_TRUE(statesOf(refusing_text).isEmpty());
 
     // Deleting the profile leaves both removals queued: own's applied row becomes one, and the
     // unapplication plain already owes stays as it is - its flag says the host carries the
-    // profile (the folder default went after the host had it, see the mark above), so dropping
-    // it would leave alice and bob on that host with nothing left to take them off. Only a row
-    // whose host never got the profile is dropped with the profile.
+    // profile (the folder default went after the host had it), so dropping it would leave alice
+    // and bob on that host with nothing left to take them off. Only a row whose host never got
+    // the profile is dropped with the profile.
     const QList<HostId> affected = reconcile().hostsOfProfile(users);
     ASSERT_EQ(profiles_.remove(users), proto::router::kErrorOk);
     reconcile().reconcileHosts(affected);
@@ -708,4 +726,115 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
     EXPECT_EQ(plain_after.constFirst().state, ProfileStorage::kStateUnapply);
     EXPECT_EQ(plain_after.constFirst().detail, "[\"alice\",\"bob\"]");
     EXPECT_TRUE(plain_after.constFirst().host_has_profile);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The rule, end to end on the database: a host that turned the inheritance off takes only what
+// it is assigned by name; one that turned it on takes the defaults however the folders flag;
+// an auto host is stopped by a disabled folder in its chain - and turning the folder back on
+// lets it take again. The flag of one workspace says nothing about the host's other workspaces.
+TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 parent = addGroup(workspace, 0, "parent");
+    const qint64 child = addGroup(workspace, parent, "child");
+
+    const HostId h_off = addHost("key-off");
+    const HostId h_on = addHost("key-on");
+    const HostId h_auto = addHost("key-auto");
+    const HostId h_clean = addHost("key-clean");
+    ASSERT_EQ(moveHost(h_off, workspace, child), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(h_on, workspace, child), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(h_auto, workspace, child), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(h_clean, workspace, parent), proto::router::kErrorOk);
+
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_off, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_on, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    // h_auto stays auto - the flag of its folder is what decides for it.
+
+    const std::string off_text = hostIdToString(h_off).toStdString();
+    const std::string on_text = hostIdToString(h_on).toStdString();
+    const std::string auto_text = hostIdToString(h_auto).toStdString();
+    const std::string clean_text = hostIdToString(h_clean).toStdString();
+
+    const std::string cfg = addProfile();
+    const std::string users =
+        addProfile(ProfileStorage::kKindCredentials, "users", R"([{"name":"alice"}])");
+    const std::string own = addProfile(ProfileStorage::kKindHostConfig, "own");
+
+    assign(cfg, ProfileStorage::kScopeSpace, std::to_string(parent), true);
+    assign(users, ProfileStorage::kScopeSpace, std::to_string(parent), true);
+    assign(own, ProfileStorage::kScopeHost, off_text);
+
+    // The folder the three hosts sit in is disabled: the two auto hosts (h_auto, and h_off
+    // would be even without it) take nothing inherited, the explicit assignment of h_off is
+    // queued, and h_on - which turned the inheritance on itself - takes the defaults anyway.
+    ASSERT_EQ(groups_.setInheritance(child, kInheritDisabled), proto::router::kErrorOk);
+
+    reconcile().reconcileHost(h_off);
+    reconcile().reconcileHost(h_on);
+    reconcile().reconcileHost(h_auto);
+    reconcile().reconcileHost(h_clean);
+
+    QList<ProfileStorage::ApplyState> off_rows = statesOf(off_text);
+    ASSERT_EQ(off_rows.size(), 1);
+    EXPECT_EQ(off_rows.constFirst().profile_id, own);
+    EXPECT_EQ(off_rows.constFirst().state, ProfileStorage::kStatePending);
+
+    QList<ProfileStorage::ApplyState> on_rows = statesOf(on_text);
+    ASSERT_EQ(on_rows.size(), 2);
+    QSet<QString> on_ids;
+    for (const ProfileStorage::ApplyState& row : on_rows)
+        on_ids.insert(QString::fromStdString(row.profile_id));
+    EXPECT_TRUE(on_ids.contains(QString::fromStdString(cfg)));
+    EXPECT_TRUE(on_ids.contains(QString::fromStdString(users)));
+
+    EXPECT_TRUE(statesOf(auto_text).isEmpty());
+
+    QList<ProfileStorage::ApplyState> clean_rows = statesOf(clean_text);
+    ASSERT_EQ(clean_rows.size(), 2);
+
+    // The folder is enabled again: the auto host takes the defaults like the clean one.
+    ASSERT_EQ(groups_.setInheritance(child, kInheritEnabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(h_auto);
+
+    QList<ProfileStorage::ApplyState> auto_rows = statesOf(auto_text);
+    ASSERT_EQ(auto_rows.size(), 2);
+    QSet<QString> auto_ids;
+    for (const ProfileStorage::ApplyState& row : auto_rows)
+        auto_ids.insert(QString::fromStdString(row.profile_id));
+    EXPECT_TRUE(auto_ids.contains(QString::fromStdString(cfg)));
+    EXPECT_TRUE(auto_ids.contains(QString::fromStdString(users)));
+
+    // And a host that refused the workspace by its own decision takes nothing again, explicit
+    // assignment aside - one enabled folder does not overrule the host.
+    ASSERT_EQ(groups_.setInheritance(child, kInheritDisabled), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_off, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_on, workspace, kInheritAuto),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(h_off);
+    reconcile().reconcileHost(h_on);
+
+    off_rows = statesOf(off_text);
+    ASSERT_EQ(off_rows.size(), 2);
+    QSet<QString> off_ids;
+    for (const ProfileStorage::ApplyState& row : off_rows)
+    {
+        off_ids.insert(QString::fromStdString(row.profile_id));
+        EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+    }
+    // The explicit assignment of the host wins the host_config resolution, the workspace
+    // users are inherited again.
+    EXPECT_TRUE(off_ids.contains(QString::fromStdString(own)));
+    EXPECT_TRUE(off_ids.contains(QString::fromStdString(users)));
+
+    // h_on is auto now, and the folder is disabled again: its defaults are out of the queue.
+    on_rows = statesOf(on_text);
+    ASSERT_EQ(on_rows.size(), 1);
+    EXPECT_EQ(on_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(on_rows.constFirst().detail, "[\"alice\"]");
 }

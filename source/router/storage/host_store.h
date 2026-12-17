@@ -129,6 +129,13 @@ public:
     // the database fails.
     std::string_view setUpdateChannel(HostId host_id, std::string_view update_channel);
 
+    // Records the host's own decision about one workspace: whether it takes the default profiles
+    // of the workspace (and of its folders) at all - 0 auto, 1 enabled, 2 disabled, the states
+    // ProfileReconcile reads. The membership has to exist: a pair of no row answers
+    // kErrorNotFound. Nothing else of the host is touched, the revision included - the state is
+    // not an operator-edited field of the host dialog.
+    std::string_view setMembershipInheritance(HostId host_id, qint64 workspace_id, int state);
+
     // Appends every host in the database (admin-only call site) that passes |filter| to |out| and
     // sets its error_code, reading rows straight into the protobuf message. A filter with more
     // workspaces than kMaxHostFilterWorkspaces or with a negative one is refused, as is |sort| with

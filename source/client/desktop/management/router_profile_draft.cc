@@ -306,7 +306,7 @@ QJsonObject RouterProfileDraft::paramsOf(const Entry& entry,
         {
             return RouterProfileParams::assignParams(
                 resolved_profile_id.isEmpty() ? entry.profile_id : resolved_profile_id,
-                entry.scope, entry.scope_id, entry.is_default, entry.excluded);
+                entry.scope, entry.scope_id, entry.is_default);
         }
         case Operation::UNASSIGN:
         {
@@ -452,23 +452,6 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                                   .arg(entry.target_label, name)
                             : tr("Workspace \"%1\" -> profile \"%2\"")
                                   .arg(entry.target_label, name));
-                }
-                else if (entry.excluded)
-                {
-                    summary.assignments.append(
-                        tr("Exclude host \"%1\" from profile \"%2\"")
-                            .arg(entry.target_label, name));
-
-                    if (credentials && !entry.users.isEmpty())
-                    {
-                        summary.users_leaving.append(
-                            tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
-                                .arg(name, display_users(entry, entry.users),
-                                     context.scope_hosts
-                                         .value(entry.scope + QLatin1Char(':') +
-                                                entry.scope_id)
-                                         .join(", ")));
-                    }
                 }
                 else
                 {

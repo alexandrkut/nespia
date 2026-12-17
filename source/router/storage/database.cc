@@ -110,10 +110,14 @@ bool ensureSchema(SqlDatabase& db)
     // Many-to-many host membership. The scalar workspace_id/group_id on hosts mirror the primary
     // membership (the first row added) for old clients and scalar-based reads. Foreign keys drop
     // the rows with their host or workspace; the application keeps the scalar mirror in step.
+    // inherit_state is the host's own decision about a workspace: 0 - auto (no explicit choice,
+    // the flags of the groups decide), 1 - the host takes the defaults of the workspace however
+    // the groups flag, 2 - the host takes none of them, its explicit assignments only.
     if (!run("CREATE TABLE IF NOT EXISTS \"host_workspaces\" ("
              "\"host_id\" INTEGER NOT NULL,"
              "\"workspace_id\" INTEGER NOT NULL,"
              "\"group_id\" INTEGER NOT NULL DEFAULT 0,"
+             "\"inherit_state\" INTEGER NOT NULL DEFAULT 0,"
              "PRIMARY KEY(\"host_id\", \"workspace_id\"),"
              "FOREIGN KEY(\"host_id\") REFERENCES \"hosts\"(\"id\") ON DELETE CASCADE,"
              "FOREIGN KEY(\"workspace_id\") REFERENCES \"workspaces\"(\"id\") ON DELETE CASCADE)"))
@@ -197,6 +201,9 @@ bool ensureSchema(SqlDatabase& db)
         return false;
     }
 
+    // The folder of a workspace. inherit_state is the folder's own decision for its hosts:
+    // 1 - the folder passes the defaults on (its own, its parents', its workspace's), 2 - the
+    // hosts under it take none of them, only what they are assigned by name.
     if (!run("CREATE TABLE IF NOT EXISTS \"host_groups\" ("
              "\"id\" INTEGER PRIMARY KEY AUTOINCREMENT,"
              "\"revision\" INTEGER NOT NULL DEFAULT 1,"
@@ -204,6 +211,7 @@ bool ensureSchema(SqlDatabase& db)
              "\"parent_id\" INTEGER,"
              "\"name\" TEXT NOT NULL,"
              "\"comment\" TEXT NOT NULL DEFAULT '',"
+             "\"inherit_state\" INTEGER NOT NULL DEFAULT 1,"
              "FOREIGN KEY(\"workspace_id\") REFERENCES \"workspaces\"(\"id\") ON DELETE CASCADE,"
              "FOREIGN KEY(\"parent_id\") REFERENCES \"host_groups\"(\"id\") ON DELETE CASCADE)"))
     {
@@ -381,6 +389,29 @@ bool migrateTables(SqlDatabase& db)
         if (!db.exec("PRAGMA user_version = 3"))
         {
             LOG(ERROR) << "Unable to update the schema to version 3:" << db.lastError();
+            return false;
+        }
+    }
+
+    //----------------------------------------------------------------------------------------------
+    // 3.8.x -> 3.9.2: the exclusion of a profile by a host is replaced by the inheritance flags.
+    // A host decides per workspace whether it takes the defaults of it at all
+    // (host_workspaces.inherit_state), a folder decides the same for its hosts
+    // (host_groups.inherit_state). Both start at "everything is inherited", which is what every
+    // host without a flag did before; the migration adds the columns and nothing else - the
+    // rows of the old exclusion live in profiles.db3 and are converted there.
+    //----------------------------------------------------------------------------------------------
+    if (version < 4)
+    {
+        if (!db.addColumn("host_workspaces", "inherit_state", "INTEGER NOT NULL DEFAULT 0"))
+            return false;
+
+        if (!db.addColumn("host_groups", "inherit_state", "INTEGER NOT NULL DEFAULT 1"))
+            return false;
+
+        if (!db.exec("PRAGMA user_version = 4"))
+        {
+            LOG(ERROR) << "Unable to update the schema to version 4:" << db.lastError();
             return false;
         }
     }

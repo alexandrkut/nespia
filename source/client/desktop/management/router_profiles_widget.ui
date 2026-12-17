@@ -202,13 +202,32 @@
            </item>
            <item>
             <layout class="QHBoxLayout" name="layout_assignment_buttons">
-                          <item>
-              <widget class="QPushButton" name="button_exclude">
-               <property name="text">
-                <string>Exclude host</string>
-               </property>
-              </widget>
-             </item>
+              <item>
+               <widget class="QPushButton" name="button_enable_inheritance">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Put the selected hosts back to the default profiles of their workspaces</string>
+                </property>
+                <property name="text">
+                 <string>Enable inheritance</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="button_global_reset">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Enable inheritance in every workspace of the selected hosts and stage the removal of their explicitly assigned profiles</string>
+                </property>
+                <property name="text">
+                 <string>Global profile reset</string>
+                </property>
+               </widget>
+              </item>
               <item>
           <widget class="QPushButton" name="button_apply">
            <property name="enabled">

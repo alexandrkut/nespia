@@ -36,6 +36,7 @@ struct Group
     qint64 parent_id = 0; // 0 means the group sits at the workspace root.
     std::string name;
     std::string comment;
+    int inheritance = 1; // 1 - the hosts under it take the defaults, 2 - they take none.
 };
 
 class GroupStore final : public DatabaseStore
@@ -71,6 +72,12 @@ public:
     // Deletes the group and all its descendants, moving hosts from that subtree to the
     // workspace root (group_id <- 0).
     std::string_view remove(qint64 workspace_id, qint64 entry_id);
+
+    // Records the group's own decision about its hosts: whether they take the default profiles
+    // at all - 1 enabled, 2 disabled, the states ProfileReconcile reads. Nothing else of the
+    // group is touched, the revision included - the state is not an operator-edited field of
+    // the group dialog. Returns kErrorNotFound for an unknown group.
+    std::string_view setInheritance(qint64 entry_id, int state);
 };
 
 #endif // ROUTER_STORAGE_GROUP_STORE_H

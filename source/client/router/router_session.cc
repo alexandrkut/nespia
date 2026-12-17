@@ -73,7 +73,10 @@ RouterHost parseHost(const proto::router::Host& src)
     dst.workspace_id   = src.workspace_id();
     dst.group_id       = src.group_id();
     for (const auto& membership : src.memberships())
+    {
         dst.memberships.append(qMakePair(membership.workspace_id(), membership.group_id()));
+        dst.workspace_inheritance.insert(membership.workspace_id(), membership.inheritance());
+    }
     dst.display_name   = QString::fromStdString(src.display_name());
     dst.computer_name  = QString::fromStdString(src.computer_name());
     dst.cpu_arch       = QString::fromStdString(src.cpu_arch());
@@ -1068,6 +1071,7 @@ RouterGroupList RouterSession::applyGroupList(const proto::router::GroupList& li
         dst.name         = QString::fromStdString(src.name());
         dst.comment      = parseComment(src.comment());
         dst.revision     = src.revision();
+        dst.inheritance  = src.inheritance();
     }
 
     std::stable_sort(result.groups.begin(), result.groups.end(),

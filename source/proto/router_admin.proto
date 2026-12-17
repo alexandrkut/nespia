@@ -407,9 +407,16 @@ message ProfileRequest
     // "profile_delete"   - params: id. The assignments of the profile go with it.
     // "profile_list"     - no params: every profile with its version and author, and every
     //                      assignment.
-    // "profile_assign"   - params: profile_id, scope, scope_id, is_default, excluded. is_default
-    //                      is only read for a space, excluded only for a host.
+    // "profile_assign"   - params: profile_id, scope, scope_id, is_default. is_default is only
+    //                      read for a space or a workspace; a host assignment is explicit.
     // "profile_unassign" - params: profile_id, scope, scope_id.
+    // "profile_set_host_inheritance" - params: host_id, workspace_id, state. state is one of
+    //                      "auto", "enabled", "disabled": whether the host takes the default
+    //                      profiles of the workspace (and of its folders) at all. The explicit
+    //                      assignments of the host are never touched.
+    // "profile_set_group_inheritance" - params: group_id, state. state is "enabled" or
+    //                      "disabled": whether the hosts under the group take the default
+    //                      profiles (their own, their parents', the workspace's) at all.
     // The router puts the name of the administrator into params as "initiator" before the command
     // runs, replacing whatever the client sent: the author of a change is never taken from the
     // request.

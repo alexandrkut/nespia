@@ -22,9 +22,11 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QList>
+#include <QPair>
 
 #include <functional>
 #include <memory>
+#include <string>
 
 #include "client/desktop/management/content_widget.h"
 #include "client/desktop/management/router_profile_draft.h"
@@ -50,19 +52,23 @@ class QTreeWidgetItem;
 // the workspaces, folders and hosts above, and below that the application journal of every
 // profile - the queue and the answers of phase 2.
 //
-// Assignments are staged from the selected place of the tree: the arrows between the panels
+// Assignments are staged from the selected places of the tree: the arrows between the panels
 // make the selected profile the default of a folder or a workspace, assign it to a host
-// explicitly, or take the assignment back, and excluding a host is the separate button,
-// because the router keeps at most one row per profile and place - a host is assigned or
-// excluded, never both. The two profile columns name what a node actually takes: its own
-// assignments first, then what it inherits up the chain of folders and from its workspace, in
-// the order the router resolves them - an inherited profile marked with "*" and its source
-// named in the tooltip. What is checked is what Apply will send, the draft included.
+// explicitly, or take the assignment back. The tree takes a multi-selection - hosts, folders
+// and workspaces, mixed - and the arrows and the toggles act on every selected place at once.
+// A host or a folder that must not inherit the defaults of its workspace is turned off in its
+// context menu (the command goes out at once, it is not staged); the two buttons of the row
+// below the tree put the selected hosts back to inheriting - one per workspace of the node,
+// the other in every workspace of the host together with the removal of its explicit
+// assignments. The two profile columns name what a node actually takes: its own assignments
+// first, then what it inherits up the chain of folders and from its workspace, in the order
+// the router resolves them - an inherited profile marked with "*" and its source named in the
+// tooltip. What is checked is what Apply will send, the draft included.
 //
-// Nothing is sent at once: creations, edits, deletions and assignment changes are staged in a
-// draft (RouterProfileDraft) and go out only from the Apply button, after a confirmation that
-// lists them. The tree shows the server state overlaid with the draft, so what is checked is
-// what Apply will send; Discard returns the section to the loaded state.
+// Nothing of the profiles is sent at once: creations, edits, deletions and assignment changes
+// are staged in a draft (RouterProfileDraft) and go out only from the Apply button, after a
+// confirmation that lists them. The tree shows the server state overlaid with the draft, so
+// what is checked is what Apply will send; Discard returns the section to the loaded state.
 class RouterProfilesWidget final : public ContentWidget
 {
     Q_OBJECT
@@ -86,7 +92,8 @@ private slots:
     void onDeleteProfile();
     void onSnapshotPressed();
     void onAssignmentCurrentChanged(QTreeWidgetItem* current, QTreeWidgetItem* previous);
-    void onExcludePressed();
+    void onEnableInheritancePressed();
+    void onGlobalResetPressed();
     void onTransferRightPressed();
     void onTransferLeftPressed();
     void onAssignmentContextMenu(const QPoint& pos);
@@ -122,13 +129,45 @@ private:
     QJsonObject selectedProfile() const;
     QString selectedProfileId() const;
     QJsonObject nodeData(const QTreeWidgetItem* item) const;
+
+    // The node data of every selected row of the assignments tree, in the order of the
+    // selection. The arrows, the toggles of the context menu and the two buttons work on all
+    // of them; the current item is the fallback when nothing is selected.
+    QList<QJsonObject> selectedAssignmentNodes() const;
+
     void updateAssignmentButtons();
+
+    // The stored inheritance state of the host of |node| in the workspace the node stands in:
+    // 0 - auto, 1 - enabled, 2 - disabled, what the router reported and what the toggle
+    // commands set. A node of a group answers the group's own state the same way.
+    qint64 storedInheritanceState(const QJsonObject& node) const;
+
+    // Whether the resolution refuses the defaults for the node: the state is disabled, or it
+    // is auto and a disabled folder of the chain stops them. This is what the mark of the
+    // tree describes - the behavior, not the stored flag.
+    bool inheritanceRefusedForNode(const QJsonObject& node) const;
+
+    // Sends the state commands of |requests| one after another (a state command of the
+    // inheritance goes out at once, not through the draft) and refreshes the section when the
+    // run is over; a failure shows the router's answer and stops the run.
+    void sendInheritanceRequests(
+        const QList<QPair<std::string, QJsonObject>>& requests);
+
+    // The state commands of the inheritance toggle for the selected hosts and folders: every
+    // host for the workspace of its node, every folder for its own workspace.
+    QList<QPair<std::string, QJsonObject>> inheritanceRequestsForNodes(
+        const QList<QJsonObject>& nodes, bool enabled) const;
 
     // The item of the assignments tree whose node data is |node|, or nullptr - the way
     // rebuildAssignments finds the selected place again after the tree was rebuilt under it.
     QTreeWidgetItem* assignmentItemOf(const QJsonObject& node) const;
 
-    void assignNode(const QJsonObject& node, bool is_default, bool excluded);
+    // Stages the assignment (or the removal of it) of the selected profile at |node| without
+    // touching the tree: the arrows stage for every selected node first and rebuild once.
+    void stageAssignment(const QJsonObject& node, bool is_default);
+    void stageUnassignment(const QJsonObject& node);
+
+    void assignNode(const QJsonObject& node, bool is_default);
     void unassignNode(const QJsonObject& node);
 
     // One profile column of the assignments tree: the text to draw and the tooltip that says
@@ -140,11 +179,9 @@ private:
     };
 
     // The column of |kind| for a node the profiles of |in_effect| are in effect for: the names
-    // in the order the router applies them, an inherited one marked with "*", a tooltip naming
-    // the folder or workspace it comes from, and the names of |excluded| - the profiles the
-    // node refuses - listed after the ones it takes, marked "Excluded" as they always were.
-    ProfileColumn profileColumn(const QList<RouterProfileParams::EffectiveProfile>& in_effect,
-                                const QStringList& excluded) const;
+    // in the order the router applies them, an inherited one marked with "*", and a tooltip
+    // naming the folder or workspace it comes from.
+    ProfileColumn profileColumn(const QList<RouterProfileParams::EffectiveProfile>& in_effect) const;
 
     // What the tooltip says an inherited profile comes from: the folder with the path that
     // tells it apart from a folder of the same name elsewhere, or the workspace. The

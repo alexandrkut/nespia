@@ -25,6 +25,7 @@
 #include <QJsonValue>
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QString>
 
 #include "base/crypto/secure_string.h"
@@ -56,7 +57,7 @@ QJsonArray profilesOfKind(const QJsonValue& list, const QString& kind);
 QJsonArray profilesOf(const QJsonValue& list);
 
 // The assignments of the answer of profile_list - its "assignments" array - each as
-// {profile_id, scope, scope_id, is_default, excluded} with the flags read as booleans.
+// {profile_id, scope, scope_id, is_default} with the flag read as a boolean.
 QJsonArray assignmentsOf(const QJsonObject& root);
 
 // The rows of the application journal of the answer of profile_list - its "apply" array - each
@@ -70,20 +71,18 @@ enum class AssignmentKind
     NONE,      // No row for this profile and place.
     SPACE,     // The profile is the default of this space (a folder).
     WORKSPACE, // The profile is the default of this workspace.
-    HOST,      // The profile is assigned to this host explicitly.
-    EXCLUDED   // The host takes this profile from nobody.
+    HOST       // The profile is assigned to this host explicitly.
 };
 
 //--------------------------------------------------------------------------------------------------
 // The names a place carries in one column of the assignments tree: for a folder or a workspace,
 // the profiles of |kind| that are its default; for a host, the profiles of |kind| assigned to it
-// explicitly and the ones it is excluded from, read out of |assignments| against the profiles of
-// |profiles| (records of {id, kind, name}). A non-default assignment of a folder is not a name of
-// the column - the resolution never takes it.
+// explicitly, read out of |assignments| against the profiles of |profiles| (records of
+// {id, kind, name}). A non-default assignment of a folder is not a name of the column - the
+// resolution never takes it.
 struct AssignmentNames
 {
     QStringList assigned;
-    QStringList excluded;
 };
 
 AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJsonArray& profiles,
@@ -110,17 +109,20 @@ struct EffectiveProfile
 // router builds them: the assignments of the place itself first, then the defaults of
 // |space_chain| in the order given (nearest folder first), then the defaults of
 // |workspace_chain| - every step in the ascending order of the profile id, a profile already
-// taken not repeated, and a profile the place refuses (an exclusion, host scope only) never
-// taken. A non-default assignment of a folder or a workspace is not taken, the same way the
-// resolution ignores it.
+// taken not repeated, and a place named in |no_defaults| contributing no default. A non-default
+// assignment of a folder or a workspace is not taken, the same way the resolution ignores it.
 //
-// |assignments| is the list the tree shows - the loaded rows overlaid with the draft - so what
-// comes back is what Apply would send, not only what the router holds today.
+// |no_defaults| is the mirror of the decision the router's ProfileReconcile::noDefaultPlaces
+// works out from the inheritance flags: the workspaces the host does not take defaults from,
+// and the folders of those workspaces. Explicit assignments of the host are never refused by
+// it. |assignments| is the list the tree shows - the loaded rows overlaid with the draft - so
+// what comes back is what Apply would send, not only what the router holds today.
 QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const QJsonArray& profiles,
                                           const QString& scope, const QString& scope_id,
                                           const QStringList& space_chain,
                                           const QStringList& workspace_chain,
-                                          const QString& kind);
+                                          const QString& kind,
+                                          const QSet<QString>& no_defaults = {});
 
 // The folders |host| sits in, nearest first and then their parents up to the root - the order
 // the router's spaceChain walks them, the memberships in the order the router reported them.
@@ -131,6 +133,14 @@ QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost
 // The workspaces |host| belongs to in the order of its memberships, the root ones (group 0)
 // included: the workspace of a host in no folder at all is the only chain that reaches it.
 QStringList workspaceChainForHost(const RouterHost& host);
+
+// The places whose defaults |host| does not take, as the ids the resolution compares against:
+// the workspaces the host turned the inheritance off in (or whose folders did), and every
+// folder of those workspaces - the client-side mirror of the decision the router's
+// ProfileReconcile::noDefaultPlaces works out from the flags of the database. Handed to
+// effectiveProfiles, it is what makes the columns of the tree show what the host would really
+// get from Apply.
+QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const RouterHost& host);
 
 // |group_id| and then its parents up to the root: the chain a folder resolves by - a folder
 // takes what its hosts would, minus their explicit assignments, which the host column shows.
@@ -153,14 +163,13 @@ enum class PasswordIssue
 PasswordIssue checkPasswordPair(const SecureString& password, const SecureString& password_repeat);
 
 // The kind of the assignment of |profile_id| to the place (scope, scope_id), NONE when there is
-// no such row. The router keeps at most one row per profile and place, so an excluded host can
-// never also carry an explicit assignment of the same profile.
+// no such row.
 AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& profile_id,
                               const QString& scope, const QString& scope_id);
 
 // The params of profile_assign and of profile_unassign for one place.
 QJsonObject assignParams(const QString& profile_id, const QString& scope,
-                         const QString& scope_id, bool is_default, bool excluded);
+                         const QString& scope_id, bool is_default);
 QJsonObject unassignParams(const QString& profile_id, const QString& scope,
                            const QString& scope_id);
 

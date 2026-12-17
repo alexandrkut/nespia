@@ -9452,8 +9452,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profile_draft.cc" line="431"/>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="465"/>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="505"/>
+        <location filename="../client/desktop/management/router_profile_draft.cc" line="488"/>
         <source>Users of profile &quot;%1&quot; (%2) will be removed from hosts: %3</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9479,31 +9478,26 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profile_draft.cc" line="459"/>
-        <source>Exclude host &quot;%1&quot; from profile &quot;%2&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="476"/>
         <source>Host &quot;%1&quot; -&gt; profile &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="482"/>
+        <location filename="../client/desktop/management/router_profile_draft.cc" line="465"/>
         <source>The payload of profile &quot;%1&quot; will be applied to %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="494"/>
+        <location filename="../client/desktop/management/router_profile_draft.cc" line="477"/>
         <source>Remove assignment: folder &quot;%1&quot; -&gt; profile &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="497"/>
+        <location filename="../client/desktop/management/router_profile_draft.cc" line="480"/>
         <source>Remove assignment: workspace &quot;%1&quot; -&gt; profile &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_draft.cc" line="499"/>
+        <location filename="../client/desktop/management/router_profile_draft.cc" line="482"/>
         <source>Remove assignment: host &quot;%1&quot; -&gt; profile &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9892,32 +9886,32 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>RouterProfileParams</name>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="538"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="572"/>
         <source>The host profile was changed by someone else. Refresh the list and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="544"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="578"/>
         <source>A host profile with this name already exists on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="548"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="582"/>
         <source>The host profile is no longer on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="552"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="586"/>
         <source>The router refused the data.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="571"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="605"/>
         <source>The user name &quot;%1&quot; is already used in the host profile &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="579"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="613"/>
         <source>The user name &quot;%1&quot; appears twice in the profile.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9936,13 +9930,13 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="64"/>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="297"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="316"/>
         <source>Version</source>
         <translation type="unfinished">Versjon</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="72"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="319"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="345"/>
         <source>No host profiles yet.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9963,8 +9957,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1303"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1348"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1494"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1539"/>
         <source>Save current host users as profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9984,13 +9978,34 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="218"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1852"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="211"/>
+        <source>Put the selected hosts back to the default profiles of their workspaces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="214"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1990"/>
+        <source>Enable inheritance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="224"/>
+        <source>Enable inheritance in every workspace of the selected hosts and stage the removal of their explicitly assigned profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="227"/>
+        <source>Global profile reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="237"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2400"/>
         <source>Apply</source>
         <translation type="unfinished">Bruk</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="228"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="247"/>
         <source>Discard draft</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10010,223 +10025,272 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="208"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1491"/>
-        <source>Exclude host</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="243"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="262"/>
         <source>Apply state</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="263"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="282"/>
         <source>Refresh</source>
         <translation type="unfinished">Oppdater</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="282"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="301"/>
         <source>Host</source>
         <translation type="unfinished">Vert</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="287"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="306"/>
         <source>Profile</source>
         <translation type="unfinished">Profil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="292"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="311"/>
         <source>Status</source>
         <translation type="unfinished">Status</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="302"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="321"/>
         <source>Attempt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="307"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="326"/>
         <source>Details</source>
         <translation type="unfinished">Detaljer</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="881"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="882"/>
-        <source>Excluded</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="307"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="333"/>
         <source>Unable to load host profiles.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="460"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1289"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="486"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1480"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1684"/>
         <source>No session to the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="515"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="541"/>
         <source> (to delete)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="529"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="555"/>
         <source>Credentials</source>
         <translation type="unfinished">Påloggingsinformasjon</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="530"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="556"/>
         <source>Host settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="557"/>
         <source>by %1
 %2
 %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="641"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="669"/>
         <source>No workspace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="841"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="851"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="715"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="834"/>
+        <source> (no inheritance)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="716"/>
+        <source>The hosts of this folder take no default profiles - not its own, not the ones of the folders above, not the ones of the workspace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="753"/>
+        <source>The hosts of this folder take no default profiles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="835"/>
+        <source>This host takes no default profiles here - its own decision or a folder with the inheritance off stops them; the profiles assigned to it by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="903"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="913"/>
         <source>from folder &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="855"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="917"/>
         <source>from workspace &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="936"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="992"/>
         <source>Applied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="942"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="998"/>
         <source>Error</source>
         <translation type="unfinished">Feil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="949"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1005"/>
         <source>Unapply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="955"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1011"/>
         <source>Pending</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1400"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1591"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1488"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1728"/>
+        <source>The router refused the change of the inheritance: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1794"/>
+        <source>Enable inheritance for %1 in the workspaces of the selected places?
+The hosts will get the default profiles of them and of their folders again; the profiles assigned to them by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1872"/>
+        <source>Enable inheritance for %1 in all of its workspaces?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1877"/>
+        <source>Enable inheritance for %1 in all of its workspaces and remove the profiles %2 from it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1984"/>
         <source>Reset to inherited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1573"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1990"/>
+        <source>Disable inheritance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2046"/>
+        <source>Disable inheritance for the folder %1?
+The hosts of it will stop getting the default profiles of it, of the folders above it and of the workspace; the profiles assigned to them by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2054"/>
+        <source>Disable inheritance for %1?
+The host will stop getting the default profiles of the workspace of the selected place and of its folders; the profiles assigned to it by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2062"/>
+        <source>Disable inheritance for %1?
+The hosts and the folders will stop getting the default profiles of their workspaces and folders; the profiles assigned to them by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2151"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will stop getting the profile &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1579"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2157"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will get the profile &quot;%2&quot; (%3).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1603"/>
-        <source>
-The host is excluded from this profile; the exclusion stays.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1852"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2400"/>
         <source>Apply (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1883"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2431"/>
         <source>Discard all staged changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1956"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2504"/>
         <source>Failed to assign the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1962"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2510"/>
         <source>Failed to remove the assignment: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2042"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2591"/>
         <source>Discard unsaved profile changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1938"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1944"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2486"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2492"/>
         <source>Failed to save the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1950"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1786"/>
+        <source>Enable inheritance for %1 in the workspace %2?
+The host will get the default profiles of it and of its folders again; the profiles assigned to it by name stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2498"/>
         <source>Failed to delete the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1282"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1473"/>
         <source>No host is known to the router yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="791"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="842"/>
         <source>This host sits in the root of its workspace: the default profiles of the workspace reach it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1304"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1495"/>
         <source>Host:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1324"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1515"/>
         <source>The host did not answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1338"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1529"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1348"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1539"/>
         <source>Profile name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1356"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1547"/>
         <source>The profile name can not be empty.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1459"/>
-        <source>Exclude %1 from the selected host profile? An excluded host is also not assigned explicitly - the two can not stand together.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10297,7 +10361,7 @@ The host is excluded from this profile; the exclusion stays.</source>
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="157"/>
+        <location filename="../client/router/router_session.cc" line="160"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>Ruteren godtok det nye passordet, men oppføringen ble ikke oppdatert.</translation>
     </message>

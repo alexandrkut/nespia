@@ -24,6 +24,7 @@
 #include <string_view>
 
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -59,7 +60,6 @@ public:
         std::string scope;       // "space" | "workspace" | "host"
         std::string scope_id;    // Id of the group (space), of the workspace or of the host
         bool is_default = false; // Only for a space or a workspace: the profile its hosts take
-        bool excluded = false;   // Only for a host: the profile it takes from nobody
     };
 
     // What one host owes one profile: the queue of what to send and the journal of what happened
@@ -91,7 +91,7 @@ public:
     static constexpr const char* kStateApplied = "applied";
     static constexpr const char* kStateError = "error";
 
-    // The profile stopped applying to the host (unassigned, excluded or deleted) and its users
+    // The profile stopped applying to the host (unassigned or deleted) and its users
     // are owed removal from the host: the row waits in the queue like a pending one, with the
     // user names to take off recorded in its detail (a JSON array), because the profile may no
     // longer exist by the time the host comes back.
@@ -215,21 +215,33 @@ public:
     // application is assembled in: explicit assignments of the host first (in the ascending order
     // of the profile id), then the defaults of the spaces in the order of |space_chain|, then the
     // defaults of the workspaces in the order of |workspace_chain|, each place's candidates again
-    // in the ascending order of the profile id. A profile the host has excluded (scope "host",
-    // excluded) is never taken, a profile reached twice - explicitly and by a space or a
-    // workspace, or by two places of a chain - appears once, at its first place.
+    // in the ascending order of the profile id. A place named in |no_defaults| - a workspace the
+    // host does not take defaults from, or a folder of one - contributes nothing: neither its own
+    // default nor the defaults of the places above it in the same workspace. A profile reached
+    // twice - explicitly and by a space or a workspace, or by two places of a chain - appears
+    // once, at its first place.
+    //
+    // |no_defaults| is the decision "does this host take the defaults of that place", worked out
+    // by the caller from the inheritance flags (host_workspaces.inherit_state and
+    // host_groups.inherit_state of the router database): the resolution itself reads no database
+    // and knows no tree, so the caller - the one holding the memberships of the host - owns that
+    // rule. Explicit assignments of the host are never refused by it.
     //
     // For credentials this is the set of sources of the union the host is sent. For host_config
     // the caller takes at most the first one (resolve below): a host takes one config, and the
-    // merging of configs would be meaningless.
+    // merging of configs would be meaningless. An empty |no_defaults| (the default) is a host
+    // that takes the defaults of every place.
     static QList<std::string> resolveAll(const QList<Profile>& profiles,
                                          const QList<Assignment>& assignments,
                                          const std::string& host_id,
                                          const QStringList& space_chain,
                                          const QStringList& workspace_chain,
-                                         const std::string& kind);
+                                         const std::string& kind,
+                                         const QSet<QString>& no_defaults = {});
 
-    // The same, read from the database.
+    // The same, read from the database. Only this file is read here, so the inheritance flags
+    // of the router database cannot take part: callers that need them pass the decision to
+    // resolveAll themselves (ProfileReconcile does).
     QList<std::string> resolveAllForHost(const std::string& host_id,
                                          const QStringList& space_chain,
                                          const QStringList& workspace_chain,
@@ -245,15 +257,16 @@ public:
     //   3. otherwise the first workspace of |workspace_chain| that has a default profile of
     //      |kind| wins, in the order of the memberships of the host - a host at the root of a
     //      workspace sits in no space, so the workspace default is the one that reaches it;
-    //   4. a profile the host has excluded (scope "host", excluded) is never taken, neither
-    //      explicitly nor inherited;
+    //   4. a place named in |no_defaults| contributes no default - the host takes the defaults
+    //      of no workspace it has been turned off in and of no folder of such a workspace;
     //   5. candidates of one step are taken in the ascending order of the profile id, so two
     //      assignments of the same step still resolve the same way every time.
     // Only profiles of |kind| take part: a credentials profile of a space does not stand in the
     // way of a host_config profile of the same space.
     static std::string resolve(const QList<Profile>& profiles, const QList<Assignment>& assignments,
                                const std::string& host_id, const QStringList& space_chain,
-                               const QStringList& workspace_chain, const std::string& kind);
+                               const QStringList& workspace_chain, const std::string& kind,
+                               const QSet<QString>& no_defaults = {});
 
     // The same, read from the database.
     std::string resolveForHost(const std::string& host_id, const QStringList& space_chain,

@@ -83,7 +83,7 @@ void GroupStore::list(qint64 workspace_id, proto::router::GroupList* out) const
     }
 
     const char kSql[] =
-        "SELECT id, revision, IFNULL(parent_id, 0), name, comment FROM host_groups "
+        "SELECT id, revision, IFNULL(parent_id, 0), name, comment, inherit_state FROM host_groups "
         "WHERE workspace_id=?";
     SqlQuery query(db(), kSql);
     if (!query.isValid())
@@ -116,6 +116,7 @@ void GroupStore::list(qint64 workspace_id, proto::router::GroupList* out) const
         group->set_parent_id(query.columnInt64(2));
         group->set_name(query.columnTextView(3));
         group->set_comment(query.columnTextView(4));
+        group->set_inheritance(query.columnInt64(5));
     }
 
     out->set_error_code(proto::router::kErrorOk);
@@ -141,7 +142,7 @@ std::string_view GroupStore::find(qint64 workspace_id, qint64 entry_id, Group* g
     }
 
     const char kSql[] =
-        "SELECT id, revision, IFNULL(parent_id, 0), name, comment FROM host_groups "
+        "SELECT id, revision, IFNULL(parent_id, 0), name, comment, inherit_state FROM host_groups "
         "WHERE id=? AND workspace_id=?";
     SqlQuery query(db(), kSql);
     query.addInt64(entry_id);
@@ -163,6 +164,7 @@ std::string_view GroupStore::find(qint64 workspace_id, qint64 entry_id, Group* g
     group->parent_id = query.columnInt64(2);
     group->name      = query.columnTextView(3);
     group->comment   = query.columnTextView(4);
+    group->inheritance = query.columnInt64(5);
     return proto::router::kErrorOk;
 }
 
@@ -493,6 +495,40 @@ std::string_view GroupStore::remove(qint64 workspace_id, qint64 entry_id)
     {
         LOG(ERROR) << "Unable to commit transaction:" << db().lastError();
         return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view GroupStore::setInheritance(qint64 entry_id, int state)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Database is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (entry_id <= 0 || state < 1 || state > 2)
+    {
+        LOG(ERROR) << "Invalid inheritance of group" << entry_id << ":" << state;
+        return proto::router::kErrorInvalidData;
+    }
+
+    SqlQuery query(db(), "UPDATE host_groups SET inherit_state=? WHERE id=?");
+    query.addInt64(state);
+    query.addInt64(entry_id);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to execute query:" << db().lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (db().changes() == 0)
+    {
+        LOG(WARNING) << "No group" << entry_id;
+        return proto::router::kErrorNotFound;
     }
 
     return proto::router::kErrorOk;

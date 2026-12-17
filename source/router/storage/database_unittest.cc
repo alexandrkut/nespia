@@ -30,6 +30,7 @@
 #include "base/sql/sql_query.h"
 #include "proto/router.h"
 #include "proto/router_constants.h"
+#include "router/storage/group_store.h"
 #include "router/storage/host_store.h"
 #include "router/storage/user_store.h"
 #include "router/storage/workspace_store.h"
@@ -121,7 +122,7 @@ TEST_F(RouterDatabaseTest, UsersTableOf342GainsTheGuidColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 3);
+    EXPECT_EQ(version.columnInt64(0), 4);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -145,7 +146,7 @@ TEST_F(RouterDatabaseTest, HostsTableOf352GainsTheOnlineColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 3);
+    EXPECT_EQ(version.columnInt64(0), 4);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -169,7 +170,55 @@ TEST_F(RouterDatabaseTest, HostsTableOf371GainsTheUpdateChannelColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 3);
+    EXPECT_EQ(version.columnInt64(0), 4);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A 3.9.1 database has no inherit_state columns: opening such a database adds them, and every
+// membership starts auto while every group starts enabled - "everything is inherited", which is
+// what a host without a flag did before the flags existed.
+TEST_F(RouterDatabaseTest, InheritanceColumnsOf391GainTheirDefaults)
+{
+    WorkspaceStore workspaces(db_);
+    HostStore hosts(db_);
+
+    qint64 workspace_id = -1;
+    ASSERT_EQ(workspaces.add("alpha", std::string_view(), {admin_.entry_id}, &workspace_id),
+              proto::router::kErrorOk);
+
+    ASSERT_TRUE(hosts.add("hash-1", "hwid"));
+    HostId host_id = kInvalidHostId;
+    ASSERT_EQ(hosts.findByKey("hash-1", &host_id), proto::router::kErrorOk);
+    ASSERT_EQ(hosts.addMembership(host_id, workspace_id, 0), proto::router::kErrorOk);
+
+    qint64 group_id = -1;
+    GroupStore groups(db_);
+    ASSERT_EQ(groups.add(workspace_id, 0, "folder", std::string_view(), &group_id),
+              proto::router::kErrorOk);
+
+    ASSERT_TRUE(execRaw("ALTER TABLE host_workspaces DROP COLUMN inherit_state"));
+    ASSERT_TRUE(execRaw("ALTER TABLE host_groups DROP COLUMN inherit_state"));
+    ASSERT_TRUE(execRaw("PRAGMA user_version = 3"));
+
+    Database reopened;
+    ASSERT_TRUE(reopened.open(file_path_));
+
+    SqlDatabase raw;
+    ASSERT_TRUE(raw.open(file_path_));
+
+    SqlQuery membership(raw, "SELECT inherit_state FROM host_workspaces WHERE host_id=?");
+    membership.addUInt64(host_id);
+    ASSERT_EQ(membership.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(membership.columnInt64(0), 0);
+
+    SqlQuery group(raw, "SELECT inherit_state FROM host_groups WHERE id=?");
+    group.addInt64(group_id);
+    ASSERT_EQ(group.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(group.columnInt64(0), 1);
+
+    SqlQuery version(raw, "PRAGMA user_version");
+    ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(version.columnInt64(0), 4);
 }
 //--------------------------------------------------------------------------------------------------
 // A 3.5.2 database at user_version=1 keeps its hosts, workspaces and memberships when the online
@@ -215,9 +264,9 @@ TEST_F(RouterDatabaseTest, UpgradeFromVersionOneKeepsHostsAndWorkspaces)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    // The chain of migrations ends at the newest schema version: the update_channel column of
-    // 3.8 comes after the online column of 3.5.2, so a database of version 1 walks to 3.
-    EXPECT_EQ(version.columnInt64(0), 3);
+    // The chain of migrations ends at the newest schema version: the inheritance columns of
+    // 3.9.2 come after the update_channel column of 3.8, so a database of version 1 walks to 4.
+    EXPECT_EQ(version.columnInt64(0), 4);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -307,13 +307,11 @@ TEST(RouterProfileParamsTest, AssignmentsAndApplyStatesAreReadFromTheList)
     assignments.append(QJsonObject{ { "profile_id", "p1" },
                                     { "scope", "space" },
                                     { "scope_id", "10" },
-                                    { "is_default", true },
-                                    { "excluded", false } });
+                                    { "is_default", true } });
     assignments.append(QJsonObject{ { "profile_id", "p1" },
                                     { "scope", "host" },
                                     { "scope_id", "42" },
-                                    { "is_default", false },
-                                    { "excluded", true } });
+                                    { "is_default", false } });
     assignments.append(QJsonValue(QString("not an assignment")));
 
     QJsonArray apply;
@@ -331,8 +329,7 @@ TEST(RouterProfileParamsTest, AssignmentsAndApplyStatesAreReadFromTheList)
     const QJsonArray parsed_assignments = RouterProfileParams::assignmentsOf(root);
     ASSERT_EQ(parsed_assignments.size(), 2);
     EXPECT_TRUE(parsed_assignments.at(0).toObject().value("is_default").toBool());
-    EXPECT_FALSE(parsed_assignments.at(0).toObject().value("excluded").toBool());
-    EXPECT_TRUE(parsed_assignments.at(1).toObject().value("excluded").toBool());
+    EXPECT_FALSE(parsed_assignments.at(0).toObject().contains("excluded"));
 
     const QJsonArray parsed_apply = RouterProfileParams::applyStatesOf(root);
     ASSERT_EQ(parsed_apply.size(), 1);
@@ -347,27 +344,21 @@ TEST(RouterProfileParamsTest, AssignmentsAndApplyStatesAreReadFromTheList)
 
 //--------------------------------------------------------------------------------------------------
 // The tree of the section maps to the params of profile_assign: a folder checked is the default
-// of the space, a host checked is an explicit assignment, an excluded host is the same row with
-// the other flag - and the reading back of a row says which of the three it is.
+// of the space, a host checked is an explicit assignment - and the reading back of a row says
+// which of the two it is.
 TEST(RouterProfileParamsTest, AssignmentParamsMapTheTreePlaces)
 {
     const QJsonObject folder_default =
-        RouterProfileParams::assignParams("p1", "space", "10", true, false);
+        RouterProfileParams::assignParams("p1", "space", "10", true);
     EXPECT_EQ(folder_default.value("profile_id").toString(), "p1");
     EXPECT_EQ(folder_default.value("scope").toString(), "space");
     EXPECT_EQ(folder_default.value("scope_id").toString(), "10");
     EXPECT_TRUE(folder_default.value("is_default").toBool());
-    EXPECT_FALSE(folder_default.value("excluded").toBool());
 
     const QJsonObject host_explicit =
-        RouterProfileParams::assignParams("p1", "host", "42", false, false);
+        RouterProfileParams::assignParams("p1", "host", "42", false);
     EXPECT_EQ(host_explicit.value("scope").toString(), "host");
     EXPECT_FALSE(host_explicit.value("is_default").toBool());
-    EXPECT_FALSE(host_explicit.value("excluded").toBool());
-
-    const QJsonObject host_excluded =
-        RouterProfileParams::assignParams("p1", "host", "42", false, true);
-    EXPECT_TRUE(host_excluded.value("excluded").toBool());
 
     const QJsonObject unassign = RouterProfileParams::unassignParams("p1", "host", "42");
     EXPECT_EQ(unassign.keys().size(), 3);
@@ -386,15 +377,9 @@ TEST(RouterProfileParamsTest, AssignmentParamsMapTheTreePlaces)
     EXPECT_EQ(RouterProfileParams::assignmentKind(assignments, "p2", "space", "10"),
               RouterProfileParams::AssignmentKind::NONE);
 
-    // The excluded row replaces the explicit one: one row per profile and host, read as excluded.
-    QJsonArray excluded;
-    excluded.append(host_excluded);
-    EXPECT_EQ(RouterProfileParams::assignmentKind(excluded, "p1", "host", "42"),
-              RouterProfileParams::AssignmentKind::EXCLUDED);
-
     // A workspace default reads as its own kind - the checkbox of the workspace node.
     const QJsonObject workspace_default =
-        RouterProfileParams::assignParams("p1", "workspace", "7", true, false);
+        RouterProfileParams::assignParams("p1", "workspace", "7", true);
     EXPECT_EQ(workspace_default.value("scope").toString(), "workspace");
     EXPECT_EQ(workspace_default.value("scope_id").toString(), "7");
     EXPECT_TRUE(workspace_default.value("is_default").toBool());
@@ -643,9 +628,8 @@ TEST(RouterProfileParamsTest, FormSettingsBuildAndReadThePayload)
 
 //--------------------------------------------------------------------------------------------------
 // The two profile columns of the assignments tree: a folder names its defaults, a host names
-// what it takes explicitly, each split by kind - and an exclusion is reported for its kind
-// only, never as an assignment.
-TEST(RouterProfileParamsTest, AssignmentNamesSplitByKindAndExclusion)
+// what it takes explicitly, each split by kind.
+TEST(RouterProfileParamsTest, AssignmentNamesSplitByKind)
 {
     const QJsonArray profiles = {
         QJsonObject{ { "id", "cred-a" }, { "kind", "credentials" }, { "name", "office" } },
@@ -657,64 +641,49 @@ TEST(RouterProfileParamsTest, AssignmentNamesSplitByKindAndExclusion)
         QJsonObject{ { "profile_id", "cred-a" },
                      { "scope", "host" },
                      { "scope_id", "42" },
-                     { "is_default", false },
-                     { "excluded", false } },
+                     { "is_default", false } },
         QJsonObject{ { "profile_id", "cfg-a" },
                      { "scope", "host" },
                      { "scope_id", "42" },
-                     { "is_default", false },
-                     { "excluded", false } },
+                     { "is_default", false } },
         QJsonObject{ { "profile_id", "cred-b" },
-                     { "scope", "host" },
-                     { "scope_id", "42" },
-                     { "is_default", false },
-                     { "excluded", true } },
+                     { "scope", "space" },
+                     { "scope_id", "g1" },
+                     { "is_default", false } },
         QJsonObject{ { "profile_id", "cred-a" },
                      { "scope", "space" },
                      { "scope_id", "g1" },
-                     { "is_default", true },
-                     { "excluded", false } },
-        QJsonObject{ { "profile_id", "cred-b" },
-                     { "scope", "space" },
-                     { "scope_id", "g1" },
-                     { "is_default", false },
-                     { "excluded", false } }
+                     { "is_default", true } }
     };
 
     const auto host_credentials = RouterProfileParams::assignmentNamesForPlace(
         assignments, profiles, "host", "42", "credentials");
     EXPECT_EQ(host_credentials.assigned, QStringList{ "office" });
-    EXPECT_EQ(host_credentials.excluded, QStringList{ "branch" });
 
     const auto host_settings = RouterProfileParams::assignmentNamesForPlace(
         assignments, profiles, "host", "42", "host_config");
     EXPECT_EQ(host_settings.assigned, QStringList{ "servers" });
-    EXPECT_TRUE(host_settings.excluded.isEmpty());
 
     // Of a folder only its defaults stand in the columns.
     const auto folder_credentials = RouterProfileParams::assignmentNamesForPlace(
         assignments, profiles, "space", "g1", "credentials");
     EXPECT_EQ(folder_credentials.assigned, QStringList{ "office" });
-    EXPECT_TRUE(folder_credentials.excluded.isEmpty());
 
-    // Of a workspace the same: its defaults by kind stand in the columns of the workspace node.
+    // A workspace default reads as its own kind - the column of the workspace node.
     const QJsonArray workspace_assignments = {
         QJsonObject{ { "profile_id", "cred-a" },
                      { "scope", "workspace" },
                      { "scope_id", "w1" },
-                     { "is_default", true },
-                     { "excluded", false } },
+                     { "is_default", true } },
         QJsonObject{ { "profile_id", "cfg-a" },
                      { "scope", "workspace" },
                      { "scope_id", "w1" },
-                     { "is_default", true },
-                     { "excluded", false } }
+                     { "is_default", true } }
     };
 
     const auto workspace_credentials = RouterProfileParams::assignmentNamesForPlace(
         workspace_assignments, profiles, "workspace", "w1", "credentials");
     EXPECT_EQ(workspace_credentials.assigned, QStringList{ "office" });
-    EXPECT_TRUE(workspace_credentials.excluded.isEmpty());
 
     const auto workspace_settings = RouterProfileParams::assignmentNamesForPlace(
         workspace_assignments, profiles, "workspace", "w1", "host_config");
@@ -740,14 +709,13 @@ QJsonObject profileRecord(const char* id, const char* kind, const char* name)
 
 // An assignment row the way the router keeps one.
 QJsonObject assignmentRow(const char* profile_id, const char* scope, const QString& scope_id,
-                          bool is_default, bool excluded = false)
+                          bool is_default)
 {
     QJsonObject row;
     row.insert("profile_id", profile_id);
     row.insert("scope", scope);
     row.insert("scope_id", scope_id);
     row.insert("is_default", is_default);
-    row.insert("excluded", excluded);
     return row;
 }
 
@@ -825,35 +793,79 @@ TEST(RouterProfileParamsTest, EffectiveProfilesFollowTheResolveOrder)
 }
 
 //--------------------------------------------------------------------------------------------------
-// A profile the host refuses is never taken, whatever carries it above - the exclusion is the
-// host's own word about the profile, and it outranks every default.
-TEST(RouterProfileParamsTest, AnExcludedHostRefusesWhatItInherits)
+// The refusal the inheritance flags bring in: a host that turned the inheritance of a
+// workspace off takes only its explicit assignments, one that turned it on takes the defaults
+// however its folders flag, and one without a choice of its own is stopped by a disabled
+// folder of its chain - the mirror of the rule the router's resolve follows.
+TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
 {
+    const QList<RouterGroup> groups = {
+        makeGroup(11, 1, 0, "root"),
+        makeGroup(12, 1, 11, "leaf")
+    };
+    RouterGroup disabled = makeGroup(12, 1, 11, "leaf");
+    disabled.inheritance = 2;
+
     const QJsonArray profiles = {
         profileRecord("cred-a", "credentials", "office"),
-        profileRecord("cred-b", "credentials", "branch")
+        profileRecord("cred-b", "credentials", "branch"),
+        profileRecord("cred-c", "credentials", "own")
     };
 
     const QJsonArray assignments = {
-        assignmentRow("cred-a", "host", "42", false, true),
-        assignmentRow("cred-a", "space", "g1", true),
-        assignmentRow("cred-a", "workspace", "w1", true),
-        assignmentRow("cred-b", "workspace", "w1", true)
+        assignmentRow("cred-a", "space", "12", true),
+        assignmentRow("cred-a", "workspace", "1", true),
+        assignmentRow("cred-b", "workspace", "1", true),
+        assignmentRow("cred-c", "host", "42", false)
     };
 
-    const QList<RouterProfileParams::EffectiveProfile> in_effect =
+    // The host turned the inheritance of the workspace off: its folder chain is refused with
+    // the workspace, and only the explicit assignment is left.
+    RouterHost off;
+    off.host_id = 42;
+    off.memberships.append(QPair<qint64, qint64>(1, 12));
+    off.workspace_inheritance.insert(1, 2);
+
+    const QSet<QString> refused_off =
+        RouterProfileParams::refusedDefaultPlaces(groups, off);
+    EXPECT_TRUE(refused_off.contains(QStringLiteral("1")));
+    EXPECT_TRUE(refused_off.contains(QStringLiteral("11")));
+    EXPECT_TRUE(refused_off.contains(QStringLiteral("12")));
+
+    // The defaults are refused; the explicit assignment of the host is never refused.
+    const QList<RouterProfileParams::EffectiveProfile> refused_result =
         RouterProfileParams::effectiveProfiles(assignments, profiles, "host", "42",
-                                               { "g1" }, { "w1" }, "credentials");
+                                               { "12" }, { "1" }, "credentials", refused_off);
+    ASSERT_EQ(refused_result.size(), 1);
+    EXPECT_TRUE(refused_result.constFirst().own);
+    EXPECT_EQ(refused_result.constFirst().profile_name, QStringLiteral("own"));
 
-    // Only the branch the host does not refuse is left - the office is gone from every step.
-    EXPECT_EQ(drawnNames(in_effect), QStringList({ "*branch" }));
+    // The host that turned it on takes the defaults even under a disabled folder.
+    RouterHost on = off;
+    on.workspace_inheritance.insert(1, 1);
+    const QSet<QString> refused_on =
+        RouterProfileParams::refusedDefaultPlaces(groups, on);
+    EXPECT_TRUE(refused_on.isEmpty());
+    EXPECT_EQ(drawnNames(RouterProfileParams::effectiveProfiles(
+                  assignments, profiles, "host", "42", { "12" }, { "1" }, "credentials",
+                  refused_on)),
+              QStringList({ "own", "*office", "*branch" }));
 
-    // A folder is never refused by an exclusion of a host: the same rows resolve for it, and
-    // the office it carries as its own default comes back.
-    const QList<RouterProfileParams::EffectiveProfile> for_folder =
-        RouterProfileParams::effectiveProfiles(assignments, profiles, "space", "g1",
-                                               { "g1" }, { "w1" }, "credentials");
-    EXPECT_EQ(drawnNames(for_folder), QStringList({ "office", "*branch" }));
+    // The host without a choice of its own is stopped by the disabled folder of its chain.
+    RouterHost automatic = off;
+    automatic.workspace_inheritance.insert(1, 0);
+    const QSet<QString> refused_auto = RouterProfileParams::refusedDefaultPlaces(
+        QList<RouterGroup>{ makeGroup(11, 1, 0, "root"), disabled }, automatic);
+    EXPECT_EQ(refused_auto, refused_off);
+
+    // The same host under an enabled folder takes everything inherited.
+    const QSet<QString> nothing_refused = RouterProfileParams::refusedDefaultPlaces(
+        groups, automatic);
+    EXPECT_TRUE(nothing_refused.isEmpty());
+    EXPECT_EQ(drawnNames(RouterProfileParams::effectiveProfiles(
+                  assignments, profiles, "host", "42", { "12" }, { "1" }, "credentials",
+                  nothing_refused)),
+              QStringList({ "own", "*office", "*branch" }));
 }
 
 //--------------------------------------------------------------------------------------------------

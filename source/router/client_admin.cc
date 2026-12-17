@@ -20,20 +20,24 @@
 
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <optional>
 
 #include "base/core_application.h"
 #include "base/logging.h"
+#include "base/peer/host_id.h"
 #include "base/serialization.h"
 #include "proto/router_admin.h"
 #include "proto/router_constants.h"
 #include "proto/router_host.h"
 #include "router/client_operator.h"
 #include "router/handlers/host_request_handler.h"
+#include "router/handlers/request_result.h"
 #include "router/handlers/user_request_handler.h"
 #include "router/handlers/workspace_request_handler.h"
 #include "router/profile_commands.h"
 #include "router/profile_reconcile.h"
 #include "router/storage/access_log.h"
+#include "router/storage/group_store.h"
 #include "router/storage/host_store.h"
 #include "router/workers/client_worker.h"
 #include "router/workers/host_worker.h"
@@ -671,6 +675,109 @@ QList<HostId> affectedHosts(Database& database, ProfileStorage& storage,
 }
 
 //--------------------------------------------------------------------------------------------------
+// The states the inheritance commands take, by the word the client sends them in. "auto" is not
+// in the user interface (the reset button puts "enabled" instead) but the storage keeps it, so
+// the command reads it too: a caller that wants to lift its own explicit choice can.
+std::optional<int> inheritanceStateOf(const QJsonObject& params)
+{
+    const QString state = params.value("state").toString().trimmed();
+
+    if (state == QLatin1String("auto"))
+        return kInheritAuto;
+
+    if (state == QLatin1String("enabled"))
+        return kInheritEnabled;
+
+    if (state == QLatin1String("disabled"))
+        return kInheritDisabled;
+
+    return std::nullopt;
+}
+
+//--------------------------------------------------------------------------------------------------
+// "profile_set_host_inheritance": the host's own decision about one workspace it is a member of.
+// The flag lives in the router database (host_workspaces.inherit_state), not in the profile
+// storage; what the profiles storage owes afterwards is reworked right here, the way the
+// assignment commands do it through the affected-hosts path.
+ProfileCommands::Result setHostInheritance(Database& database, ProfileStorage& storage,
+                                           const QJsonObject& params)
+{
+    const HostId host_id = stringToHostId(params.value("host_id").toString());
+    const qint64 workspace_id = params.value("workspace_id").toInteger();
+    const std::optional<int> state = inheritanceStateOf(params);
+
+    if (host_id == kInvalidHostId || workspace_id <= 0 || !state)
+    {
+        LOG(ERROR) << "Invalid inheritance request of host" << params.value("host_id").toString()
+                   << "in workspace" << workspace_id;
+        return ProfileCommands::Result{ proto::router::kErrorInvalidData, "" };
+    }
+
+    const std::string_view error =
+        HostStore(database).setMembershipInheritance(host_id, workspace_id, *state);
+    if (error != proto::router::kErrorOk)
+        return ProfileCommands::Result{ std::string(error), "" };
+
+    // The decision changes what the host inherits, so what it owes is worked out again, and a
+    // host that is connected right now is told about the new queue at once.
+    ProfileReconcile reconcile(database, storage);
+    reconcile.reconcileHost(host_id);
+
+    HostWorker* host_worker = CoreApplication::findWorker<HostWorker>();
+    if (host_worker)
+        host_worker->applyProfiles(host_id);
+
+    ProfileCommands::Result result;
+    result.error_code = std::string(error);
+    result.result = QJsonDocument(QJsonObject{
+            { "host_id", params.value("host_id") },
+            { "workspace_id", workspace_id },
+            { "state", params.value("state") } }).toJson(QJsonDocument::Compact).toStdString();
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+// "profile_set_group_inheritance": the group's decision about its hosts, the whole subtree of it.
+ProfileCommands::Result setGroupInheritance(Database& database, ProfileStorage& storage,
+                                            const QJsonObject& params)
+{
+    const qint64 group_id = params.value("group_id").toInteger();
+    const std::optional<int> state = inheritanceStateOf(params);
+
+    if (group_id <= 0 || !state)
+    {
+        LOG(ERROR) << "Invalid inheritance request of group" << group_id;
+        return ProfileCommands::Result{ proto::router::kErrorInvalidData, "" };
+    }
+
+    const std::string_view error = GroupStore(database).setInheritance(group_id, *state);
+    if (error != proto::router::kErrorOk)
+        return ProfileCommands::Result{ std::string(error), "" };
+
+    // The hosts of the group and of every group below it change what they inherit: their queues
+    // are worked out again, the connected ones told at once.
+    ProfileReconcile reconcile(database, storage);
+    const QList<HostId> hosts =
+        reconcile.hostsOfScope(ProfileStorage::kScopeSpace, QString::number(group_id).toStdString());
+
+    reconcile.reconcileHosts(hosts);
+
+    HostWorker* host_worker = CoreApplication::findWorker<HostWorker>();
+    if (host_worker)
+    {
+        for (const HostId host_id : hosts)
+            host_worker->applyProfiles(host_id);
+    }
+
+    ProfileCommands::Result result;
+    result.error_code = std::string(error);
+    result.result = QJsonDocument(QJsonObject{
+            { "group_id", group_id },
+            { "state", params.value("state") } }).toJson(QJsonDocument::Compact).toStdString();
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
 void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
 {
     const std::string command_name = request.command_name();
@@ -690,6 +797,43 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
     {
         CLOG(ERROR) << "Profile command" << command_name << "refused: no profile storage";
         result->set_error_code(proto::router::kErrorInternalError);
+    }
+    else if (command_name == proto::router::kCommandProfileSetHostInheritance ||
+             command_name == proto::router::kCommandProfileSetGroupInheritance)
+    {
+        // The inheritance commands are handled here and not in ProfileCommands: they write the
+        // flags of the router database (host_workspaces and host_groups), which the profile
+        // storage does not see, and they work out what the affected hosts owe themselves.
+        const QJsonObject object =
+            QJsonDocument::fromJson(QByteArray::fromStdString(params)).object();
+
+        const ProfileCommands::Result handled =
+            command_name == proto::router::kCommandProfileSetHostInheritance
+                ? setHostInheritance(database(), storage, object)
+                : setGroupInheritance(database(), storage, object);
+
+        result->set_error_code(handled.error_code);
+        if (!handled.result.empty())
+            result->set_result(handled.result);
+
+        if (handled.error_code == proto::router::kErrorOk)
+        {
+            CLOG(INFO) << "Profile command" << command_name << "by" << userName();
+
+            // The lists the other sessions cache have changed: the states of hosts and groups
+            // are part of what they show.
+            RequestResult notify;
+            notify.error_code = handled.error_code;
+            notify.notify_flags = command_name == proto::router::kCommandProfileSetHostInheritance
+                                      ? ClientWorker::NOTIFY_HOSTS
+                                      : ClientWorker::NOTIFY_GROUPS | ClientWorker::NOTIFY_HOSTS;
+            applyRequestResult(notify);
+        }
+        else
+        {
+            CLOG(WARNING) << "Profile command" << command_name << "by" << userName()
+                          << "failed:" << handled.error_code;
+        }
     }
     else
     {

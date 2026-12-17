@@ -294,49 +294,37 @@ TEST_F(ProfileCommandsTest, FlagsAreCheckedAgainstTheScope)
 
     const QString id = QString::fromStdString(profiles().constFirst().id);
 
-    // A space has defaults and no exclusions.
+    // A space has a default.
     QJsonObject space;
     space.insert("profile_id", id);
     space.insert("scope", ProfileStorage::kScopeSpace);
     space.insert("scope_id", "g1");
     space.insert("is_default", true);
-    space.insert("excluded", false);
     ASSERT_EQ(run(proto::router::kCommandProfileAssign, space).error_code, proto::router::kErrorOk);
 
-    space.insert("excluded", true);
-    EXPECT_EQ(run(proto::router::kCommandProfileAssign, space).error_code,
-              proto::router::kErrorInvalidData);
-
-    // A host has exclusions and no defaults.
+    // A host has no default of its own.
     QJsonObject host;
     host.insert("profile_id", id);
     host.insert("scope", ProfileStorage::kScopeHost);
     host.insert("scope_id", "h1");
     host.insert("is_default", false);
-    host.insert("excluded", true);
     ASSERT_EQ(run(proto::router::kCommandProfileAssign, host).error_code, proto::router::kErrorOk);
 
     host.insert("is_default", true);
     EXPECT_EQ(run(proto::router::kCommandProfileAssign, host).error_code,
               proto::router::kErrorInvalidData);
 
-    // A workspace assignment is a default by definition: without the flag it is refused, an
-    // exclusion there is refused, and the default itself goes through and can be dropped.
+    // A workspace assignment is a default by definition: without the flag it is refused, and
+    // the default itself goes through and can be dropped.
     QJsonObject ws;
     ws.insert("profile_id", id);
     ws.insert("scope", ProfileStorage::kScopeWorkspace);
     ws.insert("scope_id", "w1");
     ws.insert("is_default", false);
-    ws.insert("excluded", false);
     EXPECT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code,
               proto::router::kErrorInvalidData);
 
     ws.insert("is_default", true);
-    ws.insert("excluded", true);
-    EXPECT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code,
-              proto::router::kErrorInvalidData);
-
-    ws.insert("excluded", false);
     ASSERT_EQ(run(proto::router::kCommandProfileAssign, ws).error_code, proto::router::kErrorOk);
 
     QJsonObject ws_unassign;

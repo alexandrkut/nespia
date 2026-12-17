@@ -243,7 +243,6 @@ TEST(LiveProfileCheck, ApplyProfilesToTheConnectedHost)
     assign.insert("scope", QLatin1String(ProfileStorage::kScopeHost));
     assign.insert("scope_id", QString::fromStdString(host_id));
     assign.insert("is_default", false);
-    assign.insert("excluded", false);
 
     ASSERT_EQ(admin.profile("profile_assign", assign).error_code, proto::router::kErrorOk);
 
@@ -321,7 +320,6 @@ TEST(LiveProfileCheck, ApplyProfilesToTheConnectedHost)
         assign_users.insert("scope", QLatin1String(ProfileStorage::kScopeHost));
         assign_users.insert("scope_id", QString::fromStdString(host_id));
         assign_users.insert("is_default", false);
-        assign_users.insert("excluded", false);
 
         ASSERT_EQ(admin.profile("profile_assign", assign_users).error_code, proto::router::kErrorOk);
         ASSERT_TRUE(admin.waitForState(host_id, users_profile_id, ProfileStorage::kStateApplied, 60));

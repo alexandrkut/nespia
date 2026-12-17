@@ -56,6 +56,11 @@ message Group
     int64 parent_id = 3; // 0 means the group sits at the workspace root.
     string name     = 4;
     string comment  = 5;
+    // Whether the hosts under the group take the default profiles at all: 1 - they do (their
+    // own defaults, the ones of the folders above and of the workspace), 2 - they take none,
+    // only what they are assigned by name. 0 reads as 1: a router that predates the field
+    // leaves it unset, and the unset value stands for the default state.
+    int64 inheritance = 6;
 }
 
 message GroupListRequest
@@ -114,6 +119,11 @@ message HostMembership
 {
     int64 workspace_id = 1;
     int64 group_id     = 2;
+    // The host's own decision about this workspace: 0 - auto (the host made no choice, the
+    // flags of its groups decide), 1 - the host takes the defaults of the workspace however
+    // the groups flag, 2 - the host takes none of them, its explicit assignments only.
+    // Unset (0) is the default state, so a router that predates the field reads as auto.
+    int64 inheritance = 3;
 }
 
 message Host

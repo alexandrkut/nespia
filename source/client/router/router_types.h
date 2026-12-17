@@ -21,6 +21,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QMetaType>
 #include <QString>
@@ -80,6 +81,11 @@ struct RouterHost
     qint64 workspace_id = 0;
     qint64 group_id = 0;
     QList<QPair<qint64, qint64>> memberships; // (workspace_id, group_id)
+    // The host's own decision about each workspace it is a member of, by workspace_id:
+    // 0 - auto (the host made no choice, the folders decide), 1 - it takes the defaults of the
+    // workspace, 2 - it takes none of them, its explicit assignments only. A workspace the
+    // record does not mention reads as auto.
+    QHash<qint64, qint64> workspace_inheritance;
     QString display_name;
     QString computer_name;
     QString cpu_arch;
@@ -128,6 +134,10 @@ struct RouterGroup
     qint64 parent_id = 0;    // 0 means the group sits at the workspace root.
     QString name;
     QString comment;
+    // Whether the hosts under the group take the default profiles at all: 1 - they do, 2 - they
+    // take none, only what they are assigned by name. 0 reads as 1 - a router that predates the
+    // field leaves it unset, and the unset value stands for the default state.
+    qint64 inheritance = 0;
 };
 
 struct RouterGroupList

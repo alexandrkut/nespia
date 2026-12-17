@@ -69,7 +69,7 @@ Entry makeModify(const QString& profile_id, const QStringList& users,
 //--------------------------------------------------------------------------------------------------
 // A staged assignment (or with |unassign|, its removal) of |profile_id| to one place.
 Entry makeAssign(const QString& profile_id, const QString& scope, const QString& scope_id,
-                 bool unassign = false, bool excluded = false, const QString& profile_name = "office")
+                 bool unassign = false, const QString& profile_name = "office")
 {
     Entry entry;
     entry.operation = unassign ? Operation::UNASSIGN : Operation::ASSIGN;
@@ -79,7 +79,6 @@ Entry makeAssign(const QString& profile_id, const QString& scope, const QString&
     entry.scope = scope;
     entry.scope_id = scope_id;
     entry.is_default = scope == "space";
-    entry.excluded = excluded;
     entry.users = { "alice", "bob" };
     return entry;
 }
@@ -216,8 +215,8 @@ TEST(RouterProfileDraftTest, SendingOrderDeletesLast)
 
 //--------------------------------------------------------------------------------------------------
 // The confirmation text: a credentials removal names the users that leave and the hosts they
-// leave, a folder default names its folder, an exclusion says so - all from the entries and the
-// loaded state, nothing sent.
+// leave, a folder default names its folder, a host assignment names its host - all from the
+// entries and the loaded state, nothing sent.
 TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
 {
     RouterProfileDraft draft;
@@ -231,9 +230,9 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
     folder_default.target_label = "servers";
     draft.stage(folder_default);
 
-    Entry exclude = makeAssign("p1", "host", "43", false, true);
-    exclude.target_label = "old-box";
-    draft.stage(exclude);
+    Entry explicit_host = makeAssign("p1", "host", "43", false);
+    explicit_host.target_label = "old-box";
+    draft.stage(explicit_host);
 
     RouterProfileDraft::DescribeContext context;
     context.profile_names.insert("p1", "office");
@@ -262,7 +261,6 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
     // The disabled user is marked as such in the confirmation.
     EXPECT_TRUE(leaving.contains(QLatin1String("bob (disabled)")));
     EXPECT_TRUE(leaving.contains(QLatin1String("ws1-box")));
-    EXPECT_TRUE(leaving.contains(QLatin1String("old-box")));
 }
 
 //--------------------------------------------------------------------------------------------------

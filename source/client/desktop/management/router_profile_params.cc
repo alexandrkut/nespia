@@ -165,7 +165,6 @@ QJsonArray assignmentsOf(const QJsonObject& root)
         entry.insert("scope", assignment.value("scope"));
         entry.insert("scope_id", assignment.value("scope_id"));
         entry.insert("is_default", assignment.value("is_default").toBool());
-        entry.insert("excluded", assignment.value("excluded").toBool());
         result.append(entry);
     }
 
@@ -214,9 +213,6 @@ AssignmentKind assignmentKind(const QJsonArray& assignments, const QString& prof
             continue;
         }
 
-        if (assignment.value("excluded").toBool())
-            return AssignmentKind::EXCLUDED;
-
         if (!assignment.value("is_default").toBool())
             return AssignmentKind::HOST;
 
@@ -256,18 +252,11 @@ AssignmentNames assignmentNamesForPlace(const QJsonArray& assignments, const QJs
         if (kind_of.value(profile_id) != kind)
             continue;
 
-        if (assignment.value("excluded").toBool())
-        {
-            result.excluded.append(name_of.value(profile_id, profile_id));
-        }
-        else if (scope == QLatin1String("host") || assignment.value("is_default").toBool())
-        {
+        if (scope == QLatin1String("host") || assignment.value("is_default").toBool())
             result.assigned.append(name_of.value(profile_id, profile_id));
-        }
     }
 
     result.assigned.sort();
-    result.excluded.sort();
     return result;
 }
 
@@ -276,38 +265,21 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
                                           const QString& scope, const QString& scope_id,
                                           const QStringList& space_chain,
                                           const QStringList& workspace_chain,
-                                          const QString& kind)
+                                          const QString& kind,
+                                          const QSet<QString>& no_defaults)
 {
     QList<EffectiveProfile> result;
 
     if (scope_id.isEmpty() || kind.isEmpty())
         return result;
 
-    // The profiles of the kind asked for, by their name. A place has at most one row per
-    // profile, so an assignment and an exclusion of the same profile can never both stand.
+    // The profiles of the kind asked for, by their name.
     QHash<QString, QString> name_of;
     for (const QJsonValue& value : profiles)
     {
         const QJsonObject profile = value.toObject();
         if (profile.value("kind").toString() == kind)
             name_of.insert(profile.value("id").toString(), profile.value("name").toString());
-    }
-
-    // The profiles this place refuses to take: an exclusion is a row of a host and of nothing
-    // else, so a folder or a workspace is never refused by one.
-    QSet<QString> refused;
-    if (scope == QLatin1String("host"))
-    {
-        for (const QJsonValue& value : assignments)
-        {
-            const QJsonObject assignment = value.toObject();
-            if (assignment.value("scope").toString() == QLatin1String("host") &&
-                assignment.value("scope_id").toString() == scope_id &&
-                assignment.value("excluded").toBool())
-            {
-                refused.insert(assignment.value("profile_id").toString());
-            }
-        }
     }
 
     QSet<QString> taken;
@@ -322,8 +294,7 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 
         for (const QString& candidate : candidates)
         {
-            if (taken.contains(candidate) || !name_of.contains(candidate) ||
-                refused.contains(candidate))
+            if (taken.contains(candidate) || !name_of.contains(candidate))
             {
                 continue;
             }
@@ -340,14 +311,14 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
         }
     };
 
-    // The assignments of the place itself come before every inherited default.
+    // The assignments of the place itself come before every inherited default - and no flag of
+    // inheritance stands in their way: what the host is assigned by name, it takes.
     QStringList candidates;
     for (const QJsonValue& value : assignments)
     {
         const QJsonObject assignment = value.toObject();
         if (assignment.value("scope").toString() != scope ||
-            assignment.value("scope_id").toString() != scope_id ||
-            assignment.value("excluded").toBool())
+            assignment.value("scope_id").toString() != scope_id)
         {
             continue;
         }
@@ -363,9 +334,14 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 
     // Then the folders in the order given - the nearest first - and then the workspaces: a
     // folder default of any membership stands before a workspace default, and a host in no
-    // folder at all is reached by the second pass alone.
+    // folder at all is reached by the second pass alone. A place the caller put into
+    // |no_defaults| - a folder of a workspace the host does not take defaults from - gives
+    // nothing here.
     for (const QString& space : space_chain)
     {
+        if (no_defaults.contains(space))
+            continue;
+
         candidates.clear();
 
         for (const QJsonValue& value : assignments)
@@ -384,6 +360,9 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 
     for (const QString& workspace : workspace_chain)
     {
+        if (no_defaults.contains(workspace))
+            continue;
+
         candidates.clear();
 
         for (const QJsonValue& value : assignments)
@@ -477,6 +456,62 @@ QStringList workspaceChainForHost(const RouterHost& host)
 }
 
 //--------------------------------------------------------------------------------------------------
+QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const RouterHost& host)
+{
+    QSet<QString> result;
+
+    // The rule the router's ProfileReconcile::noDefaultPlaces works out from the inheritance
+    // flags, mirrored over the records the client holds. Per membership: the host turned the
+    // inheritance off (2) - the workspace is refused; it turned it on (1) - the folders decide
+    // nothing; it made no choice (0) - one disabled folder anywhere up to the root refuses the
+    // whole membership. The folders of a refused workspace are refused with it.
+    for (const QPair<qint64, qint64>& membership : host.memberships)
+    {
+        const qint64 workspace_id = membership.first;
+        const qint64 group_id = membership.second;
+        const qint64 state = host.workspace_inheritance.value(workspace_id, 0);
+
+        const QStringList chain = spaceChainForFolder(groups, group_id);
+
+        if (state == 2)
+        {
+            result.insert(QString::number(workspace_id));
+            for (const QString& id : chain)
+                result.insert(id);
+            continue;
+        }
+
+        if (state == 1)
+            continue;
+
+        bool disabled = false;
+        for (const QString& id : chain)
+        {
+            const qint64 candidate = id.toLongLong();
+            for (const RouterGroup& group : groups)
+            {
+                if (group.entry_id == candidate && group.inheritance == 2)
+                {
+                    disabled = true;
+                    break;
+                }
+            }
+            if (disabled)
+                break;
+        }
+
+        if (!disabled)
+            continue;
+
+        result.insert(QString::number(workspace_id));
+        for (const QString& id : chain)
+            result.insert(id);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
 PasswordIssue checkPasswordPair(const SecureString& password, const SecureString& password_repeat)
 {
     if (password != password_repeat)
@@ -496,14 +531,13 @@ PasswordIssue checkPasswordPair(const SecureString& password, const SecureString
 
 //--------------------------------------------------------------------------------------------------
 QJsonObject assignParams(const QString& profile_id, const QString& scope,
-                         const QString& scope_id, bool is_default, bool excluded)
+                         const QString& scope_id, bool is_default)
 {
     QJsonObject params;
     params.insert("profile_id", profile_id);
     params.insert("scope", scope);
     params.insert("scope_id", scope_id);
     params.insert("is_default", is_default);
-    params.insert("excluded", excluded);
     return params;
 }
 

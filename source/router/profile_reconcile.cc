@@ -132,6 +132,87 @@ QStringList ProfileReconcile::workspaceChain(HostId host_id) const
 }
 
 //--------------------------------------------------------------------------------------------------
+QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
+{
+    QSet<QString> result;
+
+    if (!isValid() || host_id == kInvalidHostId)
+        return result;
+
+    // The memberships of the host in the order they were added, with the state the host keeps
+    // for each workspace. The flags live in the router database, next to the memberships.
+    SqlQuery memberships(db(),
+                         "SELECT workspace_id, group_id, inherit_state FROM host_workspaces "
+                         "WHERE host_id=? ORDER BY rowid");
+    memberships.addUInt64(host_id);
+
+    while (true)
+    {
+        const SqlQuery::StepResult step = memberships.next();
+        if (step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to read the memberships of host" << host_id << ":"
+                       << db().lastError();
+            return QSet<QString>();
+        }
+        if (step != SqlQuery::StepResult::ROW)
+            break;
+
+        const qint64 workspace_id = memberships.columnInt64(0);
+        qint64 group_id = memberships.columnInt64(1);
+        const int state = memberships.columnInt64(2);
+
+        if (state == kInheritEnabled)
+            continue; // The host turned it on: it takes the defaults however the groups flag.
+
+        if (state == kInheritAuto)
+        {
+            // The host made no choice: the groups of the folder chain decide. One disabled
+            // folder anywhere up to the root turns the inheritance of the whole membership off.
+            bool disabled = false;
+
+            for (int depth = 0; group_id > 0 && depth < kMaxDepth && !disabled; ++depth)
+            {
+                SqlQuery group(db(),
+                               "SELECT parent_id, inherit_state FROM host_groups WHERE id=?");
+                group.addInt64(group_id);
+
+                if (group.next() != SqlQuery::StepResult::ROW)
+                    break;
+
+                if (group.columnInt64(1) == kInheritDisabled)
+                    disabled = true;
+
+                group_id = group.columnInt64(0);
+            }
+
+            if (!disabled)
+                continue;
+        }
+
+        // The workspace is refused, and with it every folder of the chain the membership sits
+        // in: the defaults of none of them reach the host.
+        result.insert(QString::number(workspace_id));
+
+        for (qint64 chain_id = memberships.columnInt64(1);
+             chain_id > 0 && !result.contains(QString::number(chain_id)); )
+        {
+            result.insert(QString::number(chain_id));
+
+            SqlQuery parent(db(), "SELECT parent_id FROM host_groups WHERE id=?");
+            parent.addInt64(chain_id);
+
+            if (parent.next() != SqlQuery::StepResult::ROW)
+                break;
+
+            chain_id = parent.columnInt64(0);
+        }
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
 QList<HostId> ProfileReconcile::hostsOfScope(const std::string& scope,
                                              const std::string& scope_id) const
 {
@@ -274,7 +355,7 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
 
     const QList<std::string> ids = ProfileStorage::resolveAll(
         profiles, assignments, hostIdToString(host_id).toStdString(), spaceChain(host_id),
-        workspaceChain(host_id), ProfileStorage::kKindCredentials);
+        workspaceChain(host_id), ProfileStorage::kKindCredentials, noDefaultPlaces(host_id));
 
     for (const std::string& id : ids)
     {
@@ -329,11 +410,11 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     };
 
     want(ProfileStorage::resolve(profiles, assignments, host_id_text, chain, workspace_chain,
-                                 ProfileStorage::kKindHostConfig));
+                                 ProfileStorage::kKindHostConfig, noDefaultPlaces(host_id)));
 
     for (const std::string& profile_id : ProfileStorage::resolveAll(
              profiles, assignments, host_id_text, chain, workspace_chain,
-             ProfileStorage::kKindCredentials))
+             ProfileStorage::kKindCredentials, noDefaultPlaces(host_id)))
     {
         want(profile_id);
     }
@@ -347,7 +428,8 @@ void ProfileReconcile::reconcileHost(HostId host_id)
         known.insert(row.profile_id, row);
 
     // Everything the host carried a row for and no longer resolves to is taken off it: the
-    // assignment was dropped, the host was excluded or the profile was deleted. A credentials
+    // assignment was dropped, the host turned the inheritance off or the profile was deleted. A
+    // credentials
     // row becomes an unapplication - its users are owed removal from the host, which the
     // application run performs when the host is back - while a host_config row simply goes,
     // as before: a config has no users to take off. An unapplication already queued stays

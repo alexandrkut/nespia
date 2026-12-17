@@ -24,6 +24,9 @@
 #include <QHeaderView>
 #include <QHideEvent>
 #include <QInputDialog>
+#include <QPushButton>
+#include <QSet>
+#include <QSize>
 #include <QSplitter>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -154,6 +157,65 @@ public:
     {
         widget.unassignNode(node);
     }
+
+    // The nodes of the selection, and a multi-selection built the way a Ctrl-click builds it.
+    static QList<QJsonObject> selectedAssignmentNodes(const RouterProfilesWidget& widget)
+    {
+        return widget.selectedAssignmentNodes();
+    }
+
+    static bool selectAssignmentNodes(RouterProfilesWidget& widget, const QStringList& texts)
+    {
+        QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+        if (!tree)
+            return false;
+
+        QList<QTreeWidgetItem*> found;
+        const std::function<bool(QTreeWidgetItem*)> visit =
+            [&visit, &found, &texts](QTreeWidgetItem* item) -> bool
+        {
+            if (texts.contains(item->text(0)))
+                found.append(item);
+
+            for (int i = 0; i < item->childCount(); ++i)
+                visit(item->child(i));
+
+            return false;
+        };
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
+            visit(tree->topLevelItem(i));
+
+        if (found.size() != texts.size())
+            return false;
+
+        // The current item first: setCurrentItem clears the selection (the current is selected
+        // alone), so the multi-selection is built after it.
+        tree->setCurrentItem(found.first());
+        tree->clearSelection();
+        for (QTreeWidgetItem* item : found)
+            item->setSelected(true);
+        return true;
+    }
+
+    // The stored state of a node, the refusal the resolution reads, and the requests the
+    // toggle of the inheritance sends.
+    static qint64 storedInheritanceState(const RouterProfilesWidget& widget,
+                                         const QJsonObject& node)
+    {
+        return widget.storedInheritanceState(node);
+    }
+
+    static bool inheritanceRefusedForNode(const RouterProfilesWidget& widget,
+                                          const QJsonObject& node)
+    {
+        return widget.inheritanceRefusedForNode(node);
+    }
+
+    static QList<QPair<std::string, QJsonObject>> inheritanceRequestsForNodes(
+        const RouterProfilesWidget& widget, const QList<QJsonObject>& nodes, bool enabled)
+    {
+        return widget.inheritanceRequestsForNodes(nodes, enabled);
+    }
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -230,13 +292,11 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
         QJsonObject{ { "profile_id", "p1" },
                      { "scope", "workspace" },
                      { "scope_id", "7" },
-                     { "is_default", true },
-                     { "excluded", false } },
+                     { "is_default", true } },
         QJsonObject{ { "profile_id", "p2" },
                      { "scope", "workspace" },
                      { "scope_id", "7" },
-                     { "is_default", true },
-                     { "excluded", false } }
+                     { "is_default", true } }
     };
 
     RouterWorkspace workspace;
@@ -353,8 +413,7 @@ TEST(RouterProfilesWidgetTest, ArrowsStageAssignAndUnassign)
         QJsonArray{ QJsonObject{ { "profile_id", "p1" },
                                  { "scope", "workspace" },
                                  { "scope_id", "7" },
-                                 { "is_default", true },
-                                 { "excluded", false } } },
+                                 { "is_default", true } } },
         { workspace }, { root_host }, "p1", { folder });
 
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
@@ -580,14 +639,13 @@ QJsonObject profileRecord(const char* id, const char* kind, const char* name)
 
 // An assignment row the way the router keeps one.
 QJsonObject assignmentRow(const char* profile_id, const char* scope, const QString& scope_id,
-                          bool is_default, bool excluded = false)
+                          bool is_default)
 {
     QJsonObject row;
     row.insert("profile_id", profile_id);
     row.insert("scope", scope);
     row.insert("scope_id", scope_id);
     row.insert("is_default", is_default);
-    row.insert("excluded", excluded);
     return row;
 }
 
@@ -638,8 +696,7 @@ QJsonArray stagedRecords(RouterProfilesWidget& widget)
                                     { "profile_id", entry.profile_id },
                                     { "scope", entry.scope },
                                     { "scope_id", entry.scope_id },
-                                    { "is_default", entry.is_default },
-                                    { "excluded", entry.excluded } });
+                                    { "is_default", entry.is_default } });
     }
     return records;
 }
@@ -760,9 +817,11 @@ TEST(RouterProfilesWidgetTest, HostColumnKeepsTheExplicitAssignmentFirst)
 }
 
 //--------------------------------------------------------------------------------------------------
-// An exclusion outranks every default above the host: the profile it refuses is taken from
-// nowhere - not listed, only the mark of the exclusion is, in the column of its kind.
-TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
+// The inheritance a host turned off, and the one a disabled folder stops: the defaults of the
+// place are taken from nowhere - the columns of the host name only what it is assigned by
+// name, the host and the folder both carry the mark, and the columns of the stopped folder
+// stay empty.
+TEST(RouterProfilesWidgetTest, AnInheritanceOffStopsWhatTheNodeInherits)
 {
     RouterProfilesWidget widget;
 
@@ -772,8 +831,7 @@ TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
     };
 
     const QJsonArray assignments = {
-        assignmentRow("cred-office", "host", "42", false, true),
-        assignmentRow("cred-office", "space", "11", true),
+        assignmentRow("cred-office", "host", "42", false),
         assignmentRow("cred-branch", "workspace", "1", true)
     };
 
@@ -787,6 +845,7 @@ TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
     host.host_id = 42;
     host.display_name = "box";
     host.memberships.append(QPair<qint64, qint64>(1, 11));
+    host.workspace_inheritance.insert(1, 2); // The host turned the workspace off.
 
     RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
                                            "cred-office", { folder });
@@ -797,14 +856,62 @@ TEST(RouterProfilesWidgetTest, ExclusionOverridesWhatTheHostInherits)
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
 
-    // The branch of the workspace still reaches the host; the office does not, from anywhere.
-    EXPECT_EQ(host_item->text(1), "*branch, Excluded");
-    EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("Excluded")));
+    // Only the explicit assignment is left, and the label says what the host stopped taking.
+    EXPECT_EQ(host_item->text(1), "office");
+    EXPECT_EQ(host_item->text(2), QStringLiteral("—"));
+    EXPECT_EQ(host_item->text(0), QStringLiteral("box (no inheritance)"));
 
-    // The folder keeps its own office: the exclusion is the host's and reaches nobody else.
+    // The folder itself keeps its place: the refusal is the host's, it reaches nobody else.
     QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
     ASSERT_NE(folder_item, nullptr);
-    EXPECT_EQ(folder_item->text(1), "office, *branch");
+    EXPECT_EQ(folder_item->text(0), QStringLiteral("servers"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A folder with the inheritance off stops the defaults for its hosts: its label carries the
+// mark, its columns are empty, and the hosts under it show the mark and take their explicit
+// assignments only.
+TEST(RouterProfilesWidgetTest, AFolderWithTheInheritanceOffStopsItsHosts)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        profileRecord("cred-branch", "credentials", "branch"),
+        profileRecord("cred-office", "credentials", "office")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-office", "host", "42", false),
+        assignmentRow("cred-branch", "workspace", "1", true)
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    RouterGroup folder = folderRecord(11, 1, 0, "servers");
+    folder.inheritance = 2; // The folder turned the inheritance off for its hosts.
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-office", { folder });
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
+    ASSERT_NE(folder_item, nullptr);
+    EXPECT_EQ(folder_item->text(0), QStringLiteral("servers (no inheritance)"));
+
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(0), QStringLiteral("box (no inheritance)"));
+    EXPECT_EQ(host_item->text(1), "office");
+    EXPECT_EQ(host_item->text(2), QStringLiteral("—"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -977,7 +1084,6 @@ TEST(RouterProfilesWidgetTest, ResetToInheritedStagesWhatTheTransferLeftStages)
     EXPECT_EQ(record.value("profile_id").toString(), QStringLiteral("cred-office"));
     EXPECT_EQ(record.value("scope").toString(), QStringLiteral("host"));
     EXPECT_EQ(record.value("scope_id").toString(), QStringLiteral("42"));
-    EXPECT_FALSE(record.value("excluded").toBool());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1032,6 +1138,21 @@ TEST(RouterProfilesWidgetTest, ArrowsLiveBetweenThePanelsAndFollowTheSelection)
     ASSERT_NE(profiles_panel, nullptr);
     EXPECT_EQ(profiles_panel->maximumWidth(), 340);
 
+    // The arrows are real buttons: 40 px a side, with a 24 px icon inside - big enough to hit.
+    for (const char* name : { "button_transfer_right", "button_transfer_left" })
+    {
+        const QAbstractButton* button =
+            widget.findChild<QAbstractButton*>(QString::fromLatin1(name));
+        ASSERT_NE(button, nullptr) << name;
+        EXPECT_EQ(button->size(), QSize(40, 40)) << name;
+        EXPECT_EQ(button->cursor().shape(), Qt::PointingHandCursor) << name;
+    }
+
+    const QToolButton* right = widget.findChild<QToolButton*>(
+        QStringLiteral("button_transfer_right"));
+    ASSERT_NE(right, nullptr);
+    EXPECT_EQ(right->iconSize(), QSize(24, 24));
+
     // With a place selected in the tree both arrows go live.
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
         widget, QStringLiteral("field")));
@@ -1056,6 +1177,249 @@ TEST(RouterProfilesWidgetTest, ArrowsLiveBetweenThePanelsAndFollowTheSelection)
         ASSERT_NE(button, nullptr) << name;
         EXPECT_FALSE(button->isEnabled()) << name;
     }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The arrows stage for every selected place: a mixed selection of a folder and a host stages
+// the folder default and the explicit assignment in one go, the left arrow stages both
+// removals, and the tree keeps the whole selection over the rebuild the staging causes.
+TEST(RouterProfilesWidgetTest, TheArrowsAndTheSelectionWorkOnEverySelectedPlace)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "office" } }
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    RouterGroup folder;
+    folder.entry_id = 9;
+    folder.workspace_id = 7;
+    folder.parent_id = 0;
+    folder.name = "servers-folder";
+
+    RouterHost root_host;
+    root_host.host_id = 101;
+    root_host.workspace_id = 7;
+    root_host.display_name = "root-box";
+
+    RouterHost second_host;
+    second_host.host_id = 102;
+    second_host.workspace_id = 7;
+    second_host.display_name = "second-box";
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace },
+                                           { root_host, second_host }, "p1", { folder });
+
+    // Mixed selection: the folder and both hosts.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNodes(
+        widget, { QStringLiteral("servers-folder"), QStringLiteral("root-box"),
+                  QStringLiteral("second-box") }));
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    const QJsonArray records = stagedRecords(widget);
+    ASSERT_EQ(records.size(), 3);
+
+    QSet<QPair<QString, bool>> staged;
+    for (const QJsonValue& value : records)
+    {
+        const QJsonObject record = value.toObject();
+        staged.insert({ record.value("scope_id").toString(),
+                        record.value("is_default").toBool() });
+    }
+    EXPECT_TRUE(staged.contains({ QStringLiteral("9"), true }));
+    EXPECT_TRUE(staged.contains({ QStringLiteral("101"), false }));
+    EXPECT_TRUE(staged.contains({ QStringLiteral("102"), false }));
+
+    // The selection survived the rebuild the staging caused: all three places are still in it.
+    ASSERT_EQ(RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget).size(), 3);
+
+    // The left arrow stages a removal for every selected place that has an assignment to
+    // remove - which, in the draft just built, are all three.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_left")));
+    // Assign then unassign of the same places cancel out of the draft.
+    EXPECT_TRUE(stagedRecords(widget).isEmpty());
+    ASSERT_EQ(RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget).size(), 3);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The state of a node and the refusal behind it: what the router reported is read back per
+// node, and the mark of the tree follows the refusal, not the stored state alone.
+TEST(RouterProfilesWidgetTest, TheStateOfANodeIsReadBackAndRefusedWithTheFolders)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+    host.workspace_inheritance.insert(1, 2);
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, QJsonArray(), { workspace }, { host },
+                                           QString(), { folder });
+
+    const QJsonObject node = hostNode(QStringLiteral("42"), 1, 11);
+
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, node), 2);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, node));
+
+    // A host without a choice of its own under a disabled folder is refused as well.
+    RouterHost automatic = host;
+    automatic.workspace_inheritance.clear();
+    RouterGroup disabled = folder;
+    disabled.inheritance = 2;
+    RouterProfilesWidgetTestPeer::setState(widget, {}, QJsonArray(), { workspace },
+                                           { automatic }, QString(), { disabled });
+
+    const QJsonObject auto_node = hostNode(QStringLiteral("42"), 1, 11);
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, auto_node), 0);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, auto_node));
+
+    // A folder node answers with the group's own state.
+    const QJsonObject group_node = QJsonObject{ { "node", "group" },
+                                                { "workspace_id", 1 },
+                                                { "group_id", 11 } };
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, group_node), 2);
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, group_node));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The requests the toggle of the inheritance sends: one per selected host (its node's
+// workspace) and one per selected folder, with the state by word. A workspace in the
+// selection gives nothing - it has no flag of its own.
+TEST(RouterProfilesWidgetTest, TheToggleRequestsNameHostWorkspaceGroupAndState)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    RouterGroup folder;
+    folder.entry_id = 9;
+    folder.workspace_id = 7;
+    folder.parent_id = 0;
+    folder.name = "servers-folder";
+
+    RouterHost host;
+    host.host_id = 101;
+    host.workspace_id = 7;
+    host.display_name = "root-box";
+    host.memberships.append(QPair<qint64, qint64>(7, 0));
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, QJsonArray(), { workspace }, { host },
+                                           QString(), { folder });
+
+    // The hosts and the folder of the fixture, selected the way a Ctrl-click selects.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNodes(
+        widget, { QStringLiteral("root-box"), QStringLiteral("servers-folder") }));
+    const QList<QJsonObject> nodes =
+        RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget);
+
+    // Selection: the root host and the folder.
+    ASSERT_EQ(nodes.size(), 2);
+
+    const auto requests =
+        RouterProfilesWidgetTestPeer::inheritanceRequestsForNodes(widget, nodes, false);
+    ASSERT_EQ(requests.size(), 2);
+
+    QSet<QPair<QString, QString>> sent;
+    for (const auto& request : requests)
+        sent.insert({ QString::fromStdString(request.first),
+                      QJsonDocument(request.second).toJson(QJsonDocument::Compact) });
+
+    EXPECT_TRUE(sent.contains({
+        QStringLiteral("profile_set_host_inheritance"),
+        QStringLiteral("{\"host_id\":\"101\",\"state\":\"disabled\",\"workspace_id\":7}") }));
+    EXPECT_TRUE(sent.contains({
+        QStringLiteral("profile_set_group_inheritance"),
+        QStringLiteral("{\"group_id\":9,\"state\":\"disabled\"}") }));
+
+    const auto enabling =
+        RouterProfilesWidgetTestPeer::inheritanceRequestsForNodes(widget, nodes, true);
+    ASSERT_EQ(enabling.size(), 2);
+    EXPECT_EQ(enabling.constFirst().second.value("state").toString(), QStringLiteral("enabled"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The two inheritance buttons: the first is live while any selected host has something to
+// turn on, the second also when a host carries an explicit assignment; without hosts both
+// stay dark.
+TEST(RouterProfilesWidgetTest, TheInheritanceButtonsFollowTheSelection)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "office" } }
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    RouterHost host;
+    host.host_id = 101;
+    host.workspace_id = 7;
+    host.display_name = "root-box";
+    host.memberships.append(QPair<qint64, qint64>(7, 0));
+    host.workspace_inheritance.insert(7, 2); // The host turned the workspace off.
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, { host }, "p1");
+
+    QPushButton* enable =
+        widget.findChild<QPushButton*>(QStringLiteral("button_enable_inheritance"));
+    QPushButton* global =
+        widget.findChild<QPushButton*>(QStringLiteral("button_global_reset"));
+    ASSERT_NE(enable, nullptr);
+    ASSERT_NE(global, nullptr);
+
+    // The host is in the tree (as the current place of a fresh rebuild) and its state is off:
+    // both buttons answer for it, the global one for the same host alone. The label carries
+    // the mark of the stopped inheritance.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("root-box (no inheritance)")));
+    EXPECT_TRUE(enable->isEnabled());
+    EXPECT_TRUE(global->isEnabled());
+
+    // The host back on: the first button has nothing to turn on. The global one still answers,
+    // because there is nothing explicit to remove either - the host is empty otherwise.
+    RouterHost enabled = host;
+    enabled.workspace_inheritance.insert(7, 1); // The host turned the workspace back on.
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, { enabled },
+                                           "p1");
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(widget,
+                                                                  QStringLiteral("root-box")));
+    EXPECT_FALSE(enable->isEnabled());
+    EXPECT_FALSE(global->isEnabled());
+
+    // An explicit assignment turns the global reset back on.
+    RouterProfilesWidgetTestPeer::setState(
+        widget, profiles,
+        QJsonArray{ QJsonObject{ { "profile_id", "p1" },
+                                 { "scope", "host" },
+                                 { "scope_id", "101" },
+                                 { "is_default", false } } },
+        { workspace }, { enabled }, "p1");
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(widget,
+                                                                  QStringLiteral("root-box")));
+    EXPECT_FALSE(enable->isEnabled());
+    EXPECT_TRUE(global->isEnabled());
+
+    // No hosts at all: both stay dark.
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, {}, "p1");
+    EXPECT_FALSE(enable->isEnabled());
+    EXPECT_FALSE(global->isEnabled());
 }
 
 //--------------------------------------------------------------------------------------------------

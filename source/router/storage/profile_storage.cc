@@ -91,6 +91,79 @@ bool ensureHostHasProfileColumn(SqlDatabase& db)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The exclusion a host used to carry on a profile: the row said the host takes the profile from
+// nobody, and the queue owed its users removal. The feature is gone - what replaces it is the
+// inheritance flags of the router database (host_workspaces.inherit_state), which work per
+// workspace and not per profile. Every assignment row that says excluded goes, which turns the
+// exclusion into what it reads as now: the host inherits again.
+//
+// The unapply rows the exclusions queued go with them, and only those: an unapply row exists for
+// a (host, profile) pair, and while the exclusion of that pair stood there could be no other
+// reason for it - the primary key keeps one row per profile and host, so an excluded host carried
+// no explicit assignment of the same profile, and an unassignment of the pair would have taken
+// the exclusion with it (one row replaces the other). Deleting the row keeps the users on the
+// host instead of removing them, and the next reconcile queues the profile again - the host gets
+// it applied once more, which is exactly what turning the exclusion into an inheritance means.
+// An unapply row of any other pair is left alone: it was queued for a real unassignment.
+//
+// Both steps are idempotent without a version marker: after the first run no row says excluded,
+// so the staging table stays empty and neither delete takes anything.
+bool migrateExclusions(SqlDatabase& db)
+{
+    SqlTransaction transaction(db);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("CREATE TEMP TABLE \"excluded_pairs\" ("
+                 "\"host_id\" TEXT NOT NULL,"
+                 "\"profile_id\" TEXT NOT NULL)"))
+    {
+        LOG(ERROR) << "Unable to stage the excluded assignments:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("INSERT INTO \"excluded_pairs\" (\"host_id\", \"profile_id\") "
+                 "SELECT \"scope_id\", \"profile_id\" FROM \"profile_assignments\" "
+                 "WHERE \"scope\"='host' AND \"excluded\"=1"))
+    {
+        LOG(ERROR) << "Unable to stage the excluded assignments:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("DELETE FROM \"profile_assignments\" WHERE \"excluded\"=1"))
+    {
+        LOG(ERROR) << "Unable to drop the excluded assignments:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("DELETE FROM \"profile_apply_state\" WHERE \"state\"='unapply' AND EXISTS "
+                 "(SELECT 1 FROM \"excluded_pairs\" p WHERE p.\"host_id\" = "
+                 "\"profile_apply_state\".\"host_id\" AND p.\"profile_id\" = "
+                 "\"profile_apply_state\".\"profile_id\")"))
+    {
+        LOG(ERROR) << "Unable to drop the unapplications the exclusions queued:" << db.lastError();
+        return false;
+    }
+
+    if (!db.exec("DROP TABLE \"excluded_pairs\""))
+    {
+        LOG(ERROR) << "Unable to drop the staging table:" << db.lastError();
+        return false;
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db.lastError();
+        return false;
+    }
+
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
 bool ensureSchema(SqlDatabase& db)
 {
     if (!db.exec("CREATE TABLE IF NOT EXISTS \"profiles\" ("
@@ -108,6 +181,10 @@ bool ensureSchema(SqlDatabase& db)
 
     // One row per profile and place it is attached to: a host can carry an assignment of its own
     // next to the default assignment of the space it sits in, and both are different rows.
+    // The |excluded| column is dead: a host no longer refuses a profile by a row of its own, it
+    // refuses the defaults of a whole workspace through the inheritance flags of the router
+    // database. The column stays NOT NULL in the schema, is written as 0 and read by nobody;
+    // rows that still say 1 are removed by migrateExclusions below.
     if (!db.exec("CREATE TABLE IF NOT EXISTS \"profile_assignments\" ("
                  "\"profile_id\" TEXT NOT NULL,"
                  "\"scope\" TEXT NOT NULL,"
@@ -151,6 +228,9 @@ bool ensureSchema(SqlDatabase& db)
     if (!ensureHostHasProfileColumn(db))
         return false;
 
+    if (!migrateExclusions(db))
+        return false;
+
     return true;
 }
 
@@ -181,7 +261,6 @@ bool readAssignmentRows(SqlQuery& query, QList<ProfileStorage::Assignment>* out)
         assignment.scope = query.columnText(1).toStdString();
         assignment.scope_id = query.columnText(2).toStdString();
         assignment.is_default = query.columnInt64(3) != 0;
-        assignment.excluded = query.columnInt64(4) != 0;
         out->emplaceBack(std::move(assignment));
     }
 
@@ -669,7 +748,7 @@ std::string_view ProfileStorage::assignments(QList<Assignment>* out) const
         return proto::router::kErrorInternalError;
     }
 
-    SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default, excluded "
+    SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default "
                         "FROM profile_assignments ORDER BY profile_id, scope, scope_id");
 
     if (!readAssignmentRows(query, out))
@@ -698,7 +777,7 @@ std::string_view ProfileStorage::assignmentsOfProfile(const std::string& profile
     if (profile_id.empty())
         return proto::router::kErrorInvalidData;
 
-    SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default, excluded "
+    SqlQuery query(db_, "SELECT profile_id, scope, scope_id, is_default "
                         "FROM profile_assignments WHERE profile_id=? ORDER BY scope, scope_id");
     query.addText(profile_id);
 
@@ -728,14 +807,13 @@ std::string_view ProfileStorage::assign(const Assignment& assignment)
         return proto::router::kErrorInvalidData;
     }
 
-    // The two flags belong to one scope each: a space and a workspace have defaults and no
-    // exclusions, a host has exclusions and no defaults - and a workspace assignment is a
-    // default by definition, so without the flag it would quietly mean nothing. The pair would
-    // be silently meaningless the other way round.
+    // The one flag belongs to its scopes: a space and a workspace have defaults, a host has
+    // neither (a host takes a profile explicitly or inherits it, an exclusion of one profile does
+    // not exist any more) - and a workspace assignment is a default by definition, so without the
+    // flag it would quietly mean nothing.
     if ((assignment.is_default && assignment.scope != kScopeSpace &&
          assignment.scope != kScopeWorkspace) ||
-        (assignment.scope == kScopeWorkspace && !assignment.is_default) ||
-        (assignment.excluded && assignment.scope != kScopeHost))
+        (assignment.scope == kScopeWorkspace && !assignment.is_default))
     {
         LOG(ERROR) << "Assignment of profile" << assignment.profile_id << "to scope"
                    << assignment.scope << "carries a flag of the other scope";
@@ -767,12 +845,11 @@ std::string_view ProfileStorage::assign(const Assignment& assignment)
     }
 
     SqlQuery query(db_, "INSERT OR REPLACE INTO profile_assignments "
-                        "(profile_id, scope, scope_id, is_default, excluded) VALUES (?, ?, ?, ?, ?)");
+                        "(profile_id, scope, scope_id, is_default, excluded) VALUES (?, ?, ?, ?, 0)");
     query.addText(assignment.profile_id);
     query.addText(assignment.scope);
     query.addText(assignment.scope_id);
     query.addInt64(assignment.is_default ? 1 : 0);
-    query.addInt64(assignment.excluded ? 1 : 0);
 
     if (!query.exec())
     {
@@ -1357,16 +1434,15 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
                                               const std::string& host_id,
                                               const QStringList& space_chain,
                                               const QStringList& workspace_chain,
-                                              const std::string& kind)
+                                              const std::string& kind,
+                                              const QSet<QString>& no_defaults)
 {
     QList<std::string> result;
 
     if (host_id.empty() || !isKnownKind(kind))
         return result;
 
-    // The profiles of the kind asked for, and the ones this host refuses to take. A host has at
-    // most one row per profile (the primary key), so an assignment and an exclusion of the same
-    // profile cannot both be there.
+    // The profiles of the kind asked for.
     QSet<QString> of_kind;
     for (const Profile& profile : profiles)
     {
@@ -1374,17 +1450,9 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
             of_kind.insert(QString::fromStdString(profile.id));
     }
 
-    QSet<QString> refused;
-    for (const Assignment& assignment : assignments)
+    const auto usable = [&of_kind](const std::string& profile_id)
     {
-        if (assignment.scope == kScopeHost && assignment.scope_id == host_id && assignment.excluded)
-            refused.insert(QString::fromStdString(assignment.profile_id));
-    }
-
-    const auto usable = [&of_kind, &refused](const std::string& profile_id)
-    {
-        const QString id = QString::fromStdString(profile_id);
-        return of_kind.contains(id) && !refused.contains(id);
+        return of_kind.contains(QString::fromStdString(profile_id));
     };
 
     QSet<QString> taken;
@@ -1404,12 +1472,13 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
         }
     };
 
-    // An explicit assignment on the host comes before every space.
+    // An explicit assignment on the host comes before every space, and no flag of inheritance
+    // stands in its way: what the host is assigned by name, it takes.
     QStringList candidates;
     for (const Assignment& assignment : assignments)
     {
         if (assignment.scope == kScopeHost && assignment.scope_id == host_id &&
-            !assignment.excluded && usable(assignment.profile_id))
+            usable(assignment.profile_id))
         {
             candidates.append(QString::fromStdString(assignment.profile_id));
         }
@@ -1418,9 +1487,14 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
 
     // Then the spaces in the order the caller gave them - the chain of the memberships of the
     // host: a default of an earlier space stands before a default of a later one, and a profile
-    // already taken (explicitly or by an earlier space) is not repeated.
+    // already taken (explicitly or by an earlier space) is not repeated. A space the caller put
+    // into |no_defaults| - a folder of a workspace the host does not take defaults from - gives
+    // nothing here.
     for (const QString& space : space_chain)
     {
+        if (no_defaults.contains(space))
+            continue;
+
         candidates.clear();
 
         for (const Assignment& assignment : assignments)
@@ -1437,9 +1511,13 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
 
     // Then the workspaces in the order the caller gave them: a folder default of any membership
     // stands before a workspace default, and a host at the root of a workspace - in no space at
-    // all - is reached by this pass alone.
+    // all - is reached by this pass alone. A workspace the host does not take defaults from
+    // gives nothing here.
     for (const QString& workspace : workspace_chain)
     {
+        if (no_defaults.contains(workspace))
+            continue;
+
         candidates.clear();
 
         for (const Assignment& assignment : assignments)
@@ -1463,10 +1541,11 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
 std::string ProfileStorage::resolve(const QList<Profile>& profiles,
                                     const QList<Assignment>& assignments,
                                     const std::string& host_id, const QStringList& space_chain,
-                                    const QStringList& workspace_chain, const std::string& kind)
+                                    const QStringList& workspace_chain, const std::string& kind,
+                                    const QSet<QString>& no_defaults)
 {
     const QList<std::string> all =
-        resolveAll(profiles, assignments, host_id, space_chain, workspace_chain, kind);
+        resolveAll(profiles, assignments, host_id, space_chain, workspace_chain, kind, no_defaults);
     return all.isEmpty() ? std::string() : all.constFirst();
 }
 
@@ -1486,7 +1565,8 @@ std::string ProfileStorage::resolveForHost(const std::string& host_id,
     if (read != proto::router::kErrorOk)
         return std::string();
 
-    return resolve(profile_list, assignment_list, host_id, space_chain, workspace_chain, kind);
+    return resolve(profile_list, assignment_list, host_id, space_chain, workspace_chain,
+                   kind);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1505,5 +1585,6 @@ QList<std::string> ProfileStorage::resolveAllForHost(const std::string& host_id,
     if (read != proto::router::kErrorOk)
         return QList<std::string>();
 
-    return resolveAll(profile_list, assignment_list, host_id, space_chain, workspace_chain, kind);
+    return resolveAll(profile_list, assignment_list, host_id, space_chain, workspace_chain,
+                      kind);
 }

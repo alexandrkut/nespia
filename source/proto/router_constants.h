@@ -133,6 +133,8 @@ extern const char* const kCommandProfileDelete;
 extern const char* const kCommandProfileList;
 extern const char* const kCommandProfileAssign;
 extern const char* const kCommandProfileUnassign;
+extern const char* const kCommandProfileSetHostInheritance;
+extern const char* const kCommandProfileSetGroupInheritance;
 
 // Error codes of the router results.
 extern const char* const kErrorOk;

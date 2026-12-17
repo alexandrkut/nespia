@@ -77,7 +77,6 @@ public:
         QString scope;   // "space" | "workspace" | "host"
         QString scope_id;
         bool is_default = false;
-        bool excluded = false;
         QString target_label; // the folder or host the place shows as in the section
 
         // The credentials users this entry is about, for the confirmation text: for ADD and

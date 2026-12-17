@@ -451,8 +451,7 @@ ProfileCommands::Result listProfiles(ProfileStorage& storage)
             { "profile_id", QString::fromStdString(assignment.profile_id) },
             { "scope", QString::fromStdString(assignment.scope) },
             { "scope_id", QString::fromStdString(assignment.scope_id) },
-            { "is_default", assignment.is_default },
-            { "excluded", assignment.excluded } });
+            { "is_default", assignment.is_default } });
     }
 
     // What every host owes and what became of it: the queue and the journal in one list, which is
@@ -491,7 +490,6 @@ ProfileCommands::Result assignProfile(ProfileStorage& storage, const QJsonObject
     assignment.scope = params.value("scope").toString().trimmed().toStdString();
     assignment.scope_id = params.value("scope_id").toString().trimmed().toStdString();
     assignment.is_default = params.value("is_default").toBool();
-    assignment.excluded = params.value("excluded").toBool();
 
     if (assignment.profile_id.empty() || assignment.scope_id.empty() ||
         (assignment.scope != ProfileStorage::kScopeSpace &&
@@ -504,11 +502,12 @@ ProfileCommands::Result assignProfile(ProfileStorage& storage, const QJsonObject
     }
 
     // A workspace assignment is a default by definition: is_default=false there would quietly
-    // mean nothing, so it is refused like a flag of the wrong scope.
+    // mean nothing, so it is refused like a flag of the wrong scope. An exclusion is not read
+    // any more: a host refuses the defaults of a whole workspace through its inheritance flag,
+    // and the storage writes 0 into the dead column.
     if ((assignment.is_default && assignment.scope != ProfileStorage::kScopeSpace &&
          assignment.scope != ProfileStorage::kScopeWorkspace) ||
-        (assignment.scope == ProfileStorage::kScopeWorkspace && !assignment.is_default) ||
-        (assignment.excluded && assignment.scope != ProfileStorage::kScopeHost))
+        (assignment.scope == ProfileStorage::kScopeWorkspace && !assignment.is_default))
     {
         LOG(ERROR) << "Assignment of profile" << assignment.profile_id << "to scope"
                    << assignment.scope << "carries a flag of the other scope";
@@ -525,8 +524,7 @@ ProfileCommands::Result assignProfile(ProfileStorage& storage, const QJsonObject
         { "profile_id", QString::fromStdString(assignment.profile_id) },
         { "scope", QString::fromStdString(assignment.scope) },
         { "scope_id", QString::fromStdString(assignment.scope_id) },
-        { "is_default", assignment.is_default },
-        { "excluded", assignment.excluded } });
+        { "is_default", assignment.is_default } });
     return result;
 }
 
