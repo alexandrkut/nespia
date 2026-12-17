@@ -159,7 +159,7 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
     // section would override the mode of the Details column otherwise.
     QHeaderView* apply_header = ui->tree_apply->header();
     apply_header->setStretchLastSection(false);
-    for (int section = 0; section < 6; ++section)
+    for (int section = 0; section < ui->tree_apply->columnCount(); ++section)
         apply_header->setSectionResizeMode(section, QHeaderView::Interactive);
 
     // The section opens narrower than it used to: the profiles list keeps a modest share and
@@ -272,7 +272,7 @@ void RouterProfilesWidget::restoreState(const QVariantMap& state)
         // resizable even when the state was saved by a build with other modes, and none of
         // the columns stretches.
         header->setStretchLastSection(false);
-        for (int section = 0; section < 6; ++section)
+        for (int section = 0; section < ui->tree_apply->columnCount(); ++section)
             header->setSectionResizeMode(section, QHeaderView::Interactive);
     }
 }
@@ -2005,10 +2005,11 @@ void RouterProfilesWidget::showEvent(QShowEvent* event)
         apply_columns_sized_ = true;
 
         QHeaderView* header = ui->tree_apply->header();
-        const int width = ui->tree_apply->viewport()->width() / 6;
+        const int sections = ui->tree_apply->columnCount();
+        const int width = sections > 0 ? ui->tree_apply->viewport()->width() / sections : 0;
         if (width > 0)
         {
-            for (int section = 0; section < 6; ++section)
+            for (int section = 0; section < sections; ++section)
                 header->resizeSection(section, width);
         }
     }
