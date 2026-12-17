@@ -37,6 +37,7 @@
 #include "router/settings.h"
 #include "router/shared_hosts.h"
 #include "router/storage/host_store.h"
+#include "router/storage/workspace_store.h"
 #include "router/workers/client_worker.h"
 
 namespace {
@@ -796,10 +797,36 @@ std::string_view HostWorker::doApproveHost(HostId host_id)
         return proto::router::kErrorInternalError;
     }
 
-    if (!HostStore(database).add(host->keyHash(), host->hardwareId()))
+    HostId new_host_id = kInvalidHostId;
+    if (!HostStore(database).add(host->keyHash(), host->hardwareId(), &new_host_id))
     {
         LOG(ERROR) << "Failed to persist approved host_id:" << host_id;
         return proto::router::kErrorInternalError;
+    }
+
+    // The landing space collects every newly approved host: the membership at its root is placed
+    // now, and the reconcile triggered below queues the default profiles of the space for the
+    // host - an offline one keeps the rows pending and takes them at its next connection, the
+    // way every other change of a place does. Without the option the approval stays exactly as
+    // it was: the host is permanent and belongs to no space until an administrator places it.
+    const qint64 landing_id = WorkspaceStore(database).landingId();
+    if (landing_id > 0 && new_host_id != kInvalidHostId)
+    {
+        const std::string_view membership_error =
+            HostStore(database).addMembership(new_host_id, landing_id);
+
+        if (membership_error != proto::router::kErrorOk)
+        {
+            // The key is persistent by now and dropping the connection must not be withheld
+            // over a membership the administrator can place by hand, so the failure is logged
+            // and the approval goes through.
+            LOG(WARNING) << "Unable to place the approved host" << new_host_id
+                         << "into the landing space" << landing_id << ":" << membership_error;
+        }
+        else
+        {
+            applyProfiles(new_host_id);
+        }
     }
 
     // The key is now persistent. Drop the temporary connection so the host reconnects and receives

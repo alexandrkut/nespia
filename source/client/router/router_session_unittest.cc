@@ -285,6 +285,34 @@ TEST_F(RouterSessionTest, WorkspaceListIsParsed)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The landing mark arrives with the list: 1 on the space that carries it, 0 (unset) on the rest.
+TEST_F(RouterSessionTest, WorkspaceLandingIsParsed)
+{
+    proto::router::WorkspaceList list;
+    list.set_error_code(proto::router::kErrorOk);
+
+    proto::router::Workspace* landing = list.add_workspace();
+    landing->set_entry_id(kWorkspaceId);
+    landing->set_name("landing");
+    landing->set_revision(1);
+    landing->set_landing(1);
+
+    proto::router::Workspace* plain = list.add_workspace();
+    plain->set_entry_id(kWorkspaceId + 1);
+    plain->set_name("plain");
+    plain->set_revision(1);
+
+    const RouterWorkspaceList workspaces = fetchWorkspaces(0, list);
+
+    ASSERT_EQ(workspaces.error_code, QString::fromStdString(proto::router::kErrorOk));
+    ASSERT_EQ(workspaces.workspaces.size(), 2);
+
+    // The list is sorted by name: "landing" before "plain".
+    EXPECT_EQ(workspaces.workspaces.at(0).landing, 1);
+    EXPECT_EQ(workspaces.workspaces.at(1).landing, 0);
+}
+
+//--------------------------------------------------------------------------------------------------
 // An error reply carries no list at all, so it must not be cached as the answer about what we
 // can access.
 TEST_F(RouterSessionTest, FailedWorkspaceListChangesNothing)

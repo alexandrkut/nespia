@@ -104,6 +104,8 @@ void serializeWorkspace(const RouterWorkspace& workspace, proto::router::Workspa
     out->set_name(workspace.name.trimmed().toStdString());
     out->set_comment(workspace.comment.toStdString());
     out->set_revision(workspace.revision);
+    // Part of the whole-state save: the router stores exactly what the request carries.
+    out->set_landing(workspace.landing != 0 ? 1 : 0);
 
     for (qint64 user_id : std::as_const(workspace.user_ids))
         out->add_user_id(user_id);
@@ -1011,6 +1013,7 @@ RouterWorkspaceList RouterSession::applyWorkspaceList(const proto::router::Works
         dst.name     = QString::fromStdString(src.name());
         dst.comment  = parseComment(src.comment());
         dst.revision = src.revision();
+        dst.landing  = src.landing();
         dst.user_ids.reserve(src.user_id_size());
 
         for (int j = 0; j < src.user_id_size(); ++j)

@@ -309,7 +309,7 @@ std::string_view HostStore::findByKey(std::string_view key_hash, HostId* host_id
 }
 
 //--------------------------------------------------------------------------------------------------
-bool HostStore::add(std::string_view key_hash, std::string_view hwid)
+bool HostStore::add(std::string_view key_hash, std::string_view hwid, HostId* host_id)
 {
     if (!isValid())
     {
@@ -372,6 +372,9 @@ bool HostStore::add(std::string_view key_hash, std::string_view hwid)
         LOG(ERROR) << "Unable to execute query:" << db().lastError();
         return false;
     }
+
+    if (host_id)
+        *host_id = static_cast<HostId>(db().lastInsertRowId());
 
     if (!transaction.commit())
     {

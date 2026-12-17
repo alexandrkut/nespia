@@ -51,6 +51,16 @@
        <item>
         <widget class="PlainTextEdit" name="edit_comment"/>
        </item>
+       <item>
+        <widget class="QCheckBox" name="check_landing">
+         <property name="toolTip">
+          <string>Every host an administrator approves next is placed at the root of this space and takes its default profiles. At most one space carries the mark; setting it here removes it from the space that carries it now.</string>
+         </property>
+         <property name="text">
+          <string>Place newly approved hosts here</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="tab_access">

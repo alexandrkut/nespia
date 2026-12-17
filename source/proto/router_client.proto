@@ -34,6 +34,11 @@ message Workspace
     string name            = 3;
     string comment         = 4;
     repeated int64 user_id = 5; // Users the workspace is shared with.
+    // 1 - every newly approved host is placed at the root of this workspace. At most one
+    // workspace of the router carries the mark; 0 reads as "not the landing space". The field
+    // is part of the whole-state save of "add"/"modify": a request carries the value the
+    // workspace is to have.
+    int64 landing          = 6;
 }
 
 message WorkspaceListRequest

@@ -147,3 +147,95 @@ TEST_F(WorkspaceStoreTest, EntryForDeletedUserIsConflict)
     // The transaction rolled back: the name is still free.
     EXPECT_GT(addWorkspace("alpha"), 0);
 }
+
+//--------------------------------------------------------------------------------------------------
+// The landing mark is part of the whole-state save: a modification carries the value the
+// workspace is to have, and the lists carry it back.
+TEST_F(WorkspaceStoreTest, LandingIsStoredAndListed)
+{
+    const qint64 workspace_id = addWorkspace("alpha");
+    ASSERT_GT(workspace_id, 0);
+
+    ASSERT_EQ(workspaces_.modify(workspace_id, 1, "alpha", std::string_view(),
+                                 {admin_.entry_id}, true),
+              proto::router::kErrorOk);
+
+    EXPECT_TRUE(workspaces_.find(workspace_id).landing);
+    EXPECT_EQ(workspaces_.landingId(), workspace_id);
+
+    proto::router::WorkspaceList admin_list;
+    workspaces_.listForAdmin(0, &admin_list);
+    ASSERT_EQ(admin_list.workspace_size(), 1);
+    EXPECT_EQ(admin_list.workspace(0).landing(), 1);
+
+    proto::router::WorkspaceList user_list;
+    workspaces_.listForUser(admin_.entry_id, 0, &user_list);
+    ASSERT_EQ(user_list.workspace_size(), 1);
+    EXPECT_EQ(user_list.workspace(0).landing(), 1);
+
+    // Saving without the mark drops it: the field is whole-state, not a one-way switch.
+    ASSERT_EQ(workspaces_.modify(workspace_id, 2, "alpha", std::string_view(),
+                                 {admin_.entry_id}, false),
+              proto::router::kErrorOk);
+
+    EXPECT_FALSE(workspaces_.find(workspace_id).landing);
+    EXPECT_EQ(workspaces_.landingId(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A creation can carry the mark as well - the dialog offers the checkbox in create mode too.
+TEST_F(WorkspaceStoreTest, CreationCanCarryTheLandingMark)
+{
+    qint64 entry_id = -1;
+    ASSERT_EQ(workspaces_.add("alpha", std::string_view(), {}, &entry_id, true),
+              proto::router::kErrorOk);
+
+    EXPECT_EQ(workspaces_.landingId(), entry_id);
+    EXPECT_TRUE(workspaces_.find(entry_id).landing);
+}
+
+//--------------------------------------------------------------------------------------------------
+// At most one space carries the mark: taking it onto a second one removes it from the first, in
+// the same transaction. A save rejected on a stale revision changes nothing.
+TEST_F(WorkspaceStoreTest, LandingMarkIsUnique)
+{
+    const qint64 first = addWorkspace("alpha");
+    const qint64 second = addWorkspace("beta");
+    ASSERT_GT(first, 0);
+    ASSERT_GT(second, 0);
+
+    ASSERT_EQ(workspaces_.modify(first, 1, "alpha", std::string_view(), {admin_.entry_id}, true),
+              proto::router::kErrorOk);
+    EXPECT_EQ(workspaces_.landingId(), first);
+
+    // A stale save is refused before anything is touched: the holder keeps the mark.
+    EXPECT_EQ(workspaces_.modify(first, 1, "alpha", std::string_view(), {}, true),
+              proto::router::kErrorConflict);
+    EXPECT_EQ(workspaces_.landingId(), first);
+
+    ASSERT_EQ(workspaces_.modify(second, 1, "beta", std::string_view(), {admin_.entry_id}, true),
+              proto::router::kErrorOk);
+    EXPECT_EQ(workspaces_.landingId(), second);
+    EXPECT_FALSE(workspaces_.find(first).landing);
+
+    // The partial unique index is the last line of defence: writing the mark to a second row
+    // behind the store's back is refused by the database itself.
+    EXPECT_FALSE(execRaw(QString("UPDATE workspaces SET landing=1 WHERE id=%1").arg(first)));
+    EXPECT_EQ(workspaces_.landingId(), second);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The mark goes away with the workspace that carries it: the next approval is an ordinary one.
+TEST_F(WorkspaceStoreTest, RemovingTheLandingWorkspaceDropsTheMark)
+{
+    const qint64 workspace_id = addWorkspace("alpha");
+    ASSERT_GT(workspace_id, 0);
+    ASSERT_EQ(workspaces_.modify(workspace_id, 1, "alpha", std::string_view(),
+                                 {admin_.entry_id}, true),
+              proto::router::kErrorOk);
+    ASSERT_EQ(workspaces_.landingId(), workspace_id);
+
+    ASSERT_EQ(workspaces_.remove(workspace_id), proto::router::kErrorOk);
+
+    EXPECT_EQ(workspaces_.landingId(), 0);
+}

@@ -165,6 +165,35 @@ TEST_F(WorkspaceRequestHandlerTest, ModifyAppliesAndNotifies)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The landing mark is part of the request and the handler carries it to the store: a creation
+// can take it, a modification moves it off the space that carries it now.
+TEST_F(WorkspaceRequestHandlerTest, LandingMarkIsCarriedByAddAndModify)
+{
+    proto::router::WorkspaceRequest add_request =
+        makeRequest(proto::router::kCommandWorkspaceAdd, "alpha");
+    add_request.mutable_workspace()->set_landing(1);
+
+    const RequestResult added = handle(add_request);
+    ASSERT_EQ(added.error_code, proto::router::kErrorOk);
+    ASSERT_EQ(workspaces_.landingId(), added.entry_id);
+
+    const qint64 other_id = addWorkspace("beta");
+    ASSERT_GT(other_id, 0);
+
+    proto::router::WorkspaceRequest modify_request =
+        makeRequest(proto::router::kCommandWorkspaceModify, "beta");
+    modify_request.mutable_workspace()->set_entry_id(other_id);
+    modify_request.mutable_workspace()->set_revision(workspaceRevision(other_id));
+    modify_request.mutable_workspace()->set_landing(1);
+
+    const RequestResult modified = handle(modify_request);
+    ASSERT_EQ(modified.error_code, proto::router::kErrorOk);
+
+    EXPECT_EQ(workspaces_.landingId(), other_id);
+    EXPECT_FALSE(workspaces_.find(added.entry_id).landing);
+}
+
+//--------------------------------------------------------------------------------------------------
 // An administrator manages every workspace of the router, membership or not, so a save that
 // drops its own entry is an ordinary membership change.
 TEST_F(WorkspaceRequestHandlerTest, ModifyCanDropOwnAccess)

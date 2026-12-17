@@ -52,7 +52,8 @@ void handleAdd(Database& database, const proto::router::Workspace& workspace, Re
 
     qint64 new_id = -1;
     const std::string_view error_code = WorkspaceStore(database).add(
-        strTrimmed(workspace.name()), workspace.comment(), accessList(workspace), &new_id);
+        strTrimmed(workspace.name()), workspace.comment(), accessList(workspace), &new_id,
+        workspace.landing() != 0);
     result->error_code = error_code;
 
     if (error_code != proto::router::kErrorOk)
@@ -70,7 +71,7 @@ void handleModify(Database& database, const proto::router::Workspace& workspace,
 
     const std::string_view error_code = WorkspaceStore(database).modify(
         workspace.entry_id(), workspace.revision(), strTrimmed(workspace.name()),
-        workspace.comment(), accessList(workspace));
+        workspace.comment(), accessList(workspace), workspace.landing() != 0);
     result->error_code = error_code;
 
     if (error_code != proto::router::kErrorOk)

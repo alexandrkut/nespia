@@ -10478,7 +10478,7 @@ The hosts will stop getting the default profiles of their workspaces and folders
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="160"/>
+        <location filename="../client/router/router_session.cc" line="162"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>Маршрутизатор прийняв новий пароль, але запис не було оновлено.</translation>
     </message>
@@ -11119,47 +11119,57 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Коментар:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="58"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="57"/>
+        <source>Every host an administrator approves next is placed at the root of this space and takes its default profiles. At most one space carries the mark; setting it here removes it from the space that carries it now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="60"/>
+        <source>Place newly approved hosts here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="68"/>
         <source>Access</source>
         <translation>Доступ</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="194"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="204"/>
         <source>Users with access</source>
         <translation>Користувачі з доступом</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="215"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="225"/>
         <source>Hosts outside the space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="300"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="310"/>
         <source>Move the selected host into the space</source>
         <translation>Перемістити вибраний хост у простір</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="313"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="323"/>
         <source>Remove the selected host from the space</source>
         <translation>Видалити вибраний хост із простору</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="343"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="353"/>
         <source>Hosts in space</source>
         <translation>Хости в просторі</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="151"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="161"/>
         <source>Grant access to the selected user</source>
         <translation>Надати доступ вибраному користувачу</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="164"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="174"/>
         <source>Revoke access from the selected user</source>
         <translation>Відкликати доступ у вибраного користувача</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="66"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="76"/>
         <source>Available users</source>
         <translation>Доступні користувачі</translation>
     </message>
@@ -11169,21 +11179,21 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Властивості простору</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="84"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="233"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="361"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="94"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="243"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="371"/>
         <source>Previous page</source>
         <translation>Попередня сторінка</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="108"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="257"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="385"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="118"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="267"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="395"/>
         <source>Next page</source>
         <translation>Наступна сторінка</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="207"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="217"/>
         <source>Hosts</source>
         <translation>Хости</translation>
     </message>
@@ -11198,12 +11208,12 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Простір видалено з іншої консолі.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="301"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="304"/>
         <source>Failed to get list of users.</source>
         <translation>Не вдалося отримати список користувачів.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="428"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="431"/>
         <source>Failed to move %n of %1 hosts.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -11212,22 +11222,22 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="566"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="569"/>
         <source>The space was changed from another console. The lists are being refreshed - check the changes and save again.</source>
         <translation>Простір змінено з іншої консолі. Списки оновлюються - перевірте зміни та збережіть знову.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="621"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="625"/>
         <source>Saving...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="710"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="714"/>
         <source>Are you sure you want to remove the host from the space?</source>
         <translation>Ви впевнені, що хочете видалити хост із простору?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="718"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="722"/>
         <source>Are you sure you want to remove %n hosts from the space?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -11236,17 +11246,17 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1235"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1240"/>
         <source>Будет применено: +%1 хостов, -%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1288"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1294"/>
         <source>Space name cannot be empty.</source>
         <translation>Ім&apos;я простору не може бути порожнім.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1299"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1305"/>
         <source>A space with the specified name already exists.</source>
         <translation>Простір з указаним ім&apos;ям вже існує.</translation>
     </message>

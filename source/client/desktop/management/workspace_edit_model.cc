@@ -39,6 +39,7 @@ bool WorkspaceEditModel::applyWorkspaceList(const QList<WorkspaceInfo>& workspac
             server_name_ = workspace.name;
             server_comment_ = workspace.comment;
             server_access_ids_ = workspace.access_ids;
+            server_landing_ = workspace.landing;
             base_revision_ = workspace.revision;
         }
         else

@@ -42,13 +42,14 @@ WorkspaceEditModel::User makeUser(qint64 id)
 
 //--------------------------------------------------------------------------------------------------
 WorkspaceEditModel::WorkspaceInfo makeWorkspace(
-    qint64 id, qint64 revision, const QSet<qint64>& access_ids)
+    qint64 id, qint64 revision, const QSet<qint64>& access_ids, qint64 landing = 0)
 {
     WorkspaceEditModel::WorkspaceInfo workspace;
     workspace.entry_id = id;
     workspace.revision = revision;
     workspace.name = QString("workspace-%1").arg(id);
     workspace.access_ids = access_ids;
+    workspace.landing = landing;
     return workspace;
 }
 
@@ -84,6 +85,24 @@ TEST(WorkspaceEditModel, RevisionFollowsTheWorkspaceReply)
     EXPECT_EQ(model.baseRevision(), 1);
 
     ASSERT_TRUE(model.applyWorkspaceList({makeWorkspace(kWorkspaceId, 2, {kAdminId})}));
+    EXPECT_EQ(model.baseRevision(), 2);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The landing mark comes from the workspace reply and follows it across refetches: the dialog
+// fills its checkbox from the snapshot of the initial load.
+TEST(WorkspaceEditModel, LandingComesFromTheWorkspaceReply)
+{
+    WorkspaceEditModel model(kWorkspaceId);
+    EXPECT_EQ(model.serverLanding(), 0);
+
+    ASSERT_TRUE(model.applyWorkspaceList({makeWorkspace(kWorkspaceId, 1, {kAdminId}, 1)}));
+    EXPECT_EQ(model.serverLanding(), 1);
+
+    // A refetch without the mark reads as "not the landing space": the snapshot follows the
+    // reply, and what the administrator is editing is the dialog's business.
+    ASSERT_TRUE(model.applyWorkspaceList({makeWorkspace(kWorkspaceId, 2, {kAdminId}, 0)}));
+    EXPECT_EQ(model.serverLanding(), 0);
     EXPECT_EQ(model.baseRevision(), 2);
 }
 

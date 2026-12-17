@@ -169,11 +169,16 @@ bool ensureSchema(SqlDatabase& db)
     // revision is the optimistic-concurrency counter: incremented on every modification, checked
     // against the value the client based its edit on, so a save built from a stale snapshot is
     // rejected instead of silently overwriting a concurrent change.
+    // landing marks the space every newly approved host is placed at (the host worker reads it
+    // at approval time); at most one workspace of the router carries it - the store clears the
+    // others in the same transaction, and the partial unique index the migration adds is the
+    // last line of defence so a bug elsewhere cannot quietly produce two landing spaces.
     if (!run("CREATE TABLE IF NOT EXISTS \"workspaces\" ("
              "\"id\" INTEGER UNIQUE,"
              "\"revision\" INTEGER NOT NULL DEFAULT 1,"
              "\"name\" TEXT NOT NULL UNIQUE,"
              "\"comment\" TEXT NOT NULL DEFAULT '',"
+             "\"landing\" INTEGER NOT NULL DEFAULT 0,"
              "PRIMARY KEY(\"id\" AUTOINCREMENT))"))
     {
         return false;
@@ -412,6 +417,33 @@ bool migrateTables(SqlDatabase& db)
         if (!db.exec("PRAGMA user_version = 4"))
         {
             LOG(ERROR) << "Unable to update the schema to version 4:" << db.lastError();
+            return false;
+        }
+    }
+
+    //----------------------------------------------------------------------------------------------
+    // Schema version 5: the landing space - the one workspace every newly approved host is
+    // placed at. The column starts at 0 for every row of an old database, so nothing is a
+    // landing space until an administrator says so. The partial unique index keeps "at most
+    // one" even if a bug ever writes the flag without clearing the others: the store clears
+    // first and sets after, inside one transaction, so the index never trips on the supported
+    // path.
+    //----------------------------------------------------------------------------------------------
+    if (version < 5)
+    {
+        if (!db.addColumn("workspaces", "landing", "INTEGER NOT NULL DEFAULT 0"))
+            return false;
+
+        if (!db.exec("CREATE UNIQUE INDEX IF NOT EXISTS \"workspaces_landing\" "
+                     "ON \"workspaces\"((1)) WHERE \"landing\" = 1"))
+        {
+            LOG(ERROR) << "Unable to create the landing index:" << db.lastError();
+            return false;
+        }
+
+        if (!db.exec("PRAGMA user_version = 5"))
+        {
+            LOG(ERROR) << "Unable to update the schema to version 5:" << db.lastError();
             return false;
         }
     }

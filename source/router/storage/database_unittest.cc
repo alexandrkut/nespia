@@ -122,7 +122,7 @@ TEST_F(RouterDatabaseTest, UsersTableOf342GainsTheGuidColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 4);
+    EXPECT_EQ(version.columnInt64(0), 5);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -146,7 +146,7 @@ TEST_F(RouterDatabaseTest, HostsTableOf352GainsTheOnlineColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 4);
+    EXPECT_EQ(version.columnInt64(0), 5);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -170,7 +170,7 @@ TEST_F(RouterDatabaseTest, HostsTableOf371GainsTheUpdateChannelColumn)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 4);
+    EXPECT_EQ(version.columnInt64(0), 5);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -218,7 +218,56 @@ TEST_F(RouterDatabaseTest, InheritanceColumnsOf391GainTheirDefaults)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    EXPECT_EQ(version.columnInt64(0), 4);
+    EXPECT_EQ(version.columnInt64(0), 5);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The workspaces table of 3.9.1 has no landing column. Opening such a database adds it with 0
+// for every row - no space is a landing space until an administrator says so - together with the
+// partial unique index that keeps "at most one" a database rule. Reopening the migrated database
+// changes nothing: the migration is idempotent.
+TEST_F(RouterDatabaseTest, WorkspacesTableGainsTheLandingColumn)
+{
+    WorkspaceStore workspaces(db_);
+
+    qint64 workspace_id = -1;
+    ASSERT_EQ(workspaces.add("alpha", std::string_view(), {admin_.entry_id}, &workspace_id),
+              proto::router::kErrorOk);
+    ASSERT_GT(workspace_id, 0);
+
+    // The index references the column, so it goes first: SQLite refuses to drop a column an
+    // index is built on.
+    ASSERT_TRUE(execRaw("DROP INDEX workspaces_landing"));
+    ASSERT_TRUE(execRaw("ALTER TABLE workspaces DROP COLUMN landing"));
+    ASSERT_TRUE(execRaw("PRAGMA user_version = 4"));
+
+    Database reopened;
+    ASSERT_TRUE(reopened.open(file_path_));
+
+    SqlDatabase raw;
+    ASSERT_TRUE(raw.open(file_path_));
+
+    SqlQuery landing(raw, "SELECT landing FROM workspaces WHERE id=?");
+    landing.addInt64(workspace_id);
+    ASSERT_EQ(landing.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(landing.columnInt64(0), 0);
+
+    SqlQuery version(raw, "PRAGMA user_version");
+    ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(version.columnInt64(0), 5);
+
+    // The second open walks the migration chain again and changes nothing.
+    Database reopened_again;
+    ASSERT_TRUE(reopened_again.open(file_path_));
+
+    WorkspaceStore reopened_workspaces(reopened_again);
+    EXPECT_FALSE(reopened_workspaces.find(workspace_id).landing);
+    EXPECT_EQ(reopened_workspaces.landingId(), 0);
+
+    SqlQuery landing_again(raw, "SELECT landing FROM workspaces WHERE id=?");
+    landing_again.addInt64(workspace_id);
+    ASSERT_EQ(landing_again.next(), SqlQuery::StepResult::ROW);
+    EXPECT_EQ(landing_again.columnInt64(0), 0);
 }
 //--------------------------------------------------------------------------------------------------
 // A 3.5.2 database at user_version=1 keeps its hosts, workspaces and memberships when the online
@@ -264,9 +313,10 @@ TEST_F(RouterDatabaseTest, UpgradeFromVersionOneKeepsHostsAndWorkspaces)
 
     SqlQuery version(raw, "PRAGMA user_version");
     ASSERT_EQ(version.next(), SqlQuery::StepResult::ROW);
-    // The chain of migrations ends at the newest schema version: the inheritance columns of
-    // 3.9.2 come after the update_channel column of 3.8, so a database of version 1 walks to 4.
-    EXPECT_EQ(version.columnInt64(0), 4);
+    // The chain of migrations ends at the newest schema version: the landing column of the
+    // workspace comes after the inheritance columns of 3.9.2, so a database of version 1 walks
+    // to 5.
+    EXPECT_EQ(version.columnInt64(0), 5);
 }
 
 //--------------------------------------------------------------------------------------------------

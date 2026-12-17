@@ -102,7 +102,7 @@ void WorkspaceStore::listForAdmin(qint64 workspace_id, proto::router::WorkspaceL
     std::unordered_map<qint64, proto::router::Workspace*> by_id;
     {
         const std::string sql = strCat({
-            "SELECT id, revision, name, comment FROM workspaces",
+            "SELECT id, revision, name, comment, landing FROM workspaces",
             workspace_id > 0 ? " WHERE id = ?" : ""});
 
         SqlQuery query(db(), sql);
@@ -136,6 +136,7 @@ void WorkspaceStore::listForAdmin(qint64 workspace_id, proto::router::WorkspaceL
             item->set_revision(query.columnInt64(1));
             item->set_name(query.columnTextView(2));
             item->set_comment(query.columnTextView(3));
+            item->set_landing(query.columnInt64(4) != 0 ? 1 : 0);
             by_id.emplace(item->entry_id(), item);
         }
     }
@@ -202,7 +203,8 @@ void WorkspaceStore::listForUser(qint64 user_id, qint64 workspace_id, proto::rou
     // The membership of the others is none of the business of a regular session, so the reply
     // carries the workspaces alone.
     const std::string sql = strCat({
-        "SELECT workspaces.id, workspaces.revision, workspaces.name, workspaces.comment "
+        "SELECT workspaces.id, workspaces.revision, workspaces.name, workspaces.comment, "
+        "workspaces.landing "
         "FROM workspaces JOIN workspace_access ON workspace_access.workspace_id = workspaces.id "
         "AND workspace_access.user_id = ?",
         workspace_id > 0 ? " AND workspaces.id = ?" : ""});
@@ -239,6 +241,7 @@ void WorkspaceStore::listForUser(qint64 user_id, qint64 workspace_id, proto::rou
         item->set_revision(query.columnInt64(1));
         item->set_name(query.columnTextView(2));
         item->set_comment(query.columnTextView(3));
+        item->set_landing(query.columnInt64(4) != 0 ? 1 : 0);
     }
 
     out->set_error_code(proto::router::kErrorOk);
@@ -259,7 +262,7 @@ Workspace WorkspaceStore::find(qint64 entry_id) const
         return Workspace();
     }
 
-    SqlQuery query(db(), "SELECT id, name, comment FROM workspaces WHERE id=?");
+    SqlQuery query(db(), "SELECT id, name, comment, landing FROM workspaces WHERE id=?");
     query.addInt64(entry_id);
 
     if (query.next() != SqlQuery::StepResult::ROW)
@@ -269,12 +272,30 @@ Workspace WorkspaceStore::find(qint64 entry_id) const
     workspace.entry_id = query.columnInt64(0);
     workspace.name     = query.columnTextView(1);
     workspace.comment  = query.columnTextView(2);
+    workspace.landing  = query.columnInt64(3) != 0;
     return workspace;
 }
 
 //--------------------------------------------------------------------------------------------------
+qint64 WorkspaceStore::landingId() const
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Database is not valid";
+        return 0;
+    }
+
+    SqlQuery query(db(), "SELECT id FROM workspaces WHERE landing=1 LIMIT 1");
+
+    if (query.next() != SqlQuery::StepResult::ROW)
+        return 0;
+
+    return query.columnInt64(0);
+}
+
+//--------------------------------------------------------------------------------------------------
 std::string_view WorkspaceStore::add(std::string_view name, std::string_view comment,
-    const std::vector<qint64>& initial_access, qint64* entry_id)
+    const std::vector<qint64>& initial_access, qint64* entry_id, bool landing)
 {
     CHECK(entry_id);
 
@@ -344,9 +365,26 @@ std::string_view WorkspaceStore::add(std::string_view name, std::string_view com
     if (check_step == SqlQuery::StepResult::ROW)
         return proto::router::kErrorAlreadyExists;
 
-    SqlQuery insert_workspace(db(), "INSERT INTO workspaces (id, name, comment) VALUES (NULL, ?, ?)");
+    // The landing mark is taken from every other workspace first and given to the new one after:
+    // the partial unique index allows a single marked row, and the order keeps the supported path
+    // from ever tripping it. Both happen in the transaction below, so a failure leaves the old
+    // landing space in place.
+    if (landing)
+    {
+        SqlQuery clear_landing(db(), "UPDATE workspaces SET landing=0 WHERE landing=1");
+
+        if (!clear_landing.exec())
+        {
+            LOG(ERROR) << "Unable to clear the landing mark:" << db().lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+
+    SqlQuery insert_workspace(db(),
+        "INSERT INTO workspaces (id, name, comment, landing) VALUES (NULL, ?, ?, ?)");
     insert_workspace.addText(name);
     insert_workspace.addText(comment);
+    insert_workspace.addInt64(landing ? 1 : 0);
 
     if (!insert_workspace.exec())
     {
@@ -388,7 +426,8 @@ std::string_view WorkspaceStore::add(std::string_view name, std::string_view com
 
 //--------------------------------------------------------------------------------------------------
 std::string_view WorkspaceStore::modify(qint64 entry_id, qint64 base_revision,
-    std::string_view name, std::string_view comment, const std::vector<qint64>& desired_access)
+    std::string_view name, std::string_view comment, const std::vector<qint64>& desired_access,
+    bool landing)
 {
     if (!isValid())
     {
@@ -484,10 +523,26 @@ std::string_view WorkspaceStore::modify(qint64 entry_id, qint64 base_revision,
     if (name_step == SqlQuery::StepResult::ROW && name_check.columnInt64(0) != entry_id)
         return proto::router::kErrorAlreadyExists;
 
+    // The whole-state value of the landing mark. True takes it from every other workspace first
+    // and gives it to this one after (the partial unique index allows a single marked row, and
+    // the order keeps the supported path from ever tripping it); false simply drops it here. All
+    // of it happens in the transaction below, so a failure leaves the stored marks in place.
+    if (landing)
+    {
+        SqlQuery clear_landing(db(), "UPDATE workspaces SET landing=0 WHERE landing=1");
+
+        if (!clear_landing.exec())
+        {
+            LOG(ERROR) << "Unable to clear the landing mark:" << db().lastError();
+            return proto::router::kErrorInternalError;
+        }
+    }
+
     SqlQuery update_workspace(db(),
-        "UPDATE workspaces SET revision=revision+1, name=?, comment=? WHERE id=?");
+        "UPDATE workspaces SET revision=revision+1, name=?, comment=?, landing=? WHERE id=?");
     update_workspace.addText(name);
     update_workspace.addText(comment);
+    update_workspace.addInt64(landing ? 1 : 0);
     update_workspace.addInt64(entry_id);
 
     if (!update_workspace.exec())

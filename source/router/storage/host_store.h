@@ -41,9 +41,10 @@ public:
 
     // Identity and telemetry. The hosts table is the durable identity table; rows are
     // never deleted by cascade. A row is created at approval time with the key hash and the
-    // hardware id reported by the host; both are mandatory.
+    // hardware id reported by the host; both are mandatory. |host_id| receives the id of the new
+    // row when given (the caller needs it to place the host right after the approval).
     std::string_view findByKey(std::string_view key_hash, HostId* host_id) const;
-    bool add(std::string_view key_hash, std::string_view hwid);
+    bool add(std::string_view key_hash, std::string_view hwid, HostId* host_id = nullptr);
 
     // Called on every host connection to refresh the host's last-seen metadata and mark it online.
     bool updateInfo(HostId host_id, std::string_view hwid, std::string_view computer_name,

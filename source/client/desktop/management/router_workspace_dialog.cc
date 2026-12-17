@@ -271,6 +271,9 @@ void RouterWorkspaceDialog::onWorkspaceListReceived(const RouterWorkspaceList& l
         {
             ui->edit_name->setText(model_->serverName());
             ui->edit_comment->setPlainText(model_->serverComment());
+            // The mark is a snapshot value like the name and the comment: the initial load fills
+            // it, and a refetch must not stomp on the state the administrator is editing.
+            ui->check_landing->setChecked(model_->serverLanding() != 0);
         }
         else
         {
@@ -603,6 +606,7 @@ void RouterWorkspaceDialog::onButtonBoxClicked(QAbstractButton* button)
     workspace.entry_id = entry_id_;
     workspace.name = new_name;
     workspace.comment = ui->edit_comment->toPlainText();
+    workspace.landing = ui->check_landing->isChecked() ? 1 : 0;
 
     // The revision the edit was based on: the router rejects the save with "conflict" when the
     // workspace changed meanwhile, instead of silently overwriting the concurrent change.
@@ -825,6 +829,7 @@ void RouterWorkspaceDialog::moveHosts(const QList<RouterHost>& hosts, qint64 wor
         RouterWorkspace workspace;
         workspace.name = new_name;
         workspace.comment = ui->edit_comment->toPlainText();
+        workspace.landing = ui->check_landing->isChecked() ? 1 : 0;
         workspace.user_ids = model_->accessUserIdsForSave();
 
         setEnabled(false);
@@ -1242,6 +1247,7 @@ void RouterWorkspaceDialog::updateLoadingState()
 
     ui->edit_name->setEnabled(ready);
     ui->edit_comment->setEnabled(ready);
+    ui->check_landing->setEnabled(ready);
     ui->list_available->setEnabled(ready);
     ui->list_with_access->setEnabled(ready);
     ui->list_hosts_available->setEnabled(ready);

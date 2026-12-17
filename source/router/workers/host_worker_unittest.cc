@@ -37,16 +37,20 @@
 #include "base/crypto/x25519_key_pair.h"
 #include "base/net/tcp_channel_native.h"
 #include "base/peer/client_authenticator.h"
+#include "base/peer/host_id.h"
 #include "base/sql/sql_database.h"
 #include "base/sql/sql_query.h"
 #include "proto/key_exchange.h"
 #include "proto/router.h"
 #include "proto/router_constants.h"
 #include "proto/router_host.h"
+#include "router/profile_reconcile.h"
 #include "router/router_test_worker.h"
 #include "router/settings.h"
 #include "router/shared_hosts.h"
 #include "router/storage/host_store.h"
+#include "router/storage/profile_storage.h"
+#include "router/storage/workspace_store.h"
 
 namespace {
 
@@ -255,6 +259,7 @@ protected:
         SharedHosts::instance().clear();
         qunsetenv("ASPIA_ROUTER_CONFIG_FILE");
         qunsetenv("ASPIA_ROUTER_DB_FILE");
+        qunsetenv("ASPIA_ROUTER_PROFILES_FILE");
     }
 
     // What the configuration holds as the X25519 key of the router.
@@ -497,6 +502,51 @@ protected:
         query.addUInt64(host_id_);
 
         return query.next() == SqlQuery::StepResult::ROW && query.columnInt64(0) != 0;
+    }
+
+    // The id of the newest host row: the approval of a temporary host is what adds one.
+    [[nodiscard]] HostId latestHostId()
+    {
+        SqlQuery query(raw_database_, "SELECT MAX(id) FROM hosts");
+
+        if (query.next() != SqlQuery::StepResult::ROW)
+            return kInvalidHostId;
+
+        return static_cast<HostId>(query.columnInt64(0));
+    }
+
+    // The memberships of the host as (workspace_id, group_id) pairs, in the order they were added.
+    [[nodiscard]] QVector<QPair<qint64, qint64>> membershipsOf(HostId host_id)
+    {
+        QVector<QPair<qint64, qint64>> memberships;
+
+        SqlQuery query(raw_database_,
+            "SELECT workspace_id, group_id FROM host_workspaces WHERE host_id=? ORDER BY rowid");
+        query.addUInt64(host_id);
+
+        for (;;)
+        {
+            const SqlQuery::StepResult step = query.next();
+            if (step != SqlQuery::StepResult::ROW)
+                break;
+
+            memberships.append(qMakePair(query.columnInt64(0), query.columnInt64(1)));
+        }
+
+        return memberships;
+    }
+
+    // The scalar workspace the record points at - the mirror of the primary membership. -1 when
+    // the query itself failed.
+    [[nodiscard]] qint64 scalarWorkspaceOf(HostId host_id)
+    {
+        SqlQuery query(raw_database_, "SELECT workspace_id FROM hosts WHERE id=?");
+        query.addUInt64(host_id);
+
+        if (query.next() != SqlQuery::StepResult::ROW)
+            return -1;
+
+        return query.columnInt64(0);
     }
 
     // Asks for the update of the host the way the update worker does, through the queue of the worker.
@@ -1018,6 +1068,176 @@ TEST_F(HostWorkerTest, PortableHostIsNotApproved)
     HostWorkerTestPeer peer(host_worker_);
     EXPECT_EQ(peer.approveHost(portable_host->assigned_host_id.load()),
               proto::router::kErrorAccessDenied);
+}
+
+//--------------------------------------------------------------------------------------------------
+// With the landing option set, an approved host is placed at the root of the landing space right
+// away: the membership exists before the host comes back with its permanent id.
+TEST_F(HostWorkerTest, ApprovedHostJoinsTheLandingWorkspace)
+{
+    WorkspaceStore workspaces(database_);
+
+    qint64 workspace_id = -1;
+    ASSERT_EQ(workspaces.add("landing", std::string_view(), {}, &workspace_id),
+              proto::router::kErrorOk);
+    ASSERT_GT(workspace_id, 0);
+    ASSERT_EQ(workspaces.modify(workspace_id, 1, "landing", std::string_view(), {}, true),
+              proto::router::kErrorOk);
+    ASSERT_EQ(workspaces.landingId(), workspace_id);
+
+    Peer* temp_host = connectTempHost();
+    ASSERT_TRUE(temp_host);
+
+    HostWorkerTestPeer peer(host_worker_);
+    ASSERT_EQ(peer.approveHost(temp_host->assigned_host_id.load()), proto::router::kErrorOk);
+
+    const HostId new_host_id = latestHostId();
+    ASSERT_NE(new_host_id, kInvalidHostId);
+
+    EXPECT_EQ(membershipsOf(new_host_id),
+              (QVector<QPair<qint64, qint64>>{ qMakePair(workspace_id, static_cast<qint64>(0)) }));
+    EXPECT_EQ(scalarWorkspaceOf(new_host_id), workspace_id);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Without the option the approval stays exactly as it was: the host is permanent and belongs to
+// no space until an administrator places it.
+TEST_F(HostWorkerTest, ApprovedHostStaysUnassignedWithoutALandingWorkspace)
+{
+    Peer* temp_host = connectTempHost();
+    ASSERT_TRUE(temp_host);
+
+    HostWorkerTestPeer peer(host_worker_);
+    ASSERT_EQ(peer.approveHost(temp_host->assigned_host_id.load()), proto::router::kErrorOk);
+
+    const HostId new_host_id = latestHostId();
+    ASSERT_NE(new_host_id, kInvalidHostId);
+
+    EXPECT_TRUE(membershipsOf(new_host_id).isEmpty());
+    EXPECT_EQ(scalarWorkspaceOf(new_host_id), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The landing option goes away with the workspace that carries it: the next approval is an
+// ordinary one, without a placement and without an error.
+TEST_F(HostWorkerTest, ApproveAfterTheLandingWorkspaceIsDeletedDoesNotFail)
+{
+    WorkspaceStore workspaces(database_);
+
+    qint64 workspace_id = -1;
+    ASSERT_EQ(workspaces.add("landing", std::string_view(), {}, &workspace_id),
+              proto::router::kErrorOk);
+    ASSERT_EQ(workspaces.modify(workspace_id, 1, "landing", std::string_view(), {}, true),
+              proto::router::kErrorOk);
+    ASSERT_EQ(workspaces.remove(workspace_id), proto::router::kErrorOk);
+    ASSERT_EQ(workspaces.landingId(), 0);
+
+    Peer* temp_host = connectTempHost();
+    ASSERT_TRUE(temp_host);
+
+    HostWorkerTestPeer peer(host_worker_);
+    ASSERT_EQ(peer.approveHost(temp_host->assigned_host_id.load()), proto::router::kErrorOk);
+
+    const HostId new_host_id = latestHostId();
+    ASSERT_NE(new_host_id, kInvalidHostId);
+
+    EXPECT_TRUE(membershipsOf(new_host_id).isEmpty());
+    EXPECT_EQ(scalarWorkspaceOf(new_host_id), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The approval triggers the reconcile of the new host: the default profiles of the landing space
+// stand in its queue (the host is offline by then - its temporary connection was dropped - so the
+// rows stay pending until the host comes back). Moving the host to another space with a default of
+// its own replaces the queued rows with the ones of the new space.
+TEST_F(HostWorkerTest, ApprovedHostTakesTheLandingProfilesIntoTheQueue)
+{
+    // The worker opens the profile storage of the environment; without the override it would
+    // write into the data directory of the router installed on the machine of the test.
+    const QString profiles_path = temp_dir_.path() + "/profiles.db3";
+    qputenv("ASPIA_ROUTER_PROFILES_FILE", profiles_path.toLocal8Bit());
+
+    ProfileStorage profiles;
+    ASSERT_TRUE(profiles.open(profiles_path));
+
+    ProfileStorage::Profile landing_profile;
+    landing_profile.kind = ProfileStorage::kKindHostConfig;
+    landing_profile.name = "landing default";
+    landing_profile.payload = R"({"system":{"update_channel":"stable"}})";
+    ASSERT_EQ(profiles.add(&landing_profile), proto::router::kErrorOk);
+
+    WorkspaceStore workspaces(database_);
+
+    qint64 landing_id = -1;
+    ASSERT_EQ(workspaces.add("landing", std::string_view(), {}, &landing_id),
+              proto::router::kErrorOk);
+    ASSERT_EQ(workspaces.modify(landing_id, 1, "landing", std::string_view(), {}, true),
+              proto::router::kErrorOk);
+
+    ProfileStorage::Assignment landing_assignment;
+    landing_assignment.profile_id = landing_profile.id;
+    landing_assignment.scope = ProfileStorage::kScopeWorkspace;
+    landing_assignment.scope_id = std::to_string(landing_id);
+    landing_assignment.is_default = true;
+    ASSERT_EQ(profiles.assign(landing_assignment), proto::router::kErrorOk);
+
+    Peer* temp_host = connectTempHost();
+    ASSERT_TRUE(temp_host);
+
+    HostWorkerTestPeer peer(host_worker_);
+    ASSERT_EQ(peer.approveHost(temp_host->assigned_host_id.load()), proto::router::kErrorOk);
+
+    const HostId new_host_id = latestHostId();
+    ASSERT_NE(new_host_id, kInvalidHostId);
+    ASSERT_EQ(membershipsOf(new_host_id).size(), 1);
+
+    const std::string new_host_id_string = hostIdToString(new_host_id).toStdString();
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_TRUE(waitFor([&]()
+    {
+        return profiles.statesForHost(new_host_id_string, &rows) == proto::router::kErrorOk &&
+               !rows.isEmpty();
+    }));
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.at(0).profile_id, landing_profile.id);
+    EXPECT_EQ(rows.at(0).state, ProfileStorage::kStatePending);
+
+    // A move to another space replaces what the host owes: the row of the landing default is
+    // dropped and the default of the new space stands in its place.
+    ProfileStorage::Profile other_profile;
+    other_profile.kind = ProfileStorage::kKindHostConfig;
+    other_profile.name = "other default";
+    other_profile.payload = R"({"system":{"update_channel":"stable"}})";
+    ASSERT_EQ(profiles.add(&other_profile), proto::router::kErrorOk);
+
+    qint64 other_id = -1;
+    ASSERT_EQ(workspaces.add("other", std::string_view(), {}, &other_id), proto::router::kErrorOk);
+
+    ProfileStorage::Assignment other_assignment;
+    other_assignment.profile_id = other_profile.id;
+    other_assignment.scope = ProfileStorage::kScopeWorkspace;
+    other_assignment.scope_id = std::to_string(other_id);
+    other_assignment.is_default = true;
+    ASSERT_EQ(profiles.assign(other_assignment), proto::router::kErrorOk);
+
+    HostStore hosts(database_);
+
+    SqlQuery revision_query(raw_database_, "SELECT revision FROM hosts WHERE id=?");
+    revision_query.addUInt64(new_host_id);
+    ASSERT_EQ(revision_query.next(), SqlQuery::StepResult::ROW);
+
+    ASSERT_EQ(hosts.modify(new_host_id, revision_query.columnInt64(0), other_id, 0, "", "",
+                           { { other_id, static_cast<qint64>(0) } }),
+              proto::router::kErrorOk);
+
+    ProfileReconcile reconcile(database_, profiles);
+    reconcile.reconcileHost(new_host_id);
+
+    ASSERT_TRUE(profiles.statesForHost(new_host_id_string, &rows) == proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.at(0).profile_id, other_profile.id);
+    EXPECT_EQ(rows.at(0).state, ProfileStorage::kStatePending);
 }
 
 //--------------------------------------------------------------------------------------------------

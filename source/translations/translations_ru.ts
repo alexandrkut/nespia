@@ -10497,7 +10497,7 @@ The hosts will stop getting the default profiles of their workspaces and folders
 <context>
     <name>RouterSession</name>
     <message>
-        <location filename="../client/router/router_session.cc" line="160"/>
+        <location filename="../client/router/router_session.cc" line="162"/>
         <source>The router accepted the new password, but the record was not updated.</source>
         <translation>Маршрутизатор принял новый пароль, но запись не была обновлена.</translation>
     </message>
@@ -11138,47 +11138,57 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Комментарий:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="58"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="57"/>
+        <source>Every host an administrator approves next is placed at the root of this space and takes its default profiles. At most one space carries the mark; setting it here removes it from the space that carries it now.</source>
+        <translation>Каждый вновь одобренный администратором хост попадает в корень этого пространства и берёт его профили по умолчанию. Пространств с такой меткой не больше одного: установка здесь снимает её с пространства, которое носит её сейчас.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="60"/>
+        <source>Place newly approved hosts here</source>
+        <translation>Сюда попадают все вновь одобренные хосты</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="68"/>
         <source>Access</source>
         <translation>Доступ</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="194"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="204"/>
         <source>Users with access</source>
         <translation>Пользователи с доступом</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="215"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="225"/>
         <source>Hosts outside the space</source>
         <translation>Хосты вне пространства</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="300"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="310"/>
         <source>Move the selected host into the space</source>
         <translation>Переместить выбранный хост в пространство</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="313"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="323"/>
         <source>Remove the selected host from the space</source>
         <translation>Удалить выбранный хост из пространства</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="343"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="353"/>
         <source>Hosts in space</source>
         <translation>Хосты в пространстве</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="151"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="161"/>
         <source>Grant access to the selected user</source>
         <translation>Предоставить доступ выбранному пользователю</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="164"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="174"/>
         <source>Revoke access from the selected user</source>
         <translation>Отозвать доступ у выбранного пользователя</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="66"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="76"/>
         <source>Available users</source>
         <translation>Доступные пользователи</translation>
     </message>
@@ -11188,21 +11198,21 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Свойства пространства</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="84"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="233"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="361"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="94"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="243"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="371"/>
         <source>Previous page</source>
         <translation>Предыдущая страница</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="108"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="257"/>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="385"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="118"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="267"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="395"/>
         <source>Next page</source>
         <translation>Следующая страница</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="207"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.ui" line="217"/>
         <source>Hosts</source>
         <translation>Хосты</translation>
     </message>
@@ -11217,12 +11227,12 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Пространство было удалено из другой консоли.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="301"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="304"/>
         <source>Failed to get list of users.</source>
         <translation>Не удалось получить список пользователей.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="428"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="431"/>
         <source>Failed to move %n of %1 hosts.</source>
         <translation>
             <numerusform>Не удалось переместить %n из %1 хост.</numerusform>
@@ -11231,22 +11241,22 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="566"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="569"/>
         <source>The space was changed from another console. The lists are being refreshed - check the changes and save again.</source>
         <translation>Пространство было изменено из другой консоли. Списки обновляются - проверьте изменения и сохраните еще раз.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="621"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="625"/>
         <source>Saving...</source>
         <translation>Сохранение...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="710"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="714"/>
         <source>Are you sure you want to remove the host from the space?</source>
         <translation>Вы уверены, что хотите удалить хост из пространства?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="718"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="722"/>
         <source>Are you sure you want to remove %n hosts from the space?</source>
         <translation>
             <numerusform>Вы уверены, что хотите убрать %n хост из пространства?</numerusform>
@@ -11255,17 +11265,17 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1235"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1240"/>
         <source>Будет применено: +%1 хостов, -%2</source>
         <translation>Будет применено: +%1 хостов, -%2</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1288"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1294"/>
         <source>Space name cannot be empty.</source>
         <translation>Имя пространства не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1299"/>
+        <location filename="../client/desktop/management/router_workspace_dialog.cc" line="1305"/>
         <source>A space with the specified name already exists.</source>
         <translation>Пространство с указанным именем уже существует.</translation>
     </message>

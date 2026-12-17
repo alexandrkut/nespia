@@ -57,8 +57,10 @@ enum class RouterStatus
 };
 
 // Workspace data shared between the router session and the UI. Outgoing, entry_id == 0 means add
-// and > 0 means modify; the user list is the complete membership the workspace is to have. The
-// hosts of a workspace are claimed one by one, through editHost().
+// and > 0 means modify; the user list is the complete membership the workspace is to have; the
+// landing mark is part of the same whole-state save (1 - every newly approved host is placed
+// here, at most one space of the router carries it). The hosts of a workspace are claimed one by
+// one, through editHost().
 struct RouterWorkspace
 {
     qint64 revision = 0;
@@ -66,6 +68,7 @@ struct RouterWorkspace
     QString name;
     QString comment;
     QList<qint64> user_ids;
+    qint64 landing = 0;
 };
 
 struct RouterWorkspaceList

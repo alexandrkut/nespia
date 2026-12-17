@@ -33,6 +33,8 @@ struct Workspace
     qint64 entry_id = 0;
     std::string name;
     std::string comment;
+    // The space every newly approved host is placed at. At most one workspace carries it.
+    bool landing = false;
 };
 
 class WorkspaceStore final : public DatabaseStore
@@ -55,8 +57,10 @@ public:
     // user that is gone is rejected (kErrorConflict - the sender refetches, see checkAccessUser).
     // The hosts of a workspace are claimed one by one (see HostStore::modify), so a creation
     // never touches them.
+    // landing == true makes the new workspace the landing space: the mark is taken from every
+    // other workspace in the same transaction, so at most one workspace carries it.
     std::string_view add(std::string_view name, std::string_view comment,
-        const std::vector<qint64>& initial_access, qint64* entry_id);
+        const std::vector<qint64>& initial_access, qint64* entry_id, bool landing = false);
 
     // Updates name/comment and synchronizes the access list in a single transaction.
     // base_revision is the revision the client based its edit on; a mismatch with the stored
@@ -64,8 +68,16 @@ public:
     // overwrite a concurrent change, and on success the stored revision is incremented.
     // desired_access is the complete final access list: user_ids missing from it are revoked and
     // user_ids absent from the current DB record are inserted.
+    // landing is the whole-state value of the mark: false clears it on this workspace, true takes
+    // it from every other workspace in the same transaction.
     std::string_view modify(qint64 entry_id, qint64 base_revision,
-        std::string_view name, std::string_view comment, const std::vector<qint64>& desired_access);
+        std::string_view name, std::string_view comment, const std::vector<qint64>& desired_access,
+        bool landing = false);
+
+    // The id of the workspace that carries the landing mark, 0 when none does. The host worker
+    // reads it at approval time to place the newly approved host. Deleting the workspace drops
+    // the mark with its row, and the answer then falls back to 0.
+    qint64 landingId() const;
 
     // Deletes a workspace, releases its hosts (workspace_id <- 0, group_id <- 0) and drops the
     // note each of them carried within it. Deliberately takes no base_revision: a delete is an

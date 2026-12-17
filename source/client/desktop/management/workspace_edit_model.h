@@ -42,6 +42,7 @@ public:
         QString name;
         QString comment;
         QSet<qint64> access_ids;
+        qint64 landing   = 0;
     };
 
     // entry_id == 0 means create mode; > 0 means modify mode.
@@ -80,6 +81,7 @@ public:
     const QString& serverName() const { return server_name_; }
     const QString& serverComment() const { return server_comment_; }
     const QStringList& otherNames() const { return other_names_; }
+    qint64 serverLanding() const { return server_landing_; }
 
     //----------------------------------------------------------------------------------------------
     // Edits in the form
@@ -130,6 +132,7 @@ private:
     QString server_name_;
     QString server_comment_;
     QStringList other_names_;
+    qint64 server_landing_ = 0;
 
     qint64 base_revision_ = 0;
 
