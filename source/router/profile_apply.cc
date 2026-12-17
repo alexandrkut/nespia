@@ -336,6 +336,47 @@ void ProfileApply::sendNext(const std::string& host_id)
                     return;
                 }
 
+                // The row is re-read before the removal goes out: the remainder was computed
+                // from a decision taken when the unapplication was queued, and the row may
+                // have been re-purposed since - the profile assigned again, or a newer version
+                // of it replaced the row. Sending the removal then would take users off a
+                // host that owes them an apply; the run skips the row and lets the newer work
+                // speak for it.
+                {
+                    QList<ProfileStorage::ApplyState> rows;
+                    const std::string_view read = storage_.statesForHost(host_id, &rows);
+                    bool still_owed = false;
+
+                    if (read == proto::router::kErrorOk)
+                    {
+                        for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+                        {
+                            if (row.profile_id == state.profile_id &&
+                                row.state == ProfileStorage::kStateUnapply &&
+                                row.version == state.version)
+                            {
+                                still_owed = true;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        LOG(WARNING) << "Unable to re-read the row of profile"
+                                     << state.profile_id << "on host" << host_id << ":"
+                                     << read;
+                    }
+
+                    if (!still_owed)
+                    {
+                        LOG(INFO) << "The unapplication of profile" << state.profile_id
+                                  << "on host" << host_id << "was re-purposed while its user"
+                                  << "list was read: the removal is not sent";
+                        sendNext(host_id);
+                        return;
+                    }
+                }
+
                 QJsonObject params;
                 if (!initiator.isEmpty())
                     params.insert("initiator", initiator);
@@ -358,9 +399,22 @@ void ProfileApply::sendNext(const std::string& host_id)
                         // A row somebody has re-purposed since (the profile assigned again
                         // while this removal was on its way) belongs to that newer work and
                         // stays, or the re-assignment would be lost with it.
-                        storage_.completeUnapply(host_id, state.profile_id, state.version);
-                        LOG(INFO) << "Profile" << state.profile_id << "unapplied on host"
-                                  << host_id;
+                        const std::string_view completed =
+                            storage_.completeUnapply(host_id, state.profile_id, state.version);
+                        if (completed == proto::router::kErrorOk)
+                        {
+                            LOG(INFO) << "Profile" << state.profile_id << "unapplied on host"
+                                      << host_id;
+                        }
+                        else
+                        {
+                            // The row stayed or the write failed - either way the removal is
+                            // done on the host and the row belongs to whatever owns it now;
+                            // a failure here is worth a line, not a retry.
+                            LOG(WARNING) << "Unable to record the unapplication of profile"
+                                         << state.profile_id << "on host" << host_id << ":"
+                                         << completed;
+                        }
                     }
                     else if (leavesPending(replace_error))
                     {

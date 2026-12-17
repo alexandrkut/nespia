@@ -250,6 +250,11 @@ TEST_F(ProfileReconcileTest, WorkspaceUnassignQueuesTheUnapply)
     reconcile().reconcileHost(root_host);
     ASSERT_EQ(statesOf(root_text).size(), 1);
 
+    // The host carries the profile now - it applied the default. Taking the assignment away
+    // then owes the removal of its users, which is what queues the unapplication; a row the
+    // host never carried goes instead (the take-away-before-it-came case).
+    ASSERT_EQ(profiles_.markApplied(root_text, users, 1, "{}"), proto::router::kErrorOk);
+
     unassign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace));
     reconcile().reconcileHost(root_host);
 
@@ -846,11 +851,11 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     EXPECT_TRUE(off_ids.contains(QString::fromStdString(own)));
     EXPECT_TRUE(off_ids.contains(QString::fromStdString(users)));
 
-    // h_on is auto now, and the folder is disabled again: its defaults are out of the queue.
+    // h_on is auto now, and the folder is disabled again: the defaults it owed are refused
+    // again. It never carried them - the rows were queued and the apply never ran - so they
+    // go instead of becoming unapplications: there are no users on the host to take off.
     on_rows = statesOf(on_text);
-    ASSERT_EQ(on_rows.size(), 1);
-    EXPECT_EQ(on_rows.constFirst().state, ProfileStorage::kStateUnapply);
-    EXPECT_EQ(on_rows.constFirst().detail, "[\"alice\"]");
+    ASSERT_TRUE(on_rows.isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1224,8 +1229,10 @@ TEST_F(ProfileReconcileTest, MovingTheHostUnappliesTheOldDefaults)
 
 //--------------------------------------------------------------------------------------------------
 // The freeze concerns applied rows only: a row that was never applied is not frozen. On a
-// refusal the pending config row is dequeued and the pending credentials row becomes the
-// unapplication it owes - the M1 behaviour, untouched.
+// refusal its rows go the way the delete of the profile sends them - the flag says what the
+// host owes: a row the host never carried (it was created from scratch and never applied)
+// goes, config and credentials alike. There is nothing to take off, and an unapplication of
+// the credentials row would send the removal of users the host may carry by hand.
 TEST_F(ProfileReconcileTest, PendingRowsOnRefusalAreNotFrozen)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -1255,11 +1262,74 @@ TEST_F(ProfileReconcileTest, PendingRowsOnRefusalAreNotFrozen)
               proto::router::kErrorOk);
     reconcile().reconcileHost(host);
 
-    rows = statesOf(host_text);
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// A profile assigned and taken away before the host ever came owes nothing: the row the
+// reconcile created for it goes instead of becoming an unapplication. The host never carried
+// the profile - the flag says so - so there is nothing to take off, and the removal of the
+// users would reach users the host may carry by hand. The same rule the delete of the profile
+// follows for its flagless rows.
+TEST_F(ProfileReconcileTest, AProfileTakenAwayBeforeTheHostCameGoesInsteadOfAnUnapplication)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-taken-away");
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"}])");
+
+    // Assigned while the host is away: the reconcile queues it for the host.
+    assign(users, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
     ASSERT_EQ(rows.size(), 1);
-    EXPECT_EQ(rows.constFirst().profile_id, users);
-    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
-    EXPECT_EQ(rows.constFirst().detail, "[\"alice\"]");
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_FALSE(rows.constFirst().host_has_profile);
+
+    // Taken away again before the host ever came: the row goes, it does not become an
+    // unapplication - when the host comes, its user list is left as it is.
+    unassign(users, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+
+    EXPECT_TRUE(statesOf(host_text).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// A state the column should never hold - written by hand, the column carries no CHECK -
+// reads as auto on the router too: the folders of the chain decide, the same reading the
+// client's mirror gives an unknown state. A refusal would cut the whole membership of the
+// host; the auto reading cuts at the nearest disabled folder instead.
+TEST_F(ProfileReconcileTest, AnUnknownInheritanceStateReadsAsAuto)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 parent = addGroup(workspace, 0, "parent");
+    const qint64 child = addGroup(workspace, parent, "child");
+
+    const HostId host = addHost("key-unknown-state");
+    ASSERT_EQ(moveHost(host, workspace, child), proto::router::kErrorOk);
+
+    // The parent turned the inheritance off above the folder the host sits in.
+    ASSERT_EQ(groups_.setInheritance(parent, kInheritDisabled), proto::router::kErrorOk);
+
+    // The row of the host written to a state the storage never writes - the fixture's raw
+    // doctor, a second connection to the same file (the database runs in WAL mode): the
+    // column carries no CHECK, and the storage only ever writes the three states it knows.
+    ASSERT_TRUE(execRaw(QStringLiteral("UPDATE host_workspaces SET inherit_state=7 "
+                                       "WHERE host_id=%1 AND workspace_id=%2")
+                             .arg(host)
+                             .arg(workspace)));
+
+    // Auto: the cut stands at the parent - the workspace is refused, the child keeps its
+    // defaults. A refusal would have refused the whole chain, the child included.
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) }));
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -261,6 +261,46 @@ TEST_F(HostConfigApplierSettingsTest, SetOnetimeConfigRefusesValuesOutsideTheirR
 }
 
 //--------------------------------------------------------------------------------------------------
+// The characters value is a set of the known bits - upper, lower, digits, special - not a
+// number: a mask with a bit outside the set would be stored and read back as a character class
+// nobody defined, and a negative one is out too (the old check caught the negative alone). Both
+// the settings command and the full config refuse what the set does not hold; every subset of
+// the known bits applies, and the value reads back as it went in.
+TEST_F(HostConfigApplierSettingsTest, TheCharacterMaskTakesKnownBitsOnly)
+{
+    // A bit outside the known set: refused by both paths, nothing written.
+    QJsonObject unknown_bit;
+    unknown_bit.insert("one_time_password_characters", 0x10);
+    EXPECT_EQ(apply("set_onetime_config", unknown_bit).error_code, "invalid_data");
+
+    EXPECT_EQ(
+        apply("apply_full_config", fullConfigWith("one_time_password_characters", 0x10))
+            .error_code,
+        "invalid_data");
+
+    // The whole known set applies and reads back as it went in.
+    QJsonObject all;
+    all.insert("one_time_password_characters", 0xF);
+    ASSERT_EQ(apply("set_onetime_config", all).error_code, "ok");
+    EXPECT_EQ(Database::instance().oneTimePasswordCharacters(), 0xFu);
+
+    // A subset of the known bits - special with upper - applies too. (The getter reads a mask
+    // without digits, lower and upper back as the default set; that fallback is the database's
+    // own and stays as it is - the command only judges what it is handed.)
+    QJsonObject subset;
+    subset.insert("one_time_password_characters",
+                 static_cast<int>(PasswordGenerator::SPECIAL | PasswordGenerator::UPPER_CASE));
+    ASSERT_EQ(apply("set_onetime_config", subset).error_code, "ok");
+    EXPECT_EQ(Database::instance().oneTimePasswordCharacters(),
+              static_cast<quint32>(PasswordGenerator::SPECIAL | PasswordGenerator::UPPER_CASE));
+
+    // Zero is a subset of the known set like any other: it applies, as it always did.
+    QJsonObject none;
+    none.insert("one_time_password_characters", 0);
+    EXPECT_EQ(apply("set_onetime_config", none).error_code, "ok");
+}
+
+//--------------------------------------------------------------------------------------------------
 // apply_full_config judges the scalar settings before it writes any of them: a port outside the
 // range the host can listen on used to be cut down to a different port (70000 became 4464), and
 // a refusal after the first write would have left the settings half applied.

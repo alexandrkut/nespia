@@ -1016,3 +1016,47 @@ TEST_F(HostStoreTest, StaleRevisionCannotChangeMembership)
               proto::router::kErrorConflict);
     EXPECT_EQ(findHost(host_id).workspace_id(), 0);
 }
+
+//--------------------------------------------------------------------------------------------------
+// A move between workspaces takes the host's own decision along no more: the flag was a
+// decision about the old workspace, and in the new one the host made no choice again - auto.
+// An edit that keeps the host in its workspace (the group changes around it) keeps the flag:
+// the decision is about the workspace, and the workspace did not change.
+TEST_F(HostStoreTest, MovingAHostResetsTheInheritanceFlag)
+{
+    const qint64 ws1 = addWorkspace("one");
+    const qint64 ws2 = addWorkspace("two");
+    ASSERT_GT(ws1, 0);
+    ASSERT_GT(ws2, 0);
+
+    qint64 group_id = 0;
+    ASSERT_EQ(groups_.add(ws2, 0, "servers", std::string_view(), &group_id),
+              proto::router::kErrorOk);
+    ASSERT_GT(group_id, 0);
+
+    const HostId host_id = addHost("hash-move-flag");
+    ASSERT_NE(host_id, kInvalidHostId);
+    ASSERT_EQ(moveHost(host_id, ws1), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(host_id, ws1, 2), proto::router::kErrorOk);
+
+    // The flag of the membership, read straight from the table - the fixture's raw reader, a
+    // second connection to the same file (the database runs in WAL mode): the store has no
+    // getter for the flag, only the setter. -1 is the reader's answer when no row matches.
+    const auto flagIn = [this, host_id](qint64 workspace_id)
+    {
+        return countRaw(QStringLiteral("SELECT inherit_state FROM host_workspaces "
+                                       "WHERE host_id=%1 AND workspace_id=%2")
+                            .arg(host_id)
+                            .arg(workspace_id));
+    };
+
+    // The move: the flag was about ws1, in ws2 the host made no choice again.
+    ASSERT_EQ(moveHost(host_id, ws2), proto::router::kErrorOk);
+    EXPECT_EQ(flagIn(ws2), 0);
+
+    // The edit within the workspace keeps the flag: set it here, change the group around the
+    // host, and the decision stays.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host_id, ws2, 2), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(host_id, ws2, group_id), proto::router::kErrorOk);
+    EXPECT_EQ(flagIn(ws2), 2);
+}

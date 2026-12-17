@@ -592,10 +592,11 @@ TEST_F(ProfileApplyTest, AWaitingUnapplyStaysQueued)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The answer of a removal that finds the row re-queued must not drop it: the profile was
+// The answer of a removal that finds the row re-queued must not touch it: the profile was
 // assigned again while the removal was on its way, and the row is a pending application now.
-// Deleting it would lose the re-assignment - the run would have nothing left to send and the
-// users of the profile would stay off the host for good.
+// The stale removal is not sent over it at all - the row no longer carries that decision -
+// and the run goes straight to the application the row owes. The row survives the whole
+// exchange: it is not dropped and not marked by the answer of the removal.
 TEST_F(ProfileApplyTest, AnUnapplicationAnswerDoesNotDropARequeuedRow)
 {
     const std::string id = addProfile(ProfileStorage::kKindCredentials, "users",
@@ -621,21 +622,19 @@ TEST_F(ProfileApplyTest, AnUnapplicationAnswerDoesNotDropARequeuedRow)
         EXPECT_TRUE(queued.constFirst().host_has_profile);
     }
 
-    // The removal answers: the users the profile owed come off the host...
+    // The removal answers with the users the host carries: the row is no longer the
+    // unapplication the removal was sent from, so no stale replacement goes out - the run
+    // picks the re-queued row up on its own and sends the application the host is owed,
+    // alice back on it.
     const auto answer_users = transport.waiting;
     answer_users(proto::router::kErrorOk,
                  R"([{"entry_id":1,"name":"alice","group":"8192","salt":"a",)"
                  R"("verifier":"v","sessions":63,"flags":1}])");
-    ASSERT_EQ(transport.sent.size(), 2); // the replacement of the host's users
 
-    const auto answer_replace = transport.waiting;
-    answer_replace(proto::router::kErrorOk, "{}");
-
-    // ...and the row re-queued under the removal is still there: the run picks it up on its
-    // own and sends the application the host is owed, alice back on it.
-    ASSERT_EQ(transport.sent.size(), 3);
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostReplaceUsers);
     const QJsonObject reapply =
-        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(2).params)).object();
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(1).params)).object();
     const QJsonArray reapply_users = reapply.value("users").toArray();
     ASSERT_EQ(reapply_users.size(), 1);
     EXPECT_EQ(reapply_users.first().toObject().value("name").toString(), "alice");

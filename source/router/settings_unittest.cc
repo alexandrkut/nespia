@@ -887,3 +887,37 @@ TEST_F(RouterSettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
     EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
     EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
 }
+
+//--------------------------------------------------------------------------------------------------
+// An empty [update] section - one that ends the file, or one followed by another section - is
+// a place for the hint too: without that the hint finds no insertion point and appends a
+// second [update] section below the first. The hint stands inside the section it belongs to,
+// and the section below stays where it is.
+TEST_F(RouterSettingsTest, TheHintLandsInAnEmptyUpdateSectionInsteadOfDuplicatingIt)
+{
+    // The file ends with the [update] header and no keys.
+    writeConfig("[router]\nhost_port=8060\n\n[update]\n");
+
+    ASSERT_TRUE(ensureUpdateAddressHint(file_path_, QString()));
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("[update]")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
+    EXPECT_TRUE(content.contains(QStringLiteral("[update]\n; primary: %1\n; mirror: %2\n")
+                                     .arg(QString(kUpdateServer),
+                                          QString(kMirrorUpdateServer))));
+
+    // The same empty section with another section below it: the hint still lands inside
+    // [update], before the section that follows.
+    writeConfig("[update]\n\n[smtp]\nserver=mail.example.org\n");
+
+    ASSERT_TRUE(ensureUpdateAddressHint(file_path_, QString()));
+
+    const QString moved = QString::fromUtf8(readConfig());
+    EXPECT_EQ(moved.count(QLatin1String("[update]")), 1);
+    EXPECT_EQ(moved.count(QLatin1String("[smtp]")), 1);
+    EXPECT_TRUE(moved.contains(QStringLiteral("[update]\n; primary: %1\n; mirror: %2\n[smtp]")
+                                     .arg(QString(kUpdateServer),
+                                          QString(kMirrorUpdateServer))));
+}

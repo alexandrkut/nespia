@@ -685,6 +685,15 @@ void RouterProfilesWidget::rebuildAssignments()
     // what Apply will send, not only what the router already holds.
     const QJsonArray effective = effectiveAssignments();
 
+    // The folders by id, built once: the columns of every node and the source phrases of every
+    // inherited profile read the tree of folders over and over, and rebuilding the map per
+    // read turned the rebuild quadratic in the number of folders. The same map backs the
+    // folder chains - the parent of a folder is one lookup away from it.
+    QHash<qint64, RouterGroup> group_by_id;
+    group_by_id.reserve(groups_.size());
+    for (const RouterGroup& group : std::as_const(groups_))
+        group_by_id.insert(group.entry_id, group);
+
     QHash<qint64, QTreeWidgetItem*> workspace_items;
     QHash<qint64, QTreeWidgetItem*> group_items;
 
@@ -788,7 +797,7 @@ void RouterProfilesWidget::rebuildAssignments()
         // folder with the inheritance off still shows its own defaults: they are what it keeps
         // passing to its hosts (the cut is above it), and only the part it would have
         // inherited is gone.
-        const auto folder_column = [this, &effective, &node, group_id,
+        const auto folder_column = [this, &effective, &node, &group_by_id, group_id,
                                     workspace_id](const char* kind_name)
         {
             if (effectiveInheritanceState(node) == 2)
@@ -802,7 +811,7 @@ void RouterProfilesWidget::rebuildAssignments()
                         QString::number(group_id), QStringList(), QStringList(),
                         QLatin1String(kind_name));
 
-                ProfileColumn column = profileColumn(own);
+                ProfileColumn column = profileColumn(own, group_by_id);
                 column.tooltip = tr("Assigned to the folder; not passed to the hosts above "
                                     "- the inheritance is turned off.");
                 return column;
@@ -811,10 +820,10 @@ void RouterProfilesWidget::rebuildAssignments()
             const QList<RouterProfileParams::EffectiveProfile> in_effect =
                 RouterProfileParams::effectiveProfiles(
                     effective, profiles_, QLatin1String(kScopeSpace), QString::number(group_id),
-                    RouterProfileParams::spaceChainForFolder(groups_, group_id),
+                    RouterProfileParams::spaceChainForFolder(group_by_id, group_id),
                     QStringList{ QString::number(workspace_id) }, QLatin1String(kind_name));
 
-            return profileColumn(in_effect);
+            return profileColumn(in_effect, group_by_id);
         };
 
         const ProfileColumn credentials = folder_column(kKindCredentials);
@@ -839,6 +848,13 @@ void RouterProfilesWidget::rebuildAssignments()
         const QSet<QString> no_defaults =
             RouterProfileParams::refusedDefaultPlaces(groups_, host, stagedHostFlags(host),
                                                       stagedGroupFlags());
+
+        // The chains the resolution walks for this host, built once: every appearance of it
+        // under its memberships and both of its columns read the same pair, and building them
+        // per read cost the rebuild a factor of the memberships and of the kinds.
+        const QStringList space_chain =
+            RouterProfileParams::spaceChainForHost(group_by_id, host);
+        const QStringList workspace_chain = RouterProfileParams::workspaceChainForHost(host);
 
         const auto add_host_item = [&](QTreeWidgetItem* parent, qint64 workspace_id,
                                        qint64 group_id, bool workspace_root)
@@ -867,17 +883,17 @@ void RouterProfilesWidget::rebuildAssignments()
             // they are not inherited any more, they are what remains. The journal is the state
             // the router holds, so a frozen profile is shown before Apply too - it is applied
             // already - and does not vanish after it.
-            const auto host_column = [this, &effective, &host_id, &host,
-                                      &no_defaults](const char* kind_name)
+            const auto host_column = [this, &effective, &host_id, &host, &no_defaults,
+                                      &space_chain, &workspace_chain,
+                                      &group_by_id](const char* kind_name)
             {
                 const QList<RouterProfileParams::EffectiveProfile> in_effect =
                     RouterProfileParams::effectiveProfiles(
                         effective, profiles_, QLatin1String(kScopeHost), host_id,
-                        RouterProfileParams::spaceChainForHost(groups_, host),
-                        RouterProfileParams::workspaceChainForHost(host),
+                        space_chain, workspace_chain,
                         QLatin1String(kind_name), no_defaults);
 
-                ProfileColumn column = profileColumn(in_effect);
+                ProfileColumn column = profileColumn(in_effect, group_by_id);
 
                 QSet<QString> shown;
                 for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
@@ -1046,12 +1062,9 @@ void RouterProfilesWidget::rebuildAssignments()
 
 //--------------------------------------------------------------------------------------------------
 QString RouterProfilesWidget::sourcePhrase(
-    const RouterProfileParams::EffectiveProfile& entry) const
+    const RouterProfileParams::EffectiveProfile& entry,
+    const QHash<qint64, RouterGroup>& group_by_id) const
 {
-    QHash<qint64, RouterGroup> group_by_id;
-    for (const RouterGroup& group : groups_)
-        group_by_id.insert(group.entry_id, group);
-
     if (entry.source_scope == QLatin1String(kScopeSpace))
     {
         const auto it = group_by_id.constFind(entry.source_id.toLongLong());
@@ -1075,7 +1088,8 @@ QString RouterProfilesWidget::sourcePhrase(
 
 //--------------------------------------------------------------------------------------------------
 RouterProfilesWidget::ProfileColumn RouterProfilesWidget::profileColumn(
-    const QList<RouterProfileParams::EffectiveProfile>& in_effect) const
+    const QList<RouterProfileParams::EffectiveProfile>& in_effect,
+    const QHash<qint64, RouterGroup>& group_by_id) const
 {
     QStringList texts;
     QStringList tips;
@@ -1091,7 +1105,7 @@ RouterProfilesWidget::ProfileColumn RouterProfilesWidget::profileColumn(
         texts.append(name);
         tips.append(entry.own || entry.source_id.isEmpty()
                         ? name
-                        : name + QLatin1String(" — ") + sourcePhrase(entry));
+                        : name + QLatin1String(" — ") + sourcePhrase(entry, group_by_id));
     }
 
     ProfileColumn column;
@@ -1426,12 +1440,14 @@ void RouterProfilesWidget::updateAssignmentButtons()
             can_disable = true;
     }
 
-    // The global reset is worth offering while it has anything to do: a flag that is not
-    // enabled yet, or an explicit assignment of one of the hosts it touches to take away.
+    // The global reset is worth offering while the spec gives it something to do: a place of
+    // the scope that is disabled - stored or staged - or an explicit assignment of one of the
+    // hosts it touches to take away. A host everything auto about, with nothing explicit,
+    // gives the reset nothing: its folders already decide for it.
     bool can_global = false;
 
     const GlobalResetScope scope = globalResetScope(nodes);
-    if (!scope.flags.isEmpty())
+    if (scope.has_disabled)
     {
         can_global = true;
     }
@@ -2195,7 +2211,10 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
     };
 
     // One host of the scope: named for the question and collected for the removals whether or
-    // not its flag has to change, and staged only when it does.
+    // not its flag has to change, and staged only when it does. The state read is the one the
+    // tree shows - the staged flag in the place of the stored one - because the reset answers
+    // for what Apply will leave: a disabled staged a moment ago is a disabled place the reset
+    // turns on, and a place stored disabled but staged otherwise follows the stage.
     const auto add_host = [&](const RouterHost& host, qint64 workspace_id)
     {
         const QString host_id = hostIdToString(host.host_id);
@@ -2207,7 +2226,18 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
         }
 
         const QString key = host_id + QLatin1Char('/') + QString::number(workspace_id);
-        if (flagged.contains(key) || host.workspace_inheritance.value(workspace_id, 0) == 1)
+        if (flagged.contains(key))
+            return;
+
+        const QHash<qint64, qint64> staged = stagedHostFlags(host);
+        const qint64 state = staged.contains(workspace_id)
+                                 ? staged.value(workspace_id)
+                                 : host.workspace_inheritance.value(workspace_id, 0);
+
+        if (state == 2)
+            scope.has_disabled = true;
+
+        if (state == 1)
             return;
 
         flagged.insert(key);
@@ -2222,13 +2252,28 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
         scope.flags.append(entry);
     };
 
+    // The staged flags of the folders, read once: a folder is stored enabled or disabled -
+    // the tree reads anything else as enabled - and a staged flag stands in the place of the
+    // stored one, the way the reset answers for what Apply will leave.
+    const QHash<qint64, qint64> staged_groups = stagedGroupFlags();
+
     // One folder of the scope: a folder is stored enabled or disabled - the tree reads
     // anything else as enabled (storedInheritanceState) - so only a disabled one has a flag
     // to turn.
     const auto add_group = [&](const RouterGroup& group)
     {
         const QString key = QStringLiteral("g/") + QString::number(group.entry_id);
-        if (flagged.contains(key) || group.inheritance != 2)
+        if (flagged.contains(key))
+            return;
+
+        const qint64 state = staged_groups.contains(group.entry_id)
+                                 ? staged_groups.value(group.entry_id)
+                                 : (group.inheritance == 2 ? 2 : 1);
+
+        if (state == 2)
+            scope.has_disabled = true;
+
+        if (state != 2)
             return;
 
         flagged.insert(key);
@@ -2798,10 +2843,17 @@ QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
     QString source;
     if (host)
     {
+        // The folder-by-id map once: the chain and the source phrase below read it, and it is
+        // the same map the tree rebuild works from.
+        QHash<qint64, RouterGroup> group_by_id;
+        group_by_id.reserve(groups_.size());
+        for (const RouterGroup& group : std::as_const(groups_))
+            group_by_id.insert(group.entry_id, group);
+
         const QList<RouterProfileParams::EffectiveProfile> in_effect =
             RouterProfileParams::effectiveProfiles(
                 without, profiles_, QLatin1String(kScopeHost), host_id,
-                RouterProfileParams::spaceChainForHost(groups_, *host),
+                RouterProfileParams::spaceChainForHost(group_by_id, *host),
                 RouterProfileParams::workspaceChainForHost(*host),
                 profile.value("kind").toString(),
                 RouterProfileParams::refusedDefaultPlaces(groups_, *host));
@@ -2810,7 +2862,7 @@ QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
         {
             if (entry.profile_id == selected_profile_id_)
             {
-                source = sourcePhrase(entry);
+                source = sourcePhrase(entry, group_by_id);
                 break;
             }
         }

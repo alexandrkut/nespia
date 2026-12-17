@@ -165,7 +165,34 @@ QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
         if (state == kInheritEnabled)
             continue; // The host turned it on: it takes the defaults however the groups flag.
 
-        if (state == kInheritAuto)
+        if (state == kInheritDisabled)
+        {
+            // The host turned the inheritance of this workspace off itself: it takes nothing of
+            // it - neither the defaults of the workspace nor the ones of any folder of the
+            // chain, the folder it sits in included. What it is assigned by name is not refused
+            // anywhere.
+            result.insert(QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                          QString::number(workspace_id));
+
+            for (qint64 chain_id = group_id;
+                 chain_id > 0 && !result.contains(QString::number(chain_id)); )
+            {
+                result.insert(QString::number(chain_id));
+
+                SqlQuery parent(db(), "SELECT parent_id FROM host_groups WHERE id=?");
+                parent.addInt64(chain_id);
+
+                if (parent.next() != SqlQuery::StepResult::ROW)
+                    break;
+
+                chain_id = parent.columnInt64(0);
+            }
+            continue;
+        }
+
+        // No choice of the host - auto, and anything that is neither auto nor a flag (the
+        // column takes whatever is written to it): the folders decide, exactly as for auto.
+        // The same reading the client's mirror gives an unknown state.
         {
             // The host made no choice: the folders of the chain decide, and only the part of
             // the chain above the nearest disabled folder does. The walk runs from the folder
@@ -210,27 +237,6 @@ QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
                           QString::number(workspace_id));
             for (const QString& id : std::as_const(above))
                 result.insert(id);
-            continue;
-        }
-
-        // The host turned the inheritance of this workspace off itself: it takes nothing of it
-        // - neither the defaults of the workspace nor the ones of any folder of the chain, the
-        // folder it sits in included. What it is assigned by name is not refused anywhere.
-        result.insert(QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
-                      QString::number(workspace_id));
-
-        for (qint64 chain_id = memberships.columnInt64(1);
-             chain_id > 0 && !result.contains(QString::number(chain_id)); )
-        {
-            result.insert(QString::number(chain_id));
-
-            SqlQuery parent(db(), "SELECT parent_id FROM host_groups WHERE id=?");
-            parent.addInt64(chain_id);
-
-            if (parent.next() != SqlQuery::StepResult::ROW)
-                break;
-
-            chain_id = parent.columnInt64(0);
         }
     }
 
@@ -609,6 +615,16 @@ void ProfileReconcile::reconcileHost(HostId host_id)
         }
 
         if (profile && profile->kind != ProfileStorage::kKindCredentials)
+        {
+            storage_.dequeue(host_id_text, row.profile_id);
+            continue;
+        }
+
+        // A row that was created from scratch - the profile was assigned and taken away
+        // before the host ever came, so it never carried the profile (the flag says so).
+        // There are no users on the host to take off: the row goes, it does not become an
+        // unapplication - the same rule the remove() path follows for manual users.
+        if (!row.host_has_profile)
         {
             storage_.dequeue(host_id_text, row.profile_id);
             continue;

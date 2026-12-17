@@ -728,9 +728,16 @@ std::string_view HostStore::modify(HostId host_id, qint64 base_revision, qint64 
     {
         if (old_workspace_id > 0)
         {
-            SqlQuery move(db(),
-                "UPDATE host_workspaces SET workspace_id=?, group_id=? "
-                "WHERE host_id=? AND workspace_id=?");
+            // The host's own decision travels with the membership only while the workspace
+            // stays the same: a flag set in the old workspace says nothing about the new one,
+            // so a move resets it to auto - the folders of the new place decide again. The
+            // group goes with the move either way; it is the move.
+            const char* const kMoveSql = old_workspace_id == workspace_id
+                ? "UPDATE host_workspaces SET workspace_id=?, group_id=? "
+                  "WHERE host_id=? AND workspace_id=?"
+                : "UPDATE host_workspaces SET workspace_id=?, group_id=?, inherit_state=0 "
+                  "WHERE host_id=? AND workspace_id=?";
+            SqlQuery move(db(), kMoveSql);
             move.addInt64(workspace_id);
             move.addInt64(group_id);
             move.addUInt64(host_id);

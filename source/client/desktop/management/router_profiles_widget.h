@@ -237,6 +237,7 @@ private:
         QStringList group_labels;
         QString place;      // the workspace, the folder or the host the question names
         bool reaches_groups = false; // the selection holds a folder or a workspace
+        bool has_disabled = false;   // a place of the scope is disabled - stored or staged
     };
 
     // The whole reset: the scope it reaches, the explicit assignments of its hosts to take
@@ -284,13 +285,18 @@ private:
 
     // The column of |kind| for a node the profiles of |in_effect| are in effect for: the names
     // in the order the router applies them, an inherited one marked with "*", and a tooltip
-    // naming the folder or workspace it comes from.
-    ProfileColumn profileColumn(const QList<RouterProfileParams::EffectiveProfile>& in_effect) const;
+    // naming the folder or workspace it comes from. |group_by_id| is the folder-by-id map the
+    // caller built once - the tooltip reads the path of a folder through it, and rebuilding
+    // the map per entry turned the tree rebuild quadratic in the number of folders.
+    ProfileColumn profileColumn(
+        const QList<RouterProfileParams::EffectiveProfile>& in_effect,
+        const QHash<qint64, RouterGroup>& group_by_id) const;
 
     // What the tooltip says an inherited profile comes from: the folder with the path that
     // tells it apart from a folder of the same name elsewhere, or the workspace. The
-    // confirmation of the reset asks with the same words.
-    QString sourcePhrase(const RouterProfileParams::EffectiveProfile& entry) const;
+    // confirmation of the reset asks with the same words. |group_by_id| as above.
+    QString sourcePhrase(const RouterProfileParams::EffectiveProfile& entry,
+                         const QHash<qint64, RouterGroup>& group_by_id) const;
 
     // Whether the host of |node| can be reset to the profile it inherits: it has to carry an
     // explicit assignment of the selected profile right now, draft included.

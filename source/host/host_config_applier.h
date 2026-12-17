@@ -68,6 +68,7 @@ private:
     static bool validateUrl(const QString& url);
     static bool validateKeyHex(const QString& hex);
     static bool validateSessionMask(quint32 mask);
+    static bool validateCharacterMask(qint64 mask);
     static bool validateGroup(const QString& group);
 
     // Error codes (must match the strings in proto/router_constants.h).

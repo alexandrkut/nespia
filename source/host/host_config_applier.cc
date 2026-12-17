@@ -117,6 +117,15 @@ bool HostConfigApplier::validateSessionMask(quint32 mask)
     return (mask & ~kKnownMask) == 0;
 }
 
+bool HostConfigApplier::validateCharacterMask(qint64 mask)
+{
+    // Known bits: UPPER_CASE(1)|LOWER_CASE(2)|DIGITS(4)|SPECIAL(8) = 15. A bit outside the
+    // set would be stored and read back as a character class nobody defined; a negative
+    // value is out too - the mask is a set of bits, not a number.
+    constexpr quint32 kKnownMask = 0xF;
+    return mask >= 0 && (static_cast<quint32>(mask) & ~kKnownMask) == 0;
+}
+
 bool HostConfigApplier::validateGroup(const QString& group)
 {
     // Group is an SRP group name; must be one SrpMath knows.
@@ -750,7 +759,7 @@ HostConfigApplier::Result HostConfigApplier::applySetOnetimeConfig(const QJsonOb
     }
 
     if (params.contains("one_time_password_characters") &&
-        params.value("one_time_password_characters").toInteger() < 0)
+        !validateCharacterMask(params.value("one_time_password_characters").toInteger()))
     {
         result.error_code = kInvalidData;
         return result;
@@ -1095,7 +1104,7 @@ HostConfigApplier::Result HostConfigApplier::applyFullConfig(const QJsonObject& 
         }
 
         if (db_obj.contains("one_time_password_characters") &&
-            db_obj["one_time_password_characters"].toInteger() < 0)
+            !validateCharacterMask(db_obj["one_time_password_characters"].toInteger()))
         {
             result.error_code = kInvalidData;
             return result;

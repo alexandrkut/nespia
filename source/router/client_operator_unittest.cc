@@ -1575,6 +1575,320 @@ TEST_F(ClientOperatorTest, TheInheritanceChoiceOfAHostResetsToAuto)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The host inheritance command end to end: the success writes the flag, answers with what it
+// was told and marks the host list dirty; a state nobody sent is invalid data, and a target the
+// router does not know - an id nothing knows, a membership the host does not carry - is not
+// found and changes nothing. The forged initiator the params carry is replaced by the session
+// before the command reads them: the command does not trust the client's word about its author.
+TEST_F(ClientOperatorTest, TheHostInheritanceCommandWritesWhatItIsTold)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 other_workspace = addWorkspace("other");
+    ASSERT_GT(other_workspace, 0);
+
+    const HostId host = addHost("key-inh-host-command");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    {
+        QJsonObject params;
+        params.insert("host_id", hostIdToString(host));
+        params.insert("workspace_id", workspace);
+        params.insert("state", QStringLiteral("disabled"));
+        params.insert("initiator", QStringLiteral("spoofed"));
+
+        withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                                [&](ClientAdmin& client, LoopbackChannel* channel)
+        {
+            passTwoFactor(&client, channel);
+
+            quint32 notified = 0;
+            QObject::connect(&client, &ClientOperator::sig_notifyChanged,
+                             [&notified](quint32 flags) { notified |= flags; });
+
+            channel->receive(
+                proto::router::CHANNEL_ID_ADMIN,
+                profileRequest(51, proto::router::kCommandProfileSetHostInheritance, params));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().request_id(), 51);
+            EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+            const QJsonObject answer = QJsonDocument::fromJson(
+                QByteArray::fromStdString(message->profile_result().result())).object();
+            EXPECT_EQ(answer.value("host_id").toString(), hostIdToString(host));
+            EXPECT_EQ(answer.value("state").toString(), QStringLiteral("disabled"));
+
+            // The success marks the host list dirty: the state is part of what the sessions
+            // of the administrator show.
+            EXPECT_TRUE(notified & ClientWorker::NOTIFY_HOSTS);
+        });
+
+        // The flag reads disabled: the host is refused the defaults of the workspace, the
+        // membership it sits in the root (no folder of the chain to refuse).
+        ProfileReconcile reconcile(db_, storage);
+        EXPECT_EQ(reconcile.noDefaultPlaces(host),
+                  (QSet<QString>{ QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                                  QString::number(workspace) }));
+    }
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        // The refusals are what this session checks. A second TOTP submission inside the step
+        // the first session spent would be caught by the replay guard of the user store and the
+        // connection closed before it could ask, so the role is let in without a code here -
+        // the command logic under test does not depend on how the session was authenticated.
+        client.start();
+
+        // A state nobody sent.
+        {
+            QJsonObject bad_state;
+            bad_state.insert("host_id", hostIdToString(host));
+            bad_state.insert("workspace_id", workspace);
+            bad_state.insert("state", QStringLiteral("sometimes"));
+
+            channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                             profileRequest(52, proto::router::kCommandProfileSetHostInheritance,
+                                            bad_state));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorInvalidData);
+        }
+
+        // An id nothing knows: readable, but no host of the router carries it.
+        {
+            QJsonObject unknown_host;
+            unknown_host.insert("host_id", QStringLiteral("123456"));
+            unknown_host.insert("workspace_id", workspace);
+            unknown_host.insert("state", QStringLiteral("disabled"));
+
+            channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                             profileRequest(53, proto::router::kCommandProfileSetHostInheritance,
+                                            unknown_host));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorNotFound);
+        }
+
+        // A membership the host does not carry: the host is one of the router's, the workspace
+        // is one of the router's, but the two are not joined.
+        {
+            QJsonObject unknown_membership;
+            unknown_membership.insert("host_id", hostIdToString(host));
+            unknown_membership.insert("workspace_id", other_workspace);
+            unknown_membership.insert("state", QStringLiteral("disabled"));
+
+            channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                             profileRequest(54, proto::router::kCommandProfileSetHostInheritance,
+                                            unknown_membership));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorNotFound);
+        }
+    }, false);
+
+    // None of the refusals changed the flag: the host is still refused the defaults.
+    ProfileReconcile reconcile(db_, storage);
+    EXPECT_EQ(reconcile.noDefaultPlaces(host),
+              (QSet<QString>{ QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                              QString::number(workspace) }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The group inheritance command: the success writes the flag of the folder, answers, and marks
+// the group list dirty as well as the host list - and the hosts of the subtree catch up, the
+// profile they owed and no longer take goes away. The command reconciles the whole subtree of
+// the folder, hosts of the folders inside it included, and "auto" is cut by the group store:
+// a folder is enabled or disabled, it has no personal state of its own to lift.
+TEST_F(ClientOperatorTest, TheGroupInheritanceCommandReconcilesTheSubtree)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    qint64 root_group = 0;
+    ASSERT_EQ(groups_.add(workspace, 0, "servers", std::string_view(), &root_group),
+              proto::router::kErrorOk);
+    ASSERT_GT(root_group, 0);
+
+    qint64 inner_group = 0;
+    ASSERT_EQ(groups_.add(workspace, root_group, "inside", std::string_view(), &inner_group),
+              proto::router::kErrorOk);
+    ASSERT_GT(inner_group, 0);
+
+    const HostId host = addHost("key-inh-group-command");
+    ASSERT_EQ(moveHost(host, workspace, inner_group), proto::router::kErrorOk);
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    const std::string host_id = hostIdToString(host).toStdString();
+    std::string default_id;
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = ProfileStorage::kKindCredentials;
+        profile.name = "office";
+        profile.payload = R"([{"name":"alice"}])";
+        ASSERT_EQ(storage.add(&profile), proto::router::kErrorOk);
+        default_id = profile.id;
+
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = default_id;
+        assignment.scope = ProfileStorage::kScopeWorkspace;
+        assignment.scope_id = QString::number(workspace).toStdString();
+        assignment.is_default = true;
+        ASSERT_EQ(storage.assign(assignment), proto::router::kErrorOk);
+
+        // The host owes the default while the folder passes it on: the row is queued before
+        // the command, so the reconcile of the subtree has something to rework.
+        ProfileReconcile reconcile(db_, storage);
+        reconcile.reconcileHost(host);
+
+        QList<ProfileStorage::ApplyState> rows;
+        ASSERT_EQ(storage.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    }
+
+    {
+        QJsonObject params;
+        params.insert("group_id", root_group);
+        params.insert("state", QStringLiteral("disabled"));
+
+        withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                                [&](ClientAdmin& client, LoopbackChannel* channel)
+        {
+            passTwoFactor(&client, channel);
+
+            quint32 notified = 0;
+            QObject::connect(&client, &ClientOperator::sig_notifyChanged,
+                             [&notified](quint32 flags) { notified |= flags; });
+
+            channel->receive(
+                proto::router::CHANNEL_ID_ADMIN,
+                profileRequest(55, proto::router::kCommandProfileSetGroupInheritance, params));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().request_id(), 55);
+            EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+            // The group list is dirty as well as the host list: the state of a folder is part
+            // of what the sessions of the administrator show.
+            EXPECT_TRUE(notified & ClientWorker::NOTIFY_GROUPS);
+            EXPECT_TRUE(notified & ClientWorker::NOTIFY_HOSTS);
+        });
+
+        // The flag reads disabled on the folder...
+        Group stored;
+        ASSERT_EQ(groups_.find(workspace, root_group, &stored), proto::router::kErrorOk);
+        EXPECT_EQ(stored.inheritance, 2);
+
+        // ...and the subtree caught up: the host inside is cut at the folder - the workspace
+        // and the folders above it are refused - so the default it owed is no longer owed,
+        // and the row the host never carried goes instead of an unapplication.
+        QList<ProfileStorage::ApplyState> rows;
+        ASSERT_EQ(storage.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        EXPECT_TRUE(rows.isEmpty());
+
+        ProfileReconcile reconcile(db_, storage);
+        EXPECT_EQ(reconcile.noDefaultPlaces(host),
+                  (QSet<QString>{ QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                                  QString::number(workspace) }));
+    }
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        // The refusals are what this session checks. A second TOTP submission inside the step
+        // the first session spent would be caught by the replay guard of the user store and the
+        // connection closed before it could ask, so the role is let in without a code here -
+        // the command logic under test does not depend on how the session was authenticated.
+        client.start();
+
+        // "auto" for a folder: the group store keeps enabled and disabled only.
+        {
+            QJsonObject auto_state;
+            auto_state.insert("group_id", root_group);
+            auto_state.insert("state", QStringLiteral("auto"));
+
+            channel->receive(
+                proto::router::CHANNEL_ID_ADMIN,
+                profileRequest(56, proto::router::kCommandProfileSetGroupInheritance, auto_state));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorInvalidData);
+        }
+
+        // A state nobody sent.
+        {
+            QJsonObject bad_state;
+            bad_state.insert("group_id", root_group);
+            bad_state.insert("state", QStringLiteral("sometimes"));
+
+            channel->receive(
+                proto::router::CHANNEL_ID_ADMIN,
+                profileRequest(57, proto::router::kCommandProfileSetGroupInheritance, bad_state));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorInvalidData);
+        }
+
+        // A group the router does not know.
+        {
+            QJsonObject unknown_group;
+            unknown_group.insert("group_id", 999999);
+            unknown_group.insert("state", QStringLiteral("disabled"));
+
+            channel->receive(
+                proto::router::CHANNEL_ID_ADMIN,
+                profileRequest(58, proto::router::kCommandProfileSetGroupInheritance,
+                               unknown_group));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value());
+            ASSERT_TRUE(message->has_profile_result());
+            EXPECT_EQ(message->profile_result().error_code(),
+                      proto::router::kErrorNotFound);
+        }
+    }, false);
+
+    // None of the refusals changed the flag: the folder is still disabled.
+    Group stored;
+    ASSERT_EQ(groups_.find(workspace, root_group, &stored), proto::router::kErrorOk);
+    EXPECT_EQ(stored.inheritance, 2);
+}
+
+//--------------------------------------------------------------------------------------------------
 // The force apply of a host: the row that stands applied for a profile the host owes goes back
 // to pending - the host takes the profile again, overwriting whatever changed locally on it.
 // The answer names the host and counts the rows re-queued; the flag that says the host carries

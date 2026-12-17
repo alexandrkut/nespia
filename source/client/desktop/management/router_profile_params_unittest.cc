@@ -958,8 +958,8 @@ TEST(RouterProfileParamsTest, AFolderTakesTheChainOfItsParents)
 
 //--------------------------------------------------------------------------------------------------
 // The chains the resolution walks, the way the router builds them: the folders of a host
-// nearest first and then their parents, every membership's workspace, and a host the router
-// reported no membership for resolved by the workspace it is drawn under.
+// nearest first and then their parents, every membership's workspace - and a host the router
+// reported no membership for gets no chain at all, the way the server's spaceChain does.
 TEST(RouterProfileParamsTest, ChainsWalkTheFoldersUpTheRootAndEveryMembership)
 {
     const QList<RouterGroup> groups = {
@@ -984,14 +984,15 @@ TEST(RouterProfileParamsTest, ChainsWalkTheFoldersUpTheRootAndEveryMembership)
               QStringList({ "13", "12", "11" }));
     EXPECT_EQ(RouterProfileParams::spaceChainForFolder(groups, 11), QStringList({ "11" }));
 
-    // The router reported no membership: no folder reaches the host, its workspace does - and
-    // that is the workspace the tree draws it under.
+    // The router reported no membership: no folder reaches the host and no workspace does -
+    // the server walks the memberships and gives such a host an empty chain, and the mirror
+    // gives the same. The scalar workspace the tree draws it under is a drawing matter.
     RouterHost root;
     root.host_id = 43;
     root.workspace_id = 7;
 
     EXPECT_TRUE(RouterProfileParams::spaceChainForHost(groups, root).isEmpty());
-    EXPECT_EQ(RouterProfileParams::workspaceChainForHost(root), QStringList({ "7" }));
+    EXPECT_TRUE(RouterProfileParams::workspaceChainForHost(root).isEmpty());
 
     root.workspace_id = 0;
     EXPECT_TRUE(RouterProfileParams::workspaceChainForHost(root).isEmpty());

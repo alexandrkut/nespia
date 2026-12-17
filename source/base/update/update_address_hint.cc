@@ -108,6 +108,12 @@ bool ensureUpdateAddressHint(const QString& file_path, const QString& configured
         if (trimmed.startsWith(QLatin1Char('[')))
         {
             in_update = trimmed == QStringLiteral("[update]");
+
+            // An empty [update] section - one that ends the file, or one followed by another
+            // section - is a place for the hint too: without this the loop would leave
+            // insert_at at -1 and append a second [update] section below the first.
+            if (in_update && insert_at < 0)
+                insert_at = i + 1;
             continue;
         }
 

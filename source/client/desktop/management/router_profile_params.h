@@ -134,12 +134,20 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 
 // The folders |host| sits in, nearest first and then their parents up to the root - the order
 // the router's spaceChain walks them, the memberships in the order the router reported them.
-// A host the router reported no membership for is resolved by the workspace and the folder it
-// is drawn under, which is where the tree puts it.
+// A host the router reported no membership for stands in no folder, so the chain is empty.
 QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost& host);
+
+// The same chains over a folder-by-id map the caller built once: the tree rebuild reads the
+// chains of every host and folder on every pass, and a parent looked up in the map instead of
+// searched for in the list keeps that rebuild off the square of the folder count. The list
+// overloads build the map and delegate, so the two can not drift.
+QStringList spaceChainForFolder(const QHash<qint64, RouterGroup>& group_by_id, qint64 group_id);
+QStringList spaceChainForHost(const QHash<qint64, RouterGroup>& group_by_id,
+                              const RouterHost& host);
 
 // The workspaces |host| belongs to in the order of its memberships, the root ones (group 0)
 // included: the workspace of a host in no folder at all is the only chain that reaches it.
+// A host with no membership gets an empty chain, the way the server's spaceChain does.
 QStringList workspaceChainForHost(const RouterHost& host);
 
 // The places whose defaults |host| does not take, as the ids the resolution compares against:

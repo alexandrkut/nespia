@@ -383,7 +383,7 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 }
 
 //--------------------------------------------------------------------------------------------------
-QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_id)
+QStringList spaceChainForFolder(const QHash<qint64, RouterGroup>& group_by_id, qint64 group_id)
 {
     QStringList chain;
 
@@ -394,16 +394,11 @@ QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_i
     {
         chain.append(QString::number(group_id));
 
-        qint64 parent_id = 0;
-        for (const RouterGroup& group : groups)
-        {
-            if (group.entry_id == group_id)
-            {
-                parent_id = group.parent_id;
-                break;
-            }
-        }
+        const auto it = group_by_id.constFind(group_id);
+        if (it == group_by_id.constEnd())
+            break;
 
+        const qint64 parent_id = it->parent_id;
         if (parent_id <= 0)
             break;
 
@@ -414,7 +409,18 @@ QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_i
 }
 
 //--------------------------------------------------------------------------------------------------
-QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost& host)
+QStringList spaceChainForFolder(const QList<RouterGroup>& groups, qint64 group_id)
+{
+    QHash<qint64, RouterGroup> group_by_id;
+    group_by_id.reserve(groups.size());
+    for (const RouterGroup& group : groups)
+        group_by_id.insert(group.entry_id, group);
+
+    return spaceChainForFolder(group_by_id, group_id);
+}
+
+//--------------------------------------------------------------------------------------------------
+QStringList spaceChainForHost(const QHash<qint64, RouterGroup>& group_by_id, const RouterHost& host)
 {
     QStringList chain;
 
@@ -423,9 +429,20 @@ QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost
     // A host the router reported no membership for stands in no folder, so it gets none here:
     // its workspace chain is what reaches it.
     for (const QPair<qint64, qint64>& membership : host.memberships)
-        chain += spaceChainForFolder(groups, membership.second);
+        chain += spaceChainForFolder(group_by_id, membership.second);
 
     return chain;
+}
+
+//--------------------------------------------------------------------------------------------------
+QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost& host)
+{
+    QHash<qint64, RouterGroup> group_by_id;
+    group_by_id.reserve(groups.size());
+    for (const RouterGroup& group : groups)
+        group_by_id.insert(group.entry_id, group);
+
+    return spaceChainForHost(group_by_id, host);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -433,19 +450,12 @@ QStringList workspaceChainForHost(const RouterHost& host)
 {
     QStringList chain;
 
-    if (host.memberships.isEmpty())
-    {
-        // The router reported no membership: the tree draws the host at the root of its
-        // workspace, and that workspace - its scalar field - is the only chain that reaches it.
-        if (host.workspace_id > 0)
-            chain.append(QString::number(host.workspace_id));
-
-        return chain;
-    }
-
     // Every membership counts, the root ones (group 0) included: the workspace of a host in no
     // folder at all is the only chain that reaches it. Duplicates cost nothing - the second
-    // pass over a workspace takes nothing that is already taken.
+    // pass over a workspace takes nothing that is already taken. A host the router reported no
+    // membership for stands in no workspace of its own either: the server walks the
+    // memberships and gives such a host an empty chain, and the mirror gives the same - the
+    // scalar workspace the tree draws it under is a drawing matter, not a chain.
     for (const QPair<qint64, qint64>& membership : host.memberships)
     {
         if (membership.first > 0)
