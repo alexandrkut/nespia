@@ -226,9 +226,11 @@ TEST_F(ProfileStorageTest, AWorkspaceTheHostRefusesContributesNoDefaults)
         makeAssignment("ws-cfg", ProfileStorage::kScopeWorkspace, "w1", true)
     };
 
-    // The host refuses the defaults of the workspace: both passes give nothing.
+    // The host refuses the defaults of the workspace: both passes give nothing. The workspace
+    // id carries the mark of the refusal set, the folder id does not.
     EXPECT_EQ(ProfileStorage::resolve(profiles, assignments, "h1", { "g1" }, { "w1" },
-                                      ProfileStorage::kKindHostConfig, { "w1", "g1" }),
+                                      ProfileStorage::kKindHostConfig,
+                                      { "workspace:w1", "g1" }),
               std::string());
 
     // The host next to it, with no refusal, takes them as before.
@@ -241,7 +243,8 @@ TEST_F(ProfileStorageTest, AWorkspaceTheHostRefusesContributesNoDefaults)
     with_own.append(makeAssignment("folder", ProfileStorage::kScopeHost, "h1"));
 
     EXPECT_EQ(ProfileStorage::resolve(profiles, with_own, "h1", { "g1" }, { "w1" },
-                                      ProfileStorage::kKindHostConfig, { "w1", "g1" }),
+                                      ProfileStorage::kKindHostConfig,
+                                      { "workspace:w1", "g1" }),
               "folder");
 }
 

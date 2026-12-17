@@ -87,6 +87,11 @@ public:
     static constexpr const char* kScopeSpace = "space";
     static constexpr const char* kScopeWorkspace = "workspace";
     static constexpr const char* kScopeHost = "host";
+    // The mark the refusal set puts on a workspace id, so that a folder whose id happens to be
+    // equal to it - the ids of the two are counted in different tables, a workspace and a
+    // folder of it routinely come out with the same number - is not refused with it. Folder
+    // ids stay bare: only the workspace chain is read through this mark.
+    static constexpr const char* kNoDefaultsWorkspacePrefix = "workspace:";
     static constexpr const char* kStatePending = "pending";
     static constexpr const char* kStateApplied = "applied";
     static constexpr const char* kStateError = "error";

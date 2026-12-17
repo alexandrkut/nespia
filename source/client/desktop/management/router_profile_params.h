@@ -42,6 +42,14 @@ class CredentialConfig;
 // part of any result - the SRP pair that goes out is all the router and the host ever see.
 namespace RouterProfileParams {
 
+// The mark the refusal set puts on a workspace id, so that a folder whose id happens to be
+// equal to it - the ids of the two are counted in different tables, a workspace and a folder
+// of it routinely come out with the same number - is not refused with it. Folder ids stay
+// bare: only the workspace chain is read through this mark. The router's
+// ProfileStorage::kNoDefaultsWorkspacePrefix is the same string: the two sets have to read
+// each other's rules identically.
+constexpr const char kNoDefaultsWorkspacePrefix[] = "workspace:";
+
 // The users of a credentials profile in the shape add_user and replace_users take:
 // [{name, group, salt(hex), verifier(hex), sessions, flags}]. An empty array is what a payload
 // that holds no list of users gives; the caller treats that as an error.
@@ -135,11 +143,16 @@ QStringList spaceChainForHost(const QList<RouterGroup>& groups, const RouterHost
 QStringList workspaceChainForHost(const RouterHost& host);
 
 // The places whose defaults |host| does not take, as the ids the resolution compares against:
-// the workspaces the host turned the inheritance off in (or whose folders did), and every
-// folder of those workspaces - the client-side mirror of the decision the router's
-// ProfileReconcile::noDefaultPlaces works out from the flags of the database. Handed to
-// effectiveProfiles, it is what makes the columns of the tree show what the host would really
-// get from Apply.
+// the workspaces the host turned the inheritance off in (or whose folders did), and the
+// folders of those workspaces above the cut - the client-side mirror of the decision the
+// router's ProfileReconcile::noDefaultPlaces works out from the flags of the database. A
+// workspace id in the set carries kNoDefaultsWorkspacePrefix, a folder id does not: the ids
+// of the two tables are counted separately and a folder can carry the number of its
+// workspace. A membership the host turned off refuses its workspace and its whole folder
+// chain, one it turned on refuses nothing, and an auto one is cut at the nearest disabled
+// folder of its chain: that folder and the folders below it keep their defaults flowing, the
+// folders over it and the workspace are refused. Handed to effectiveProfiles, it is what
+// makes the columns of the tree show what the host would really get from Apply.
 //
 // |staged_host_flags| (workspace id -> state) and |staged_group_flags| (folder id -> state)
 // are the flags the section has staged and the router does not hold yet: a staged flag of a

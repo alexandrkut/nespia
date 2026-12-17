@@ -828,7 +828,7 @@ TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
 
     const QSet<QString> refused_off =
         RouterProfileParams::refusedDefaultPlaces(groups, off);
-    EXPECT_TRUE(refused_off.contains(QStringLiteral("1")));
+    EXPECT_TRUE(refused_off.contains(QStringLiteral("workspace:1")));
     EXPECT_TRUE(refused_off.contains(QStringLiteral("11")));
     EXPECT_TRUE(refused_off.contains(QStringLiteral("12")));
 
@@ -851,12 +851,24 @@ TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
                   refused_on)),
               QStringList({ "own", "*office", "*branch" }));
 
-    // The host without a choice of its own is stopped by the disabled folder of its chain.
+    // The host without a choice of its own is cut at the disabled folder of its chain: the
+    // workspace above the cut is refused, the folder at the cut is not - its own default
+    // profile keeps coming down to its hosts, which is the rule the router works out in
+    // ProfileReconcile::noDefaultPlaces and this mirrors. The root folder over the cut goes
+    // with the workspace.
     RouterHost automatic = off;
     automatic.workspace_inheritance.insert(1, 0);
     const QSet<QString> refused_auto = RouterProfileParams::refusedDefaultPlaces(
         QList<RouterGroup>{ makeGroup(11, 1, 0, "root"), disabled }, automatic);
-    EXPECT_EQ(refused_auto, refused_off);
+    EXPECT_EQ(refused_auto, (QSet<QString>{ QStringLiteral("workspace:1"),
+                                            QStringLiteral("11") }));
+
+    // The folder default of the cut folder reaches the host, the workspace default does not,
+    // and the explicit assignment is never refused.
+    EXPECT_EQ(drawnNames(RouterProfileParams::effectiveProfiles(
+                  assignments, profiles, "host", "42", { "12" }, { "1" }, "credentials",
+                  refused_auto)),
+              QStringList({ "own", "*office" }));
 
     // The same host under an enabled folder takes everything inherited.
     const QSet<QString> nothing_refused = RouterProfileParams::refusedDefaultPlaces(
@@ -866,6 +878,47 @@ TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
                   assignments, profiles, "host", "42", { "12" }, { "1" }, "credentials",
                   nothing_refused)),
               QStringList({ "own", "*office", "*branch" }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The nearest disabled folder of the chain is the cut point: it keeps its own defaults
+// flowing and takes everything over it - the other disabled folders included - with the
+// workspace. Enabling the nearest one hands the cut to the next disabled folder up.
+TEST(RouterProfileParamsTest, TheNearestDisabledFolderCutsTheChain)
+{
+    RouterGroup root = makeGroup(11, 1, 0, "root");
+    RouterGroup middle = makeGroup(12, 1, 11, "middle");
+    RouterGroup leaf = makeGroup(13, 1, 12, "leaf");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.memberships.append(QPair<qint64, qint64>(1, 13));
+
+    const auto refused_with = [&host](const QList<RouterGroup>& groups)
+    {
+        return RouterProfileParams::refusedDefaultPlaces(groups, host);
+    };
+
+    // All three folders disabled: the leaf is the nearest and the cut, so the leaf itself is
+    // taken and everything over it - the disabled middle and root too, and the workspace.
+    QList<RouterGroup> all_off = { root, middle, leaf };
+    for (RouterGroup& group : all_off)
+        group.inheritance = 2;
+
+    EXPECT_EQ(refused_with(all_off),
+              (QSet<QString>{ QStringLiteral("workspace:1"), QStringLiteral("12"),
+                              QStringLiteral("11") }));
+
+    // The leaf back on: the middle is the cut now. The leaf and the middle keep their
+    // defaults, the root above them and the workspace are refused.
+    all_off.last().inheritance = 0;
+    EXPECT_EQ(refused_with(all_off),
+              (QSet<QString>{ QStringLiteral("workspace:1"), QStringLiteral("11") }));
+
+    // Everything enabled: nothing is refused at all.
+    for (RouterGroup& group : all_off)
+        group.inheritance = 1;
+    EXPECT_TRUE(refused_with(all_off).isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------

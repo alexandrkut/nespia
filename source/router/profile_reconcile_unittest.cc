@@ -88,6 +88,20 @@ protected:
 
     ProfileReconcile& reconcile() { return reconcile_; }
 
+    // The refusal set the way noDefaultPlaces answers it: a workspace id carries the mark of
+    // ProfileStorage::kNoDefaultsWorkspacePrefix, a folder id stays bare - the ids of the two
+    // tables are counted separately and can come out equal.
+    static QSet<QString> expectedRefused(const QStringList& workspace_ids,
+                                         const QStringList& folder_ids = {})
+    {
+        QSet<QString> result;
+        for (const QString& id : workspace_ids)
+            result.insert(QString(ProfileStorage::kNoDefaultsWorkspacePrefix) + id);
+        for (const QString& id : folder_ids)
+            result.insert(id);
+        return result;
+    }
+
     QTemporaryDir profile_temp_;
     ProfileStorage profiles_;
     ProfileReconcile reconcile_ { db_, profiles_ };
@@ -837,4 +851,227 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     ASSERT_EQ(on_rows.size(), 1);
     EXPECT_EQ(on_rows.constFirst().state, ProfileStorage::kStateUnapply);
     EXPECT_EQ(on_rows.constFirst().detail, "[\"alice\"]");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The rule from the stand, end to end on the database: a folder with the inheritance off keeps
+// passing its own default profiles down to its hosts and stops only what stands above it - the
+// folders over it and the workspace. The host of the folder takes "test" of the folder and not
+// "admin" of the workspace.
+TEST_F(ProfileReconcileTest, ADisabledFolderStopsOnlyWhatStandsAboveIt)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "2");
+
+    const HostId host = addHost("key-repro");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+
+    const std::string folder_default =
+        addProfile(ProfileStorage::kKindCredentials, "test", R"([{"name":"alice"}])");
+    const std::string workspace_default =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"bob"}])");
+
+    assign(folder_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(workspace_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace),
+           true);
+
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+
+    // The folder is the cut point: the workspace above it is refused, the folder itself is
+    // not - that is what keeps its own defaults coming.
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) }));
+
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "test");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Two disabled folders in one chain: the nearest one to the host is the cut point, and it
+// takes the rest of them with everything else above it - a disabled folder higher up does not
+// spare the chain below it, and enabling the nearest one hands the cut to the next one up.
+TEST_F(ProfileReconcileTest, TheNearestDisabledFolderIsTheCutPoint)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 parent = addGroup(workspace, 0, "parent");
+    const qint64 child = addGroup(workspace, parent, "child");
+
+    const HostId host = addHost("key-chain");
+    ASSERT_EQ(moveHost(host, workspace, child), proto::router::kErrorOk);
+
+    const std::string leaf_default =
+        addProfile(ProfileStorage::kKindCredentials, "leaf", R"([{"name":"leaf"}])");
+    const std::string branch_default =
+        addProfile(ProfileStorage::kKindCredentials, "branch", R"([{"name":"branch"}])");
+    const std::string workspace_default =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"admin"}])");
+
+    assign(leaf_default, ProfileStorage::kScopeSpace, std::to_string(child), true);
+    assign(branch_default, ProfileStorage::kScopeSpace, std::to_string(parent), true);
+    assign(workspace_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace),
+           true);
+
+    // Both folders disabled: the nearest (child) cuts, the parent over it is refused with the
+    // workspace, and the child keeps passing its own default on.
+    ASSERT_EQ(groups_.setInheritance(parent, kInheritDisabled), proto::router::kErrorOk);
+    ASSERT_EQ(groups_.setInheritance(child, kInheritDisabled), proto::router::kErrorOk);
+
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) },
+                              { QString::number(parent) }));
+
+    QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "leaf");
+
+    // The nearest folder turned back on: the cut moves up to the parent, which keeps its own
+    // default as well now - only the workspace is refused.
+    ASSERT_EQ(groups_.setInheritance(child, kInheritEnabled), proto::router::kErrorOk);
+
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) }));
+
+    sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 2);
+    EXPECT_EQ(sources.at(0).name, "leaf");
+    EXPECT_EQ(sources.at(1).name, "branch");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The personal state of the host still overrides the folders, both ways: turned on it takes
+// everything however the folders are flagged, turned off it takes nothing at all - the
+// defaults of the folder it sits in included.
+TEST_F(ProfileReconcileTest, ThePersonalStateOfTheHostOverridesTheFolders)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-personal");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+
+    const std::string folder_default =
+        addProfile(ProfileStorage::kKindCredentials, "test", R"([{"name":"alice"}])");
+    const std::string workspace_default =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"bob"}])");
+
+    assign(folder_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(workspace_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace),
+           true);
+
+    // auto: the cut is the folder, so its own default comes and the workspace one does not.
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) }));
+    QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "test");
+
+    // Enabled: the personal choice wins over the disabled folder - everything comes.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    EXPECT_TRUE(reconcile().noDefaultPlaces(host).isEmpty());
+    sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 2);
+    EXPECT_EQ(sources.at(0).name, "test");
+    EXPECT_EQ(sources.at(1).name, "admin");
+
+    // Disabled: nothing comes, the folder's own default included.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) },
+                              { QString::number(folder) }));
+    EXPECT_TRUE(reconcile().credentialsProfilesOf(host).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Disabling a folder unapplies what it used to hand down from above - the workspace defaults -
+// on its hosts, while its own defaults stay applied: the cut is above the folder, so nothing
+// of it changes for the hosts inside.
+TEST_F(ProfileReconcileTest, DisablingAFolderUnappliesWhatIsAboveItAndKeepsItsOwn)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-queue");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+
+    const std::string folder_default =
+        addProfile(ProfileStorage::kKindCredentials, "test", R"([{"name":"alice"}])");
+    const std::string workspace_default =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"bob"}])");
+
+    assign(folder_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(workspace_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace),
+           true);
+
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(statesOf(host_text).size(), 2);
+    ASSERT_EQ(profiles_.markApplied(host_text, folder_default, 1, "{}"),
+              proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, workspace_default, 1, "{}"),
+              proto::router::kErrorOk);
+
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    QHash<std::string, ProfileStorage::ApplyState> rows;
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        rows.insert(row.profile_id, row);
+
+    ASSERT_EQ(rows.size(), 2);
+    ASSERT_TRUE(rows.contains(folder_default));
+    ASSERT_TRUE(rows.contains(workspace_default));
+
+    // The folder default stays applied, the workspace one is taken back.
+    EXPECT_EQ(rows.value(folder_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.value(workspace_default).state, ProfileStorage::kStateUnapply);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The personal choice taken back: the flag goes to auto and the folders decide for the host
+// again - the same thing "Reset the personal choice" in the menu of the section stages.
+TEST_F(ProfileReconcileTest, ThePersonalChoiceGoesBackToAuto)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-back-to-auto");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+
+    const std::string folder_default =
+        addProfile(ProfileStorage::kKindCredentials, "test", R"([{"name":"alice"}])");
+    const std::string workspace_default =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"bob"}])");
+
+    assign(folder_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(workspace_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace),
+           true);
+
+    // The host turned the inheritance off by hand: nothing of the place reaches it.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) },
+                              { QString::number(folder) }));
+    EXPECT_TRUE(reconcile().credentialsProfilesOf(host).isEmpty());
+
+    // Back to auto - the flag reads 0 again and the folders are what decides: the folder is
+    // enabled, so both defaults come.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritAuto),
+              proto::router::kErrorOk);
+    EXPECT_TRUE(reconcile().noDefaultPlaces(host).isEmpty());
+
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 2);
+    EXPECT_EQ(sources.at(0).name, "test");
+    EXPECT_EQ(sources.at(1).name, "admin");
 }

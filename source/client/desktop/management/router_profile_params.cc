@@ -360,7 +360,7 @@ QList<EffectiveProfile> effectiveProfiles(const QJsonArray& assignments, const Q
 
     for (const QString& workspace : workspace_chain)
     {
-        if (no_defaults.contains(workspace))
+        if (no_defaults.contains(QString(kNoDefaultsWorkspacePrefix) + workspace))
             continue;
 
         candidates.clear();
@@ -464,9 +464,11 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
 
     // The rule the router's ProfileReconcile::noDefaultPlaces works out from the inheritance
     // flags, mirrored over the records the client holds. Per membership: the host turned the
-    // inheritance off (2) - the workspace is refused; it turned it on (1) - the folders decide
-    // nothing; it made no choice (0) - one disabled folder anywhere up to the root refuses the
-    // whole membership. The folders of a refused workspace are refused with it.
+    // inheritance off (2) - the workspace and every folder of the chain are refused; it turned
+    // it on (1) - the folders decide nothing; it made no choice (0) - the chain is cut at the
+    // nearest disabled folder, which keeps passing its own defaults and the defaults of the
+    // folders below it down to its hosts while the folders over it and the workspace are
+    // refused.
     //
     // |staged_host_flags| and |staged_group_flags| are the flags the draft stages and the
     // router does not hold yet: a change staged in the section replaces the stored state of
@@ -506,7 +508,11 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
 
         if (state == 2)
         {
-            result.insert(QString::number(workspace_id));
+            // The mark on the workspace id: the folders of the chain stay bare, so a folder
+            // that carries the same number as the workspace is not refused with it by a
+            // coincidence of two id counters - it is refused here because it is refused.
+            result.insert(QString(kNoDefaultsWorkspacePrefix) +
+                          QString::number(workspace_id));
             for (const QString& id : chain)
                 result.insert(id);
             continue;
@@ -515,22 +521,30 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
         if (state == 1)
             continue;
 
-        bool disabled = false;
-        for (const QString& id : chain)
+        // The host made no choice: the folders of the chain decide, and only the part of the
+        // chain above the nearest disabled folder does. The chain runs from the folder of the
+        // host up to the root (spaceChainForFolder), so the first disabled folder in it is the
+        // nearest one - that folder and everything below it keep their defaults flowing to the
+        // hosts inside, the folders over it and the workspace are refused. Several disabled
+        // folders in one chain are cut by the nearest one, which takes the rest of them with
+        // everything else above it. This mirrors ProfileReconcile::noDefaultPlaces rule for
+        // rule - the columns of the tree have to say what the router will do.
+        int cut = -1;
+        for (int i = 0; i < chain.size(); ++i)
         {
-            if (group_state(id.toLongLong()) == 2)
+            if (group_state(chain.at(i).toLongLong()) == 2)
             {
-                disabled = true;
+                cut = i;
                 break;
             }
         }
 
-        if (!disabled)
-            continue;
+        if (cut < 0)
+            continue; // No disabled folder in the chain: nothing is refused.
 
-        result.insert(QString::number(workspace_id));
-        for (const QString& id : chain)
-            result.insert(id);
+        result.insert(QString(kNoDefaultsWorkspacePrefix) + QString::number(workspace_id));
+        for (int i = cut + 1; i < chain.size(); ++i)
+            result.insert(chain.at(i));
     }
 
     return result;

@@ -92,6 +92,21 @@ QString hostLabel(const RouterHost& host)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The words the state commands take, read as the states the tree counts them by: 0 - auto (the
+// host made no choice of its own), 1 - enabled, 2 - disabled. Anything that is not a word the
+// commands know reads as auto, which is what an empty state means everywhere else too.
+qint64 stateValueOf(const QString& state)
+{
+    if (state == QLatin1String("enabled"))
+        return 1;
+
+    if (state == QLatin1String("disabled"))
+        return 2;
+
+    return 0;
+}
+
+//--------------------------------------------------------------------------------------------------
 // The icon of a profile by its kind: the users for credentials, the settings for host_config.
 QIcon profileIcon(const QString& kind)
 {
@@ -733,15 +748,16 @@ void RouterProfilesWidget::rebuildAssignments()
                                    { "workspace_id", group.workspace_id },
                                    { "group_id", group.entry_id } });
 
-        // A folder that stopped passing the defaults on says so in its label: its hosts take
-        // nothing inherited, the tooltip of the mark spells it out. A flag staged in the
-        // draft counts - the mark stands where Apply will put it.
+        // A folder that stopped passing the defaults on says so in its label: the folders
+        // above it and the workspace stop here, while its own default profiles keep coming
+        // down to its hosts. A flag staged in the draft counts - the mark stands where Apply
+        // will put it.
         if (effectiveInheritanceState(item->data(0, Qt::UserRole).toJsonObject()) == 2)
         {
             item->setText(0, item->text(0) + tr(" (no inheritance)"));
-            item->setToolTip(0, tr("The hosts of this folder take no default profiles - not "
-                                   "its own, not the ones of the folders above, not the ones "
-                                   "of the workspace."));
+            item->setToolTip(0, tr("The hosts of this folder take no default profiles from "
+                                   "the folders above it and from the workspace; the default "
+                                   "profiles of the folder itself keep coming."));
         }
 
         group_items.insert(group.entry_id, item);
@@ -767,17 +783,27 @@ void RouterProfilesWidget::rebuildAssignments()
         // The two profile columns name what this folder takes: its own defaults first, then the
         // defaults of the folders above it and of its workspace - what its hosts would take if
         // none of them carried an assignment of their own and the folder passed them on. A
-        // folder with the inheritance off passes nothing, so its columns stay empty.
+        // folder with the inheritance off still shows its own defaults: they are what it keeps
+        // passing to its hosts (the cut is above it), and only the part it would have
+        // inherited is gone.
         const auto folder_column = [this, &effective, &node, group_id,
                                     workspace_id](const char* kind_name)
         {
             if (effectiveInheritanceState(node) == 2)
             {
-                // The folder passes no default on, of its own or of anything above it.
-                ProfileColumn stopped;
-                stopped.text = QStringLiteral("—");
-                stopped.tooltip = tr("The hosts of this folder take no default profiles.");
-                return stopped;
+                // The folder's own defaults, without a star: they are its assignments, not
+                // something it inherited. Nothing of the folders above or of the workspace -
+                // that part stops here.
+                const QList<RouterProfileParams::EffectiveProfile> own =
+                    RouterProfileParams::effectiveProfiles(
+                        effective, profiles_, QLatin1String(kScopeSpace),
+                        QString::number(group_id), QStringList(), QStringList(),
+                        QLatin1String(kind_name));
+
+                ProfileColumn column = profileColumn(own);
+                column.tooltip = tr("Assigned to the folder; not passed to the hosts above "
+                                    "- the inheritance is turned off.");
+                return column;
             }
 
             const QList<RouterProfileParams::EffectiveProfile> in_effect =
@@ -856,18 +882,39 @@ void RouterProfilesWidget::rebuildAssignments()
             item->setToolTip(2, settings.tooltip);
 
             // A host node whose resolution refuses the defaults of its place says so in its
-            // label, whatever of the two flags stopped them: what the mark describes is the
-            // behavior, the tooltip spells it out.
+            // label, whatever of the two flags stopped them: a host that took the choice
+            // itself is described differently from one a folder stopped, and a host that made
+            // the opposite choice is marked the other way round - it takes the defaults
+            // whatever the folders say, which is the case the mark is there to explain.
             const QJsonObject node = item->data(0, Qt::UserRole).toJsonObject();
+            bool marked = false;
+
             if (inheritanceRefusedForNode(node))
             {
                 item->setText(0, item->text(0) + tr(" (no inheritance)"));
-                item->setToolTip(0, tr("This host takes no default profiles here - its own "
-                                       "decision or a folder with the inheritance off stops "
-                                       "them; the profiles assigned to it by name stay."));
+                item->setToolTip(0,
+                                 effectiveInheritanceState(node) == 2
+                                     ? tr("This host turned the inheritance of this place off "
+                                          "itself: it takes no default profiles here at all, "
+                                          "the ones of the folder it sits in included; the "
+                                          "profiles assigned to it by name stay.")
+                                     : tr("A folder with the inheritance off stops the "
+                                          "default profiles of the folders above it and of "
+                                          "the workspace for this host; the defaults of the "
+                                          "folder it sits in keep coming, and the profiles "
+                                          "assigned to it by name stay."));
+                marked = true;
+            }
+            else if (effectiveInheritanceState(node) == 1)
+            {
+                item->setText(0, item->text(0) + tr(" (inheritance on)"));
+                item->setToolTip(0, tr("This host turned the inheritance of this place on "
+                                       "itself: it takes the default profiles whatever the "
+                                       "folders say - its own choice."));
+                marked = true;
             }
 
-            if (workspace_root)
+            if (workspace_root && !marked)
             {
                 item->setToolTip(0, tr("This host sits in the root of its workspace: the "
                                        "default profiles of the workspace reach it."));
@@ -1173,12 +1220,16 @@ bool RouterProfilesWidget::inheritanceRefusedForNode(const QJsonObject& node) co
 
         // The stored flags with the staged ones in their place: the mark has to stand where
         // Apply will put it, or the label would promise inheritance the draft is about to
-        // take away.
+        // take away. The workspace id carries the mark of the refusal set, the folder id does
+        // not - the two id counters are independent and a folder can carry the number of the
+        // workspace it stands in.
         const QSet<QString> no_defaults =
             RouterProfileParams::refusedDefaultPlaces(groups_, host, stagedHostFlags(host),
                                                       stagedGroupFlags());
 
-        return no_defaults.contains(QString::number(node.value("workspace_id").toInteger())) ||
+        return no_defaults.contains(QString(RouterProfileParams::
+                                                kNoDefaultsWorkspacePrefix) +
+                                    QString::number(node.value("workspace_id").toInteger())) ||
                no_defaults.contains(QString::number(node.value("group_id").toInteger()));
     }
 
@@ -1196,8 +1247,7 @@ QHash<qint64, qint64> RouterProfilesWidget::stagedHostFlags(const RouterHost& ho
         if (entry.operation == RouterProfileDraft::Operation::SET_INHERITANCE &&
             entry.scope == QLatin1String(kScopeHost) && entry.scope_id == host_id)
         {
-            flags.insert(entry.workspace_id,
-                         entry.inheritance_state == QLatin1String("enabled") ? 1 : 2);
+            flags.insert(entry.workspace_id, stateValueOf(entry.inheritance_state));
         }
     }
 
@@ -1215,7 +1265,7 @@ QHash<qint64, qint64> RouterProfilesWidget::stagedGroupFlags() const
             entry.scope == QLatin1String(kScopeSpace))
         {
             flags.insert(entry.scope_id.toLongLong(),
-                         entry.inheritance_state == QLatin1String("enabled") ? 1 : 2);
+                         stateValueOf(entry.inheritance_state));
         }
     }
 
@@ -1242,7 +1292,7 @@ qint64 RouterProfilesWidget::stagedInheritanceState(const QJsonObject& node) con
                       entry.scope_id == QString::number(node.value("group_id").toInteger());
 
         if (matches)
-            return entry.inheritance_state == QLatin1String("enabled") ? 1 : 2;
+            return stateValueOf(entry.inheritance_state);
     }
 
     return -1;
@@ -1806,15 +1856,15 @@ QList<QJsonObject> RouterProfilesWidget::inheritancePlaces() const
 
 //--------------------------------------------------------------------------------------------------
 // The flag of the inheritance staged for one place: a host for the workspace of its node, a
-// folder for its own workspace, the state by word - the shape the draft stages them in and
+// folder for its own workspace, the state by word - "enabled", "disabled" or "auto" (the last
+// one a host only, its personal choice taken back) - the shape the draft stages them in and
 // the params the router's state commands take.
 RouterProfileDraft::Entry RouterProfilesWidget::inheritanceEntryForNode(
-    const QJsonObject& node, bool enabled) const
+    const QJsonObject& node, const QString& state) const
 {
     RouterProfileDraft::Entry entry;
     entry.operation = RouterProfileDraft::Operation::SET_INHERITANCE;
-    entry.inheritance_state =
-        enabled ? QStringLiteral("enabled") : QStringLiteral("disabled");
+    entry.inheritance_state = state;
 
     if (node.value("node").toString() == QLatin1String("host"))
     {
@@ -1853,7 +1903,7 @@ RouterProfileDraft::Entry RouterProfilesWidget::inheritanceEntryForNode(
 
 //--------------------------------------------------------------------------------------------------
 QList<RouterProfileDraft::Entry> RouterProfilesWidget::inheritanceEntriesForNodes(
-    const QList<QJsonObject>& nodes, bool enabled) const
+    const QList<QJsonObject>& nodes, const QString& state) const
 {
     QList<RouterProfileDraft::Entry> entries;
 
@@ -1861,7 +1911,7 @@ QList<RouterProfileDraft::Entry> RouterProfilesWidget::inheritanceEntriesForNode
     {
         const QString kind = node.value("node").toString();
         if (kind == QLatin1String("host") || kind == QLatin1String("group"))
-            entries.append(inheritanceEntryForNode(node, enabled));
+            entries.append(inheritanceEntryForNode(node, state));
     }
 
     return entries;
@@ -1902,11 +1952,13 @@ QString RouterProfilesWidget::folderLabel(const RouterGroup& group) const
 // The flags of |places| into the draft - one entry per place, the state by word - and the
 // tree rebuilt from the draft right after, so the marks and the buttons show what Apply will
 // leave behind. The state the router already holds takes an earlier staging of the same place
-// back instead of adding a command that changes nothing.
+// back instead of adding a command that changes nothing. |state| is "enabled", "disabled" or
+// "auto" - the last one is the personal choice of a host taken back, and a folder has no such
+// state: only its enabled and disabled exist, so an auto of a folder is not staged at all.
 void RouterProfilesWidget::stageInheritanceForSelection(const QList<QJsonObject>& places,
-                                                        bool enable)
+                                                        const QString& state)
 {
-    const qint64 target = enable ? 1 : 2;
+    const qint64 target = stateValueOf(state);
 
     for (const QJsonObject& node : places)
     {
@@ -1914,7 +1966,10 @@ void RouterProfilesWidget::stageInheritanceForSelection(const QList<QJsonObject>
         if (kind != QLatin1String("host") && kind != QLatin1String("group"))
             continue;
 
-        const RouterProfileDraft::Entry entry = inheritanceEntryForNode(node, enable);
+        if (state == QLatin1String("auto") && kind != QLatin1String("host"))
+            continue;
+
+        const RouterProfileDraft::Entry entry = inheritanceEntryForNode(node, state);
         if (storedInheritanceState(node) == target)
             draft_.removeStagedFlag(entry);
         else
@@ -1957,9 +2012,9 @@ QString RouterProfilesWidget::disableInheritanceQuestion(
     if (!group_labels.isEmpty() && host_labels.isEmpty())
     {
         return tr("Disable inheritance for the folder %1?\n"
-                  "The hosts of it will stop getting the default profiles of it, "
-                  "of the folders above it and of the workspace; the profiles "
-                  "assigned to them by name stay.")
+                  "The hosts of it will stop getting the default profiles of the folders "
+                  "above it and of the workspace; the default profiles of the folder itself "
+                  "keep coming; the profiles assigned to them by name stay.")
             .arg(group_labels.join(QStringLiteral(", ")));
     }
 
@@ -1973,9 +2028,9 @@ QString RouterProfilesWidget::disableInheritanceQuestion(
     }
 
     return tr("Disable inheritance for %1?\n"
-              "The hosts and the folders will stop getting the default "
-              "profiles of their workspaces and folders; the profiles "
-              "assigned to them by name stay.")
+              "The hosts will stop getting the default profiles of their workspaces and "
+              "folders entirely; the folders will keep their own default profiles and stop "
+              "passing the ones above them on; the profiles assigned to them by name stay.")
         .arg((host_labels + group_labels).join(QStringLiteral(", ")));
 }
 
@@ -1994,7 +2049,8 @@ void RouterProfilesWidget::toggleInheritanceForSelection(bool enable)
     if (!enable && MsgBox::question(this, disableInheritanceQuestion(places)) != MsgBox::Yes)
         return;
 
-    stageInheritanceForSelection(places, enable);
+    stageInheritanceForSelection(
+        places, enable ? QStringLiteral("enabled") : QStringLiteral("disabled"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2395,6 +2451,13 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
         menu->addSeparator();
     }
 
+    // The personal choice of a host taken back: it goes to auto and the folders and the
+    // workspace decide for it again. Only a host that made a choice has the item - a folder
+    // has no such state and a host in auto nothing to take back.
+    QAction* action_reset_choice = nullptr;
+    if (canResetPersonalChoice(clicked))
+        action_reset_choice = menu->addAction(tr("Reset the personal choice"));
+
     QAction* action_toggle =
         menu->addAction(clicked_disabled ? tr("Enable inheritance") : tr("Disable inheritance"));
 
@@ -2408,12 +2471,33 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
         return;
     }
 
+    if (chosen == action_reset_choice)
+    {
+        // Staged like every other flag of the section and sent with Apply - no question: the
+        // host only goes back to what the folders and the workspace already decide.
+        stageInheritanceForSelection(inheritancePlaces(), QStringLiteral("auto"));
+        return;
+    }
+
     if (chosen == action_toggle)
     {
         // The same handler the two panel buttons use: the hosts and the folders of the
         // selection, each in the workspace of its own node.
         toggleInheritanceForSelection(clicked_disabled);
     }
+}
+
+//--------------------------------------------------------------------------------------------------
+bool RouterProfilesWidget::canResetPersonalChoice(const QJsonObject& node) const
+{
+    // A host only: a folder is stored enabled or disabled and never auto, it has no personal
+    // choice of its own to take back.
+    if (node.value("node").toString() != QLatin1String("host"))
+        return false;
+
+    // Only a host that made a choice: one in auto is already where the reset would put it.
+    // The state the tree shows counts - a choice staged but not sent yet is a choice too.
+    return effectiveInheritanceState(node) != 0;
 }
 
 //--------------------------------------------------------------------------------------------------

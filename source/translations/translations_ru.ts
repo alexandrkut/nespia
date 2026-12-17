@@ -9956,32 +9956,32 @@ Sections: %2. Users: %3.</source>
 <context>
     <name>RouterProfileParams</name>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="597"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="611"/>
         <source>The host profile was changed by someone else. Refresh the list and try again.</source>
         <translation>Профиль хоста изменил кто-то другой. Обновите список и попробуйте ещё раз.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="603"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="617"/>
         <source>A host profile with this name already exists on the router.</source>
         <translation>Профиль хоста с таким именем уже есть на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="607"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="621"/>
         <source>The host profile is no longer on the router.</source>
         <translation>Профиля хоста больше нет на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="611"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="625"/>
         <source>The router refused the data.</source>
         <translation>Роутер отклонил данные.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="630"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="644"/>
         <source>The user name &quot;%1&quot; is already used in the host profile &quot;%2&quot;.</source>
         <translation>Имя пользователя &quot;%1&quot; уже используется в профиле хоста &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profile_params.cc" line="638"/>
+        <location filename="../client/desktop/management/router_profile_params.cc" line="652"/>
         <source>The user name &quot;%1&quot; appears twice in the profile.</source>
         <translation>Имя пользователя &quot;%1&quot; встречается в профиле дважды.</translation>
     </message>
@@ -10006,7 +10006,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="72"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="355"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="370"/>
         <source>No host profiles yet.</source>
         <translation>Профилей хостов пока нет.</translation>
     </message>
@@ -10027,8 +10027,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1641"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1686"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1691"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1736"/>
         <source>Save current host users as profile</source>
         <translation>Сохранить текущих пользователей хоста как профиль</translation>
     </message>
@@ -10049,7 +10049,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="214"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2399"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2462"/>
         <source>Enable inheritance</source>
         <translation>Включить наследование</translation>
     </message>
@@ -10065,7 +10065,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="250"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2744"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2828"/>
         <source>Apply</source>
         <translation>Применить</translation>
     </message>
@@ -10135,33 +10135,33 @@ Sections: %2. Users: %3.</source>
         <translation>Подробнее</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="343"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="358"/>
         <source>Unable to load host profiles.</source>
         <translation>Не удалось загрузить профили хостов.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="506"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1627"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="521"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1677"/>
         <source>No session to the router.</source>
         <translation>Нет подключения к роутеру.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="561"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="576"/>
         <source> (to delete)</source>
         <translation> (к удалению)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="575"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="590"/>
         <source>Credentials</source>
         <translation>Учётные данные</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="576"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="591"/>
         <source>Host settings</source>
         <translation>Настройки хоста</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="577"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="592"/>
         <source>by %1
 %2
 %3</source>
@@ -10170,211 +10170,231 @@ Sections: %2. Users: %3.</source>
 %3</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="694"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="709"/>
         <source>No workspace</source>
         <translation>Без рабочего пространства</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="741"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="864"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="757"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="894"/>
         <source> (no inheritance)</source>
         <translation> (без наследования)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="742"/>
-        <source>The hosts of this folder take no default profiles - not its own, not the ones of the folders above, not the ones of the workspace.</source>
-        <translation>Хосты этой папки не получают профили по умолчанию — ни её собственные, ни родительских папок, ни пространства.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="779"/>
-        <source>The hosts of this folder take no default profiles.</source>
-        <translation>Хосты этой папки не получают профили по умолчанию.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="865"/>
-        <source>This host takes no default profiles here - its own decision or a folder with the inheritance off stops them; the profiles assigned to it by name stay.</source>
-        <translation>Этот хост не получает профили по умолчанию — его собственное решение или папка с выключенным наследованием; явно назначенные профили остаются.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="940"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="950"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="987"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="997"/>
         <source>from folder &quot;%1&quot;</source>
         <translation>из папки &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="954"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1001"/>
         <source>from workspace &quot;%1&quot;</source>
         <translation>из пространства &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1045"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1092"/>
         <source>Applied</source>
         <translation>Применён</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1051"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1098"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1058"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1105"/>
         <source>Unapply</source>
         <translation>Снятие</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1064"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1111"/>
         <source>Pending</source>
         <translation>Ожидает</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1738"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1788"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation>Профиль в черновике. Нажмите «Применить», чтобы сохранить его на роутере.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2276"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2014"/>
+        <source>Disable inheritance for the folder %1?
+The hosts of it will stop getting the default profiles of the folders above it and of the workspace; the default profiles of the folder itself keep coming; the profiles assigned to them by name stay.</source>
+        <translation>Отключить наследование для папки %1?
+Хосты этой папки перестанут получать профили по умолчанию родительских папок и пространства; профили по умолчанию самой папки продолжают поступать; явно назначенные профили остаются.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2030"/>
+        <source>Disable inheritance for %1?
+The hosts will stop getting the default profiles of their workspaces and folders entirely; the folders will keep their own default profiles and stop passing the ones above them on; the profiles assigned to them by name stay.</source>
+        <translation>Отключить наследование для %1?
+Хосты полностью перестанут получать профили по умолчанию своих пространств и папок; папки сохранят собственные профили по умолчанию и перестанут передавать вышестоящие; явно назначенные профили остаются.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2332"/>
         <source>Enable inheritance for %1 in all of its workspaces?</source>
         <translation>Включить наследование для %1 во всех его пространствах?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2279"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2335"/>
         <source>Enable inheritance for %1 in all of its workspaces and remove the profiles %2 from it?</source>
         <translation>Включить наследование для %1 во всех его пространствах и снять с него профили %2?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2393"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2449"/>
         <source>Reset to inherited</source>
         <translation>Сбросить к наследуемому</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="227"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2399"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2462"/>
         <source>Disable inheritance</source>
         <translation>Отключить наследование</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1959"/>
-        <source>Disable inheritance for the folder %1?
-The hosts of it will stop getting the default profiles of it, of the folders above it and of the workspace; the profiles assigned to them by name stay.</source>
-        <translation>Отключить наследование для папки %1?
-Хосты этой папки перестанут получать профили по умолчанию (папки, родительских папок, пространства); явно назначенные профили остаются.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1968"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2023"/>
         <source>Disable inheritance for %1?
 The host will stop getting the default profiles of the workspace of the selected place and of its folders; the profiles assigned to it by name stay.</source>
         <translation>Отключить наследование для %1?
 Хост перестанет получать по умолчанию профили пространства выбранного места и его папок; явно назначенные профили остаются.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1975"/>
-        <source>Disable inheritance for %1?
-The hosts and the folders will stop getting the default profiles of their workspaces and folders; the profiles assigned to them by name stay.</source>
-        <translation>Отключить наследование для %1?
-Хосты и папки перестанут получать профили по умолчанию своих пространств и папок; явно назначенные профили остаются.</translation>
-    </message>
-    <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2263"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2319"/>
         <source>%1 and %2 more</source>
         <translation>%1 и ещё %2</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2285"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2341"/>
         <source>Enable inheritance in %1 (groups: %2; hosts: %3)?</source>
         <translation>Включить наследование в %1 (группы: %2; хосты: %3)?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2295"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2351"/>
         <source>Remove the profiles %1 from them?</source>
         <translation>Снять с них профили %1?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2492"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2459"/>
+        <source>Reset the personal choice</source>
+        <translation>Сбросить личное решение</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2576"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will stop getting the profile &quot;%2&quot;.</source>
         <translation>Вернуть %1 к наследуемому профилю?
 После сброса хост перестанет получать профиль &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2498"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2582"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will get the profile &quot;%2&quot; (%3).</source>
         <translation>Вернуть %1 к наследуемому профилю?
 После сброса хост будет получать профиль &quot;%2&quot; (%3).</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2744"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2828"/>
         <source>Apply (%1)</source>
         <translation>Применить (%1)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2775"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2859"/>
         <source>Discard all staged changes?</source>
         <translation>Отменить все подготовленные изменения?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2852"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2936"/>
         <source>Failed to assign the host profile: %1</source>
         <translation>Не удалось назначить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2858"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2942"/>
         <source>Failed to remove the assignment: %1</source>
         <translation>Не удалось снять назначение: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2868"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2952"/>
         <source>Failed to change the inheritance: %1</source>
         <translation>Не удалось изменить наследование: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2962"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3046"/>
         <source>Discard unsaved profile changes?</source>
         <translation>Отменить неприменённые изменения профилей?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2834"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2840"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2918"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2924"/>
         <source>Failed to save the host profile: %1</source>
         <translation>Не удалось сохранить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2846"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2930"/>
         <source>Failed to delete the host profile: %1</source>
         <translation>Не удалось удалить профиль хоста: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1620"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1670"/>
         <source>No host is known to the router yet.</source>
         <translation>Роутеру пока не известен ни один хост.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="872"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="758"/>
+        <source>The hosts of this folder take no default profiles from the folders above it and from the workspace; the default profiles of the folder itself keep coming.</source>
+        <translation>Хосты этой папки не получают профили по умолчанию родительских папок и пространства; профили по умолчанию самой папки продолжают поступать.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="804"/>
+        <source>Assigned to the folder; not passed to the hosts above - the inheritance is turned off.</source>
+        <translation>Назначено папке; хостам сверху не передаётся - наследование отключено.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="897"/>
+        <source>This host turned the inheritance of this place off itself: it takes no default profiles here at all, the ones of the folder it sits in included; the profiles assigned to it by name stay.</source>
+        <translation>Хост сам отключил наследование этого места: он не получает здесь профилей по умолчанию вообще, включая профили папки, в которой стоит; явно назначенные профили остаются.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="901"/>
+        <source>A folder with the inheritance off stops the default profiles of the folders above it and of the workspace for this host; the defaults of the folder it sits in keep coming, and the profiles assigned to it by name stay.</source>
+        <translation>Папка с выключенным наследованием останавливает для этого хоста профили по умолчанию вышестоящих папок и пространства; профили по умолчанию папки, в которой он стоит, продолжают поступать, а явно назначенные профили остаются.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="910"/>
+        <source> (inheritance on)</source>
+        <translation> (наследование включено)</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="911"/>
+        <source>This host turned the inheritance of this place on itself: it takes the default profiles whatever the folders say - its own choice.</source>
+        <translation>Хост сам включил наследование этого места: он берёт профили по умолчанию, что бы ни было в папках, - его личное решение.</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="919"/>
         <source>This host sits in the root of its workspace: the default profiles of the workspace reach it.</source>
         <translation>Этот хост находится в корне пространства: до него доходят профили по умолчанию этого пространства.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1642"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1692"/>
         <source>Host:</source>
         <translation>Хост:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1662"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1712"/>
         <source>The host did not answer: %1</source>
         <translation>Хост не ответил: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1676"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1726"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation>Хост не сообщил пользователей с их учётными данными. Снимок возможен только с хоста, который их сообщает.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1686"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1736"/>
         <source>Profile name:</source>
         <translation>Имя профиля:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1694"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1744"/>
         <source>The profile name can not be empty.</source>
         <translation>Имя профиля не может быть пустым.</translation>
     </message>

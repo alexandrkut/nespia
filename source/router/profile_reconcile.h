@@ -74,13 +74,18 @@ public:
     QList<ProfileStorage::Profile> credentialsProfilesOf(HostId host_id) const;
 
     // The places whose defaults |host_id| does not take, as the ids the resolution compares
-    // against: the workspaces the host turned the inheritance off in (or whose groups did),
-    // and every folder of those workspaces. The rule, per membership of the host: a membership
-    // the host turned off (inherit_state 2) refuses its workspace; one the host turned on (1)
-    // refuses nothing however the groups flag; an auto one (0) refuses its workspace when any
-    // group of its folder chain up to the root carries the disabled flag. The folders of a
-    // refused workspace are refused with it, so the resolution skips the defaults of the
-    // whole chain.
+    // against: the workspaces the host turned the inheritance off in (or whose folders did),
+    // and the folders of those workspaces above the cut. A workspace id carries the mark of
+    // ProfileStorage::kNoDefaultsWorkspacePrefix - the ids of the two tables are counted
+    // separately, so a folder can carry the number of its workspace - folder ids stay bare.
+    // The rule, per membership of the host:
+    // a membership the host turned off (inherit_state 2) refuses its workspace and every
+    // folder of its chain; one the host turned on (1) refuses nothing however the groups
+    // flag; an auto one (0) walks its folder chain from the folder of the host up to the root
+    // and stops at the first disabled folder - that folder and the ones below it keep their
+    // defaults flowing to the hosts inside, while the folders over it and the workspace are
+    // refused. Several disabled folders in one chain are cut by the nearest one, which takes
+    // the rest of them with everything else above it.
     QSet<QString> noDefaultPlaces(HostId host_id) const;
 
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the

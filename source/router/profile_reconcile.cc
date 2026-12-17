@@ -167,32 +167,57 @@ QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
 
         if (state == kInheritAuto)
         {
-            // The host made no choice: the groups of the folder chain decide. One disabled
-            // folder anywhere up to the root turns the inheritance of the whole membership off.
-            bool disabled = false;
+            // The host made no choice: the folders of the chain decide, and only the part of
+            // the chain above the nearest disabled folder does. The walk runs from the folder
+            // of the host up to the root, so the first disabled folder it meets is the nearest
+            // one - that folder and everything below it keep their defaults flowing to the
+            // hosts inside ("the inheritance of the folder stays"), and the folders over it
+            // and the workspace are cut off. Several disabled folders can stand in one chain:
+            // the nearest one wins and cuts the rest with everything else above it.
+            bool cut = false;
+            QStringList above;
 
-            for (int depth = 0; group_id > 0 && depth < kMaxDepth && !disabled; ++depth)
+            for (int depth = 0; group_id > 0 && depth < kMaxDepth; ++depth)
             {
-                SqlQuery group(db(),
-                               "SELECT parent_id, inherit_state FROM host_groups WHERE id=?");
+                SqlQuery group(db(), "SELECT parent_id, inherit_state FROM host_groups WHERE id=?");
                 group.addInt64(group_id);
 
                 if (group.next() != SqlQuery::StepResult::ROW)
                     break;
 
-                if (group.columnInt64(1) == kInheritDisabled)
-                    disabled = true;
+                if (!cut)
+                {
+                    // Below the cut point, or the cut point itself: these defaults reach the
+                    // host, disabled folder or not.
+                    cut = group.columnInt64(1) == kInheritDisabled;
+                    group_id = group.columnInt64(0);
+                    continue;
+                }
 
+                // Above the cut point: refused, disabled folder or not.
+                above.append(QString::number(group_id));
                 group_id = group.columnInt64(0);
             }
 
-            if (!disabled)
-                continue;
+            if (!cut)
+                continue; // No disabled folder in the chain: nothing is refused.
+
+            // The workspace goes with every folder over the cut point; the folders from the
+            // cut point down to the host keep passing their defaults on. The workspace id is
+            // marked - the folders of the chain stay bare - because the two are counted in
+            // different tables and a folder of this very workspace can carry the same number.
+            result.insert(QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                          QString::number(workspace_id));
+            for (const QString& id : std::as_const(above))
+                result.insert(id);
+            continue;
         }
 
-        // The workspace is refused, and with it every folder of the chain the membership sits
-        // in: the defaults of none of them reach the host.
-        result.insert(QString::number(workspace_id));
+        // The host turned the inheritance of this workspace off itself: it takes nothing of it
+        // - neither the defaults of the workspace nor the ones of any folder of the chain, the
+        // folder it sits in included. What it is assigned by name is not refused anywhere.
+        result.insert(QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                      QString::number(workspace_id));
 
         for (qint64 chain_id = memberships.columnInt64(1);
              chain_id > 0 && !result.contains(QString::number(chain_id)); )

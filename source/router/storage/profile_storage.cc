@@ -1512,10 +1512,11 @@ QList<std::string> ProfileStorage::resolveAll(const QList<Profile>& profiles,
     // Then the workspaces in the order the caller gave them: a folder default of any membership
     // stands before a workspace default, and a host at the root of a workspace - in no space at
     // all - is reached by this pass alone. A workspace the host does not take defaults from
-    // gives nothing here.
+    // gives nothing here - read through the mark of kNoDefaultsWorkspacePrefix, so that a
+    // folder of the chain that happens to carry the same id is not taken with it.
     for (const QString& workspace : workspace_chain)
     {
-        if (no_defaults.contains(workspace))
+        if (no_defaults.contains(QString(kNoDefaultsWorkspacePrefix) + workspace))
             continue;
 
         candidates.clear();

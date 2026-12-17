@@ -19,19 +19,25 @@
 #include <memory>
 #include <optional>
 
+#include <QJsonDocument>
+#include <QJsonObject>
+
 #include "base/serialization.h"
 #include "base/crypto/totp.h"
 #include "proto/router_admin.h"
+#include "proto/router_constants.h"
 #include "proto/router_manager.h"
 #include "proto/router_sync.h"
 #include "router/client_admin.h"
 #include "router/client_manager.h"
 #include "router/client_qs_client.h"
 #include "router/loopback_channel.h"
+#include "router/profile_reconcile.h"
 #include "router/shared_hosts.h"
 #include "router/router_test_base.h"
 #include "router/router_test_worker.h"
 #include "router/handlers/two_factor_handler.h"
+#include "router/storage/profile_storage.h"
 #include "router/workers/client_worker.h"
 
 // A whole session end to end, covering the messages it answers, the ones it drops and the order the
@@ -172,6 +178,19 @@ protected:
         proto::router::UserListRequest* request = message.mutable_user_list_request();
         request->set_request_id(request_id);
         request->set_count(proto::router::kMaxUserPageSize);
+        return serialize(message);
+    }
+
+    // A profile command on the admin channel, the way the Host Profiles section sends them:
+    // the command name and its params, answered with a ProfileResult.
+    static QByteArray profileRequest(qint64 request_id, const char* command_name,
+                                     const QJsonObject& params)
+    {
+        proto::router::AdminToRouter message;
+        proto::router::ProfileRequest* request = message.mutable_profile_request();
+        request->set_request_id(request_id);
+        request->set_command_name(command_name);
+        request->set_params(QJsonDocument(params).toJson(QJsonDocument::Compact).toStdString());
         return serialize(message);
     }
 
@@ -1498,4 +1517,58 @@ TEST_F(ClientOperatorTest, QuickSupportSessionSkipsTheSecondFactor)
         EXPECT_TRUE(client.isTwoFactorCompleted());
         EXPECT_FALSE(channel->isPaused());
     }, true);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The personal choice of a host taken back over the wire: the command reads "auto" - the word
+// the storage keeps and the section of the host profiles sends with its new menu item - the
+// flag goes to 0 and the folders decide for the host again. The command is answered with the
+// state it was given.
+TEST_F(ClientOperatorTest, TheInheritanceChoiceOfAHostResetsToAuto)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-reset-choice");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+
+    // While the personal choice stands, the whole membership is refused for the host - the
+    // workspace under the mark of the refusal set, a folder of it would stay bare.
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+    {
+        ProfileReconcile reconcile(db_, storage);
+        EXPECT_EQ(reconcile.noDefaultPlaces(host),
+                  (QSet<QString>{ QString(ProfileStorage::kNoDefaultsWorkspacePrefix) +
+                                  QString::number(workspace) }));
+    }
+
+    QJsonObject params;
+    params.insert("host_id", hostIdToString(host));
+    params.insert("workspace_id", workspace);
+    params.insert("state", "auto");
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        channel->receive(
+            proto::router::CHANNEL_ID_ADMIN,
+            profileRequest(41, proto::router::kCommandProfileSetHostInheritance, params));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().request_id(), 41);
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+    });
+
+    // The flag reads auto again: with no disabled folder in sight the membership is not
+    // refused any more, and the folders are what decides for the host from here on.
+    ProfileReconcile reconcile(db_, storage);
+    EXPECT_TRUE(reconcile.noDefaultPlaces(host).isEmpty());
 }

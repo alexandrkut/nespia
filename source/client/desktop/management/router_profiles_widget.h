@@ -166,14 +166,14 @@ private:
     QList<QJsonObject> inheritancePlaces() const;
 
     // The staged flag of one place of the tree: a host for the workspace of its node, a
-    // folder for its own workspace, the state by word.
+    // folder for its own workspace, the state by word ("enabled", "disabled", "auto").
     RouterProfileDraft::Entry inheritanceEntryForNode(const QJsonObject& node,
-                                                      bool enabled) const;
+                                                      const QString& state) const;
 
     // The staged flag of every place of |nodes|, each in the workspace of its own node, in
     // the shape the draft stages them in - the commands the toggle used to send at once.
     QList<RouterProfileDraft::Entry> inheritanceEntriesForNodes(
-        const QList<QJsonObject>& nodes, bool enabled) const;
+        const QList<QJsonObject>& nodes, const QString& state) const;
 
     // The flags of the draft for one host (workspace -> state) and for every folder
     // (folder id -> state): what refusedDefaultPlaces needs to read the state that Apply
@@ -181,9 +181,14 @@ private:
     QHash<qint64, qint64> stagedHostFlags(const RouterHost& host) const;
     QHash<qint64, qint64> stagedGroupFlags() const;
 
-    // Stages the flags of |places| and refreshes the tree: the confirmation, when there is
-    // one, has been answered before this is called.
-    void stageInheritanceForSelection(const QList<QJsonObject>& places, bool enable);
+    // Stages the flags of |places| as |state| ("enabled", "disabled", "auto" - the last one
+    // the personal choice of a host taken back) and refreshes the tree: the confirmation,
+    // when there is one, has been answered before this is called.
+    void stageInheritanceForSelection(const QList<QJsonObject>& places, const QString& state);
+
+    // Whether the menu of a host offers "Reset the personal choice": a host only, and only
+    // while it carries a choice of its own - a host in auto has nothing to take back.
+    bool canResetPersonalChoice(const QJsonObject& node) const;
 
     // The question turning the inheritance off asks: what the hosts and the folders of
     // |places| stop getting. Turning it on asks nothing.
