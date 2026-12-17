@@ -2287,3 +2287,133 @@ TEST(RouterProfilesWidgetTest, ThePersonalChoiceCanBeResetToAuto)
     EXPECT_EQ(RouterProfilesWidgetTestPeer::effectiveInheritanceState(widget, host_node), 0);
     EXPECT_FALSE(RouterProfilesWidgetTestPeer::canResetPersonalChoice(widget, host_node));
 }
+
+//--------------------------------------------------------------------------------------------------
+// The freeze in the column: an applied profile the resolution no longer lists - the inheritance
+// was turned off under it - is still named in the host column, without the star and with a
+// tooltip that says it stays on the host without updates. The effective ones keep their stars,
+// the kind filter holds, the row of another host is not this host's, and a staged flag does not
+// take the frozen name away before Apply - the journal is the state the router holds.
+TEST(RouterProfilesWidgetTest, AFrozenProfileShowsInTheHostColumnWithoutTheStar)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        profileRecord("cred-admin", "credentials", "admin"),
+        profileRecord("cfg-office", "host_config", "office")
+    };
+
+    const QJsonArray assignments = {
+        assignmentRow("cred-admin", "workspace", "1", true),
+        assignmentRow("cfg-office", "workspace", "1", true)
+    };
+
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "42" }, { "profile_id", "cred-admin" },
+                     { "state", "applied" }, { "version", 1 } },
+        QJsonObject{ { "host_id", "42" }, { "profile_id", "cfg-office" },
+                     { "state", "applied" }, { "version", 1 } },
+        QJsonObject{ { "host_id", "43" }, { "profile_id", "cred-admin" },
+                     { "state", "applied" }, { "version", 1 } }
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    RouterGroup folder = folderRecord(11, 1, 0, "servers");
+    folder.inheritance = 2; // The folder stopped the inheritance: the cut is above its hosts.
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-admin", { folder }, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+
+    // The workspace defaults are refused (the folder is the cut), but the journal says the host
+    // carries them: both are named without a star, and the tooltip says what they are.
+    EXPECT_EQ(host_item->text(1), QStringLiteral("admin"));
+    EXPECT_EQ(host_item->text(2), QStringLiteral("office"));
+    EXPECT_TRUE(host_item->toolTip(1).contains(
+        QLatin1String("stays on the host without updates")));
+    EXPECT_TRUE(host_item->toolTip(2).contains(
+        QLatin1String("stays on the host without updates")));
+
+    // The staged flag reads the same way before Apply: the host in auto takes the default with
+    // its star, and staging the refusal for it leaves the frozen name in the column - the
+    // journal row is what the router holds, the flag only stages what comes next.
+    RouterGroup open_folder = folderRecord(11, 1, 0, "servers");
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
+                                           "cred-admin", { open_folder }, apply);
+    tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(1), QStringLiteral("*admin"));
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(widget, QStringLiteral("box")));
+    RouterProfilesWidgetTestPeer::stageInheritanceForSelection(widget, QStringLiteral("disabled"));
+
+    tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    host_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(host_item, nullptr);
+    EXPECT_EQ(host_item->text(1), QStringLiteral("admin"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The confirmation of the Disable says what stays: the profiles already applied stay on the
+// hosts without updates - the freeze is part of the word the user answers. All three variants
+// carry it: a folder alone, a host alone, and a mixed selection.
+TEST(RouterProfilesWidgetTest, TheDisableConfirmationMentionsTheAppliedProfiles)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), { workspace },
+                                           { host }, QString(), { folder });
+
+    // A folder alone: the hosts of it keep the profiles already applied.
+    ASSERT_TRUE(
+        RouterProfilesWidgetTestPeer::selectAssignmentNode(widget, QStringLiteral("servers")));
+    const QString folder_question =
+        RouterProfilesWidgetTestPeer::disableInheritanceQuestion(
+            widget, RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget));
+    EXPECT_TRUE(folder_question.contains(QLatin1String("already applied stay on the hosts")));
+
+    // A host alone - the word is for the host, singular.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(widget, QStringLiteral("box")));
+    const QString host_question =
+        RouterProfilesWidgetTestPeer::disableInheritanceQuestion(
+            widget, RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget));
+    EXPECT_TRUE(host_question.contains(QLatin1String("already applied stay on the host ")));
+
+    // A mixed selection goes through the general wording.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNodes(
+        widget, { QStringLiteral("servers"), QStringLiteral("box") }));
+    const QString mixed_question =
+        RouterProfilesWidgetTestPeer::disableInheritanceQuestion(
+            widget, RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget));
+    EXPECT_TRUE(mixed_question.contains(QLatin1String("already applied stay on the hosts")));
+}

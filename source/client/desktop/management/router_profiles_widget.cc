@@ -859,7 +859,12 @@ void RouterProfilesWidget::rebuildAssignments()
 
             // The two profile columns name what this host takes, by kind: its own assignments
             // first, then what it inherits up the chain of folders and from its workspace, in
-            // the order the router resolves them.
+            // the order the router resolves them. After them come the frozen ones - the applied
+            // rows of the journal the resolution no longer lists: the inheritance was turned
+            // off under them and they stay on the host without updates. Shown without the star:
+            // they are not inherited any more, they are what remains. The journal is the state
+            // the router holds, so a frozen profile is shown before Apply too - it is applied
+            // already - and does not vanish after it.
             const auto host_column = [this, &effective, &host_id, &host,
                                       &no_defaults](const char* kind_name)
             {
@@ -870,7 +875,72 @@ void RouterProfilesWidget::rebuildAssignments()
                         RouterProfileParams::workspaceChainForHost(host),
                         QLatin1String(kind_name), no_defaults);
 
-                return profileColumn(in_effect);
+                ProfileColumn column = profileColumn(in_effect);
+
+                QSet<QString> shown;
+                for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
+                    shown.insert(entry.profile_id);
+
+                QStringList frozen_texts;
+                QStringList frozen_tips;
+
+                for (const QJsonValue& value : std::as_const(apply_))
+                {
+                    const QJsonObject row = value.toObject();
+                    if (row.value("host_id").toString() != host_id)
+                        continue;
+                    if (row.value("state").toString() != QLatin1String("applied"))
+                        continue;
+
+                    const QString profile_id = row.value("profile_id").toString();
+                    if (shown.contains(profile_id))
+                        continue;
+
+                    // The kind filter: only the profiles of this column's kind, read off the
+                    // profile records - a journal row carries no kind of its own. A profile the
+                    // records no longer hold is not named.
+                    QString profile_name;
+                    bool kind_matches = false;
+                    for (const QJsonValue& profile_value : std::as_const(profiles_))
+                    {
+                        const QJsonObject profile = profile_value.toObject();
+                        if (profile.value("id").toString() != profile_id)
+                            continue;
+                        kind_matches =
+                            profile.value("kind").toString() == QLatin1String(kind_name);
+                        if (kind_matches)
+                            profile_name = profile.value("name").toString();
+                        break;
+                    }
+
+                    if (!kind_matches)
+                        continue;
+
+                    shown.insert(profile_id);
+                    frozen_texts.append(profile_name);
+                    frozen_tips.append(profile_name + QLatin1String(" — ") +
+                                       tr("Applied; the inheritance is turned off - the profile "
+                                          "stays on the host without updates."));
+                }
+
+                if (!frozen_texts.isEmpty())
+                {
+                    const QString frozen = frozen_texts.join(QStringLiteral(", "));
+                    const QString frozen_tips_text = frozen_tips.join(QStringLiteral("\n"));
+
+                    if (in_effect.isEmpty())
+                    {
+                        column.text = frozen;
+                        column.tooltip = frozen_tips_text;
+                    }
+                    else
+                    {
+                        column.text = column.text + QStringLiteral(", ") + frozen;
+                        column.tooltip = column.tooltip + QLatin1String("\n") + frozen_tips_text;
+                    }
+                }
+
+                return column;
             };
 
             const ProfileColumn credentials = host_column(kKindCredentials);
@@ -2014,7 +2084,8 @@ QString RouterProfilesWidget::disableInheritanceQuestion(
         return tr("Disable inheritance for the folder %1?\n"
                   "The hosts of it will stop getting the default profiles of the folders "
                   "above it and of the workspace; the default profiles of the folder itself "
-                  "keep coming; the profiles assigned to them by name stay.")
+                  "keep coming; the profiles assigned to them by name stay; the profiles "
+                  "already applied stay on the hosts without updates.")
             .arg(group_labels.join(QStringLiteral(", ")));
     }
 
@@ -2023,14 +2094,16 @@ QString RouterProfilesWidget::disableInheritanceQuestion(
         return tr("Disable inheritance for %1?\n"
                   "The host will stop getting the default profiles of the "
                   "workspace of the selected place and of its folders; the "
-                  "profiles assigned to it by name stay.")
+                  "profiles assigned to it by name stay; the profiles "
+                  "already applied stay on the host without updates.")
             .arg(host_labels.constFirst());
     }
 
     return tr("Disable inheritance for %1?\n"
               "The hosts will stop getting the default profiles of their workspaces and "
               "folders entirely; the folders will keep their own default profiles and stop "
-              "passing the ones above them on; the profiles assigned to them by name stay.")
+              "passing the ones above them on; the profiles assigned to them by name stay; "
+              "the profiles already applied stay on the hosts without updates.")
         .arg((host_labels + group_labels).join(QStringLiteral(", ")));
 }
 

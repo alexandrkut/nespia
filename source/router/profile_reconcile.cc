@@ -378,9 +378,11 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
     if (storage_.assignments(&assignments) != proto::router::kErrorOk)
         return result;
 
+    const std::string host_id_text = hostIdToString(host_id).toStdString();
+
     const QList<std::string> ids = ProfileStorage::resolveAll(
-        profiles, assignments, hostIdToString(host_id).toStdString(), spaceChain(host_id),
-        workspaceChain(host_id), ProfileStorage::kKindCredentials, noDefaultPlaces(host_id));
+        profiles, assignments, host_id_text, spaceChain(host_id), workspaceChain(host_id),
+        ProfileStorage::kKindCredentials, noDefaultPlaces(host_id));
 
     for (const std::string& id : ids)
     {
@@ -390,6 +392,56 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
             {
                 result.append(profile);
                 break;
+            }
+        }
+    }
+
+    // The freeze, from the union's side: an applied credentials profile the flags refuse but
+    // the host still reaches as a default of its chains stays on the host - its users are
+    // still the host's users, so they stay a source of the union too, or the next replace_users
+    // would take them off along with the flag. Appended after the resolved ones: the resolution
+    // order is what the precedence and the initiator of the command read, and a frozen profile
+    // wins nothing. A profile the resolved list already carries is not repeated.
+    QList<ProfileStorage::ApplyState> rows;
+    if (storage_.statesForHost(host_id_text, &rows) == proto::router::kErrorOk)
+    {
+        const QList<std::string> reachable = ProfileStorage::resolveAll(
+            profiles, assignments, host_id_text, spaceChain(host_id), workspaceChain(host_id),
+            ProfileStorage::kKindCredentials);
+
+        QSet<QString> reachable_ids;
+        for (const std::string& id : reachable)
+            reachable_ids.insert(QString::fromStdString(id));
+
+        for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+        {
+            if (row.state != ProfileStorage::kStateApplied)
+                continue;
+
+            const QString profile_id = QString::fromStdString(row.profile_id);
+            if (!reachable_ids.contains(profile_id))
+                continue;
+
+            bool taken = false;
+            for (const ProfileStorage::Profile& profile : std::as_const(result))
+            {
+                if (profile.id == row.profile_id)
+                {
+                    taken = true;
+                    break;
+                }
+            }
+            if (taken)
+                continue;
+
+            for (const ProfileStorage::Profile& profile : std::as_const(profiles))
+            {
+                if (profile.id == row.profile_id && profile.version >= 1 &&
+                    profile.kind == ProfileStorage::kKindCredentials)
+                {
+                    result.append(profile);
+                    break;
+                }
             }
         }
     }
@@ -452,12 +504,40 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
         known.insert(row.profile_id, row);
 
+    // The ids a kind still resolves to when the inheritance flags are ignored: the reach a
+    // frozen row is judged by. resolveAll with its default empty no_defaults is exactly that
+    // resolution - the flags are what the freeze looks past, nothing else is added or taken
+    // away. Computed per kind on first need, so the common reconcile never pays for it.
+    QHash<QString, QSet<QString>> reachable_cache;
+    const auto reachable_without_flags = [&](const std::string& kind) -> QSet<QString>
+    {
+        const QString key = QString::fromStdString(kind);
+
+        const auto it = reachable_cache.constFind(key);
+        if (it != reachable_cache.constEnd())
+            return it.value();
+
+        QSet<QString> ids;
+        for (const std::string& profile_id : ProfileStorage::resolveAll(
+                 profiles, assignments, host_id_text, chain, workspace_chain, kind))
+        {
+            ids.insert(QString::fromStdString(profile_id));
+        }
+
+        reachable_cache[key] = std::move(ids);
+        return reachable_cache.value(key);
+    };
+
     // Everything the host carried a row for and no longer resolves to is taken off it: the
-    // assignment was dropped, the host turned the inheritance off or the profile was deleted. A
-    // credentials
-    // row becomes an unapplication - its users are owed removal from the host, which the
-    // application run performs when the host is back - while a host_config row simply goes,
-    // as before: a config has no users to take off. An unapplication already queued stays
+    // assignment was dropped, the host turned the inheritance off or the profile was deleted.
+    // The exception is the freeze: an applied row whose profile the flags refuse but the host
+    // still reaches as a default of its chains stays applied - the host keeps the profile,
+    // frozen and without updates, and nothing is removed. A row that was never applied
+    // (pending) and a profile the chains no longer reach (the host moved away, the assignment
+    // or the profile is gone) are not frozen and fall through as before. A credentials row
+    // that is taken off becomes an unapplication - its users are owed removal from the host,
+    // which the application run performs when the host is back - while a host_config row
+    // simply goes: a config has no users to take off. An unapplication already queued stays
     // queued.
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
     {
@@ -472,6 +552,15 @@ void ProfileReconcile::reconcileHost(HostId host_id)
         {
             if (candidate.id == row.profile_id)
                 profile = &candidate;
+        }
+
+        // The freeze: applied, no longer owed, yet still reachable as a default when the
+        // flags are ignored - the host keeps it, the row is left alone.
+        if (row.state == ProfileStorage::kStateApplied && profile &&
+            reachable_without_flags(profile->kind).contains(
+                QString::fromStdString(row.profile_id)))
+        {
+            continue;
         }
 
         if (profile && profile->kind != ProfileStorage::kKindCredentials)

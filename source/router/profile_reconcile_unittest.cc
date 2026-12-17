@@ -530,7 +530,8 @@ TEST_F(ProfileReconcileTest, EveryKindIsReconciledOnItsOwn)
 // The credentials of a host in two folders are the union of both folder profiles - and of its
 // own explicit assignment - not the winner of one folder alone. A change of the second folder's
 // profile re-queues that profile (the applied rows of the others stay), and turning the
-// inheritance of one workspace off drops its defaults from the union and queues their removal.
+// inheritance of one workspace off freezes the defaults it had applied: they stay applied, they
+// stay sources of the union, and nothing is removed.
 TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -613,31 +614,35 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     EXPECT_EQ(sources.at(1).id, first_users);
     EXPECT_EQ(sources.at(2).id, second_users);
 
-    // Disabling the host's inheritance in its first workspace takes that workspace's defaults
-    // out of the union: the profile of its folder turns into an unapplication - the users it put
-    // on the host are owed removal - and the sources of the union no longer carry it. The other
+    // Disabling the host's inheritance in its first workspace freezes what it had applied from
+    // it: the profile of its folder stays applied - the users it put on the host stay the host's
+    // users, so they stay a source of the union too - and nothing is removed. The other
     // membership is untouched.
     ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
               proto::router::kErrorOk);
     reconcile().reconcileHost(host);
 
-    bool saw_unapply = false;
+    bool frozen = false;
     for (const ProfileStorage::ApplyState& row : statesOf(host_text))
     {
         if (row.profile_id == first_users)
         {
-            saw_unapply = true;
-            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            frozen = true;
+            EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+            EXPECT_EQ(row.version, 1);
         }
     }
-    EXPECT_TRUE(saw_unapply);
+    EXPECT_TRUE(frozen);
 
-    const QList<ProfileStorage::Profile> after_exclusion = reconcile().credentialsProfilesOf(host);
-    ASSERT_EQ(after_exclusion.size(), 2);
-    EXPECT_EQ(after_exclusion.at(0).id, own_users);
-    EXPECT_EQ(after_exclusion.at(1).id, second_users);
+    const QList<ProfileStorage::Profile> after_freeze = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(after_freeze.size(), 3);
+    EXPECT_EQ(after_freeze.at(0).id, own_users);
+    EXPECT_EQ(after_freeze.at(1).id, second_users);
+    EXPECT_EQ(after_freeze.at(2).id, first_users);
 
-    // Turning the inheritance back on puts the defaults into the queue again.
+    // Turning the inheritance back on: the frozen row is wanted again at the version it already
+    // carries - an idempotent confirmation, it is not sent again - and the defaults are sources
+    // of the union in the resolution order once more.
     ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritEnabled),
               proto::router::kErrorOk);
     reconcile().reconcileHost(host);
@@ -648,16 +653,11 @@ TEST_F(ProfileReconcileTest, CredentialsUnionQueuesEveryApplicableProfile)
     EXPECT_EQ(after_enable.at(1).id, first_users);
     EXPECT_EQ(after_enable.at(2).id, second_users);
 
-    bool saw_pending_again = false;
     for (const ProfileStorage::ApplyState& row : statesOf(host_text))
     {
         if (row.profile_id == first_users)
-        {
-            saw_pending_again = true;
-            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
-        }
+            EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
     }
-    EXPECT_TRUE(saw_pending_again);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -989,10 +989,11 @@ TEST_F(ProfileReconcileTest, ThePersonalStateOfTheHostOverridesTheFolders)
 }
 
 //--------------------------------------------------------------------------------------------------
-// Disabling a folder unapplies what it used to hand down from above - the workspace defaults -
-// on its hosts, while its own defaults stay applied: the cut is above the folder, so nothing
-// of it changes for the hosts inside.
-TEST_F(ProfileReconcileTest, DisablingAFolderUnappliesWhatIsAboveItAndKeepsItsOwn)
+// Disabling a folder freezes what it used to hand down from above - the workspace defaults -
+// on its hosts: the applied rows stay applied, nothing is removed, while its own defaults stay
+// applied as wanted: the cut is above the folder, so nothing of it changes for the hosts
+// inside.
+TEST_F(ProfileReconcileTest, DisablingAFolderFreezesWhatIsAboveItAndKeepsItsOwn)
 {
     const qint64 workspace = addWorkspace("ws");
     ASSERT_GT(workspace, 0);
@@ -1030,9 +1031,235 @@ TEST_F(ProfileReconcileTest, DisablingAFolderUnappliesWhatIsAboveItAndKeepsItsOw
     ASSERT_TRUE(rows.contains(folder_default));
     ASSERT_TRUE(rows.contains(workspace_default));
 
-    // The folder default stays applied, the workspace one is taken back.
+    // The folder default stays applied - it is still wanted, its own default keeps coming -
+    // and the workspace one is frozen: applied, refused by the flag, still reachable as a
+    // default of the chains, so it stays applied and nothing is taken back.
     EXPECT_EQ(rows.value(folder_default).state, ProfileStorage::kStateApplied);
-    EXPECT_EQ(rows.value(workspace_default).state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.value(workspace_default).state, ProfileStorage::kStateApplied);
+
+    // A reconcile right after queues nothing: both rows are spent at the version the host has.
+    reconcile().reconcileHost(host);
+    rows.clear();
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        rows.insert(row.profile_id, row);
+
+    ASSERT_EQ(rows.size(), 2);
+    EXPECT_EQ(rows.value(folder_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.value(workspace_default).state, ProfileStorage::kStateApplied);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Disabling the inheritance of the host itself - the personal refusal - freezes what the host
+// had applied from the place: both defaults stay applied, the config row is not dequeued and
+// the credentials row is not turned into an unapplication. The union still carries the frozen
+// credentials profile - its users stay sources of the next replace_users.
+TEST_F(ProfileReconcileTest, DisablingTheHostFreezesTheAppliedDefaults)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-freeze");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"}])");
+    const std::string config = addProfile();
+
+    assign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+
+    // The personal refusal: nothing of the place reaches the host any more.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    QHash<std::string, ProfileStorage::ApplyState> rows;
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        rows.insert(row.profile_id, row);
+
+    // Both rows stay applied - frozen, not removed: no unapplication, no dequeue.
+    ASSERT_EQ(rows.size(), 2);
+    EXPECT_EQ(rows.value(users).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.value(config).state, ProfileStorage::kStateApplied);
+
+    // And the union still carries the frozen credentials profile.
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().id, users);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The freeze does not stop the versions: a profile edited while it is frozen does not re-queue
+// its row - the host keeps the version it has until the inheritance comes back - and the edit
+// that waited during the freeze turns the row into a normal update when the flag is turned back
+// on. The default of the disabled folder itself is the other side of the rule: it is still
+// wanted (the cut is above the folder), so editing it re-queues right away.
+TEST_F(ProfileReconcileTest, EditWhileFrozenWaitsForTheUnfreeze)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-edit-freeze");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string own_default =
+        addProfile(ProfileStorage::kKindCredentials, "own", R"([{"name":"alice"}])");
+    const std::string above_default =
+        addProfile(ProfileStorage::kKindCredentials, "above", R"([{"name":"bob"}])");
+
+    assign(own_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(above_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, own_default, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, above_default, 1, "{}"), proto::router::kErrorOk);
+
+    const auto state_of = [&](const std::string& profile_id)
+    {
+        for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        {
+            if (row.profile_id == profile_id)
+                return row;
+        }
+        return ProfileStorage::ApplyState();
+    };
+
+    // The folder is disabled: the cut is at the folder - its own default keeps flowing (still
+    // wanted), the workspace default above it is refused and frozen. Both rows applied.
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    EXPECT_EQ(state_of(own_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(state_of(above_default).state, ProfileStorage::kStateApplied);
+
+    // The refused profile is edited during the freeze: the row is not re-queued - the host
+    // keeps the version it has.
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(above_default, 1, std::nullopt,
+                               std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    reconcile().reconcileHost(host);
+
+    EXPECT_EQ(state_of(above_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(state_of(above_default).version, 1);
+
+    // The folder's own default is edited during the freeze too: it is still wanted, so the
+    // edit re-queues right away.
+    ASSERT_EQ(profiles_.modify(own_default, 1, std::nullopt,
+                               std::string(R"([{"name":"alicia"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    reconcile().reconcileHost(host);
+
+    EXPECT_EQ(state_of(own_default).state, ProfileStorage::kStatePending);
+    EXPECT_EQ(state_of(own_default).version, 2);
+
+    // The inheritance is back: the frozen row is owed the version that waited - a normal
+    // update now, the one the edit during the freeze left behind.
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritEnabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    EXPECT_EQ(state_of(above_default).state, ProfileStorage::kStatePending);
+    EXPECT_EQ(state_of(above_default).version, 2);
+    EXPECT_EQ(state_of(own_default).state, ProfileStorage::kStatePending);
+    EXPECT_EQ(state_of(own_default).version, 2);
+
+    // And the new versions apply like any other.
+    ASSERT_EQ(profiles_.markApplied(host_text, above_default, 2, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, own_default, 2, "{}"), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    EXPECT_EQ(state_of(above_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(state_of(above_default).version, 2);
+    EXPECT_EQ(state_of(own_default).state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(state_of(own_default).version, 2);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The move is the one refusal the freeze does not cover: the old defaults are no longer
+// reachable through the chains of the host at all, so the rows fall through as before - the
+// credentials row becomes an unapplication with the users recorded, the config row is dequeued.
+TEST_F(ProfileReconcileTest, MovingTheHostUnappliesTheOldDefaults)
+{
+    const qint64 workspace = addWorkspace("ws");
+    const qint64 other_workspace = addWorkspace("plain");
+    ASSERT_GT(workspace, 0);
+    ASSERT_GT(other_workspace, 0);
+
+    const HostId host = addHost("key-move");
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"}])");
+    const std::string config = addProfile();
+
+    assign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+
+    // The host moves to a workspace without defaults: the old ones are unreachable through its
+    // chains now - not frozen, the rows fall through.
+    ASSERT_EQ(moveHost(host, other_workspace, 0), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, users);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\"]");
+}
+
+//--------------------------------------------------------------------------------------------------
+// The freeze concerns applied rows only: a row that was never applied is not frozen. On a
+// refusal the pending config row is dequeued and the pending credentials row becomes the
+// unapplication it owes - the M1 behaviour, untouched.
+TEST_F(ProfileReconcileTest, PendingRowsOnRefusalAreNotFrozen)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-pending");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"}])");
+    const std::string config = addProfile();
+
+    assign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+
+    QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 2);
+    for (const ProfileStorage::ApplyState& row : rows)
+        EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+
+    // The host refuses the place before either row was ever sent.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, users);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\"]");
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -70,7 +70,10 @@ public:
     // The credentials profiles that apply to |host_id|, in the order their users are assembled
     // into the union the host is sent: explicit assignments first, then the defaults of the
     // folders in the order of the memberships, then the defaults of the workspaces - a workspace
-    // the host does not take defaults from, and the folders of it, contribute nothing.
+    // the host does not take defaults from, and the folders of it, contribute nothing. After
+    // them come the frozen ones: the applied profiles the flags refuse but the host still
+    // reaches as a default of its chains - they stay on the host, so their users stay a source
+    // of the union too, or the next replace_users would take them off.
     QList<ProfileStorage::Profile> credentialsProfilesOf(HostId host_id) const;
 
     // The places whose defaults |host_id| does not take, as the ids the resolution compares
