@@ -25,6 +25,7 @@
 #include <QHideEvent>
 #include <QInputDialog>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QSet>
 #include <QSize>
 #include <QSplitter>
@@ -55,6 +56,13 @@ public:
         widget.selected_profile_id_ = selected_profile_id;
         widget.rebuildAssignments();
         widget.rebuildApply();
+    }
+
+    // The rebuild of the assignments tree on its own - the step every staged change, every
+    // profile switch and every refresh of the data goes through.
+    static void rebuildAssignments(RouterProfilesWidget& widget)
+    {
+        widget.rebuildAssignments();
     }
 
     static QList<RouterProfileDraft::Entry> draftEntries(RouterProfilesWidget& widget)
@@ -1512,4 +1520,62 @@ TEST(RouterProfilesWidgetTest, ApplyJournalListsTheNewestAttemptFirst)
     EXPECT_EQ(tree->topLevelItem(0)->text(0), QStringLiteral("102"));
     EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("101"));
     EXPECT_EQ(tree->topLevelItem(2)->text(0), QStringLiteral("103"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A rebuild of the assignments tree does not throw the user back to the top: the rows are the
+// same rows, so the scrollbar takes the same range, and the position is put back after the
+// last thing that can move it - the selection restore, which makes the view scroll the current
+// row into view. The selection has to survive the rebuild as well; both are checked here.
+TEST(RouterProfilesWidgetTest, AssignmentsTreeKeepsItsScrollAndSelectionAcrossARebuild)
+{
+    RouterProfilesWidget widget;
+
+    // Enough workspaces to make the tree taller than the widget: with a tree that fits there
+    // is nothing to scroll and the test would pass without testing anything.
+    QList<RouterWorkspace> workspaces;
+    for (int i = 1; i <= 60; ++i)
+    {
+        RouterWorkspace workspace;
+        workspace.entry_id = i;
+        workspace.name = QStringLiteral("workspace %1").arg(i);
+        workspaces.append(workspace);
+    }
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), workspaces,
+                                           QList<RouterHost>(), QString());
+
+    widget.resize(700, 320);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QScrollBar* bar = tree->verticalScrollBar();
+    ASSERT_NE(bar, nullptr);
+    ASSERT_GT(bar->maximum(), 0)
+        << "the tree has to be scrollable for this test to mean anything";
+
+    // A row down the tree, made current the way a click would leave it.
+    QTreeWidgetItem* picked = tree->topLevelItem(10);
+    ASSERT_NE(picked, nullptr);
+    tree->setCurrentItem(picked);
+    const QJsonObject picked_node = picked->data(0, Qt::UserRole).toJsonObject();
+
+    bar->setValue(bar->maximum() / 2);
+    const int before = bar->value();
+    ASSERT_GT(before, 0);
+
+    RouterProfilesWidgetTestPeer::rebuildAssignments(widget);
+
+    // The position: restored after everything that could have moved it.
+    EXPECT_EQ(bar->value(), before);
+
+    // The selection: the same place is current again, found by its node data - the rows
+    // themselves are new objects after the rebuild.
+    QTreeWidgetItem* current = tree->currentItem();
+    ASSERT_NE(current, nullptr);
+    EXPECT_EQ(current->data(0, Qt::UserRole).toJsonObject(), picked_node);
+    EXPECT_TRUE(current->isSelected());
 }

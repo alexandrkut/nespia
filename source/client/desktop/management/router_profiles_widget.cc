@@ -32,6 +32,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QSet>
 #include <QShowEvent>
 #include <QSignalBlocker>
@@ -654,6 +655,11 @@ void RouterProfilesWidget::rebuildAssignments()
     const QList<QJsonObject> selected_nodes = selectedAssignmentNodes();
     const QJsonObject current_node = nodeData(ui->tree_assignments->currentItem());
 
+    // Where the tree was scrolled to, read before the first thing that moves it: clearing the
+    // rows below takes the scrollbar back to the top. It is put back at the very end of this
+    // function, after everything else that can move it - see there for why that order.
+    const int scroll_position = ui->tree_assignments->verticalScrollBar()->value();
+
     ui->tree_assignments->clear();
 
     const QString profile_id = selectedProfileId();
@@ -905,6 +911,13 @@ void RouterProfilesWidget::rebuildAssignments()
     rebuilding_assignments_ = false;
 
     updateAssignmentButtons();
+
+    // And the scroll position back, last of everything: expandAll() above changes the height
+    // the scrollbar governs and setCurrentItem() scrolls the current row into view, so a
+    // restore any earlier would be undone by them - the selection restore is the last of the
+    // two that touches the view, and nothing after it does. The rows are the same rows, so the
+    // range is the same range and the position fits exactly as it stood.
+    ui->tree_assignments->verticalScrollBar()->setValue(scroll_position);
 }
 
 //--------------------------------------------------------------------------------------------------
