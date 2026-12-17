@@ -140,7 +140,15 @@ QStringList workspaceChainForHost(const RouterHost& host);
 // ProfileReconcile::noDefaultPlaces works out from the flags of the database. Handed to
 // effectiveProfiles, it is what makes the columns of the tree show what the host would really
 // get from Apply.
-QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const RouterHost& host);
+//
+// |staged_host_flags| (workspace id -> state) and |staged_group_flags| (folder id -> state)
+// are the flags the section has staged and the router does not hold yet: a staged flag of a
+// place replaces the stored one of the same place, so the columns read what Apply will leave
+// behind. Both default to nothing staged, which is the stored state alone.
+QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups,
+                                   const RouterHost& host,
+                                   const QHash<qint64, qint64>& staged_host_flags = {},
+                                   const QHash<qint64, qint64>& staged_group_flags = {});
 
 // |group_id| and then its parents up to the root: the chain a folder resolves by - a folder
 // takes what its hosts would, minus their explicit assignments, which the host column shows.

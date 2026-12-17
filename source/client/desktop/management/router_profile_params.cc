@@ -456,7 +456,9 @@ QStringList workspaceChainForHost(const RouterHost& host)
 }
 
 //--------------------------------------------------------------------------------------------------
-QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const RouterHost& host)
+QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const RouterHost& host,
+                                   const QHash<qint64, qint64>& staged_host_flags,
+                                   const QHash<qint64, qint64>& staged_group_flags)
 {
     QSet<QString> result;
 
@@ -465,11 +467,40 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
     // inheritance off (2) - the workspace is refused; it turned it on (1) - the folders decide
     // nothing; it made no choice (0) - one disabled folder anywhere up to the root refuses the
     // whole membership. The folders of a refused workspace are refused with it.
+    //
+    // |staged_host_flags| and |staged_group_flags| are the flags the draft stages and the
+    // router does not hold yet: a change staged in the section replaces the stored state of
+    // the same place, so the tree shows what Apply will leave behind and not what it started
+    // from. Empty - nothing staged - the stored state is the whole answer.
+    const auto host_state = [&host, &staged_host_flags](qint64 workspace_id)
+    {
+        const auto staged = staged_host_flags.constFind(workspace_id);
+        if (staged != staged_host_flags.constEnd())
+            return staged.value();
+
+        return host.workspace_inheritance.value(workspace_id, 0);
+    };
+
+    const auto group_state = [&groups, &staged_group_flags](qint64 group_id)
+    {
+        const auto staged = staged_group_flags.constFind(group_id);
+        if (staged != staged_group_flags.constEnd())
+            return staged.value();
+
+        for (const RouterGroup& group : groups)
+        {
+            if (group.entry_id == group_id)
+                return group.inheritance;
+        }
+
+        return static_cast<qint64>(0);
+    };
+
     for (const QPair<qint64, qint64>& membership : host.memberships)
     {
         const qint64 workspace_id = membership.first;
         const qint64 group_id = membership.second;
-        const qint64 state = host.workspace_inheritance.value(workspace_id, 0);
+        const qint64 state = host_state(workspace_id);
 
         const QStringList chain = spaceChainForFolder(groups, group_id);
 
@@ -487,17 +518,11 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
         bool disabled = false;
         for (const QString& id : chain)
         {
-            const qint64 candidate = id.toLongLong();
-            for (const RouterGroup& group : groups)
+            if (group_state(id.toLongLong()) == 2)
             {
-                if (group.entry_id == candidate && group.inheritance == 2)
-                {
-                    disabled = true;
-                    break;
-                }
-            }
-            if (disabled)
+                disabled = true;
                 break;
+            }
         }
 
         if (!disabled)

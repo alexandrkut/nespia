@@ -37,11 +37,15 @@
 //   - a repeated edit of one profile replaces the staged edit (one entry, the latest params);
 //   - an assignment and its removal of the same place cancel each other out of the draft;
 //   - deleting a profile drops its staged edit and assignments - only the delete remains;
-//   - editing a profile whose deletion is staged brings it back as an edit.
-// Sending order: creations and edits first, then assignments and removals, deletions last - so
-// an assignment never looks at a profile that is already gone. Entries carry their sequence
-// number; the sender removes each entry by it as the router answers, so a failure mid-run
-// leaves exactly the unsent rest in the draft.
+//   - editing a profile whose deletion is staged brings it back as an edit;
+//   - a second flag of the inheritance for one place replaces the staged one - one command
+//     per place, the state asked for last.
+// Sending order: creations and edits first, then the flags of the inheritance, then
+// assignments and removals, deletions last - so an assignment never looks at a profile that
+// is already gone, and the flag that says whether the defaults are taken at all is decided
+// before the assignments that follow from it. Entries carry their sequence number; the
+// sender removes each entry by it as the router answers, so a failure mid-run leaves exactly
+// the unsent rest in the draft.
 class RouterProfileDraft final
 {
 public:
@@ -53,7 +57,11 @@ public:
         MODIFY,
         REMOVE,
         ASSIGN,
-        UNASSIGN
+        UNASSIGN,
+        // A flag of the inheritance of a host or of a folder: "enabled" or "disabled". It is
+        // staged like every other change and goes out with Apply - the whole section works
+        // through the draft, the flags included.
+        SET_INHERITANCE
     };
 
     struct Entry
@@ -78,6 +86,14 @@ public:
         QString scope_id;
         bool is_default = false;
         QString target_label; // the folder or host the place shows as in the section
+
+        // SET_INHERITANCE only: the flag being staged. The place is |scope| + |scope_id| the
+        // same way as above - "host" with the id of the host, "space" with the id of the
+        // folder - |workspace_id| is the workspace the flag stands in (the workspace of the
+        // node for a host, the workspace of the folder for a folder) and |inheritance_state|
+        // is "enabled" or "disabled". |target_label| names the place for the confirmation.
+        qint64 workspace_id = 0;
+        QString inheritance_state;
 
         // The credentials users this entry is about, for the confirmation text: for ADD and
         // MODIFY the users of the new payload, for DELETE and UNASSIGN the ones the profile
@@ -107,12 +123,16 @@ public:
         QHash<QString, QStringList> scope_hosts;
     };
 
+    // The confirmation text of the draft, grouped the way the Apply dialog shows it: by the
+    // kind of the profile the line is about, because that is what the reader thinks in -
+    // credentials first, host settings after them - plus the lines of the inheritance flags,
+    // which are about no profile at all and get their own section. Pure: reads the entries
+    // and the context.
     struct Summary
     {
-        QStringList profiles;
-        QStringList assignments;
-        QStringList users_leaving;
-        QStringList host_config;
+        QStringList credentials;
+        QStringList settings;
+        QStringList inheritance;
     };
 
     void stage(Entry entry);
@@ -123,9 +143,15 @@ public:
     // Every staged entry in the order it was staged.
     const QList<Entry>& entries() const { return entries_; }
 
-    // The entries in the order they are sent: creations and edits, then assignments and
-    // removals, deletions last; inside one group, the order they were staged in.
+    // The entries in the order they are sent: creations and edits, then the flags of the
+    // inheritance, then assignments and removals, deletions last; inside one group, the order
+    // they were staged in.
     QList<Entry> orderedEntries() const;
+
+    // Drops the staged flag of the place |entry| names, if the draft holds one - staging the
+    // state the router already holds takes the earlier staging back instead of adding a
+    // command that changes nothing.
+    void removeStagedFlag(const Entry& entry);
 
     // Drops the entry the router has just answered to - the sent part of a run leaves the
     // draft, the failed rest stays.
@@ -143,7 +169,8 @@ public:
     // only the answer of its creation knows.
     static QJsonObject paramsOf(const Entry& entry, const QString& resolved_profile_id = QString());
 
-    // The confirmation text of the draft, grouped. Pure: reads the entries and the context.
+    // The confirmation text of the draft, grouped by the kind of the profile every line is
+    // about (see Summary). Pure: reads the entries and the context.
     static Summary summarize(const QList<Entry>& ordered_entries, const DescribeContext& context);
 
 private:

@@ -96,6 +96,20 @@ Entry makeDelete(const QString& profile_id = "p1", const QString& name = "office
     return entry;
 }
 
+//--------------------------------------------------------------------------------------------------
+// A staged flag of the inheritance: a host in |workspace_id| or the folder |scope_id| itself.
+Entry makeFlag(const char* scope, const char* scope_id, qint64 workspace_id, bool enabled)
+{
+    Entry entry;
+    entry.operation = Operation::SET_INHERITANCE;
+    entry.scope = scope;
+    entry.scope_id = scope_id;
+    entry.workspace_id = workspace_id;
+    entry.inheritance_state = enabled ? "enabled" : "disabled";
+    entry.target_label = scope_id;
+    return entry;
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -245,22 +259,25 @@ TEST(RouterProfileDraftTest, SummaryNamesUsersAndHosts)
     const RouterProfileDraft::Summary summary =
         RouterProfileDraft::summarize(draft.orderedEntries(), context);
 
-    ASSERT_EQ(summary.assignments.size(), 3);
-    EXPECT_TRUE(summary.assignments.at(0).contains(QLatin1String("42")) ||
-                summary.assignments.at(0).contains(QLatin1String("ws1-box")));
-    EXPECT_TRUE(summary.assignments.at(1).contains(QLatin1String("servers")));
-    EXPECT_TRUE(summary.assignments.at(1).contains(QLatin1String("office")));
-    EXPECT_TRUE(summary.assignments.at(1).contains(QLatin1String("default")));
-    EXPECT_TRUE(summary.assignments.at(2).contains(QLatin1String("old-box")));
+    // Every line of a credentials change lands in the section of credentials - the removal,
+    // the users that leave with it, and the two assignments after them, in the order the
+    // draft sends them.
+    ASSERT_EQ(summary.credentials.size(), 4);
+    EXPECT_TRUE(summary.credentials.at(0).contains(QLatin1String("42")) ||
+                summary.credentials.at(0).contains(QLatin1String("ws1-box")));
+    EXPECT_TRUE(summary.credentials.at(2).contains(QLatin1String("servers")));
+    EXPECT_TRUE(summary.credentials.at(2).contains(QLatin1String("office")));
+    EXPECT_TRUE(summary.credentials.at(2).contains(QLatin1String("default")));
+    EXPECT_TRUE(summary.credentials.at(3).contains(QLatin1String("old-box")));
 
-    ASSERT_FALSE(summary.users_leaving.isEmpty());
-    const QString leaving = summary.users_leaving.join("\n");
-    EXPECT_TRUE(leaving.contains(QLatin1String("office")));
-    EXPECT_TRUE(leaving.contains(QLatin1String("alice")));
-    EXPECT_TRUE(leaving.contains(QLatin1String("bob")));
-    // The disabled user is marked as such in the confirmation.
-    EXPECT_TRUE(leaving.contains(QLatin1String("bob (disabled)")));
-    EXPECT_TRUE(leaving.contains(QLatin1String("ws1-box")));
+    // Nothing of a host settings profile is in this draft, and no flag either.
+    EXPECT_TRUE(summary.settings.isEmpty());
+    EXPECT_TRUE(summary.inheritance.isEmpty());
+
+    ASSERT_EQ(summary.credentials.at(1),
+              QStringLiteral("Users of profile \"office\" (alice, bob (disabled)) will be "
+                             "removed from hosts: ws1-box"));
+    EXPECT_TRUE(summary.credentials.at(1).contains(QLatin1String("alice")));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -288,11 +305,17 @@ TEST(RouterProfileDraftTest, SummaryNamesTheWorkspaceOfADefault)
     const RouterProfileDraft::Summary summary =
         RouterProfileDraft::summarize(draft.orderedEntries(), context);
 
-    ASSERT_EQ(summary.assignments.size(), 2);
-    EXPECT_EQ(summary.assignments.at(0),
+    // Every line of a credentials change is in the section of credentials: the assignment,
+    // the removal of the other one, and the users that leave with it - three lines, in the
+    // order the draft sends them.
+    ASSERT_EQ(summary.credentials.size(), 3);
+    EXPECT_EQ(summary.credentials.at(0),
               QStringLiteral("Workspace \"field\" -> profile \"office\" (default)"));
-    EXPECT_EQ(summary.assignments.at(1),
+    EXPECT_EQ(summary.credentials.at(1),
               QStringLiteral("Remove assignment: workspace \"office\" -> profile \"office\""));
+    EXPECT_TRUE(summary.credentials.at(2).contains(QLatin1String("alice")));
+    EXPECT_TRUE(summary.settings.isEmpty());
+    EXPECT_TRUE(summary.inheritance.isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -317,4 +340,144 @@ TEST(RouterProfileDraftTest, SentEntriesLeaveTheDraftOthersStay)
     draft.removeBySeq(ordered.at(1).seq);
     draft.removeBySeq(ordered.at(2).seq);
     EXPECT_TRUE(draft.isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The flags of the inheritance are sent before the assignments, whatever order they were
+// staged in: the flag decides whether the hosts take the defaults at all, and the journal of
+// the application reads with the decision before what follows from it. Creations and edits
+// stay first of all - an assignment may be about a profile created in the same run - and the
+// deletions stay last.
+TEST(RouterProfileDraftTest, SendingOrderPutsTheFlagsBeforeTheAssignments)
+{
+    RouterProfileDraft draft;
+
+    draft.stage(makeAssign("p1", "host", "42", true)); // staged first, sent after the flag
+    draft.stage(makeFlag("space", "11", 1, false));
+    draft.stage(makeAdd());
+    draft.stage(makeAssign("p1", "space", "g1"));
+    draft.stage(makeDelete("p2", "other"));
+
+    const QList<Entry> ordered = draft.orderedEntries();
+    ASSERT_EQ(ordered.size(), 5);
+    EXPECT_EQ(ordered.at(0).operation, Operation::ADD);
+    EXPECT_EQ(ordered.at(1).operation, Operation::SET_INHERITANCE);
+    // Inside one rank the order they were staged in stands - the removal was staged first.
+    EXPECT_EQ(ordered.at(2).operation, Operation::UNASSIGN);
+    EXPECT_EQ(ordered.at(3).operation, Operation::ASSIGN);
+    EXPECT_EQ(ordered.at(4).operation, Operation::REMOVE);
+}
+
+//--------------------------------------------------------------------------------------------------
+// One flag per place: staged again for the same place it is replaced - the last state wins
+// and the sequence number of the place stays - while another workspace of the same host and
+// another folder are flags of their own. The params are the ones the router's state commands
+// take, and taking the flag out again is for staging the state the router already holds.
+TEST(RouterProfileDraftTest, OneFlagPerPlaceReplacesTheStagedOneAndCarriesItsParams)
+{
+    RouterProfileDraft draft;
+
+    draft.stage(makeFlag("host", "42", 7, false));
+    ASSERT_EQ(draft.size(), 1);
+
+    draft.stage(makeFlag("host", "42", 7, true));
+    ASSERT_EQ(draft.size(), 1);
+    EXPECT_EQ(draft.entries().constFirst().inheritance_state, QStringLiteral("enabled"));
+
+    const QJsonObject host_params = RouterProfileDraft::paramsOf(draft.entries().constFirst());
+    EXPECT_EQ(host_params.value("host_id").toString(), QStringLiteral("42"));
+    EXPECT_EQ(host_params.value("workspace_id").toInteger(), 7);
+    EXPECT_EQ(host_params.value("state").toString(), QStringLiteral("enabled"));
+
+    // Another workspace of the same host is another flag, and so is another folder.
+    draft.stage(makeFlag("host", "42", 8, false));
+    EXPECT_EQ(draft.size(), 2);
+
+    draft.stage(makeFlag("space", "9", 7, false));
+    ASSERT_EQ(draft.size(), 3);
+
+    const QJsonObject folder_params = RouterProfileDraft::paramsOf(draft.entries().constLast());
+    EXPECT_EQ(folder_params.value("group_id").toInteger(), 9);
+    EXPECT_FALSE(folder_params.contains("host_id"));
+    EXPECT_EQ(folder_params.value("state").toString(), QStringLiteral("disabled"));
+
+    // Staging the state the router already holds takes the flag of that place out again.
+    draft.removeStagedFlag(makeFlag("host", "42", 7, true));
+    EXPECT_EQ(draft.size(), 2);
+    for (const Entry& entry : draft.entries())
+    {
+        EXPECT_FALSE(entry.scope == QStringLiteral("host") && entry.workspace_id == 7);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The confirmation reads by the kind of profile every line is about: the credentials lines in
+// one section, the host settings lines in the next - a change of one profile puts both of
+// its lines in the same section - and the flags of the inheritance, which are about no
+// profile at all, in a section of their own, naming the folder with its workspace.
+TEST(RouterProfileDraftTest, SummaryGroupsTheLinesByKindOfProfileAndKeepsTheFlagsApart)
+{
+    RouterProfileDraft draft;
+
+    Entry credentials = makeAssign("p1", "host", "42");
+    credentials.target_label = "box";
+    draft.stage(credentials);
+
+    Entry settings = makeAssign("p2", "host", "43");
+    settings.profile_name = "servers";
+    settings.profile_kind = "host_config";
+    settings.target_label = "other-box";
+    draft.stage(settings);
+
+    Entry flag = makeFlag("space", "11", 1, false);
+    flag.target_label = "servers";
+    draft.stage(flag);
+
+    RouterProfileDraft::DescribeContext context;
+    context.profile_names.insert("p1", "office");
+    context.profile_kinds.insert("p1", "credentials");
+    context.profile_names.insert("p2", "servers");
+    context.profile_kinds.insert("p2", "host_config");
+    context.scope_hosts.insert("host:42", { "box" });
+    context.scope_hosts.insert("host:43", { "other-box" });
+    context.scope_labels.insert(QStringLiteral("workspace:1"), QStringLiteral("field"));
+
+    const RouterProfileDraft::Summary summary =
+        RouterProfileDraft::summarize(draft.orderedEntries(), context);
+
+    // One line for the credentials assignment, alone in its section.
+    ASSERT_EQ(summary.credentials.size(), 1);
+    EXPECT_EQ(summary.credentials.constFirst(),
+              QStringLiteral("Host \"box\" -> profile \"office\""));
+
+    // The host settings assignment with the line about its payload: both lines of one
+    // change, in the section of that kind of profile.
+    ASSERT_EQ(summary.settings.size(), 2);
+    EXPECT_EQ(summary.settings.at(0), QStringLiteral("Host \"other-box\" -> profile \"servers\""));
+    EXPECT_TRUE(summary.settings.at(1).contains(QLatin1String("servers")));
+
+    // The flag, with the workspace of the folder in brackets.
+    ASSERT_EQ(summary.inheritance.size(), 1);
+    EXPECT_EQ(summary.inheritance.constFirst(),
+              QStringLiteral("Disable inheritance: folder servers (workspace field)"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A draft without flags shows no section for them: the confirmation of a plain profile change
+// keeps the two sections it has always had.
+TEST(RouterProfileDraftTest, SummaryLeavesTheInheritanceSectionOutWithoutFlags)
+{
+    RouterProfileDraft draft;
+    draft.stage(makeAssign("p1", "host", "42"));
+
+    RouterProfileDraft::DescribeContext context;
+    context.profile_names.insert("p1", "office");
+    context.profile_kinds.insert("p1", "credentials");
+
+    const RouterProfileDraft::Summary summary =
+        RouterProfileDraft::summarize(draft.orderedEntries(), context);
+
+    EXPECT_EQ(summary.credentials.size(), 1);
+    EXPECT_TRUE(summary.settings.isEmpty());
+    EXPECT_TRUE(summary.inheritance.isEmpty());
 }

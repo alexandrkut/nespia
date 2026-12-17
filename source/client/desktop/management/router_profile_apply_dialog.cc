@@ -64,17 +64,16 @@ RouterProfileApplyDialog::RouterProfileApplyDialog(
 
     auto* layout = new QVBoxLayout(this);
 
-    auto* intro = new QLabel(tr("The following changes will be sent to the router:"), this);
-    intro->setWordWrap(true);
-    layout->addWidget(intro);
-
     const RouterProfileDraft::Summary summary =
         RouterProfileDraft::summarize(ordered_entries, context);
 
-    addSection(layout, tr("Host profiles"), summary.profiles);
-    addSection(layout, tr("Assignments"), summary.assignments);
-    addSection(layout, tr("Users leaving hosts"), summary.users_leaving);
-    addSection(layout, tr("Host settings"), summary.host_config);
+    // The sections go by the kind of profile the change is about - what the reader thinks in,
+    // not in the kind of operation - and an empty one is not shown: a draft of flags alone
+    // shows one section, a draft of profile edits one or two. The flags have no profile and
+    // get their own section at the end.
+    addSection(layout, tr("Credentials assignment"), summary.credentials);
+    addSection(layout, tr("Settings assignment"), summary.settings);
+    addSection(layout, tr("Inheritance"), summary.inheritance);
 
     auto* button_box =
         new DialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);

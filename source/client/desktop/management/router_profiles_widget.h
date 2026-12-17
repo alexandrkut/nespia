@@ -56,19 +56,21 @@ class QTreeWidgetItem;
 // make the selected profile the default of a folder or a workspace, assign it to a host
 // explicitly, or take the assignment back. The tree takes a multi-selection - hosts, folders
 // and workspaces, mixed - and the arrows and the toggles act on every selected place at once.
-// A host or a folder that must not inherit the defaults of its workspace is turned off in its
-// context menu (the command goes out at once, it is not staged); the two buttons of the row
-// below the tree put the selected hosts back to inheriting - one per workspace of the node,
-// the other in every workspace of the host together with the removal of its explicit
-// assignments. The two profile columns name what a node actually takes: its own assignments
-// first, then what it inherits up the chain of folders and from its workspace, in the order
-// the router resolves them - an inherited profile marked with "*" and its source named in the
-// tooltip. What is checked is what Apply will send, the draft included.
+// A host or a folder that must not inherit the defaults of its workspace is turned off from
+// its context menu or from the button of the row below the tree - staged like everything
+// else, going out with Apply. The two buttons of that row put the selected hosts back to
+// inheriting - one per workspace of the node, the other in every workspace of the host
+// together with the removal of its explicit assignments. The two profile columns name what a
+// node actually takes: its own assignments first, then what it inherits up the chain of
+// folders and from its workspace, in the order the router resolves them - an inherited
+// profile marked with "*" and its source named in the tooltip. What is checked is what Apply
+// will send, the draft included.
 //
-// Nothing of the profiles is sent at once: creations, edits, deletions and assignment changes
-// are staged in a draft (RouterProfileDraft) and go out only from the Apply button, after a
-// confirmation that lists them. The tree shows the server state overlaid with the draft, so
-// what is checked is what Apply will send; Discard returns the section to the loaded state.
+// Nothing of the section is sent at once: creations, edits, deletions, assignment changes and
+// the flags of the inheritance are staged in a draft (RouterProfileDraft) and go out only
+// from the Apply button, after a confirmation that lists them. The tree shows the server
+// state overlaid with the draft, so what is checked is what Apply will send; Discard returns
+// the section to the loaded state.
 class RouterProfilesWidget final : public ContentWidget
 {
     Q_OBJECT
@@ -144,43 +146,97 @@ private:
     // commands set. A node of a group answers the group's own state the same way.
     qint64 storedInheritanceState(const QJsonObject& node) const;
 
+    // The flag of the inheritance staged for the node in the draft, or -1 when the draft holds
+    // none for it. Staged state is what Apply will leave behind, stored state what the router
+    // holds right now.
+    qint64 stagedInheritanceState(const QJsonObject& node) const;
+
+    // The state of the node as the tree and the buttons show it: the staged flag when the
+    // draft holds one for the place, the stored state otherwise.
+    qint64 effectiveInheritanceState(const QJsonObject& node) const;
+
     // Whether the resolution refuses the defaults for the node: the state is disabled, or it
     // is auto and a disabled folder of the chain stops them. This is what the mark of the
-    // tree describes - the behavior, not the stored flag.
+    // tree describes - the behavior, not the stored flag. Staged flags count, so the mark is
+    // where Apply will put it.
     bool inheritanceRefusedForNode(const QJsonObject& node) const;
 
-    // Sends the state commands of |requests| one after another (a state command of the
-    // inheritance goes out at once, not through the draft) and refreshes the section when the
-    // run is over; a failure shows the router's answer and stops the run.
-    void sendInheritanceRequests(
-        const QList<QPair<std::string, QJsonObject>>& requests);
+    // The hosts and the folders of the selection - the places a flag can be staged for. A
+    // workspace in the selection gives nothing: it has no flag of its own.
+    QList<QJsonObject> inheritancePlaces() const;
 
-    // The state commands of the inheritance toggle for the selected hosts and folders: every
-    // host for the workspace of its node, every folder for its own workspace.
-    QList<QPair<std::string, QJsonObject>> inheritanceRequestsForNodes(
+    // The staged flag of one place of the tree: a host for the workspace of its node, a
+    // folder for its own workspace, the state by word.
+    RouterProfileDraft::Entry inheritanceEntryForNode(const QJsonObject& node,
+                                                      bool enabled) const;
+
+    // The staged flag of every place of |nodes|, each in the workspace of its own node, in
+    // the shape the draft stages them in - the commands the toggle used to send at once.
+    QList<RouterProfileDraft::Entry> inheritanceEntriesForNodes(
         const QList<QJsonObject>& nodes, bool enabled) const;
+
+    // The flags of the draft for one host (workspace -> state) and for every folder
+    // (folder id -> state): what refusedDefaultPlaces needs to read the state that Apply
+    // will leave behind instead of the one the router holds now.
+    QHash<qint64, qint64> stagedHostFlags(const RouterHost& host) const;
+    QHash<qint64, qint64> stagedGroupFlags() const;
+
+    // Stages the flags of |places| and refreshes the tree: the confirmation, when there is
+    // one, has been answered before this is called.
+    void stageInheritanceForSelection(const QList<QJsonObject>& places, bool enable);
+
+    // The question turning the inheritance off asks: what the hosts and the folders of
+    // |places| stop getting. Turning it on asks nothing.
+    QString disableInheritanceQuestion(const QList<QJsonObject>& places) const;
 
     // The toggle of the inheritance for the whole selection, hosts and folders alike, each in
     // the workspace of its own node - the one handler the two panel buttons and the item of
     // the context menu all go through. |enable| is the direction; only turning it off asks a
-    // word first, about what the places stop getting.
+    // word first, about what the places stop getting. Both directions stage the flags in the
+    // draft - they go out with Apply, like everything else of the section.
     void toggleInheritanceForSelection(bool enable);
 
-    // What the global reset of |nodes| touches: the commands that turn the inheritance on, the
-    // hosts they reach (in the order the commands name them, without repeats), and the words
-    // the confirmation is built from. A host reaches every workspace of it, a folder the hosts
-    // of its subtree in the workspace of the folder, a workspace every group and every host of
-    // it - a selection of several kinds merges into one scope, each place counted once.
+    // The folder as every confirmation of this section names it: with the workspace it stands
+    // in, because a folder name is unique only inside one workspace.
+    QString folderLabel(const RouterGroup& group) const;
+
+    // What the global reset of |nodes| touches: the flags it turns on, the hosts they reach
+    // (in the order the flags name them, without repeats), and the words the confirmation is
+    // built from. A host reaches every workspace of it, a folder the hosts of its subtree in
+    // the workspace of the folder, a workspace every group and every host of it - a selection
+    // of several kinds merges into one scope, each place counted once.
     struct GlobalResetScope
     {
-        QList<QPair<std::string, QJsonObject>> requests;
+        QList<RouterProfileDraft::Entry> flags;
         QStringList host_ids;
         QStringList host_labels;
         QStringList group_labels;
-        QString place; // the workspace, the folder or the host the question names
+        QString place;      // the workspace, the folder or the host the question names
+        bool reaches_groups = false; // the selection holds a folder or a workspace
+    };
+
+    // The whole reset: the scope it reaches, the explicit assignments of its hosts to take
+    // away, the profiles those removals are about and the words of the question. Collected
+    // first so the question and the staging read the same thing.
+    struct GlobalResetPlan
+    {
+        GlobalResetScope scope;
+        QList<QPair<QString, QString>> removals; // (host_id, profile_id)
+        QHash<QString, QJsonObject> profiles;    // profile id -> the profile record
+        QStringList profile_names;
     };
 
     GlobalResetScope globalResetScope(const QList<QJsonObject>& nodes) const;
+    GlobalResetPlan globalResetPlan(const QList<QJsonObject>& nodes) const;
+
+    // The question the reset asks, scaled to what it touches: a selection of hosts keeps the
+    // wording it always had, a folder or a workspace names the groups and the hosts it
+    // reaches, and every list of names is cut short with a count of the rest.
+    QString globalResetQuestion(const GlobalResetPlan& plan) const;
+
+    // Stages the whole plan: the flags as entries of the draft and the removals in the very
+    // shape the left arrow stages them. The confirmation has been answered before this.
+    void stageGlobalReset(const GlobalResetPlan& plan);
 
     // The item of the assignments tree whose node data is |node|, or nullptr - the way
     // rebuildAssignments finds the selected place again after the tree was rebuilt under it.

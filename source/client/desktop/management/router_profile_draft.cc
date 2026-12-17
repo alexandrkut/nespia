@@ -104,20 +104,33 @@ QStringList onlyIn(const QStringList& names, const QStringList& other)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The sending rank of an operation: creations and edits first, assignments after, deletions
-// last.
+// The sending rank of an operation: creations and edits first, the flags of the inheritance
+// after them, assignments after the flags, deletions last. The flag comes before the
+// assignments on purpose: it decides whether the hosts take the defaults of their workspaces
+// at all, and the journal of the application reads as a story with the decision first.
 int rankOf(RouterProfileDraft::Operation operation)
 {
     switch (operation)
     {
         case RouterProfileDraft::Operation::ADD:
         case RouterProfileDraft::Operation::MODIFY:    return 0;
+        case RouterProfileDraft::Operation::SET_INHERITANCE: return 1;
         case RouterProfileDraft::Operation::ASSIGN:
-        case RouterProfileDraft::Operation::UNASSIGN:  return 1;
-        case RouterProfileDraft::Operation::REMOVE:    return 2;
+        case RouterProfileDraft::Operation::UNASSIGN:  return 2;
+        case RouterProfileDraft::Operation::REMOVE:    return 3;
     }
 
-    return 1;
+    return 2;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The key of one staged flag of the inheritance: the place it turns, so a second staging of
+// the same place replaces the first instead of leaving two commands for one flag.
+QString flagKey(const RouterProfileDraft::Entry& entry)
+{
+    return entry.scope == QLatin1String("host")
+               ? QStringLiteral("h/%1/%2").arg(entry.scope_id).arg(entry.workspace_id)
+               : QStringLiteral("g/%1").arg(entry.scope_id);
 }
 
 } // namespace
@@ -227,6 +240,25 @@ void RouterProfileDraft::stage(Entry entry)
             }
             break;
         }
+        case Operation::SET_INHERITANCE:
+        {
+            const QString key = flagKey(entry);
+
+            // One flag per place: staged again - the other direction, or the same one - the
+            // earlier staging goes and the sequence number of the place in the sending order
+            // stays where it was.
+            for (Entry& staged : entries_)
+            {
+                if (staged.operation == Operation::SET_INHERITANCE && flagKey(staged) == key)
+                {
+                    const qint64 seq = staged.seq;
+                    staged = entry;
+                    staged.seq = seq;
+                    return;
+                }
+            }
+            break;
+        }
     }
 
     entry.seq = next_seq_++;
@@ -251,6 +283,20 @@ void RouterProfileDraft::removeBySeq(qint64 seq)
 {
     entries_.erase(std::remove_if(entries_.begin(), entries_.end(),
                                   [seq](const Entry& entry) { return entry.seq == seq; }),
+                   entries_.end());
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileDraft::removeStagedFlag(const Entry& entry)
+{
+    const QString key = flagKey(entry);
+
+    entries_.erase(std::remove_if(entries_.begin(), entries_.end(),
+                                  [&key](const Entry& staged)
+                                  {
+                                      return staged.operation == Operation::SET_INHERITANCE &&
+                                             flagKey(staged) == key;
+                                  }),
                    entries_.end());
 }
 
@@ -314,6 +360,25 @@ QJsonObject RouterProfileDraft::paramsOf(const Entry& entry,
                 resolved_profile_id.isEmpty() ? entry.profile_id : resolved_profile_id,
                 entry.scope, entry.scope_id);
         }
+        case Operation::SET_INHERITANCE:
+        {
+            // The params of the state command of the router, in the shape the toggle of the
+            // inheritance used to send them: the host with its workspace, the folder with
+            // itself, and the state by word either way.
+            QJsonObject params;
+            if (entry.scope == QLatin1String("host"))
+            {
+                params.insert("host_id", entry.scope_id);
+                params.insert("workspace_id", entry.workspace_id);
+            }
+            else
+            {
+                params.insert("group_id", entry.scope_id.toLongLong());
+            }
+
+            params.insert("state", entry.inheritance_state);
+            return params;
+        }
     }
 
     return QJsonObject();
@@ -367,21 +432,54 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                  ? context.profile_kinds.value(entry.profile_id)
                  : entry.profile_kind) == QLatin1String("credentials");
 
+        // A flag of the inheritance is about no profile at all: it gets its own section. Every
+        // other line goes to the section of the kind of profile it is about - the reader of
+        // the confirmation thinks in credentials and in host settings, not in operations.
+        if (entry.operation == Operation::SET_INHERITANCE)
+        {
+            const QString place =
+                entry.target_label.isEmpty() ? entry.scope_id : entry.target_label;
+
+            QString workspace = context.scope_labels.value(
+                QStringLiteral("workspace:%1").arg(entry.workspace_id));
+            if (workspace.isEmpty())
+                workspace = QString::number(entry.workspace_id);
+
+            const bool host_place = entry.scope == QLatin1String("host");
+            const bool enable = entry.inheritance_state == QLatin1String("enabled");
+
+            summary.inheritance.append(
+                host_place
+                    ? (enable ? tr("Enable inheritance: host %1 (workspace %2)")
+                              : tr("Disable inheritance: host %1 (workspace %2)"))
+                          .arg(place, workspace)
+                    : (enable ? tr("Enable inheritance: folder %1 (workspace %2)")
+                              : tr("Disable inheritance: folder %1 (workspace %2)"))
+                          .arg(place, workspace));
+            continue;
+        }
+
+        QStringList& section = credentials ? summary.credentials : summary.settings;
+
         switch (entry.operation)
         {
+            case Operation::SET_INHERITANCE:
+            {
+                break; // handled above, the compiler does not know that
+            }
             case Operation::ADD:
             {
                 if (credentials)
                 {
-                    summary.profiles.append(
+                    section.append(
                         tr("New profile \"%1\" (credentials, users: %2)")
                             .arg(name, display_users(entry, entry.users)));
                 }
                 else
                 {
-                    summary.profiles.append(
+                    section.append(
                         tr("New profile \"%1\" (host settings)").arg(name));
-                    summary.host_config.append(
+                    section.append(
                         tr("The payload of the new host profile \"%1\" will be applied to the "
                            "hosts it is assigned to.")
                             .arg(name));
@@ -404,17 +502,17 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                     if (added.isEmpty() && removed.isEmpty())
                         line += tr(": users unchanged");
 
-                    summary.profiles.append(line);
+                    section.append(line);
                 }
                 else
                 {
                     const QStringList changed = changedConfigKeys(
                         entry.previous_payload, entry.params.value("payload").toObject());
-                    summary.profiles.append(
+                    section.append(
                         changed.isEmpty()
                             ? tr("Profile \"%1\" changes: no visible changes").arg(name)
                             : tr("Profile \"%1\" changes: %2").arg(name, changed.join(", ")));
-                    summary.host_config.append(
+                    section.append(
                         tr("The payload of profile \"%1\" will be applied to: %2")
                             .arg(name, hosts_of(entry).join(", ")));
                 }
@@ -422,12 +520,12 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
             }
             case Operation::REMOVE:
             {
-                summary.profiles.append(
+                section.append(
                     tr("Delete profile \"%1\" - its assignments will be removed").arg(name));
 
                 if (credentials && !entry.users.isEmpty())
                 {
-                    summary.users_leaving.append(
+                    section.append(
                         tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
                             .arg(name, display_users(entry, entry.users),
                                  hosts_of(entry).join(", ")));
@@ -438,7 +536,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
             {
                 if (entry.scope == QLatin1String("space"))
                 {
-                    summary.assignments.append(
+                    section.append(
                         entry.is_default
                             ? tr("Folder \"%1\" -> profile \"%2\" (default)")
                                   .arg(entry.target_label, name)
@@ -446,7 +544,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 }
                 else if (entry.scope == QLatin1String("workspace"))
                 {
-                    summary.assignments.append(
+                    section.append(
                         entry.is_default
                             ? tr("Workspace \"%1\" -> profile \"%2\" (default)")
                                   .arg(entry.target_label, name)
@@ -455,13 +553,13 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 }
                 else
                 {
-                    summary.assignments.append(
+                    section.append(
                         tr("Host \"%1\" -> profile \"%2\"").arg(entry.target_label, name));
                 }
 
                 if (!credentials)
                 {
-                    summary.host_config.append(
+                    section.append(
                         tr("The payload of profile \"%1\" will be applied to %2: %3")
                             .arg(name, entry.target_label,
                                  context.scope_hosts
@@ -472,7 +570,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
             }
             case Operation::UNASSIGN:
             {
-                summary.assignments.append(
+                section.append(
                     entry.scope == QLatin1String("space")
                         ? tr("Remove assignment: folder \"%1\" -> profile \"%2\"")
                               .arg(entry.target_label, name)
@@ -484,7 +582,7 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
 
                 if (credentials && !entry.users.isEmpty())
                 {
-                    summary.users_leaving.append(
+                    section.append(
                         tr("Users of profile \"%1\" (%2) will be removed from hosts: %3")
                             .arg(name, display_users(entry, entry.users),
                                  context.scope_hosts
