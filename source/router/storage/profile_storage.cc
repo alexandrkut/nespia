@@ -1059,6 +1059,83 @@ std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::
 }
 
 //--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::requeue(const std::string& host_id,
+                                         const QList<std::string>& profile_ids, qint64* requeued)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    if (requeued)
+        *requeued = 0;
+
+    SqlTransaction transaction(db_);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    for (const std::string& profile_id : profile_ids)
+    {
+        if (profile_id.empty())
+            continue; // An empty name matches no row; there is nothing to re-queue for it.
+
+        {
+            SqlQuery current(db_, "SELECT state FROM profile_apply_state "
+                                  "WHERE host_id=? AND profile_id=?");
+            current.addText(host_id);
+            current.addText(profile_id);
+
+            const SqlQuery::StepResult step = current.next();
+            if (step == SqlQuery::StepResult::FAILED)
+            {
+                LOG(ERROR) << "Unable to read the queue row:" << db_.lastError();
+                return proto::router::kErrorInternalError;
+            }
+
+            // No row: nothing was ever queued for this pair, so there is nothing to bring back.
+            // Pending is already in the queue and an unapplication takes its own path - the
+            // only rows that go back are the applied and the errored ones.
+            if (step != SqlQuery::StepResult::ROW)
+                continue;
+
+            const QString state = current.columnText(0);
+            if (state != QLatin1String(kStateApplied) && state != QLatin1String(kStateError))
+                continue;
+        }
+
+        SqlQuery query(db_, "UPDATE profile_apply_state SET state=?, detail='' "
+                            "WHERE host_id=? AND profile_id=?");
+        query.addText(std::string_view(kStatePending));
+        query.addText(host_id);
+        query.addText(profile_id);
+
+        if (!query.exec())
+        {
+            LOG(ERROR) << "Unable to requeue the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+
+        if (requeued)
+            ++*requeued;
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
 std::string_view ProfileStorage::completeUnapply(const std::string& host_id,
                                                  const std::string& profile_id, qint64 version)
 {

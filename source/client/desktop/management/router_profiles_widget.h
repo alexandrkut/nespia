@@ -98,6 +98,7 @@ private slots:
     void onEnableInheritancePressed();
     void onDisableInheritancePressed();
     void onGlobalResetPressed();
+    void onForceApplyPressed();
     void onTransferRightPressed();
     void onTransferLeftPressed();
     void onAssignmentContextMenu(const QPoint& pos);
@@ -138,6 +139,24 @@ private:
     // selection. The arrows, the toggles of the context menu and the two buttons work on all
     // of them; the current item is the fallback when nothing is selected.
     QList<QJsonObject> selectedAssignmentNodes() const;
+
+    // The ids of the hosts of |nodes|, in the order of appearance and without repeats: a host
+    // of several places appears under each of them, and the force apply command goes per host.
+    QStringList forceApplyHosts(const QList<QJsonObject>& nodes) const;
+
+    // The labels of |host_ids| as the section names them - the unknown ones as their id.
+    QStringList hostLabelsOf(const QStringList& host_ids) const;
+
+    // The question the force apply asks: the hosts it names with the labels the section uses,
+    // cut short with a count of the rest like the question of the global reset, and the word
+    // that the local changes on them are overwritten by the profiles.
+    QString forceApplyQuestion(const QStringList& host_ids) const;
+
+    // The run of the force apply commands, one host after another: the hosts go out one by
+    // one, the failure of one is collected and shown in a single box at the end - a run of
+    // several hosts must not spam one box per host - and the section reads itself again when
+    // the last answer comes. The flag keeps the button out of the way of a run in flight.
+    void startForceApply(const QStringList& host_ids);
 
     void updateAssignmentButtons();
 
@@ -330,6 +349,10 @@ private:
     // a second run cannot take a second snapshot of the same entries and a discard cannot
     // clear the draft under a run that is still sending it.
     bool draft_run_in_flight_ = false;
+
+    // A run of the force apply commands is going out: the button stays off for as long as it
+    // stands, so a second run cannot send the same hosts twice.
+    bool force_apply_in_flight_ = false;
 
     // The self-refresh of the application journal while the section is shown (the updates
     // section pattern): ticking is skipped while a fetch is already in flight.

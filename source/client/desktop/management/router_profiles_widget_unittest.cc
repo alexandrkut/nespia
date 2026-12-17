@@ -295,6 +295,13 @@ public:
     // Whether the section reads itself as shown - the flag the journal refresh ticks on, the
     // pair of what hideEvent takes down.
     static bool isShown(const RouterProfilesWidget& widget) { return widget.shown_; }
+
+    // The ids the force apply sends for |nodes|: the hosts of the selection, once each.
+    static QStringList forceApplyHosts(RouterProfilesWidget& widget,
+                                       const QList<QJsonObject>& nodes)
+    {
+        return widget.forceApplyHosts(nodes);
+    }
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -1583,6 +1590,74 @@ TEST(RouterProfilesWidgetTest, TheInheritanceButtonsFollowTheSelection)
     RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace }, {}, "p1");
     EXPECT_FALSE(enable->isEnabled());
     EXPECT_FALSE(global->isEnabled());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The id collector of the force apply: the hosts of the selection go out once each - a host of
+// several places is one host - while the folders and the workspaces give the command nothing,
+// and a node without an id gives nothing either.
+TEST(RouterProfilesWidgetTest, ForceApplyTakesTheHostsOfTheSelectionOnce)
+{
+    RouterProfilesWidget widget;
+
+    // The same host in the two workspaces appears under each of them: the selection may hold
+    // both nodes of it, and the command goes once, in the order of appearance.
+    const QList<QJsonObject> nodes = {
+        hostNode(QStringLiteral("101"), 7, 0),
+        hostNode(QStringLiteral("101"), 8, 0),
+        hostNode(QStringLiteral("102"), 7, 11),
+        QJsonObject{ { "node", "group" }, { "workspace_id", 7 }, { "group_id", 11 } },
+        QJsonObject{ { "node", "workspace" }, { "workspace_id", 7 } }
+    };
+
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::forceApplyHosts(widget, nodes),
+              (QStringList{ QStringLiteral("101"), QStringLiteral("102") }));
+
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::forceApplyHosts(
+                  widget, { QJsonObject{ { "node", "host" } } }),
+              QStringList());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The force apply button answers for the hosts of the selection alone: a host lights it, a
+// folder or a workspace leaves it dark, and so does an empty selection.
+TEST(RouterProfilesWidgetTest, TheForceApplyButtonFollowsTheHostsOfTheSelection)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 7, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 101;
+    host.workspace_id = 7;
+    host.display_name = "root-box";
+    host.memberships.append(QPair<qint64, qint64>(7, 11));
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, QJsonArray(), { workspace }, { host },
+                                           QString(), { folder });
+
+    QPushButton* force_apply =
+        widget.findChild<QPushButton*>(QStringLiteral("button_force_apply"));
+    ASSERT_NE(force_apply, nullptr);
+    EXPECT_FALSE(force_apply->isEnabled()); // No selection yet: dark.
+
+    // The host of the tree: the button answers for it.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("root-box")));
+    EXPECT_TRUE(force_apply->isEnabled());
+
+    // The folder and the workspace of the selection give the command nothing.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("servers")));
+    EXPECT_FALSE(force_apply->isEnabled());
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("field")));
+    EXPECT_FALSE(force_apply->isEnabled());
 }
 
 //--------------------------------------------------------------------------------------------------

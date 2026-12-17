@@ -450,29 +450,43 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
 }
 
 //--------------------------------------------------------------------------------------------------
-void ProfileReconcile::reconcileHost(HostId host_id)
+// The profiles |host_id| owes right now, read from the storage.
+QList<std::string> ProfileReconcile::wantedProfiles(HostId host_id) const
 {
+    QList<std::string> wanted;
+
     const QString host = hostIdToString(host_id);
     if (host.isEmpty())
-        return;
-
-    const std::string host_id_text = host.toStdString();
+        return wanted;
 
     QList<ProfileStorage::Profile> profiles;
     if (storage_.list(&profiles) != proto::router::kErrorOk)
-        return;
+        return wanted;
 
     QList<ProfileStorage::Assignment> assignments;
     if (storage_.assignments(&assignments) != proto::router::kErrorOk)
-        return;
+        return wanted;
 
+    return wantedOf(host_id, profiles, assignments);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The owed profiles of |host_id| from the records it was read with. A host_config is one
+// profile - the winner of the resolution, as before. The credentials are every profile that
+// applies to the host: the users of the host are the union of all of them, so a change of any
+// one of them - also of a profile that never "won" anything - re-queues the union.
+QList<std::string> ProfileReconcile::wantedOf(
+    HostId host_id, const QList<ProfileStorage::Profile>& profiles,
+    const QList<ProfileStorage::Assignment>& assignments) const
+{
+    const QString host = hostIdToString(host_id);
+    if (host.isEmpty())
+        return QList<std::string>();
+
+    const std::string host_id_text = host.toStdString();
     const QStringList chain = spaceChain(host_id);
     const QStringList workspace_chain = workspaceChain(host_id);
 
-    // What the host owes now. A host_config is one profile - the winner of the resolution, as
-    // before. The credentials are every profile that applies to the host: the users of the host
-    // are the union of all of them, so a change of any one of them - also of a profile that
-    // never "won" anything - re-queues the union.
     QHash<std::string, qint64> version_of;
     for (const ProfileStorage::Profile& profile : std::as_const(profiles))
         version_of.insert(profile.id, profile.version);
@@ -495,6 +509,37 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     {
         want(profile_id);
     }
+
+    return wanted;
+}
+
+//--------------------------------------------------------------------------------------------------
+void ProfileReconcile::reconcileHost(HostId host_id)
+{
+    const QString host = hostIdToString(host_id);
+    if (host.isEmpty())
+        return;
+
+    const std::string host_id_text = host.toStdString();
+
+    QList<ProfileStorage::Profile> profiles;
+    if (storage_.list(&profiles) != proto::router::kErrorOk)
+        return;
+
+    QList<ProfileStorage::Assignment> assignments;
+    if (storage_.assignments(&assignments) != proto::router::kErrorOk)
+        return;
+
+    const QStringList chain = spaceChain(host_id);
+    const QStringList workspace_chain = workspaceChain(host_id);
+
+    // What the host owes now - the very computation the force apply re-queues by.
+    const QList<std::string> wanted = wantedOf(host_id, profiles, assignments);
+
+    // The version of every profile, what the queue below takes for the owed ones.
+    QHash<std::string, qint64> version_of;
+    for (const ProfileStorage::Profile& profile : std::as_const(profiles))
+        version_of.insert(profile.id, profile.version);
 
     QList<ProfileStorage::ApplyState> rows;
     if (storage_.statesForHost(host_id_text, &rows) != proto::router::kErrorOk)

@@ -179,6 +179,17 @@ public:
     // is left alone - the retroactive rollback of what was applied was dropped by the user.
     std::string_view dequeue(const std::string& host_id, const std::string& profile_id);
 
+    // Puts the queue rows of |host_id| for the listed profiles back: every row that stands at
+    // applied or error becomes pending with an empty detail - the answer of the host is not
+    // current any more, the profile goes out again on purpose (e.g. after a change made locally
+    // on the host, which the application does not know about). A row that is already pending is
+    // in the queue and a row of an unapplication takes its own path, so neither is touched; the
+    // flag that says whether the host carries the profile is left alone - re-queueing says
+    // nothing about what is on the host. |requeued| counts the rows that actually went back: a
+    // second call over the same profiles answers zero. An empty id in the list matches nothing.
+    std::string_view requeue(const std::string& host_id,
+                             const QList<std::string>& profile_ids, qint64* requeued);
+
     // Records that the unapplication of |version| has done its work: the row goes, but only
     // while it is still the unapplication the command was sent from. A row somebody has
     // re-purposed since - a re-assignment that queued it again, a newer version that replaced

@@ -18,6 +18,8 @@
 
 #include "router/storage/profile_storage.h"
 
+#include <utility>
+
 #include <QHash>
 #include <QSet>
 #include <QTemporaryDir>
@@ -609,6 +611,84 @@ TEST_F(ProfileStorageTest, QueueIsQueuedAndAnswered)
     EXPECT_EQ(storage_.dequeue("h1", id), proto::router::kErrorOk);
     EXPECT_EQ(storage_.statesForHost("h1", &all), proto::router::kErrorOk);
     EXPECT_TRUE(all.isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The re-queue of the force apply: the applied and the errored rows of the listed profiles go
+// back to pending with their answers gone, the pending and the unapplication rows are left
+// alone, the flag that says the host carries the profile stays - and the count says how many
+// rows actually went back, so a second call over the same profiles answers zero.
+TEST_F(ProfileStorageTest, RequeueBringsBackTheAppliedAndTheErroredRows)
+{
+    const std::string applied_id = addProfile("host_config", "applied");
+    const std::string error_id = addProfile("host_config", "error");
+    const std::string pending_id = addProfile("host_config", "pending");
+    const std::string unapply_id = addProfile("host_config", "unapply");
+    const std::string missing_id = addProfile("host_config", "missing");
+
+    ASSERT_EQ(storage_.enqueue("h1", applied_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", applied_id, 1, "ok"), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.enqueue("h1", error_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markError("h1", error_id, 1, "boom"), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.enqueue("h1", pending_id, 1), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", unapply_id, 1, QStringList()),
+              proto::router::kErrorOk);
+
+    qint64 requeued = -1;
+    EXPECT_EQ(storage_.requeue(
+                  "h1",
+                  { applied_id, error_id, pending_id, unapply_id, missing_id, std::string() },
+                  &requeued),
+              proto::router::kErrorOk);
+    EXPECT_EQ(requeued, 2);
+
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &rows), proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 4); // missing_id has no row of the host: there is nothing for it
+
+    for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+    {
+        if (row.profile_id == applied_id)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+            EXPECT_TRUE(row.detail.empty());       // the answer of the host went with it
+            EXPECT_TRUE(row.host_has_profile);     // re-queueing says nothing about the host
+            EXPECT_EQ(row.version, 1);
+        }
+        else if (row.profile_id == error_id)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+            EXPECT_TRUE(row.detail.empty());
+            EXPECT_FALSE(row.host_has_profile);
+        }
+        else if (row.profile_id == pending_id)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+        }
+        else if (row.profile_id == unapply_id)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            EXPECT_FALSE(row.detail.empty()); // the names to take off stay recorded
+        }
+        else
+        {
+            ADD_FAILURE() << "unexpected row of profile" << row.profile_id;
+        }
+    }
+
+    // The second call over the same profiles finds nothing left to bring back.
+    requeued = -1;
+    EXPECT_EQ(storage_.requeue("h1", { applied_id, error_id, pending_id }, &requeued),
+              proto::router::kErrorOk);
+    EXPECT_EQ(requeued, 0);
+
+    // An empty host id is invalid data; a list without a row of the host is a plain zero.
+    EXPECT_EQ(storage_.requeue("", { applied_id }, &requeued), proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.requeue("h2", { applied_id }, &requeued), proto::router::kErrorOk);
+    EXPECT_EQ(requeued, 0);
 }
 
 //--------------------------------------------------------------------------------------------------

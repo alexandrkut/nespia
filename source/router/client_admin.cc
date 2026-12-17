@@ -778,6 +778,62 @@ ProfileCommands::Result setGroupInheritance(Database& database, ProfileStorage& 
 }
 
 //--------------------------------------------------------------------------------------------------
+// "profile_force_apply": send the profiles of one host again. The application does not know about
+// a change made locally on the host - users added or settings edited there by hand - and this is
+// what overwrites the host with what the profiles say it has. The queue first comes to what the
+// host owes now (the reconcile every profile command ends with), and the rows that stand at
+// applied or error for a profile the host owes go back to pending, so the host takes them again.
+// What the resolution no longer wants - a frozen profile, a queued removal - is left alone.
+ProfileCommands::Result forceApplyProfiles(Database& database, ProfileStorage& storage,
+                                           const QJsonObject& params)
+{
+    const HostId host_id = stringToHostId(params.value("host_id").toString());
+
+    if (host_id == kInvalidHostId)
+    {
+        LOG(ERROR) << "Invalid force apply request of host" << params.value("host_id").toString();
+        return ProfileCommands::Result{ proto::router::kErrorInvalidData, "" };
+    }
+
+    // The host has to be one of the router's: the profiles are sent to a host it knows, and an
+    // id nothing knows is refused the way the host commands refuse an unknown host.
+    const std::string_view error = HostStore(database).checkEntry(host_id);
+    if (error != proto::router::kErrorOk)
+        return ProfileCommands::Result{ std::string(error), "" };
+
+    // What the host owes comes to the surface first, so the re-queue below reads the current
+    // state and not a stale one: an applied row of the current version stays applied here and
+    // only the force apply brings it back, an error row is re-queued by the reconcile itself.
+    ProfileReconcile reconcile(database, storage);
+    reconcile.reconcileHost(host_id);
+
+    // The owed profiles, by the very resolution the reconcile just ran - the inheritance flags,
+    // the cut and the freeze are part of it, so a frozen profile (applied but refused by the
+    // flags) is not in this list and does not go back to the queue.
+    const QList<std::string> wanted = reconcile.wantedProfiles(host_id);
+
+    qint64 requeued = 0;
+    const std::string_view requeue_error =
+        storage.requeue(hostIdToString(host_id).toStdString(), wanted, &requeued);
+    if (requeue_error != proto::router::kErrorOk)
+        return ProfileCommands::Result{ std::string(requeue_error), "" };
+
+    // A host connected right now is told about the queue at once, the way every profile command
+    // tells it; the ones that are not keep their rows pending and catch up on their next
+    // connection.
+    HostWorker* host_worker = CoreApplication::findWorker<HostWorker>();
+    if (host_worker)
+        host_worker->applyProfiles(host_id);
+
+    ProfileCommands::Result result;
+    result.error_code = std::string(proto::router::kErrorOk);
+    result.result = QJsonDocument(QJsonObject{
+            { "host_id", params.value("host_id") },
+            { "requeued", requeued } }).toJson(QJsonDocument::Compact).toStdString();
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
 void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
 {
     const std::string command_name = request.command_name();
@@ -828,6 +884,32 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
                                       ? ClientWorker::NOTIFY_HOSTS
                                       : ClientWorker::NOTIFY_GROUPS | ClientWorker::NOTIFY_HOSTS;
             applyRequestResult(notify);
+        }
+        else
+        {
+            CLOG(WARNING) << "Profile command" << command_name << "by" << userName()
+                          << "failed:" << handled.error_code;
+        }
+    }
+    else if (command_name == proto::router::kCommandProfileForceApply)
+    {
+        // The force apply is handled here and not in ProfileCommands: it reads the tree of the
+        // host and its inheritance flags from the router database and re-queues by the
+        // reconcile, which the profile storage does not see - the way the inheritance commands
+        // are. Nothing of the host or the groups changes, so no notify flags go with it: the
+        // ordinary profile commands do not set them either.
+        const QJsonObject object =
+            QJsonDocument::fromJson(QByteArray::fromStdString(params)).object();
+
+        const ProfileCommands::Result handled = forceApplyProfiles(database(), storage, object);
+
+        result->set_error_code(handled.error_code);
+        if (!handled.result.empty())
+            result->set_result(handled.result);
+
+        if (handled.error_code == proto::router::kErrorOk)
+        {
+            CLOG(INFO) << "Profile command" << command_name << "by" << userName();
         }
         else
         {

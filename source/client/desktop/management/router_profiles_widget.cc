@@ -234,6 +234,8 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             this, &RouterProfilesWidget::onDisableInheritancePressed);
     connect(ui->button_global_reset, &QPushButton::clicked,
             this, &RouterProfilesWidget::onGlobalResetPressed);
+    connect(ui->button_force_apply, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onForceApplyPressed);
 
     // A double click on a profile opens it for editing - the same path as the Edit button. The
     // signal only carries a real item; the guard keeps a click on the empty part of the list
@@ -1448,6 +1450,11 @@ void RouterProfilesWidget::updateAssignmentButtons()
     ui->button_enable_inheritance->setEnabled(can_enable);
     ui->button_disable_inheritance->setEnabled(can_disable);
     ui->button_global_reset->setEnabled(can_global);
+
+    // The force apply works on the hosts of the selection alone - a folder or a workspace
+    // gives it nothing - and stays out of the way of a run that is still sending.
+    ui->button_force_apply->setEnabled(!force_apply_in_flight_ &&
+                                       !forceApplyHosts(nodes).isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2483,6 +2490,172 @@ void RouterProfilesWidget::onGlobalResetPressed()
         return;
 
     stageGlobalReset(plan);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The ids of the hosts of |nodes|, in the order of appearance and without repeats: a host of
+// several places appears under each of them - the assignment belongs to the host, not to the
+// place it is shown at - and the command goes per host, once.
+QStringList RouterProfilesWidget::forceApplyHosts(const QList<QJsonObject>& nodes) const
+{
+    QStringList result;
+
+    for (const QJsonObject& node : nodes)
+    {
+        if (node.value("node").toString() != QLatin1String("host"))
+            continue;
+
+        const QString host_id = node.value("host_id").toString();
+        if (!host_id.isEmpty() && !result.contains(host_id))
+            result.append(host_id);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The labels of |host_ids| as the section names them, the unknown ones as their id.
+QStringList RouterProfilesWidget::hostLabelsOf(const QStringList& host_ids) const
+{
+    QStringList result;
+
+    for (const QString& host_id : host_ids)
+    {
+        QString label = host_id;
+
+        for (const RouterHost& host : std::as_const(hosts_))
+        {
+            if (hostIdToString(host.host_id) == host_id)
+            {
+                label = hostLabel(host);
+                break;
+            }
+        }
+
+        result.append(label);
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The question the force apply asks: the hosts it names with the labels the section uses, cut
+// short with a count of the rest the way the question of the global reset is, and the word
+// that the local changes on them are overwritten by the profiles - the application does not
+// know about a change made on the host by hand, and this is what puts the profiles back.
+QString RouterProfilesWidget::forceApplyQuestion(const QStringList& host_ids) const
+{
+    const QStringList labels = hostLabelsOf(host_ids);
+
+    // A question has to stay readable when the selection holds hundreds of hosts: the first
+    // few names and a count of the rest.
+    constexpr int kLimit = 5;
+    const QString named = labels.size() <= kLimit
+                              ? labels.join(QStringLiteral(", "))
+                              : tr("%1 and %2 more")
+                                    .arg(labels.mid(0, kLimit).join(QStringLiteral(", ")))
+                                    .arg(labels.size() - kLimit);
+
+    return tr("Force apply the profiles to %1?\n"
+              "The profiles are sent again and overwrite the hosts: any change made locally "
+              "on them - users, settings - is replaced by what the profiles say they have.")
+        .arg(named);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The button of the force apply: the hosts of the selection go out one command after another,
+// after the question that says the local changes on them are overwritten. The hosts and the
+// folders of the selection reach it through forceApplyHosts - a folder or a workspace gives
+// the command nothing of its own.
+void RouterProfilesWidget::onForceApplyPressed()
+{
+    const QStringList host_ids = forceApplyHosts(selectedAssignmentNodes());
+    if (host_ids.isEmpty() || force_apply_in_flight_)
+        return;
+
+    if (MsgBox::question(this, forceApplyQuestion(host_ids)) != MsgBox::Yes)
+        return;
+
+    startForceApply(host_ids);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The run of the force apply commands: the hosts go out one after another, the failure of one
+// is collected and shown in a single box at the end - a run of several hosts must not spam one
+// box per host - and the section reads itself again when the last answer comes. The flag keeps
+// the button out of the way of the run, the way the draft run keeps Apply and Discard out of
+// the way of itself.
+void RouterProfilesWidget::startForceApply(const QStringList& host_ids)
+{
+    force_apply_in_flight_ = true;
+    updateAssignmentButtons();
+
+    const auto ids = std::make_shared<QStringList>(host_ids);
+    const auto failed_hosts = std::make_shared<QStringList>();
+
+    const auto send_next = std::make_shared<std::function<void(size_t)>>();
+    // The chain holds only a weak reference to its own holder: a strong one is a cycle that
+    // never drops, one leaked block per run. While an answer is on its way the strong
+    // reference lives in the callback waiting for it, so the chain cannot die mid-run and
+    // dies by itself when the run is over.
+    const std::weak_ptr<std::function<void(size_t)>> weak_next = send_next;
+    *send_next = [this, ids, failed_hosts, weak_next](size_t index)
+    {
+        if (index >= static_cast<size_t>(ids->size()))
+        {
+            force_apply_in_flight_ = false;
+            updateAssignmentButtons();
+
+            if (!failed_hosts->isEmpty())
+            {
+                MsgBox::warning(this,
+                                tr("Failed to force apply the profiles: %1")
+                                    .arg(hostLabelsOf(*failed_hosts)
+                                             .join(QStringLiteral(", "))));
+            }
+
+            // The queue of every host changed: the journal is read again, once, the way the
+            // draft run reads the section after itself.
+            fetchProfileList();
+            return;
+        }
+
+        RouterSession* session = RouterController::session();
+        if (!session)
+        {
+            // A lost session stops the run: the rest of the hosts keep nothing queued.
+            force_apply_in_flight_ = false;
+            updateAssignmentButtons();
+            MsgBox::warning(this, tr("No session to the router."));
+            return;
+        }
+
+        const QString host_id = ids->at(static_cast<int>(index));
+
+        // What keeps the chain alive while this answer is on its way.
+        const std::shared_ptr<std::function<void(size_t)>> keep_alive = weak_next.lock();
+
+        const QJsonObject params{ { "host_id", host_id } };
+
+        session->profileCommand(
+            proto::router::kCommandProfileForceApply,
+            QString::fromUtf8(QJsonDocument(params).toJson(QJsonDocument::Compact)).toStdString(),
+            { this, [this, host_id, failed_hosts, keep_alive,
+                     index](const proto::router::ProfileResult& result)
+        {
+            if (result.error_code() != proto::router::kErrorOk)
+            {
+                // The failure of one host does not stop the run and does not get a box of its
+                // own: it is collected and shown once, at the end.
+                failed_hosts->append(host_id);
+            }
+
+            if (keep_alive)
+                (*keep_alive)(index + 1);
+        } });
+    };
+
+    (*send_next)(0);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -71,6 +71,7 @@ const char* const kCommandProfileAssign   = "profile_assign";
 const char* const kCommandProfileUnassign = "profile_unassign";
 const char* const kCommandProfileSetHostInheritance  = "profile_set_host_inheritance";
 const char* const kCommandProfileSetGroupInheritance = "profile_set_group_inheritance";
+const char* const kCommandProfileForceApply          = "profile_force_apply";
 
 const char* const kErrorOk              = "ok";
 const char* const kErrorInvalidRequest  = "invalid_request";

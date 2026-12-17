@@ -242,6 +242,19 @@
                </widget>
               </item>
               <item>
+               <widget class="QPushButton" name="button_force_apply">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Send the profiles to the host again - for example, when the settings were changed locally on the host</string>
+                </property>
+                <property name="text">
+                 <string>Force apply</string>
+                </property>
+               </widget>
+              </item>
+              <item>
           <widget class="QPushButton" name="button_apply">
            <property name="enabled">
             <bool>false</bool>

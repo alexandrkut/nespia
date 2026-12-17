@@ -91,6 +91,13 @@ public:
     // the rest of them with everything else above it.
     QSet<QString> noDefaultPlaces(HostId host_id) const;
 
+    // The profiles |host_id| owes right now: the winner of the host_config resolution and every
+    // credentials profile of the union, by the very computation reconcileHost runs - the
+    // inheritance flags, the cut and the versions taken into it. A profile the list does not
+    // carry (or carries at no version) is not in it. The force apply re-queues by this list, so
+    // the two can never disagree about what the host owes.
+    QList<std::string> wantedProfiles(HostId host_id) const;
+
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the
     // profiles it no longer resolves to. Idempotent: a host that already has the right version
     // applied is left saying so.
@@ -99,6 +106,12 @@ public:
 
 private:
     ProfileStorage& storage_;
+
+    // The owed profiles of |host_id| from the records it was read with - the computation
+    // wantedProfiles and reconcileHost share.
+    QList<std::string> wantedOf(HostId host_id,
+                                const QList<ProfileStorage::Profile>& profiles,
+                                const QList<ProfileStorage::Assignment>& assignments) const;
 
     Q_DISABLE_COPY_MOVE(ProfileReconcile)
 };

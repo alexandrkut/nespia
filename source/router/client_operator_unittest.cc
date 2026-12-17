@@ -18,6 +18,7 @@
 
 #include <memory>
 #include <optional>
+#include <utility>
 
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -1571,4 +1572,325 @@ TEST_F(ClientOperatorTest, TheInheritanceChoiceOfAHostResetsToAuto)
     // refused any more, and the folders are what decides for the host from here on.
     ProfileReconcile reconcile(db_, storage);
     EXPECT_TRUE(reconcile.noDefaultPlaces(host).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The force apply of a host: the row that stands applied for a profile the host owes goes back
+// to pending - the host takes the profile again, overwriting whatever changed locally on it.
+// The answer names the host and counts the rows re-queued; the flag that says the host carries
+// the profile is left alone - re-queueing says nothing about what is on the host.
+TEST_F(ClientOperatorTest, ForceApplyRequeuesTheAppliedProfileOfAHost)
+{
+    const qint64 workspace = addWorkspace("ws-force-apply");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-force-apply");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    std::string profile_id;
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = ProfileStorage::kKindHostConfig;
+        profile.name = "force-config";
+        profile.payload = "{\"database\":{\"tcp_port\":8060}}";
+        ASSERT_EQ(storage.add(&profile), proto::router::kErrorOk);
+        profile_id = profile.id;
+
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = profile_id;
+        assignment.scope = ProfileStorage::kScopeHost;
+        assignment.scope_id = hostIdToString(host).toStdString();
+        assignment.is_default = false;
+        ASSERT_EQ(storage.assign(assignment), proto::router::kErrorOk);
+
+        const std::string host_id = hostIdToString(host).toStdString();
+        ASSERT_EQ(storage.enqueue(host_id, profile_id, 1), proto::router::kErrorOk);
+        ASSERT_EQ(storage.markApplied(host_id, profile_id, 1, "ok"), proto::router::kErrorOk);
+    }
+
+    QJsonObject params;
+    params.insert("host_id", hostIdToString(host));
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        channel->receive(
+            proto::router::CHANNEL_ID_ADMIN,
+            profileRequest(42, proto::router::kCommandProfileForceApply, params));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().request_id(), 42);
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+        const QJsonObject answer = QJsonDocument::fromJson(
+            QByteArray::fromStdString(message->profile_result().result())).object();
+        EXPECT_EQ(answer.value("host_id").toString(), hostIdToString(host));
+        EXPECT_EQ(answer.value("requeued").toInteger(), 1);
+    });
+
+    // The row is pending again, its answer gone, and the flag that says the host carries the
+    // profile left as it was.
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage.statesForHost(hostIdToString(host).toStdString(), &rows),
+              proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    EXPECT_TRUE(rows.constFirst().detail.empty());
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A frozen row stays: the inheritance of the workspace is turned off, the profile its workspace
+// defaults to is refused by the flags but still reachable - the host keeps it, and the force
+// apply does not requeue what the resolution no longer wants.
+TEST_F(ClientOperatorTest, ForceApplyLeavesTheFrozenProfileApplied)
+{
+    const qint64 workspace = addWorkspace("ws-frozen-force");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-frozen-force");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    std::string profile_id;
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = ProfileStorage::kKindHostConfig;
+        profile.name = "frozen-config";
+        profile.payload = "{\"database\":{\"tcp_port\":8060}}";
+        ASSERT_EQ(storage.add(&profile), proto::router::kErrorOk);
+        profile_id = profile.id;
+
+        // The profile reaches the host as the default of its workspace...
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = profile_id;
+        assignment.scope = ProfileStorage::kScopeWorkspace;
+        assignment.scope_id = QString::number(workspace).toStdString();
+        assignment.is_default = true;
+        ASSERT_EQ(storage.assign(assignment), proto::router::kErrorOk);
+
+        const std::string host_id = hostIdToString(host).toStdString();
+        ASSERT_EQ(storage.enqueue(host_id, profile_id, 1), proto::router::kErrorOk);
+        ASSERT_EQ(storage.markApplied(host_id, profile_id, 1, "ok"), proto::router::kErrorOk);
+
+        // ... and then the host turns the inheritance of the workspace off: the profile is
+        // refused by the flags now but still reachable as a default of its chains - the freeze.
+        ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+                  proto::router::kErrorOk);
+    }
+
+    QJsonObject params;
+    params.insert("host_id", hostIdToString(host));
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        channel->receive(
+            proto::router::CHANNEL_ID_ADMIN,
+            profileRequest(43, proto::router::kCommandProfileForceApply, params));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+        const QJsonObject answer = QJsonDocument::fromJson(
+            QByteArray::fromStdString(message->profile_result().result())).object();
+        EXPECT_EQ(answer.value("requeued").toInteger(), 0);
+    });
+
+    // The frozen row is untouched: still applied, the flag that says the host carries the
+    // profile included.
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage.statesForHost(hostIdToString(host).toStdString(), &rows),
+              proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The removals keep their path and the error of a profile the host owes goes back to the queue:
+// the force apply re-queues what is owed and leaves the unapplications alone - the removal of
+// their users is still owed its own run on the host.
+TEST_F(ClientOperatorTest, ForceApplyLeavesUnapplyAloneAndTheErrorGoesBackToTheQueue)
+{
+    const qint64 workspace = addWorkspace("ws-force-mixed");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-force-mixed");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    std::string gone_id;   // A profile the host does not take any more: its removal is queued.
+    std::string error_id;  // A profile the host owes, its last run failed.
+    {
+        ProfileStorage::Profile gone;
+        gone.kind = ProfileStorage::kKindHostConfig;
+        gone.name = "gone-config";
+        gone.payload = "{\"database\":{\"tcp_port\":8060}}";
+        ASSERT_EQ(storage.add(&gone), proto::router::kErrorOk);
+        gone_id = gone.id;
+
+        const std::string host_id = hostIdToString(host).toStdString();
+        ASSERT_EQ(storage.enqueueUnapply(host_id, gone_id, 1, QStringList()),
+                  proto::router::kErrorOk);
+
+        ProfileStorage::Profile bad;
+        bad.kind = ProfileStorage::kKindHostConfig;
+        bad.name = "error-config";
+        bad.payload = "{\"database\":{\"tcp_port\":8060}}";
+        ASSERT_EQ(storage.add(&bad), proto::router::kErrorOk);
+        error_id = bad.id;
+
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = error_id;
+        assignment.scope = ProfileStorage::kScopeHost;
+        assignment.scope_id = hostIdToString(host).toStdString();
+        assignment.is_default = false;
+        ASSERT_EQ(storage.assign(assignment), proto::router::kErrorOk);
+
+        ASSERT_EQ(storage.enqueue(host_id, error_id, 1), proto::router::kErrorOk);
+        ASSERT_EQ(storage.markError(host_id, error_id, 1, "boom"), proto::router::kErrorOk);
+    }
+
+    QJsonObject params;
+    params.insert("host_id", hostIdToString(host));
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        channel->receive(
+            proto::router::CHANNEL_ID_ADMIN,
+            profileRequest(44, proto::router::kCommandProfileForceApply, params));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+    });
+
+    // The unapplication is untouched; the error row is pending again - the reconcile that runs
+    // before the re-queue has already brought the errored row of an owed profile back, so the
+    // re-queue step finds nothing left to move and the answer counts zero.
+    QList<ProfileStorage::ApplyState> rows;
+    ASSERT_EQ(storage.statesForHost(hostIdToString(host).toStdString(), &rows),
+              proto::router::kErrorOk);
+    ASSERT_EQ(rows.size(), 2);
+
+    for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+    {
+        if (row.profile_id == gone_id)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+        }
+        else
+        {
+            EXPECT_EQ(row.profile_id, error_id);
+            EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+            EXPECT_TRUE(row.detail.empty());
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The command reads the id of a host the router knows: an unreadable id is invalid data, an id
+// of no host is not found - neither is answered with a changed queue.
+TEST_F(ClientOperatorTest, ForceApplyRefusesUnreadableAndUnknownHosts)
+{
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        QJsonObject empty;
+        empty.insert("host_id", QString());
+        channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                         profileRequest(45, proto::router::kCommandProfileForceApply, empty));
+
+        const std::optional<proto::router::RouterToAdmin> empty_message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(empty_message.has_value());
+        ASSERT_TRUE(empty_message->has_profile_result());
+        EXPECT_EQ(empty_message->profile_result().error_code(),
+                  proto::router::kErrorInvalidData);
+
+        QJsonObject broken;
+        broken.insert("host_id", QStringLiteral("not-a-host"));
+        channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                         profileRequest(46, proto::router::kCommandProfileForceApply, broken));
+
+        const std::optional<proto::router::RouterToAdmin> broken_message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(broken_message.has_value());
+        ASSERT_TRUE(broken_message->has_profile_result());
+        EXPECT_EQ(broken_message->profile_result().error_code(),
+                  proto::router::kErrorInvalidData);
+
+        QJsonObject unknown;
+        unknown.insert("host_id", QStringLiteral("123456"));
+        channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                         profileRequest(47, proto::router::kCommandProfileForceApply, unknown));
+
+        const std::optional<proto::router::RouterToAdmin> unknown_message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(unknown_message.has_value());
+        ASSERT_TRUE(unknown_message->has_profile_result());
+        EXPECT_EQ(unknown_message->profile_result().error_code(),
+                  proto::router::kErrorNotFound);
+    });
+}
+
+//--------------------------------------------------------------------------------------------------
+// A host without rows: there is nothing to re-queue, and the command still answers ok - the
+// force apply of an empty host is not an error, it just has nothing to send.
+TEST_F(ClientOperatorTest, ForceApplyOnAHostWithoutRowsAnswersZero)
+{
+    const qint64 workspace = addWorkspace("ws-force-empty");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-force-empty");
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    QJsonObject params;
+    params.insert("host_id", hostIdToString(host));
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        channel->receive(
+            proto::router::CHANNEL_ID_ADMIN,
+            profileRequest(48, proto::router::kCommandProfileForceApply, params));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+        const QJsonObject answer = QJsonDocument::fromJson(
+            QByteArray::fromStdString(message->profile_result().result())).object();
+        EXPECT_EQ(answer.value("host_id").toString(), hostIdToString(host));
+        EXPECT_EQ(answer.value("requeued").toInteger(), 0);
+    });
 }
