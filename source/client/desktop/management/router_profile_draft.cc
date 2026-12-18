@@ -446,7 +446,9 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
                 workspace = QString::number(entry.workspace_id);
 
             const bool host_place = entry.scope == QLatin1String("host");
-            const bool enable = entry.inheritance_state == QLatin1String("enabled");
+            // "auto" is what Enable stages for a host now - the personal choice taken back -
+            // so anything but the refusal reads as the enable word.
+            const bool enable = entry.inheritance_state != QLatin1String("disabled");
 
             summary.inheritance.append(
                 host_place

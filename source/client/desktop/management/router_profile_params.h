@@ -157,10 +157,11 @@ QStringList workspaceChainForHost(const RouterHost& host);
 // workspace id in the set carries kNoDefaultsWorkspacePrefix, a folder id does not: the ids
 // of the two tables are counted separately and a folder can carry the number of its
 // workspace. A membership the host turned off refuses its workspace and its whole folder
-// chain, one it turned on refuses nothing, and an auto one is cut at the nearest disabled
-// folder of its chain: that folder and the folders below it keep their defaults flowing, the
-// folders over it and the workspace are refused. Handed to effectiveProfiles, it is what
-// makes the columns of the tree show what the host would really get from Apply.
+// chain; every other state - auto, the legacy "enabled" which reads as the default
+// inheritance now, and anything the record should never hold - is cut at the nearest
+// disabled folder of its chain: that folder and the folders below it keep their defaults
+// flowing, the folders over it and the workspace are refused. Handed to effectiveProfiles, it
+// is what makes the columns of the tree show what the host would really get from Apply.
 //
 // |staged_host_flags| (workspace id -> state) and |staged_group_flags| (folder id -> state)
 // are the flags the section has staged and the router does not hold yet: a staged flag of a

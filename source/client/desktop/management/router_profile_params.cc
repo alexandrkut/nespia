@@ -474,8 +474,9 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
 
     // The rule the router's ProfileReconcile::noDefaultPlaces works out from the inheritance
     // flags, mirrored over the records the client holds. Per membership: the host turned the
-    // inheritance off (2) - the workspace and every folder of the chain are refused; it turned
-    // it on (1) - the folders decide nothing; it made no choice (0) - the chain is cut at the
+    // inheritance off (2) - the workspace and every folder of the chain are refused; every
+    // other state - auto (0), the legacy "enabled" (1), which reads as the default
+    // inheritance now, and anything the record should never hold - the chain is cut at the
     // nearest disabled folder, which keeps passing its own defaults and the defaults of the
     // folders below it down to its hosts while the folders over it and the workspace are
     // refused.
@@ -527,9 +528,6 @@ QSet<QString> refusedDefaultPlaces(const QList<RouterGroup>& groups, const Route
                 result.insert(id);
             continue;
         }
-
-        if (state == 1)
-            continue;
 
         // The host made no choice: the folders of the chain decide, and only the part of the
         // chain above the nearest disabled folder does. The chain runs from the folder of the

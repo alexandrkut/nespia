@@ -161,8 +161,10 @@ private:
     void updateAssignmentButtons();
 
     // The stored inheritance state of the host of |node| in the workspace the node stands in:
-    // 0 - auto, 1 - enabled, 2 - disabled, what the router reported and what the toggle
-    // commands set. A node of a group answers the group's own state the same way.
+    // 0 - auto, 2 - disabled. The legacy "enabled" (1) reads as auto: the personal "on" is no
+    // longer a state of its own, the default inheritance is what every state but the refusal
+    // gives. A node of a group answers the group's own state - enabled (1) or disabled (2) -
+    // the same way.
     qint64 storedInheritanceState(const QJsonObject& node) const;
 
     // The flag of the inheritance staged for the node in the draft, or -1 when the draft holds
@@ -201,13 +203,10 @@ private:
     QHash<qint64, qint64> stagedGroupFlags() const;
 
     // Stages the flags of |places| as |state| ("enabled", "disabled", "auto" - the last one
-    // the personal choice of a host taken back) and refreshes the tree: the confirmation,
+    // what Enable stages for a host: the personal choice taken back, and a folder has no such
+    // state, only its enabled and disabled exist) and refreshes the tree: the confirmation,
     // when there is one, has been answered before this is called.
     void stageInheritanceForSelection(const QList<QJsonObject>& places, const QString& state);
-
-    // Whether the menu of a host offers "Reset the personal choice": a host only, and only
-    // while it carries a choice of its own - a host in auto has nothing to take back.
-    bool canResetPersonalChoice(const QJsonObject& node) const;
 
     // The question turning the inheritance off asks: what the hosts and the folders of
     // |places| stop getting. Turning it on asks nothing.
@@ -216,7 +215,9 @@ private:
     // The toggle of the inheritance for the whole selection, hosts and folders alike, each in
     // the workspace of its own node - the one handler the two panel buttons and the item of
     // the context menu all go through. |enable| is the direction; only turning it off asks a
-    // word first, about what the places stop getting. Both directions stage the flags in the
+    // word first, about what the places stop getting. On the way up the two kinds take the
+    // word of their own state: a host goes to "auto" (the personal choice taken back), a
+    // folder to "enabled" (it has no auto of its own). Both directions stage the flags in the
     // draft - they go out with Apply, like everything else of the section.
     void toggleInheritanceForSelection(bool enable);
 

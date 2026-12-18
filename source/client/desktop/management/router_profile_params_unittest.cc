@@ -794,9 +794,10 @@ TEST(RouterProfileParamsTest, EffectiveProfilesFollowTheResolveOrder)
 
 //--------------------------------------------------------------------------------------------------
 // The refusal the inheritance flags bring in: a host that turned the inheritance of a
-// workspace off takes only its explicit assignments, one that turned it on takes the defaults
-// however its folders flag, and one without a choice of its own is stopped by a disabled
-// folder of its chain - the mirror of the rule the router's resolve follows.
+// workspace off takes only its explicit assignments, and one without a choice that overrides
+// the folders - auto, or the legacy "enabled" which reads as the default inheritance now - is
+// stopped by a disabled folder of its chain: the mirror of the rule the router's resolve
+// follows.
 TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
 {
     const QList<RouterGroup> groups = {
@@ -840,16 +841,20 @@ TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
     EXPECT_TRUE(refused_result.constFirst().own);
     EXPECT_EQ(refused_result.constFirst().profile_name, QStringLiteral("own"));
 
-    // The host that turned it on takes the defaults even under a disabled folder.
+    // The legacy "enabled" reads as auto now: the host is cut at the disabled folder of its
+    // chain exactly like the auto one - the workspace and the folder over the cut are
+    // refused, the default of the cut folder keeps coming.
     RouterHost on = off;
     on.workspace_inheritance.insert(1, 1);
     const QSet<QString> refused_on =
-        RouterProfileParams::refusedDefaultPlaces(groups, on);
-    EXPECT_TRUE(refused_on.isEmpty());
+        RouterProfileParams::refusedDefaultPlaces(
+            QList<RouterGroup>{ makeGroup(11, 1, 0, "root"), disabled }, on);
+    EXPECT_EQ(refused_on, (QSet<QString>{ QStringLiteral("workspace:1"),
+                                          QStringLiteral("11") }));
     EXPECT_EQ(drawnNames(RouterProfileParams::effectiveProfiles(
                   assignments, profiles, "host", "42", { "12" }, { "1" }, "credentials",
                   refused_on)),
-              QStringList({ "own", "*office", "*branch" }));
+              QStringList({ "own", "*office" }));
 
     // The host without a choice of its own is cut at the disabled folder of its chain: the
     // workspace above the cut is refused, the folder at the cut is not - its own default

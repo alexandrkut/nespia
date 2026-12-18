@@ -749,9 +749,9 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 
 //--------------------------------------------------------------------------------------------------
 // The rule, end to end on the database: a host that turned the inheritance off takes only what
-// it is assigned by name; one that turned it on takes the defaults however the folders flag;
-// an auto host is stopped by a disabled folder in its chain - and turning the folder back on
-// lets it take again. The flag of one workspace says nothing about the host's other workspaces.
+// it is assigned by name; one carrying the legacy "enabled" reads as auto and is stopped by a
+// disabled folder in its chain like every auto host - and turning the folder back on lets it
+// take again. The flag of one workspace says nothing about the host's other workspaces.
 TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -788,9 +788,9 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     assign(users, ProfileStorage::kScopeSpace, std::to_string(parent), true);
     assign(own, ProfileStorage::kScopeHost, off_text);
 
-    // The folder the three hosts sit in is disabled: the two auto hosts (h_auto, and h_off
-    // would be even without it) take nothing inherited, the explicit assignment of h_off is
-    // queued, and h_on - which turned the inheritance on itself - takes the defaults anyway.
+    // The folder the three hosts sit in is disabled: the two auto-reading hosts (h_auto, and
+    // h_on with its legacy "enabled" flag) take nothing inherited, the explicit assignment of
+    // h_off is queued.
     ASSERT_EQ(groups_.setInheritance(child, kInheritDisabled), proto::router::kErrorOk);
 
     reconcile().reconcileHost(h_off);
@@ -803,22 +803,20 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     EXPECT_EQ(off_rows.constFirst().profile_id, own);
     EXPECT_EQ(off_rows.constFirst().state, ProfileStorage::kStatePending);
 
+    // h_on reads as auto: the cut is the disabled folder under it, nothing is inherited.
     QList<ProfileStorage::ApplyState> on_rows = statesOf(on_text);
-    ASSERT_EQ(on_rows.size(), 2);
-    QSet<QString> on_ids;
-    for (const ProfileStorage::ApplyState& row : on_rows)
-        on_ids.insert(QString::fromStdString(row.profile_id));
-    EXPECT_TRUE(on_ids.contains(QString::fromStdString(cfg)));
-    EXPECT_TRUE(on_ids.contains(QString::fromStdString(users)));
+    ASSERT_TRUE(on_rows.isEmpty());
 
     EXPECT_TRUE(statesOf(auto_text).isEmpty());
 
     QList<ProfileStorage::ApplyState> clean_rows = statesOf(clean_text);
     ASSERT_EQ(clean_rows.size(), 2);
 
-    // The folder is enabled again: the auto host takes the defaults like the clean one.
+    // The folder is enabled again: the auto host takes the defaults like the clean one, and
+    // so does h_on - its legacy "enabled" reads as auto, the folder decides for it now.
     ASSERT_EQ(groups_.setInheritance(child, kInheritEnabled), proto::router::kErrorOk);
     reconcile().reconcileHost(h_auto);
+    reconcile().reconcileHost(h_on);
 
     QList<ProfileStorage::ApplyState> auto_rows = statesOf(auto_text);
     ASSERT_EQ(auto_rows.size(), 2);
@@ -828,8 +826,17 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     EXPECT_TRUE(auto_ids.contains(QString::fromStdString(cfg)));
     EXPECT_TRUE(auto_ids.contains(QString::fromStdString(users)));
 
-    // And a host that refused the workspace by its own decision takes nothing again, explicit
-    // assignment aside - one enabled folder does not overrule the host.
+    QList<ProfileStorage::ApplyState> on_rows_back = statesOf(on_text);
+    ASSERT_EQ(on_rows_back.size(), 2);
+    QSet<QString> on_ids_back;
+    for (const ProfileStorage::ApplyState& row : on_rows_back)
+        on_ids_back.insert(QString::fromStdString(row.profile_id));
+    EXPECT_TRUE(on_ids_back.contains(QString::fromStdString(cfg)));
+    EXPECT_TRUE(on_ids_back.contains(QString::fromStdString(users)));
+
+    // And the legacy "enabled" reads as auto under a disabled folder again: the host is cut
+    // like every auto one - its explicit assignment still wins the host_config resolution,
+    // but the workspace users do not come back.
     ASSERT_EQ(groups_.setInheritance(child, kInheritDisabled), proto::router::kErrorOk);
     ASSERT_EQ(hosts_.setMembershipInheritance(h_off, workspace, kInheritEnabled),
               proto::router::kErrorOk);
@@ -839,17 +846,9 @@ TEST_F(ProfileReconcileTest, TheInheritanceRuleDecidesWhatDefaultsReachTheHost)
     reconcile().reconcileHost(h_on);
 
     off_rows = statesOf(off_text);
-    ASSERT_EQ(off_rows.size(), 2);
-    QSet<QString> off_ids;
-    for (const ProfileStorage::ApplyState& row : off_rows)
-    {
-        off_ids.insert(QString::fromStdString(row.profile_id));
-        EXPECT_EQ(row.state, ProfileStorage::kStatePending);
-    }
-    // The explicit assignment of the host wins the host_config resolution, the workspace
-    // users are inherited again.
-    EXPECT_TRUE(off_ids.contains(QString::fromStdString(own)));
-    EXPECT_TRUE(off_ids.contains(QString::fromStdString(users)));
+    ASSERT_EQ(off_rows.size(), 1);
+    EXPECT_EQ(off_rows.constFirst().profile_id, own);
+    EXPECT_EQ(off_rows.constFirst().state, ProfileStorage::kStatePending);
 
     // h_on is auto now, and the folder is disabled again: the defaults it owed are refused
     // again. It never carried them - the rows were queued and the apply never ran - so they
@@ -946,10 +945,11 @@ TEST_F(ProfileReconcileTest, TheNearestDisabledFolderIsTheCutPoint)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The personal state of the host still overrides the folders, both ways: turned on it takes
-// everything however the folders are flagged, turned off it takes nothing at all - the
-// defaults of the folder it sits in included.
-TEST_F(ProfileReconcileTest, ThePersonalStateOfTheHostOverridesTheFolders)
+// The personal state of the host under the new rule: the legacy "enabled" (1) no longer
+// overrides the folders - it reads as auto, the default inheritance, and the cut stands where
+// the folders say. Only the personal refusal (2) takes everything away, the defaults of the
+// folder it sits in included.
+TEST_F(ProfileReconcileTest, ThePersonalEnabledStateReadsAsAuto)
 {
     const qint64 workspace = addWorkspace("ws");
     ASSERT_GT(workspace, 0);
@@ -975,14 +975,15 @@ TEST_F(ProfileReconcileTest, ThePersonalStateOfTheHostOverridesTheFolders)
     ASSERT_EQ(sources.size(), 1);
     EXPECT_EQ(sources.constFirst().name, "test");
 
-    // Enabled: the personal choice wins over the disabled folder - everything comes.
+    // The legacy "enabled": it reads as auto - the cut stands at the disabled folder, exactly
+    // the answer above. The personal "on" is no longer a choice that overrides the folders.
     ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritEnabled),
               proto::router::kErrorOk);
-    EXPECT_TRUE(reconcile().noDefaultPlaces(host).isEmpty());
+    EXPECT_EQ(reconcile().noDefaultPlaces(host),
+              expectedRefused({ QString::number(workspace) }));
     sources = reconcile().credentialsProfilesOf(host);
-    ASSERT_EQ(sources.size(), 2);
-    EXPECT_EQ(sources.at(0).name, "test");
-    EXPECT_EQ(sources.at(1).name, "admin");
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "test");
 
     // Disabled: nothing comes, the folder's own default included.
     ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
@@ -991,6 +992,68 @@ TEST_F(ProfileReconcileTest, ThePersonalStateOfTheHostOverridesTheFolders)
               expectedRefused({ QString::number(workspace) },
                               { QString::number(folder) }));
     EXPECT_TRUE(reconcile().credentialsProfilesOf(host).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The repro from the stand, end to end on the database: the workspace carries the defaults
+// ("admin", "test"), the folder "2" inside it has the inheritance off, and its hosts - one
+// with the legacy "enabled" flag, one in auto, one with the personal refusal. The defaults of
+// the workspace do not reach any of them (the folder is the cut), the folder's own default
+// reaches the two that inherit, and the refusing one takes nothing.
+TEST_F(ProfileReconcileTest, AWorkspaceDefaultDoesNotReachThroughADisabledFolder)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "2");
+
+    const HostId h_legacy = addHost("key-repro-legacy");
+    const HostId h_auto = addHost("key-repro-auto");
+    const HostId h_off = addHost("key-repro-off");
+    ASSERT_EQ(moveHost(h_legacy, workspace, folder), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(h_auto, workspace, folder), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(h_off, workspace, folder), proto::router::kErrorOk);
+
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_legacy, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.setMembershipInheritance(h_off, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    // h_auto stays auto - the flag of the folder is what decides for it.
+
+    const std::string admin =
+        addProfile(ProfileStorage::kKindCredentials, "admin", R"([{"name":"bob"}])");
+    const std::string test =
+        addProfile(ProfileStorage::kKindCredentials, "test", R"([{"name":"alice"}])");
+    const std::string folder_default =
+        addProfile(ProfileStorage::kKindCredentials, "own", R"([{"name":"carol"}])");
+
+    assign(admin, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(test, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(folder_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+
+    // The cut is the folder: the workspace is refused for all three - the legacy flag of
+    // h_legacy does not take it back - and the folder itself is not refused. The refusing one
+    // is refused the whole chain, the folder included.
+    EXPECT_EQ(reconcile().noDefaultPlaces(h_legacy),
+              expectedRefused({ QString::number(workspace) }));
+    EXPECT_EQ(reconcile().noDefaultPlaces(h_auto),
+              expectedRefused({ QString::number(workspace) }));
+    EXPECT_EQ(reconcile().noDefaultPlaces(h_off),
+              expectedRefused({ QString::number(workspace) },
+                              { QString::number(folder) }));
+
+    // The two that inherit take the default of the folder alone - "admin" and "test" of the
+    // workspace do not come down through the disabled folder.
+    QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(h_legacy);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "own");
+
+    sources = reconcile().credentialsProfilesOf(h_auto);
+    ASSERT_EQ(sources.size(), 1);
+    EXPECT_EQ(sources.constFirst().name, "own");
+
+    // The refusing one takes nothing of the place - not the folder default included.
+    EXPECT_TRUE(reconcile().credentialsProfilesOf(h_off).isEmpty());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1334,7 +1397,7 @@ TEST_F(ProfileReconcileTest, AnUnknownInheritanceStateReadsAsAuto)
 
 //--------------------------------------------------------------------------------------------------
 // The personal choice taken back: the flag goes to auto and the folders decide for the host
-// again - the same thing "Reset the personal choice" in the menu of the section stages.
+// again - the same thing the Enable button of the section stages now.
 TEST_F(ProfileReconcileTest, ThePersonalChoiceGoesBackToAuto)
 {
     const qint64 workspace = addWorkspace("ws");

@@ -463,6 +463,30 @@ TEST(RouterProfileDraftTest, SummaryGroupsTheLinesByKindOfProfileAndKeepsTheFlag
 }
 
 //--------------------------------------------------------------------------------------------------
+// The word "auto" is what the Enable button stages for a host now - the personal choice taken
+// back - so the confirmation reads it as the enable word, exactly like "enabled".
+TEST(RouterProfileDraftTest, SummaryReadsTheAutoFlagAsEnabling)
+{
+    RouterProfileDraft draft;
+
+    Entry flag = makeFlag("host", "42", 7, true);
+    flag.inheritance_state = "auto";
+    flag.target_label = "box";
+    draft.stage(flag);
+
+    RouterProfileDraft::DescribeContext context;
+    context.scope_hosts.insert("host:42", { "box" });
+    context.scope_labels.insert(QStringLiteral("workspace:7"), QStringLiteral("field"));
+
+    const RouterProfileDraft::Summary summary =
+        RouterProfileDraft::summarize(draft.orderedEntries(), context);
+
+    ASSERT_EQ(summary.inheritance.size(), 1);
+    EXPECT_EQ(summary.inheritance.constFirst(),
+              QStringLiteral("Enable inheritance: host box (workspace field)"));
+}
+
+//--------------------------------------------------------------------------------------------------
 // A draft without flags shows no section for them: the confirmation of a plain profile change
 // keeps the two sections it has always had.
 TEST(RouterProfileDraftTest, SummaryLeavesTheInheritanceSectionOutWithoutFlags)

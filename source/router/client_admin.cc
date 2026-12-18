@@ -675,9 +675,10 @@ QList<HostId> affectedHosts(Database& database, ProfileStorage& storage,
 }
 
 //--------------------------------------------------------------------------------------------------
-// The states the inheritance commands take, by the word the client sends them in. "auto" is not
-// in the user interface (the reset button puts "enabled" instead) but the storage keeps it, so
-// the command reads it too: a caller that wants to lift its own explicit choice can.
+// The states the inheritance commands take, by the word the client sends them in. "auto" is
+// what the Enable button stages now - the personal choice of a host taken back to the default
+// inheritance - and the storage keeps it, so the command reads it too; "enabled" is legacy on
+// a host (it reads as auto) but the state a folder turns back on with.
 std::optional<int> inheritanceStateOf(const QJsonObject& params)
 {
     const QString state = params.value("state").toString().trimmed();

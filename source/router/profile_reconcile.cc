@@ -162,9 +162,6 @@ QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
         qint64 group_id = memberships.columnInt64(1);
         const int state = memberships.columnInt64(2);
 
-        if (state == kInheritEnabled)
-            continue; // The host turned it on: it takes the defaults however the groups flag.
-
         if (state == kInheritDisabled)
         {
             // The host turned the inheritance of this workspace off itself: it takes nothing of
@@ -190,11 +187,13 @@ QSet<QString> ProfileReconcile::noDefaultPlaces(HostId host_id) const
             continue;
         }
 
-        // No choice of the host - auto, and anything that is neither auto nor a flag (the
-        // column takes whatever is written to it): the folders decide, exactly as for auto.
-        // The same reading the client's mirror gives an unknown state.
+        // The host made no choice that overrides the folders: auto (0), the legacy "enabled"
+        // (1) - it reads as the default inheritance now, it no longer takes the defaults
+        // however the groups flag - and anything the column should never hold (it takes
+        // whatever is written to it) all read the same way. The same reading the client's
+        // mirror gives an unknown state.
         {
-            // The host made no choice: the folders of the chain decide, and only the part of
+            // The folders of the chain decide, and only the part of
             // the chain above the nearest disabled folder does. The walk runs from the folder
             // of the host up to the root, so the first disabled folder it meets is the nearest
             // one - that folder and everything below it keep their defaults flowing to the

@@ -32,7 +32,9 @@
 
 // The states of inheritance, as host_workspaces.inherit_state and host_groups.inherit_state keep
 // them. A host state of auto says the host made no choice of its own and the flags of its groups
-// decide; a group has no auto - its rows carry enabled or disabled only.
+// decide; a group has no auto - its rows carry enabled or disabled only. On a host the legacy
+// "enabled" (1) reads as auto: it no longer overrides the folders, the default inheritance is
+// what every state but the personal refusal gives.
 constexpr int kInheritAuto = 0;
 constexpr int kInheritEnabled = 1;
 constexpr int kInheritDisabled = 2;
@@ -83,12 +85,13 @@ public:
     // separately, so a folder can carry the number of its workspace - folder ids stay bare.
     // The rule, per membership of the host:
     // a membership the host turned off (inherit_state 2) refuses its workspace and every
-    // folder of its chain; one the host turned on (1) refuses nothing however the groups
-    // flag; an auto one (0) walks its folder chain from the folder of the host up to the root
-    // and stops at the first disabled folder - that folder and the ones below it keep their
-    // defaults flowing to the hosts inside, while the folders over it and the workspace are
-    // refused. Several disabled folders in one chain are cut by the nearest one, which takes
-    // the rest of them with everything else above it.
+    // folder of its chain; every other state - auto (0), the legacy "enabled" (1), which
+    // reads as the default inheritance now, and anything the column should never hold -
+    // walks its folder chain from the folder of the host up to the root and stops at the
+    // first disabled folder: that folder and the ones below it keep their defaults flowing
+    // to the hosts inside, while the folders over it and the workspace are refused. Several
+    // disabled folders in one chain are cut by the nearest one, which takes the rest of them
+    // with everything else above it.
     QSet<QString> noDefaultPlaces(HostId host_id) const;
 
     // The profiles |host_id| owes right now: the winner of the host_config resolution and every
