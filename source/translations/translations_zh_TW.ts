@@ -414,106 +414,121 @@
 <context>
     <name>AndroidMainWindow</name>
     <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="329"/>
-        <location filename="../client/android/main_window.cc" line="393"/>
+        <location filename="../client/android/main_window.cc" line="150"/>
+        <location filename="../client/android/main_window.cc" line="344"/>
+        <location filename="../client/android/main_window.cc" line="408"/>
         <source>Remote</source>
         <translation>遠端</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="150"/>
-        <location filename="../client/android/main_window.cc" line="333"/>
-        <location filename="../client/android/main_window.cc" line="383"/>
+        <location filename="../client/android/main_window.cc" line="151"/>
+        <location filename="../client/android/main_window.cc" line="348"/>
+        <location filename="../client/android/main_window.cc" line="398"/>
         <source>Router</source>
         <translation>路由器</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="151"/>
-        <location filename="../client/android/main_window.cc" line="337"/>
-        <location filename="../client/android/main_window.cc" line="403"/>
+        <location filename="../client/android/main_window.cc" line="152"/>
+        <location filename="../client/android/main_window.cc" line="352"/>
+        <location filename="../client/android/main_window.cc" line="418"/>
         <location filename="../host/android/main_window.cc" line="84"/>
         <location filename="../host/android/main_window.cc" line="100"/>
-        <location filename="../host/android/main_window.cc" line="388"/>
+        <location filename="../host/android/main_window.cc" line="390"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="500"/>
+        <location filename="../client/android/main_window.cc" line="515"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>無法從本機資料庫取得主機資訊。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="728"/>
+        <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
         <translation>路由器 %1 提供了不同的金鑰。如果它未被重新安裝，可能有人正在攔截連線。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
         <translation>路由器金鑰已變更</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
         <translation>取代</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
         <translation>錯誤</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
         <translation>無法儲存路由器。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="789"/>
+        <location filename="../client/android/main_window.cc" line="769"/>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Version %1 is available.</source>
+        <translation>版本 %1 已可使用。</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="828"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>連線到主機需透過路由器，但尚未設定路由器。請新增路由器，或輸入主機的位址而非其 ID。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="792"/>
+        <location filename="../client/android/main_window.cc" line="831"/>
         <source>Failed to read the router.</source>
         <translation>無法讀取路由器。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="801"/>
+        <location filename="../client/android/main_window.cc" line="840"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>路由器已停用。請在路由器設定中啟用路由器，以連線到此主機。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="495"/>
+        <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>主機的資料已損壞。請編輯主機並重新輸入。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="148"/>
-        <location filename="../client/android/main_window.cc" line="325"/>
-        <location filename="../client/android/main_window.cc" line="373"/>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
         <source>Personal</source>
         <translation>個人</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="787"/>
+        <location filename="../client/android/main_window.cc" line="826"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>路由器的資料已損壞。請編輯路由器並重新輸入。</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="494"/>
-        <location filename="../client/android/main_window.cc" line="499"/>
-        <location filename="../client/android/main_window.cc" line="794"/>
-        <location filename="../client/android/main_window.cc" line="800"/>
+        <location filename="../client/android/main_window.cc" line="509"/>
+        <location filename="../client/android/main_window.cc" line="514"/>
+        <location filename="../client/android/main_window.cc" line="833"/>
+        <location filename="../client/android/main_window.cc" line="839"/>
         <location filename="../host/android/main_window.cc" line="83"/>
         <location filename="../host/android/main_window.cc" line="99"/>
-        <location filename="../host/android/main_window.cc" line="386"/>
+        <location filename="../host/android/main_window.cc" line="388"/>
         <source>Connection</source>
         <translation>連線</translation>
     </message>
     <message>
-        <location filename="../host/android/main_window.cc" line="355"/>
+        <location filename="../host/android/main_window.cc" line="357"/>
         <source>Permissions</source>
         <translation>權限</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Open</source>
+        <translation>開啟</translation>
     </message>
 </context>
 <context>
@@ -11972,181 +11987,195 @@ The hosts will stop getting the default profiles of their workspaces and folders
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="212"/>
+        <location filename="../client/android/settings_widget.cc" line="205"/>
+        <location filename="../host/android/settings_widget.cc" line="217"/>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="248"/>
         <source>Credentials</source>
         <translation>認證</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="221"/>
+        <location filename="../client/android/settings_widget.cc" line="257"/>
         <source>Profiles</source>
         <translation>設定檔</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="229"/>
-        <location filename="../client/android/settings_widget.cc" line="239"/>
-        <location filename="../host/android/settings_widget.cc" line="153"/>
-        <location filename="../host/android/settings_widget.cc" line="190"/>
+        <location filename="../client/android/settings_widget.cc" line="265"/>
+        <location filename="../client/android/settings_widget.cc" line="284"/>
+        <location filename="../host/android/settings_widget.cc" line="179"/>
+        <location filename="../host/android/settings_widget.cc" line="245"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="345"/>
-        <location filename="../host/android/settings_widget.cc" line="347"/>
+        <location filename="../client/android/settings_widget.cc" line="406"/>
+        <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
         <translation>介面</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="348"/>
-        <location filename="../host/android/settings_widget.cc" line="352"/>
+        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../host/android/settings_widget.cc" line="424"/>
         <source>Theme</source>
         <translation>佈景主題</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="361"/>
+        <location filename="../client/android/settings_widget.cc" line="422"/>
         <source>Display name when connected</source>
         <translation>連線時的顯示名稱</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="374"/>
-        <location filename="../host/android/settings_widget.cc" line="374"/>
+        <location filename="../client/android/settings_widget.cc" line="435"/>
+        <location filename="../host/android/settings_widget.cc" line="446"/>
         <source>Security</source>
         <translation>安全性</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="277"/>
-        <location filename="../client/android/settings_widget.cc" line="376"/>
+        <location filename="../client/android/settings_widget.cc" line="326"/>
+        <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>變更主密碼</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="240"/>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
         <source>Change Database</source>
         <translation>切換資料庫</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="258"/>
-        <location filename="../client/android/settings_widget.cc" line="442"/>
-        <location filename="../host/android/settings_widget.cc" line="279"/>
-        <location filename="../host/android/settings_widget.cc" line="427"/>
+        <location filename="../client/android/settings_widget.cc" line="307"/>
+        <location filename="../client/android/settings_widget.cc" line="503"/>
+        <location filename="../host/android/settings_widget.cc" line="339"/>
+        <location filename="../host/android/settings_widget.cc" line="499"/>
         <source>Add folder</source>
         <translation>新增資料夾</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="264"/>
-        <location filename="../client/android/settings_widget.cc" line="422"/>
-        <location filename="../client/android/settings_widget.cc" line="484"/>
-        <location filename="../host/android/settings_widget.cc" line="285"/>
-        <location filename="../host/android/settings_widget.cc" line="407"/>
-        <location filename="../host/android/settings_widget.cc" line="440"/>
+        <location filename="../client/android/settings_widget.cc" line="313"/>
+        <location filename="../client/android/settings_widget.cc" line="483"/>
+        <location filename="../client/android/settings_widget.cc" line="545"/>
+        <location filename="../host/android/settings_widget.cc" line="345"/>
+        <location filename="../host/android/settings_widget.cc" line="479"/>
+        <location filename="../host/android/settings_widget.cc" line="512"/>
         <source>File Transfer</source>
         <translation>檔案傳輸</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="265"/>
-        <location filename="../host/android/settings_widget.cc" line="286"/>
+        <location filename="../client/android/settings_widget.cc" line="314"/>
+        <location filename="../host/android/settings_widget.cc" line="346"/>
         <source>This folder cannot be added. Choose a folder in the internal storage or on the SD card.</source>
         <translation>無法新增此資料夾。請選擇內部儲存空間或 SD 卡中的資料夾。</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="384"/>
+        <location filename="../client/android/settings_widget.cc" line="445"/>
         <source>Unlock with biometrics</source>
         <translation>使用生物辨識解除鎖定</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../client/android/settings_widget.cc" line="470"/>
         <source>Set up a fingerprint in the system settings to use this.</source>
         <translation>請在系統設定中設定指紋，才能使用此功能。</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="411"/>
+        <location filename="../client/android/settings_widget.cc" line="472"/>
         <source>Biometrics are not available on this device.</source>
         <translation>此裝置不支援生物辨識。</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="446"/>
-        <location filename="../host/android/settings_widget.cc" line="431"/>
+        <location filename="../client/android/settings_widget.cc" line="507"/>
+        <location filename="../host/android/settings_widget.cc" line="503"/>
         <source>Files can be transferred only in the folders added here.</source>
         <translation>只能在此處新增的資料夾中傳輸檔案。</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="470"/>
+        <location filename="../client/android/settings_widget.cc" line="274"/>
+        <location filename="../client/android/settings_widget.cc" line="287"/>
+        <location filename="../host/android/settings_widget.cc" line="226"/>
+        <location filename="../host/android/settings_widget.cc" line="255"/>
+        <source>Updates</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="531"/>
         <source>Enable biometric unlock</source>
         <translation>啟用生物辨識解鎖</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="471"/>
+        <location filename="../client/android/settings_widget.cc" line="532"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove the folder %1 from file transfer?</source>
         <translation>要從檔案傳輸中移除資料夾 %1 嗎？</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="162"/>
-        <location filename="../host/android/settings_widget.cc" line="196"/>
+        <location filename="../host/android/settings_widget.cc" line="188"/>
+        <location filename="../host/android/settings_widget.cc" line="251"/>
         <source>Users</source>
         <translation>使用者</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Edit User</source>
         <translation>編輯使用者</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Add User</source>
         <translation>新增使用者</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="380"/>
+        <location filename="../host/android/settings_widget.cc" line="452"/>
         <source>Change password</source>
         <translation>變更密碼</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="384"/>
+        <location filename="../host/android/settings_widget.cc" line="456"/>
         <source>Disable password protection</source>
         <translation>停用密碼保護</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="393"/>
+        <location filename="../host/android/settings_widget.cc" line="465"/>
         <source>Enable password protection</source>
         <translation>啟用密碼保護</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="180"/>
-        <location filename="../host/android/settings_widget.cc" line="193"/>
+        <location filename="../host/android/settings_widget.cc" line="235"/>
+        <location filename="../host/android/settings_widget.cc" line="248"/>
         <source>Router</source>
         <translation>路由器</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>Error</source>
         <translation>錯誤</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>An error occurred while processing the password.</source>
         <translation>處理密碼時發生錯誤。</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="199"/>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="259"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>Import</source>
         <translation>匯入</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>JSON files (*.json)</source>
         <translation>JSON 檔案 (*.json)</translation>
     </message>
@@ -17317,6 +17346,162 @@ Delete the database?</source>
         <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
         <source>Failed to save the update settings.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSettingsWidget</name>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
+        <source>Check for updates on startup</source>
+        <translation>啟動時檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
+        <source>Update channel</source>
+        <translation>更新頻道</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
+        <source>Stable</source>
+        <translation>穩定版</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>測試版</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>早期測試版</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>更新伺服器</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>如果未指定更新伺服器，則使用官方伺服器。任何其他伺服器都必須是官方更新的鏡像。</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="78"/>
+        <location filename="../host/android/update_settings_widget.cc" line="75"/>
+        <source>Check for updates</source>
+        <translation>檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>Error</source>
+        <translation>錯誤</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>輸入的更新伺服器位址無效。</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <source>Failed to save the update server.</source>
+        <translation>無法儲存更新伺服器。</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateWidget</name>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="76"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="82"/>
+        <source>Check again</source>
+        <translation>重新檢查</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="85"/>
+        <source>What&apos;s new</source>
+        <translation>新功能</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
+        <source>Installed version: %1</source>
+        <translation>已安裝版本：%1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="165"/>
+        <source>Receiving information...</source>
+        <translation>正在接收資訊...</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="189"/>
+        <source>No updates available.</source>
+        <translation>沒有可用的更新。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="208"/>
+        <source>Error retrieving update information.</source>
+        <translation>取得更新資訊時發生錯誤。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="237"/>
+        <source>An error occurred while downloading the update: %1</source>
+        <translation>下載更新時發生錯誤：%1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="258"/>
+        <source>The downloaded file is damaged.</source>
+        <translation>下載的檔案已損壞。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
+        <source>An error occurred while installing the update.</source>
+        <translation>安裝更新時發生錯誤。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="271"/>
+        <source>Install the update yourself: %1</source>
+        <translation>請自行安裝更新：%1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="280"/>
+        <source>To install the update, allow this application to install unknown apps on the next screen.</source>
+        <translation>若要安裝更新，請在下一個畫面允許此應用程式安裝不明應用程式。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="281"/>
+        <source>Allow</source>
+        <translation>允許</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="290"/>
+        <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
+        <translation>將下載更新。所有已連線的工作階段將被終止，所有未儲存的資料將會遺失。</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="291"/>
+        <source>Continue</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="330"/>
+        <source>Downloading the update. Please wait.</source>
+        <translation>正在下載更新。請稍候。</translation>
     </message>
 </context>
 <context>

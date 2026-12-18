@@ -414,106 +414,121 @@
 <context>
     <name>AndroidMainWindow</name>
     <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="329"/>
-        <location filename="../client/android/main_window.cc" line="393"/>
+        <location filename="../client/android/main_window.cc" line="150"/>
+        <location filename="../client/android/main_window.cc" line="344"/>
+        <location filename="../client/android/main_window.cc" line="408"/>
         <source>Remote</source>
         <translation>Απομακρυσμένα</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="150"/>
-        <location filename="../client/android/main_window.cc" line="333"/>
-        <location filename="../client/android/main_window.cc" line="383"/>
+        <location filename="../client/android/main_window.cc" line="151"/>
+        <location filename="../client/android/main_window.cc" line="348"/>
+        <location filename="../client/android/main_window.cc" line="398"/>
         <source>Router</source>
         <translation>Δρομολογητής</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="151"/>
-        <location filename="../client/android/main_window.cc" line="337"/>
-        <location filename="../client/android/main_window.cc" line="403"/>
+        <location filename="../client/android/main_window.cc" line="152"/>
+        <location filename="../client/android/main_window.cc" line="352"/>
+        <location filename="../client/android/main_window.cc" line="418"/>
         <location filename="../host/android/main_window.cc" line="84"/>
         <location filename="../host/android/main_window.cc" line="100"/>
-        <location filename="../host/android/main_window.cc" line="388"/>
+        <location filename="../host/android/main_window.cc" line="390"/>
         <source>Settings</source>
         <translation>Ρυθμίσεις</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="500"/>
+        <location filename="../client/android/main_window.cc" line="515"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Δεν ήταν δυνατή η ανάκτηση των πληροφοριών του κεντρικού υπολογιστή από την τοπική βάση δεδομένων.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="728"/>
+        <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
         <translation>Ο δρομολογητής %1 παρουσίασε διαφορετικό κλειδί. Αν δεν επανεγκαταστάθηκε, κάποιος μπορεί να υποκλέπτει τη σύνδεση.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
         <translation>Το κλειδί του δρομολογητή άλλαξε</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
         <translation>Αντικατάσταση</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
         <translation>Σφάλμα</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
         <translation>Δεν ήταν δυνατή η αποθήκευση του δρομολογητή.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="789"/>
+        <location filename="../client/android/main_window.cc" line="769"/>
+        <source>Update</source>
+        <translation>Ενημέρωση</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Version %1 is available.</source>
+        <translation>Η έκδοση %1 είναι διαθέσιμη.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="828"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>Η σύνδεση με τον κεντρικό υπολογιστή γίνεται μέσω δρομολογητή, αλλά δεν έχει οριστεί δρομολογητής. Προσθέστε έναν δρομολογητή ή εισαγάγετε τη διεύθυνση του κεντρικού υπολογιστή αντί για το ID του.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="792"/>
+        <location filename="../client/android/main_window.cc" line="831"/>
         <source>Failed to read the router.</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση του δρομολογητή.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="801"/>
+        <location filename="../client/android/main_window.cc" line="840"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Ο δρομολογητής είναι απενεργοποιημένος. Ενεργοποιήστε τον στις ρυθμίσεις του δρομολογητή για να συνδεθείτε σε αυτόν τον κεντρικό υπολογιστή.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="495"/>
+        <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Τα δεδομένα του κεντρικού υπολογιστή είναι κατεστραμμένα. Επεξεργαστείτε τον κεντρικό υπολογιστή και εισαγάγετέ τα ξανά.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="148"/>
-        <location filename="../client/android/main_window.cc" line="325"/>
-        <location filename="../client/android/main_window.cc" line="373"/>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
         <source>Personal</source>
         <translation>Προσωπικά</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="787"/>
+        <location filename="../client/android/main_window.cc" line="826"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Τα δεδομένα του δρομολογητή είναι κατεστραμμένα. Επεξεργαστείτε τον δρομολογητή και εισαγάγετέ τα ξανά.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="494"/>
-        <location filename="../client/android/main_window.cc" line="499"/>
-        <location filename="../client/android/main_window.cc" line="794"/>
-        <location filename="../client/android/main_window.cc" line="800"/>
+        <location filename="../client/android/main_window.cc" line="509"/>
+        <location filename="../client/android/main_window.cc" line="514"/>
+        <location filename="../client/android/main_window.cc" line="833"/>
+        <location filename="../client/android/main_window.cc" line="839"/>
         <location filename="../host/android/main_window.cc" line="83"/>
         <location filename="../host/android/main_window.cc" line="99"/>
-        <location filename="../host/android/main_window.cc" line="386"/>
+        <location filename="../host/android/main_window.cc" line="388"/>
         <source>Connection</source>
         <translation>Σύνδεση</translation>
     </message>
     <message>
-        <location filename="../host/android/main_window.cc" line="355"/>
+        <location filename="../host/android/main_window.cc" line="357"/>
         <source>Permissions</source>
         <translation>Δικαιώματα</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Open</source>
+        <translation>Άνοιγμα</translation>
     </message>
 </context>
 <context>
@@ -12035,181 +12050,195 @@ The hosts will stop getting the default profiles of their workspaces and folders
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="212"/>
+        <location filename="../client/android/settings_widget.cc" line="205"/>
+        <location filename="../host/android/settings_widget.cc" line="217"/>
+        <source>Update</source>
+        <translation>Ενημέρωση</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="248"/>
         <source>Credentials</source>
         <translation>Διαπιστευτήρια</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="221"/>
+        <location filename="../client/android/settings_widget.cc" line="257"/>
         <source>Profiles</source>
         <translation>Προφίλ</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="229"/>
-        <location filename="../client/android/settings_widget.cc" line="239"/>
-        <location filename="../host/android/settings_widget.cc" line="153"/>
-        <location filename="../host/android/settings_widget.cc" line="190"/>
+        <location filename="../client/android/settings_widget.cc" line="265"/>
+        <location filename="../client/android/settings_widget.cc" line="284"/>
+        <location filename="../host/android/settings_widget.cc" line="179"/>
+        <location filename="../host/android/settings_widget.cc" line="245"/>
         <source>About</source>
         <translation>Πληροφορίες</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="345"/>
-        <location filename="../host/android/settings_widget.cc" line="347"/>
+        <location filename="../client/android/settings_widget.cc" line="406"/>
+        <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
         <translation>Περιβάλλον εργασίας</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="348"/>
-        <location filename="../host/android/settings_widget.cc" line="352"/>
+        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../host/android/settings_widget.cc" line="424"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="361"/>
+        <location filename="../client/android/settings_widget.cc" line="422"/>
         <source>Display name when connected</source>
         <translation>Εμφανιζόμενο όνομα κατά τη σύνδεση</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="374"/>
-        <location filename="../host/android/settings_widget.cc" line="374"/>
+        <location filename="../client/android/settings_widget.cc" line="435"/>
+        <location filename="../host/android/settings_widget.cc" line="446"/>
         <source>Security</source>
         <translation>Ασφάλεια</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="277"/>
-        <location filename="../client/android/settings_widget.cc" line="376"/>
+        <location filename="../client/android/settings_widget.cc" line="326"/>
+        <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>Αλλαγή κύριου κωδικού πρόσβασης</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="240"/>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
         <source>Change Database</source>
         <translation>Εναλλαγή βάσης δεδομένων</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="258"/>
-        <location filename="../client/android/settings_widget.cc" line="442"/>
-        <location filename="../host/android/settings_widget.cc" line="279"/>
-        <location filename="../host/android/settings_widget.cc" line="427"/>
+        <location filename="../client/android/settings_widget.cc" line="307"/>
+        <location filename="../client/android/settings_widget.cc" line="503"/>
+        <location filename="../host/android/settings_widget.cc" line="339"/>
+        <location filename="../host/android/settings_widget.cc" line="499"/>
         <source>Add folder</source>
         <translation>Προσθήκη φακέλου</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="264"/>
-        <location filename="../client/android/settings_widget.cc" line="422"/>
-        <location filename="../client/android/settings_widget.cc" line="484"/>
-        <location filename="../host/android/settings_widget.cc" line="285"/>
-        <location filename="../host/android/settings_widget.cc" line="407"/>
-        <location filename="../host/android/settings_widget.cc" line="440"/>
+        <location filename="../client/android/settings_widget.cc" line="313"/>
+        <location filename="../client/android/settings_widget.cc" line="483"/>
+        <location filename="../client/android/settings_widget.cc" line="545"/>
+        <location filename="../host/android/settings_widget.cc" line="345"/>
+        <location filename="../host/android/settings_widget.cc" line="479"/>
+        <location filename="../host/android/settings_widget.cc" line="512"/>
         <source>File Transfer</source>
         <translation>Μεταφορά αρχείων</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="265"/>
-        <location filename="../host/android/settings_widget.cc" line="286"/>
+        <location filename="../client/android/settings_widget.cc" line="314"/>
+        <location filename="../host/android/settings_widget.cc" line="346"/>
         <source>This folder cannot be added. Choose a folder in the internal storage or on the SD card.</source>
         <translation>Δεν είναι δυνατή η προσθήκη αυτού του φακέλου. Επιλέξτε έναν φάκελο στον εσωτερικό χώρο αποθήκευσης ή στην κάρτα SD.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="384"/>
+        <location filename="../client/android/settings_widget.cc" line="445"/>
         <source>Unlock with biometrics</source>
         <translation>Ξεκλείδωμα με βιομετρικά στοιχεία</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../client/android/settings_widget.cc" line="470"/>
         <source>Set up a fingerprint in the system settings to use this.</source>
         <translation>Ρυθμίστε ένα δακτυλικό αποτύπωμα στις ρυθμίσεις του συστήματος για να το χρησιμοποιήσετε.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="411"/>
+        <location filename="../client/android/settings_widget.cc" line="472"/>
         <source>Biometrics are not available on this device.</source>
         <translation>Τα βιομετρικά στοιχεία δεν είναι διαθέσιμα σε αυτήν τη συσκευή.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="446"/>
-        <location filename="../host/android/settings_widget.cc" line="431"/>
+        <location filename="../client/android/settings_widget.cc" line="507"/>
+        <location filename="../host/android/settings_widget.cc" line="503"/>
         <source>Files can be transferred only in the folders added here.</source>
         <translation>Η μεταφορά αρχείων είναι δυνατή μόνο στους φακέλους που έχουν προστεθεί εδώ.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="470"/>
+        <location filename="../client/android/settings_widget.cc" line="274"/>
+        <location filename="../client/android/settings_widget.cc" line="287"/>
+        <location filename="../host/android/settings_widget.cc" line="226"/>
+        <location filename="../host/android/settings_widget.cc" line="255"/>
+        <source>Updates</source>
+        <translation>Ενημερώσεις</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="531"/>
         <source>Enable biometric unlock</source>
         <translation>Ενεργοποίηση βιομετρικού ξεκλειδώματος</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="471"/>
+        <location filename="../client/android/settings_widget.cc" line="532"/>
         <source>Cancel</source>
         <translation>Ακύρωση</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove the folder %1 from file transfer?</source>
         <translation>Κατάργηση του φακέλου %1 από τη μεταφορά αρχείων;</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove</source>
         <translation>Κατάργηση</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="162"/>
-        <location filename="../host/android/settings_widget.cc" line="196"/>
+        <location filename="../host/android/settings_widget.cc" line="188"/>
+        <location filename="../host/android/settings_widget.cc" line="251"/>
         <source>Users</source>
         <translation>Χρήστες</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Edit User</source>
         <translation>Επεξεργασία χρήστη</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Add User</source>
         <translation>Προσθήκη χρήστη</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="380"/>
+        <location filename="../host/android/settings_widget.cc" line="452"/>
         <source>Change password</source>
         <translation>Αλλαγή κωδικού πρόσβασης</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="384"/>
+        <location filename="../host/android/settings_widget.cc" line="456"/>
         <source>Disable password protection</source>
         <translation>Απενεργοποίηση προστασίας με κωδικό πρόσβασης</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="393"/>
+        <location filename="../host/android/settings_widget.cc" line="465"/>
         <source>Enable password protection</source>
         <translation>Ενεργοποίηση προστασίας με κωδικό πρόσβασης</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="180"/>
-        <location filename="../host/android/settings_widget.cc" line="193"/>
+        <location filename="../host/android/settings_widget.cc" line="235"/>
+        <location filename="../host/android/settings_widget.cc" line="248"/>
         <source>Router</source>
         <translation>Δρομολογητής</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>Error</source>
         <translation>Σφάλμα</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>An error occurred while processing the password.</source>
         <translation>Παρουσιάστηκε σφάλμα κατά την επεξεργασία του κωδικού πρόσβασης.</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="199"/>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="259"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>Import</source>
         <translation>Εισαγωγή</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>JSON files (*.json)</source>
         <translation>Αρχεία JSON (*.json)</translation>
     </message>
@@ -17390,6 +17419,162 @@ Delete the database?</source>
         <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
         <source>Failed to save the update settings.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSettingsWidget</name>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
+        <source>Check for updates on startup</source>
+        <translation>Έλεγχος για ενημερώσεις κατά την εκκίνηση</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
+        <source>Update channel</source>
+        <translation>Κανάλι ενημερώσεων</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
+        <source>Stable</source>
+        <translation>Σταθερό</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>Βήτα</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>Άλφα</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>Διακομιστής ενημερώσεων</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Αν δεν καθοριστεί διακομιστής ενημερώσεων, χρησιμοποιείται ο επίσημος. Οποιοσδήποτε άλλος διακομιστής πρέπει να είναι κάτοπτρο των επίσημων ενημερώσεων.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="78"/>
+        <location filename="../host/android/update_settings_widget.cc" line="75"/>
+        <source>Check for updates</source>
+        <translation>Έλεγχος για ενημερώσεις</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>Error</source>
+        <translation>Σφάλμα</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>Εισαγάγατε μη έγκυρη διεύθυνση διακομιστή ενημερώσεων.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <source>Failed to save the update server.</source>
+        <translation>Δεν ήταν δυνατή η αποθήκευση του διακομιστή ενημερώσεων.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateWidget</name>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="76"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
+        <source>Update</source>
+        <translation>Ενημέρωση</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="82"/>
+        <source>Check again</source>
+        <translation>Έλεγχος ξανά</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="85"/>
+        <source>What&apos;s new</source>
+        <translation>Τι νέο υπάρχει</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
+        <source>Installed version: %1</source>
+        <translation>Εγκατεστημένη έκδοση: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="165"/>
+        <source>Receiving information...</source>
+        <translation>Λήψη πληροφοριών...</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="189"/>
+        <source>No updates available.</source>
+        <translation>Δεν υπάρχουν διαθέσιμες ενημερώσεις.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="208"/>
+        <source>Error retrieving update information.</source>
+        <translation>Σφάλμα κατά την ανάκτηση πληροφοριών ενημέρωσης.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="237"/>
+        <source>An error occurred while downloading the update: %1</source>
+        <translation>Παρουσιάστηκε σφάλμα κατά τη λήψη της ενημέρωσης: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="258"/>
+        <source>The downloaded file is damaged.</source>
+        <translation>Το αρχείο που λήφθηκε είναι κατεστραμμένο.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
+        <source>An error occurred while installing the update.</source>
+        <translation>Παρουσιάστηκε σφάλμα κατά την εγκατάσταση της ενημέρωσης.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="271"/>
+        <source>Install the update yourself: %1</source>
+        <translation>Εγκαταστήστε μόνοι σας την ενημέρωση: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="280"/>
+        <source>To install the update, allow this application to install unknown apps on the next screen.</source>
+        <translation>Για να εγκαταστήσετε την ενημέρωση, επιτρέψτε σε αυτήν την εφαρμογή να εγκαθιστά άγνωστες εφαρμογές στην επόμενη οθόνη.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="281"/>
+        <source>Allow</source>
+        <translation>Να επιτραπεί</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="290"/>
+        <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
+        <translation>Θα γίνει λήψη μιας ενημέρωσης. Όλες οι συνδεδεμένες περίοδοι λειτουργίας θα τερματιστούν και όλα τα μη αποθηκευμένα δεδομένα θα χαθούν.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="291"/>
+        <source>Continue</source>
+        <translation>Συνέχεια</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="330"/>
+        <source>Downloading the update. Please wait.</source>
+        <translation>Λήψη ενημέρωσης. Περιμένετε.</translation>
     </message>
 </context>
 <context>

@@ -414,106 +414,121 @@
 <context>
     <name>AndroidMainWindow</name>
     <message>
-        <location filename="../client/android/main_window.cc" line="149"/>
-        <location filename="../client/android/main_window.cc" line="329"/>
-        <location filename="../client/android/main_window.cc" line="393"/>
+        <location filename="../client/android/main_window.cc" line="150"/>
+        <location filename="../client/android/main_window.cc" line="344"/>
+        <location filename="../client/android/main_window.cc" line="408"/>
         <source>Remote</source>
         <translation>Remote</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="150"/>
-        <location filename="../client/android/main_window.cc" line="333"/>
-        <location filename="../client/android/main_window.cc" line="383"/>
+        <location filename="../client/android/main_window.cc" line="151"/>
+        <location filename="../client/android/main_window.cc" line="348"/>
+        <location filename="../client/android/main_window.cc" line="398"/>
         <source>Router</source>
         <translation>Router</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="151"/>
-        <location filename="../client/android/main_window.cc" line="337"/>
-        <location filename="../client/android/main_window.cc" line="403"/>
+        <location filename="../client/android/main_window.cc" line="152"/>
+        <location filename="../client/android/main_window.cc" line="352"/>
+        <location filename="../client/android/main_window.cc" line="418"/>
         <location filename="../host/android/main_window.cc" line="84"/>
         <location filename="../host/android/main_window.cc" line="100"/>
-        <location filename="../host/android/main_window.cc" line="388"/>
+        <location filename="../host/android/main_window.cc" line="390"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="500"/>
+        <location filename="../client/android/main_window.cc" line="515"/>
         <source>Failed to retrieve host information from the local database.</source>
         <translation>Host-Informationen konnten nicht aus der lokalen Datenbank abgerufen werden.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="728"/>
+        <location filename="../client/android/main_window.cc" line="751"/>
         <source>Router %1 presented a different key. If it was not reinstalled, someone may be intercepting the connection.</source>
         <translation>Router %1 hat einen anderen Schlüssel übermittelt. Wenn er nicht neu installiert wurde, fängt möglicherweise jemand die Verbindung ab.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Router key changed</source>
         <translation>Router-Schlüssel geändert</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="731"/>
+        <location filename="../client/android/main_window.cc" line="754"/>
         <source>Replace</source>
         <translation>Ersetzen</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="740"/>
+        <location filename="../client/android/main_window.cc" line="763"/>
         <source>Failed to save the router.</source>
         <translation>Der Router konnte nicht gespeichert werden.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="789"/>
+        <location filename="../client/android/main_window.cc" line="769"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Version %1 is available.</source>
+        <translation>Version %1 ist verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="828"/>
         <source>The host is reached through a router, but no router is set. Add a router or enter the address of the host instead of its ID.</source>
         <translation>Die Verbindung zum Host erfolgt über einen Router, aber es ist kein Router festgelegt. Fügen Sie einen Router hinzu oder geben Sie statt der ID die Adresse des Hosts ein.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="792"/>
+        <location filename="../client/android/main_window.cc" line="831"/>
         <source>Failed to read the router.</source>
         <translation>Der Router konnte nicht gelesen werden.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="801"/>
+        <location filename="../client/android/main_window.cc" line="840"/>
         <source>The router is turned off. Turn it on in the router settings to connect to this host.</source>
         <translation>Der Router ist deaktiviert. Aktivieren Sie ihn in den Router-Einstellungen, um eine Verbindung mit diesem Host herzustellen.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="495"/>
+        <location filename="../client/android/main_window.cc" line="510"/>
         <source>The data of the host is damaged. Edit the host and enter it again.</source>
         <translation>Die Daten des Hosts sind beschädigt. Bearbeiten Sie den Host und geben Sie sie erneut ein.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="148"/>
-        <location filename="../client/android/main_window.cc" line="325"/>
-        <location filename="../client/android/main_window.cc" line="373"/>
+        <location filename="../client/android/main_window.cc" line="149"/>
+        <location filename="../client/android/main_window.cc" line="340"/>
+        <location filename="../client/android/main_window.cc" line="388"/>
         <source>Personal</source>
         <translation>Persönlich</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="787"/>
+        <location filename="../client/android/main_window.cc" line="826"/>
         <source>The data of the router is damaged. Edit the router and enter it again.</source>
         <translation>Die Daten des Routers sind beschädigt. Bearbeiten Sie den Router und geben Sie sie erneut ein.</translation>
     </message>
     <message>
-        <location filename="../client/android/main_window.cc" line="494"/>
-        <location filename="../client/android/main_window.cc" line="499"/>
-        <location filename="../client/android/main_window.cc" line="794"/>
-        <location filename="../client/android/main_window.cc" line="800"/>
+        <location filename="../client/android/main_window.cc" line="509"/>
+        <location filename="../client/android/main_window.cc" line="514"/>
+        <location filename="../client/android/main_window.cc" line="833"/>
+        <location filename="../client/android/main_window.cc" line="839"/>
         <location filename="../host/android/main_window.cc" line="83"/>
         <location filename="../host/android/main_window.cc" line="99"/>
-        <location filename="../host/android/main_window.cc" line="386"/>
+        <location filename="../host/android/main_window.cc" line="388"/>
         <source>Connection</source>
         <translation>Verbindung</translation>
     </message>
     <message>
-        <location filename="../host/android/main_window.cc" line="355"/>
+        <location filename="../host/android/main_window.cc" line="357"/>
         <source>Permissions</source>
         <translation>Berechtigungen</translation>
+    </message>
+    <message>
+        <location filename="../client/android/main_window.cc" line="770"/>
+        <source>Open</source>
+        <translation>Öffnen</translation>
     </message>
 </context>
 <context>
@@ -12035,181 +12050,195 @@ The hosts will stop getting the default profiles of their workspaces and folders
 <context>
     <name>SettingsWidget</name>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="212"/>
+        <location filename="../client/android/settings_widget.cc" line="205"/>
+        <location filename="../host/android/settings_widget.cc" line="217"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="248"/>
         <source>Credentials</source>
         <translation>Anmeldedaten</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="221"/>
+        <location filename="../client/android/settings_widget.cc" line="257"/>
         <source>Profiles</source>
         <translation>Profile</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="229"/>
-        <location filename="../client/android/settings_widget.cc" line="239"/>
-        <location filename="../host/android/settings_widget.cc" line="153"/>
-        <location filename="../host/android/settings_widget.cc" line="190"/>
+        <location filename="../client/android/settings_widget.cc" line="265"/>
+        <location filename="../client/android/settings_widget.cc" line="284"/>
+        <location filename="../host/android/settings_widget.cc" line="179"/>
+        <location filename="../host/android/settings_widget.cc" line="245"/>
         <source>About</source>
         <translation>Über das Programm</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="345"/>
-        <location filename="../host/android/settings_widget.cc" line="347"/>
+        <location filename="../client/android/settings_widget.cc" line="406"/>
+        <location filename="../host/android/settings_widget.cc" line="419"/>
         <source>Interface</source>
         <translation>Oberfläche</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="348"/>
-        <location filename="../host/android/settings_widget.cc" line="352"/>
+        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../host/android/settings_widget.cc" line="424"/>
         <source>Theme</source>
         <translation>Design</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="361"/>
+        <location filename="../client/android/settings_widget.cc" line="422"/>
         <source>Display name when connected</source>
         <translation>Anzeigename bei Verbindung</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="374"/>
-        <location filename="../host/android/settings_widget.cc" line="374"/>
+        <location filename="../client/android/settings_widget.cc" line="435"/>
+        <location filename="../host/android/settings_widget.cc" line="446"/>
         <source>Security</source>
         <translation>Sicherheit</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="277"/>
-        <location filename="../client/android/settings_widget.cc" line="376"/>
+        <location filename="../client/android/settings_widget.cc" line="326"/>
+        <location filename="../client/android/settings_widget.cc" line="437"/>
         <source>Change Master Password</source>
         <translation>Master-Kennwort ändern</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="240"/>
+        <location filename="../client/android/settings_widget.cc" line="285"/>
         <source>Change Database</source>
         <translation>Datenbank wechseln</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="258"/>
-        <location filename="../client/android/settings_widget.cc" line="442"/>
-        <location filename="../host/android/settings_widget.cc" line="279"/>
-        <location filename="../host/android/settings_widget.cc" line="427"/>
+        <location filename="../client/android/settings_widget.cc" line="307"/>
+        <location filename="../client/android/settings_widget.cc" line="503"/>
+        <location filename="../host/android/settings_widget.cc" line="339"/>
+        <location filename="../host/android/settings_widget.cc" line="499"/>
         <source>Add folder</source>
         <translation>Ordner hinzufügen</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="264"/>
-        <location filename="../client/android/settings_widget.cc" line="422"/>
-        <location filename="../client/android/settings_widget.cc" line="484"/>
-        <location filename="../host/android/settings_widget.cc" line="285"/>
-        <location filename="../host/android/settings_widget.cc" line="407"/>
-        <location filename="../host/android/settings_widget.cc" line="440"/>
+        <location filename="../client/android/settings_widget.cc" line="313"/>
+        <location filename="../client/android/settings_widget.cc" line="483"/>
+        <location filename="../client/android/settings_widget.cc" line="545"/>
+        <location filename="../host/android/settings_widget.cc" line="345"/>
+        <location filename="../host/android/settings_widget.cc" line="479"/>
+        <location filename="../host/android/settings_widget.cc" line="512"/>
         <source>File Transfer</source>
         <translation>Dateiübertragung</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="265"/>
-        <location filename="../host/android/settings_widget.cc" line="286"/>
+        <location filename="../client/android/settings_widget.cc" line="314"/>
+        <location filename="../host/android/settings_widget.cc" line="346"/>
         <source>This folder cannot be added. Choose a folder in the internal storage or on the SD card.</source>
         <translation>Dieser Ordner kann nicht hinzugefügt werden. Wählen Sie einen Ordner im internen Speicher oder auf der SD-Karte.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="384"/>
+        <location filename="../client/android/settings_widget.cc" line="445"/>
         <source>Unlock with biometrics</source>
         <translation>Mit Biometrie entsperren</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="409"/>
+        <location filename="../client/android/settings_widget.cc" line="470"/>
         <source>Set up a fingerprint in the system settings to use this.</source>
         <translation>Richten Sie in den Systemeinstellungen einen Fingerabdruck ein, um diese Funktion zu nutzen.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="411"/>
+        <location filename="../client/android/settings_widget.cc" line="472"/>
         <source>Biometrics are not available on this device.</source>
         <translation>Biometrie ist auf diesem Gerät nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="446"/>
-        <location filename="../host/android/settings_widget.cc" line="431"/>
+        <location filename="../client/android/settings_widget.cc" line="507"/>
+        <location filename="../host/android/settings_widget.cc" line="503"/>
         <source>Files can be transferred only in the folders added here.</source>
         <translation>Dateien können nur in den hier hinzugefügten Ordnern übertragen werden.</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="470"/>
+        <location filename="../client/android/settings_widget.cc" line="274"/>
+        <location filename="../client/android/settings_widget.cc" line="287"/>
+        <location filename="../host/android/settings_widget.cc" line="226"/>
+        <location filename="../host/android/settings_widget.cc" line="255"/>
+        <source>Updates</source>
+        <translation>Updates</translation>
+    </message>
+    <message>
+        <location filename="../client/android/settings_widget.cc" line="531"/>
         <source>Enable biometric unlock</source>
         <translation>Biometrische Entsperrung aktivieren</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="471"/>
+        <location filename="../client/android/settings_widget.cc" line="532"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove the folder %1 from file transfer?</source>
         <translation>Ordner %1 aus der Dateiübertragung entfernen?</translation>
     </message>
     <message>
-        <location filename="../client/android/settings_widget.cc" line="485"/>
-        <location filename="../host/android/settings_widget.cc" line="441"/>
+        <location filename="../client/android/settings_widget.cc" line="546"/>
+        <location filename="../host/android/settings_widget.cc" line="513"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="162"/>
-        <location filename="../host/android/settings_widget.cc" line="196"/>
+        <location filename="../host/android/settings_widget.cc" line="188"/>
+        <location filename="../host/android/settings_widget.cc" line="251"/>
         <source>Users</source>
         <translation>Benutzer</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Edit User</source>
         <translation>Benutzer bearbeiten</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="171"/>
+        <location filename="../host/android/settings_widget.cc" line="197"/>
         <source>Add User</source>
         <translation>Benutzer hinzufügen</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="380"/>
+        <location filename="../host/android/settings_widget.cc" line="452"/>
         <source>Change password</source>
         <translation>Kennwort ändern</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="384"/>
+        <location filename="../host/android/settings_widget.cc" line="456"/>
         <source>Disable password protection</source>
         <translation>Kennwortschutz deaktivieren</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="393"/>
+        <location filename="../host/android/settings_widget.cc" line="465"/>
         <source>Enable password protection</source>
         <translation>Kennwortschutz aktivieren</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="180"/>
-        <location filename="../host/android/settings_widget.cc" line="193"/>
+        <location filename="../host/android/settings_widget.cc" line="235"/>
+        <location filename="../host/android/settings_widget.cc" line="248"/>
         <source>Router</source>
         <translation>Router</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="220"/>
-        <location filename="../host/android/settings_widget.cc" line="241"/>
+        <location filename="../host/android/settings_widget.cc" line="280"/>
+        <location filename="../host/android/settings_widget.cc" line="301"/>
         <source>An error occurred while processing the password.</source>
         <translation>Bei der Verarbeitung des Kennworts ist ein Fehler aufgetreten.</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="199"/>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="259"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>Import</source>
         <translation>Importieren</translation>
     </message>
     <message>
-        <location filename="../host/android/settings_widget.cc" line="263"/>
+        <location filename="../host/android/settings_widget.cc" line="323"/>
         <source>JSON files (*.json)</source>
         <translation>JSON-Dateien (*.json)</translation>
     </message>
@@ -17390,6 +17419,162 @@ Datenbank löschen?</translation>
         <location filename="../client/desktop/update_settings_dialog.cc" line="115"/>
         <source>Failed to save the update settings.</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UpdateSettingsWidget</name>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="56"/>
+        <source>Check for updates on startup</source>
+        <translation>Beim Start nach Updates suchen</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="66"/>
+        <location filename="../host/android/update_settings_widget.cc" line="63"/>
+        <source>Update channel</source>
+        <translation>Updatekanal</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="67"/>
+        <location filename="../host/android/update_settings_widget.cc" line="64"/>
+        <source>Stable</source>
+        <translation>Stabil</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="68"/>
+        <location filename="../host/android/update_settings_widget.cc" line="65"/>
+        <source>Beta</source>
+        <translation>Beta</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="69"/>
+        <location filename="../host/android/update_settings_widget.cc" line="66"/>
+        <source>Alpha</source>
+        <translation>Alpha</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="71"/>
+        <location filename="../host/android/update_settings_widget.cc" line="68"/>
+        <source>Update server</source>
+        <translation>Updateserver</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="73"/>
+        <location filename="../host/android/update_settings_widget.cc" line="70"/>
+        <source>If the update server is not specified, the official one is used. Any other server must be a mirror of the official updates.</source>
+        <translation>Wenn kein Updateserver angegeben ist, wird der offizielle Server verwendet. Jeder andere Server muss ein Spiegel der offiziellen Updates sein.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="78"/>
+        <location filename="../host/android/update_settings_widget.cc" line="75"/>
+        <source>Check for updates</source>
+        <translation>Nach Updates suchen</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="126"/>
+        <location filename="../host/android/update_settings_widget.cc" line="118"/>
+        <source>An invalid update server address was entered.</source>
+        <translation>Es wurde eine ungültige Updateserver-Adresse eingegeben.</translation>
+    </message>
+    <message>
+        <location filename="../client/android/update_settings_widget.cc" line="136"/>
+        <source>Failed to save the update server.</source>
+        <translation>Der Updateserver konnte nicht gespeichert werden.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateWidget</name>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="76"/>
+        <location filename="../common/android/update_widget.cc" line="270"/>
+        <location filename="../common/android/update_widget.cc" line="279"/>
+        <location filename="../common/android/update_widget.cc" line="289"/>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="82"/>
+        <source>Check again</source>
+        <translation>Erneut suchen</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="85"/>
+        <source>What&apos;s new</source>
+        <translation>Was ist neu</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="207"/>
+        <location filename="../common/android/update_widget.cc" line="356"/>
+        <source>Installed version: %1</source>
+        <translation>Installierte Version: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="165"/>
+        <source>Receiving information...</source>
+        <translation>Informationen werden empfangen...</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="189"/>
+        <source>No updates available.</source>
+        <translation>Keine Updates verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="208"/>
+        <source>Error retrieving update information.</source>
+        <translation>Fehler beim Abrufen der Update-Informationen.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="237"/>
+        <source>An error occurred while downloading the update: %1</source>
+        <translation>Beim Herunterladen des Updates ist ein Fehler aufgetreten: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="258"/>
+        <source>The downloaded file is damaged.</source>
+        <translation>Die heruntergeladene Datei ist beschädigt.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="260"/>
+        <location filename="../common/android/update_widget.cc" line="316"/>
+        <source>An error occurred while installing the update.</source>
+        <translation>Beim Installieren des Updates ist ein Fehler aufgetreten.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="271"/>
+        <source>Install the update yourself: %1</source>
+        <translation>Installieren Sie das Update selbst: %1</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="280"/>
+        <source>To install the update, allow this application to install unknown apps on the next screen.</source>
+        <translation>Um das Update zu installieren, erlauben Sie dieser Anwendung auf dem nächsten Bildschirm die Installation unbekannter Apps.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="281"/>
+        <source>Allow</source>
+        <translation>Erlauben</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="290"/>
+        <source>An update will be downloaded. All connected sessions will be terminated and all unsaved data will be lost.</source>
+        <translation>Ein Update wird heruntergeladen. Alle verbundenen Sitzungen werden beendet und alle nicht gespeicherten Daten gehen verloren.</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="291"/>
+        <source>Continue</source>
+        <translation>Fortfahren</translation>
+    </message>
+    <message>
+        <location filename="../common/android/update_widget.cc" line="330"/>
+        <source>Downloading the update. Please wait.</source>
+        <translation>Das Update wird heruntergeladen. Bitte warten.</translation>
     </message>
 </context>
 <context>

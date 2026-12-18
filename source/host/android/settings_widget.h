@@ -23,9 +23,11 @@
 #include <QWidget>
 
 class AboutWidget;
+class UpdateWidget;
 class IconButton;
 class RouterSettingsWidget;
 class ScrollArea;
+class UpdateSettingsWidget;
 class UserEditorWidget;
 class UsersWidget;
 class QStackedWidget;
@@ -60,6 +62,9 @@ signals:
     // Emitted after the router settings are stored.
     void sig_routerSettingsChanged();
 
+    // Emitted after the update settings are stored.
+    void sig_updateSettingsChanged();
+
     // Emitted after a user is created, modified or deleted.
     void sig_usersChanged();
 
@@ -70,6 +75,8 @@ private slots:
     void onShowAbout();
     void onShowUsers();
     void onShowUserEditor(qint64 entry_id);
+    void onShowUpdate();
+    void onShowUpdateSettings();
     void onShowRouterSettings();
     void onShowMenu();
     void onEnableProtection();
@@ -82,6 +89,8 @@ private:
     bool isAboutPage() const;
     bool isUsersPage() const;
     bool isEditorPage() const;
+    bool isUpdatePage() const;
+    bool isUpdateSettingsPage() const;
     bool isRouterSettingsPage() const;
 
     void buildSettings();
@@ -96,6 +105,8 @@ private:
     QStackedWidget* stack_ = nullptr;
     ScrollArea* settings_page_ = nullptr;
     AboutWidget* about_page_ = nullptr;
+    UpdateWidget* update_page_ = nullptr;
+    UpdateSettingsWidget* update_settings_page_ = nullptr;
     RouterSettingsWidget* router_settings_page_ = nullptr;
     UsersWidget* users_page_ = nullptr;
     UserEditorWidget* editor_page_ = nullptr;

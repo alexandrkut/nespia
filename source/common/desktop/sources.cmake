@@ -66,14 +66,10 @@ collect_sources(SOURCE_COMMON_DESKTOP
     two_factor_code_dialog.ui
     two_factor_enroll_dialog.cc
     two_factor_enroll_dialog.h
-    two_factor_enroll_dialog.ui)
-
-if (NOT ANDROID)
-    collect_sources(SOURCE_COMMON_DESKTOP
-        update_dialog.cc
-        update_dialog.h
-        update_dialog.ui)
-endif()
+    two_factor_enroll_dialog.ui
+    update_dialog.cc
+    update_dialog.h
+    update_dialog.ui)
 
 if (WIN32)
     collect_sources(SOURCE_COMMON_DESKTOP

@@ -26,8 +26,10 @@
 
 #include <optional>
 
+#include "base/build_config.h"
 #include "base/crypto/secure_string.h"
 #include "base/gui_application.h"
+#include "base/version_constants.h"
 #include "common/android/about_widget.h"
 #include "common/android/button.h"
 #include "common/android/combo_box.h"
@@ -38,11 +40,15 @@
 #include "common/android/menu.h"
 #include "common/android/message_dialog.h"
 #include "common/android/scroll_area.h"
+#include "common/android/update_widget.h"
 #include "host/database.h"
+#include "host/host_storage.h"
 #include "host/settings_util.h"
+#include "host/system_settings.h"
 #include "host/user_settings.h"
 #include "host/android/password_dialog.h"
 #include "host/android/router_settings_widget.h"
+#include "host/android/update_settings_widget.h"
 #include "host/android/user_editor_widget.h"
 #include "host/android/users_widget.h"
 
@@ -60,6 +66,8 @@ SettingsWidget::SettingsWidget(QWidget* parent)
       stack_(new QStackedWidget(this)),
       settings_page_(new ScrollArea()),
       about_page_(new AboutWidget()),
+      update_page_(new UpdateWidget(kHostUpdatePackage)),
+      update_settings_page_(new UpdateSettingsWidget()),
       router_settings_page_(new RouterSettingsWidget()),
       users_page_(new UsersWidget()),
       editor_page_(new UserEditorWidget()),
@@ -80,8 +88,10 @@ SettingsWidget::SettingsWidget(QWidget* parent)
     {
         if (isEditorPage())
             editor_page_->save();
-        else
+        else if (isRouterSettingsPage())
             router_settings_page_->save();
+        else
+            update_settings_page_->save();
     });
 
     connect(users_page_, &UsersWidget::sig_editUser, this, &SettingsWidget::onShowUserEditor);
@@ -94,12 +104,20 @@ SettingsWidget::SettingsWidget(QWidget* parent)
             this, &SettingsWidget::sig_routerSettingsChanged);
     connect(router_settings_page_, &RouterSettingsWidget::sig_saved, this, &SettingsWidget::goBack);
 
+    connect(update_settings_page_, &UpdateSettingsWidget::sig_saved, this, &SettingsWidget::goBack);
+    connect(update_settings_page_, &UpdateSettingsWidget::sig_channelChanged,
+            this, &SettingsWidget::sig_updateSettingsChanged);
+    connect(update_settings_page_, &UpdateSettingsWidget::sig_checkRequested,
+            this, &SettingsWidget::onShowUpdate);
+
     buildSettings();
 
     stack_->addWidget(settings_page_);
     stack_->addWidget(about_page_);
     stack_->addWidget(users_page_);
     stack_->addWidget(editor_page_);
+    stack_->addWidget(update_page_);
+    stack_->addWidget(update_settings_page_);
     stack_->addWidget(router_settings_page_);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
@@ -113,12 +131,14 @@ SettingsWidget::~SettingsWidget() = default;
 //--------------------------------------------------------------------------------------------------
 QList<QWidget*> SettingsWidget::appBarActions() const
 {
-    if (isEditorPage() || isRouterSettingsPage())
+    if (isEditorPage() || isUpdateSettingsPage() || isRouterSettingsPage())
         return { save_button_ };
     if (isUsersPage())
         return { add_user_button_ };
     if (isAboutPage())
         return about_page_->appBarActions();
+    if (isUpdatePage())
+        return {};
     return { menu_button_ };
 }
 
@@ -132,7 +152,13 @@ void SettingsWidget::goBack()
         return;
     }
 
-    if (!isAboutPage() && !isUsersPage() && !isRouterSettingsPage())
+    if (isUpdatePage())
+    {
+        onShowUpdateSettings();
+        return;
+    }
+
+    if (!isAboutPage() && !isUsersPage() && !isUpdateSettingsPage() && !isRouterSettingsPage())
         return;
 
     stack_->setCurrentWidget(settings_page_);
@@ -173,6 +199,35 @@ void SettingsWidget::onShowUserEditor(qint64 entry_id)
 }
 
 //--------------------------------------------------------------------------------------------------
+void SettingsWidget::onShowUpdate()
+{
+    QVersionNumber maximum_version;
+    if (Database::instance().isRouterEnabled())
+    {
+        maximum_version = HostStorage().routerVersion();
+        if (maximum_version.isNull())
+            maximum_version = kCurrentVersion;
+    }
+
+    SystemSettings settings;
+    update_page_->setMaximumVersion(maximum_version);
+    update_page_->check(settings.updateServer(), settings.updateChannel());
+
+    stack_->setCurrentWidget(update_page_);
+    emit sig_titleChanged(tr("Update"), true);
+    emit sig_appBarActionsChanged();
+}
+
+//--------------------------------------------------------------------------------------------------
+void SettingsWidget::onShowUpdateSettings()
+{
+    update_settings_page_->load();
+    stack_->setCurrentWidget(update_settings_page_);
+    emit sig_titleChanged(tr("Updates"), true);
+    emit sig_appBarActionsChanged();
+}
+
+//--------------------------------------------------------------------------------------------------
 void SettingsWidget::onShowRouterSettings()
 {
     router_settings_page_->load();
@@ -195,6 +250,11 @@ void SettingsWidget::onShowMenu()
 
     menu->addItem(tr("Users"), ":/img/material/group.svg");
     actions.append([this]() { onShowUsers(); });
+
+#if !defined(ASPIA_GOOGLE_PLAY)
+    menu->addItem(tr("Updates"), ":/img/material/refresh.svg");
+    actions.append([this]() { onShowUpdateSettings(); });
+#endif // !defined(ASPIA_GOOGLE_PLAY)
 
     menu->addItem(tr("Import"), ":/img/material/download.svg");
     actions.append([this]() { onImport(); });
@@ -306,6 +366,18 @@ bool SettingsWidget::isUsersPage() const
 bool SettingsWidget::isEditorPage() const
 {
     return stack_->currentWidget() == editor_page_;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool SettingsWidget::isUpdatePage() const
+{
+    return stack_->currentWidget() == update_page_;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool SettingsWidget::isUpdateSettingsPage() const
+{
+    return stack_->currentWidget() == update_settings_page_;
 }
 
 //--------------------------------------------------------------------------------------------------

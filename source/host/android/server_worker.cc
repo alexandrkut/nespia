@@ -356,6 +356,13 @@ void ServerWorker::onRouterSettingsChanged()
 }
 
 //--------------------------------------------------------------------------------------------------
+void ServerWorker::onUpdateSettingsChanged()
+{
+    if (router_manager_)
+        router_manager_->onSettingsChanged();
+}
+
+//--------------------------------------------------------------------------------------------------
 void ServerWorker::onUsersChanged()
 {
     if (router_manager_)

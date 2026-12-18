@@ -63,6 +63,7 @@ public:
 public slots:
     void onNewPassword();
     void onRouterSettingsChanged();
+    void onUpdateSettingsChanged();
     void onUsersChanged();
     void onPasswordProtectionChanged();
 

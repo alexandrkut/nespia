@@ -43,10 +43,10 @@
 #include "client/storage/user_settings.h"
 #include "client/workers/router_worker.h"
 #include "client/workers/sync_worker.h"
+#include "client/workers/update_worker.h"
 
 #if !defined(Q_OS_ANDROID)
 #include "client/mcp/mcp_worker.h"
-#include "client/workers/update_worker.h"
 #endif // !defined(Q_OS_ANDROID)
 
 namespace {
@@ -243,7 +243,9 @@ void Application::loadSettings(Mode mode)
     addWorker(std::make_unique<SyncWorker>());
 
 #if !defined(Q_OS_ANDROID)
+#if !defined(ASPIA_GOOGLE_PLAY)
     addWorker(std::make_unique<UpdateWorker>());
+#endif // !defined(ASPIA_GOOGLE_PLAY)
 
     if (UserSettings().isMcpEnabled())
         addWorker(std::make_unique<McpWorker>());
