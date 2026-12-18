@@ -21,6 +21,7 @@
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QHeaderView>
 #include <QHideEvent>
 #include <QInputDialog>
@@ -32,6 +33,7 @@
 #include <QShowEvent>
 #include <QSize>
 #include <QSplitter>
+#include <QTemporaryDir>
 #include <QToolButton>
 #include <QTreeWidget>
 
@@ -42,6 +44,8 @@
 #include "client/desktop/management/router_profile_apply_dialog.h"
 #include "client/desktop/management/router_profile_edit_dialog.h"
 #include "client/desktop/management/router_profile_draft.h"
+#include "client/router/router_test_fixture.h"
+#include "client/storage/settings_store.h"
 
 class RouterProfilesWidgetTestPeer
 {
@@ -2148,6 +2152,317 @@ TEST(RouterProfilesWidgetTest, ApplyJournalListsTheNewestAttemptFirst)
     EXPECT_EQ(tree->topLevelItem(2)->text(0), QStringLiteral("103"));
 }
 
+ //--------------------------------------------------------------------------------------------------
+// One row per host: a host with several profiles keeps a single row of the journal - the values
+// of its profiles are joined into the cells in one order, the newest attempt first - and the row
+// carries the host id in its data, the one the button of the journal acts on. A host of mixed
+// states has no icon and the color of the worst state; a host of a single state keeps the icon
+// and the color it always had. The hosts themselves are ordered by their newest attempt.
+TEST(RouterProfilesWidgetTest, ApplyTableKeepsOneRowPerHost)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "alpha" } },
+        QJsonObject{ { "id", "p2" }, { "kind", "credentials" }, { "name", "beta" } },
+        QJsonObject{ { "id", "p3" }, { "kind", "host_config" }, { "name", "gamma" } }
+    };
+
+    // The rows of host 10 are scrambled on purpose: the table reads them in its own order - the
+    // newest attempt first, then the name of the profile.
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "10" },
+                     { "profile_id", "p2" },
+                     { "state", "applied" },
+                     { "detail", QString() },
+                     { "version", 1 },
+                     { "last_attempt", 100 } },
+        QJsonObject{ { "host_id", "10" },
+                     { "profile_id", "p1" },
+                     { "state", "error" },
+                     { "detail", "boom" },
+                     { "version", 3 },
+                     { "last_attempt", 200 } },
+        QJsonObject{ { "host_id", "10" },
+                     { "profile_id", "p3" },
+                     { "state", "pending" },
+                     { "detail", QString() },
+                     { "version", 1 },
+                     { "last_attempt", 0 } },
+        // The uniform host: two applications that went through.
+        QJsonObject{ { "host_id", "20" },
+                     { "profile_id", "p2" },
+                     { "state", "applied" },
+                     { "detail", "{}" },
+                     { "version", 1 },
+                     { "last_attempt", 150 } },
+        QJsonObject{ { "host_id", "20" },
+                     { "profile_id", "p1" },
+                     { "state", "applied" },
+                     { "detail", "{}" },
+                     { "version", 2 },
+                     { "last_attempt", 300 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, QJsonArray(),
+                                           QList<RouterWorkspace>(), QList<RouterHost>(),
+                                           QString(), QList<RouterGroup>(), apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    // One row per host, the newest attempt of the host on top: 300 of host 20 before the 200 of
+    // host 10.
+    ASSERT_EQ(tree->topLevelItemCount(), 2);
+
+    QTreeWidgetItem* mixed = tree->topLevelItem(1);
+    ASSERT_NE(mixed, nullptr);
+    EXPECT_EQ(mixed->text(0), QStringLiteral("10"));
+    EXPECT_EQ(mixed->data(0, Qt::UserRole).toString(), QStringLiteral("10"));
+
+    // The cells hold the values of both profiles in the one order of the row - newest attempt
+    // first, then the name: alpha (200), beta (100), gamma (0, never sent).
+    EXPECT_EQ(mixed->text(1), QStringLiteral("alpha; beta; gamma"));
+    EXPECT_EQ(mixed->text(2), QStringLiteral("Error; Applied; Pending"));
+    EXPECT_EQ(mixed->text(3), QStringLiteral("v3; v1; v1"));
+
+    const auto date_of = [](qint64 secs)
+    {
+        return QDateTime::fromSecsSinceEpoch(secs, Qt::LocalTime)
+            .toString(QStringLiteral("yyyy-MM-dd HH:mm"));
+    };
+
+    EXPECT_EQ(mixed->text(4),
+              QStringLiteral("%1; %2; —").arg(date_of(200), date_of(100)));
+    EXPECT_EQ(mixed->text(5), QStringLiteral("boom"));
+
+    // Mixed states: no icon - there is no icon for a mix - and the color of the worst state the
+    // host has, an error first of all.
+    EXPECT_TRUE(mixed->icon(2).isNull());
+    EXPECT_EQ(mixed->foreground(2).color(), QColor(QStringLiteral("#c62828")));
+
+    // The tooltips say the same per profile: the ids of the row, and the state, version, attempt
+    // and detail of each.
+    EXPECT_EQ(mixed->toolTip(1), QStringLiteral("p1\np2\np3"));
+    EXPECT_EQ(mixed->toolTip(2),
+              QStringLiteral("alpha — Error, v3, %1, boom\n"
+                             "beta — Applied, v1, %2\n"
+                             "gamma — Pending, v1, —")
+                  .arg(date_of(200), date_of(100)));
+
+    QTreeWidgetItem* uniform = tree->topLevelItem(0);
+    ASSERT_NE(uniform, nullptr);
+    EXPECT_EQ(uniform->text(0), QStringLiteral("20"));
+    EXPECT_EQ(uniform->data(0, Qt::UserRole).toString(), QStringLiteral("20"));
+    EXPECT_EQ(uniform->text(1), QStringLiteral("alpha; beta"));
+    EXPECT_EQ(uniform->text(2), QStringLiteral("Applied; Applied"));
+    EXPECT_EQ(uniform->text(3), QStringLiteral("v2; v1"));
+    EXPECT_EQ(uniform->text(5), QStringLiteral("{}; {}"));
+
+    // The uniform host keeps what it always had: the icon of the applied state and its color.
+    EXPECT_FALSE(uniform->icon(2).isNull());
+    EXPECT_EQ(uniform->foreground(2).color(), QColor(QStringLiteral("#2e7d32")));
+}
+
+ //--------------------------------------------------------------------------------------------------
+// The button of the journal follows the selection of its table: off with an empty journal and
+// with nothing selected, on with the one host row the user picked - the row carries the host id
+// the command would act on.
+TEST(RouterProfilesWidgetTest, TheRemoveApplyButtonFollowsTheJournalSelection)
+{
+    RouterProfilesWidget widget;
+
+    QPushButton* button = widget.findChild<QPushButton*>(QStringLiteral("button_remove_apply"));
+    ASSERT_NE(button, nullptr);
+
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "version", 1 } },
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p2" },
+                     { "state", "applied" },
+                     { "version", 1 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    // The journal has a row, but nothing is selected: the button is off.
+    ASSERT_EQ(tree->topLevelItemCount(), 1);
+    EXPECT_FALSE(button->isEnabled());
+
+    // The row carries the host the command would act on.
+    EXPECT_EQ(tree->topLevelItem(0)->data(0, Qt::UserRole).toString(),
+              QStringLiteral("101"));
+
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_TRUE(button->isEnabled());
+
+    // The selection taken away: the button is off again.
+    tree->setCurrentItem(nullptr);
+    EXPECT_FALSE(button->isEnabled());
+
+    // An empty journal: nothing to select, the button stays off.
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString());
+    ASSERT_EQ(tree->topLevelItemCount(), 0);
+    EXPECT_FALSE(button->isEnabled());
+}
+
+ //--------------------------------------------------------------------------------------------------
+// The limit of the journal lives in the client database the widget reads. The fixture gives the
+// tests a database of their own to store the limit in, and takes the instance away from it when
+// they end: the bare tests of this file run without a database and read the default of the
+// journal, and a limit stored here must not leak into them.
+class RouterProfilesWidgetApplyLimitTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(dir_.isValid());
+        DatabaseTestPeer::setFilePath(dir_.filePath("client.db3"));
+        ASSERT_TRUE(Database::instance().isValid());
+    }
+
+    void TearDown() override
+    {
+        // The instance is unselected - the way the removal of a database leaves it - so the next
+        // test reads no stored limit and the default of the journal follows.
+        Database::select(QString());
+    }
+
+    QTemporaryDir dir_;
+};
+
+ //--------------------------------------------------------------------------------------------------
+// The default of the journal: with no setting stored, the newest thirty hosts are shown, and a
+// host that still has work queued is shown past them - the queue does not hide behind the limit.
+TEST_F(RouterProfilesWidgetApplyLimitTest, TheJournalShowsTheDefaultLimitPlusTheQueued)
+{
+    RouterProfilesWidget widget;
+
+    // Forty hosts with an application that went through and a fortieth-one that owes a removal,
+    // the last one attempted - the queue of the last in the order of the table.
+    QJsonArray apply;
+    for (int i = 1; i <= 40; ++i)
+    {
+        apply.append(QJsonObject{ { "host_id", QString::number(i) },
+                                  { "profile_id", "p1" },
+                                  { "state", "applied" },
+                                  { "version", 1 },
+                                  { "last_attempt", 1000 - i } });
+    }
+    apply.append(QJsonObject{ { "host_id", "41" },
+                              { "profile_id", "p2" },
+                              { "state", "unapply" },
+                              { "version", 1 },
+                              { "last_attempt", 0 } });
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    // The thirty newest of the forty - hosts 1 down to 30, the newest attempts first - plus the
+    // queued host 41: the hosts 31 to 40 are the ones the limit leaves out, and the queue is
+    // what keeps 41 in the table.
+    ASSERT_EQ(tree->topLevelItemCount(), 31);
+    EXPECT_EQ(tree->topLevelItem(0)->data(0, Qt::UserRole).toString(), QStringLiteral("1"));
+    EXPECT_EQ(tree->topLevelItem(29)->data(0, Qt::UserRole).toString(), QStringLiteral("30"));
+    EXPECT_EQ(tree->topLevelItem(30)->data(0, Qt::UserRole).toString(), QStringLiteral("41"));
+
+    QStringList shown;
+    for (int i = 0; i < tree->topLevelItemCount(); ++i)
+        shown.append(tree->topLevelItem(i)->data(0, Qt::UserRole).toString());
+    EXPECT_FALSE(shown.contains(QStringLiteral("31")));
+    EXPECT_TRUE(shown.contains(QStringLiteral("41")));
+}
+
+ //--------------------------------------------------------------------------------------------------
+// A stored limit replaces the default: five hosts of the newest, plus the queued one past them.
+TEST_F(RouterProfilesWidgetApplyLimitTest, AStoredLimitReplacesTheDefault)
+{
+    ASSERT_TRUE(SettingsStore().setApplyJournalLimit(5));
+    ASSERT_EQ(SettingsStore().applyJournalLimit(), 5);
+
+    RouterProfilesWidget widget;
+
+    QJsonArray apply;
+    for (int i = 1; i <= 40; ++i)
+    {
+        apply.append(QJsonObject{ { "host_id", QString::number(i) },
+                                  { "profile_id", "p1" },
+                                  { "state", "applied" },
+                                  { "version", 1 },
+                                  { "last_attempt", 1000 - i } });
+    }
+    apply.append(QJsonObject{ { "host_id", "41" },
+                              { "profile_id", "p2" },
+                              { "state", "unapply" },
+                              { "version", 1 },
+                              { "last_attempt", 0 } });
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    // The five newest - hosts 1 down to 5 - plus the queued host 41.
+    ASSERT_EQ(tree->topLevelItemCount(), 6);
+    EXPECT_EQ(tree->topLevelItem(0)->data(0, Qt::UserRole).toString(), QStringLiteral("1"));
+    EXPECT_EQ(tree->topLevelItem(4)->data(0, Qt::UserRole).toString(), QStringLiteral("5"));
+    EXPECT_EQ(tree->topLevelItem(5)->data(0, Qt::UserRole).toString(), QStringLiteral("41"));
+}
+
+ //--------------------------------------------------------------------------------------------------
+// A host that owes work is shown wherever it stands: a host with an error and a host with an
+// owed removal stand past the limit of thirty and are in the table all the same.
+TEST_F(RouterProfilesWidgetApplyLimitTest, TheQueuedHostsStandPastTheLimit)
+{
+    RouterProfilesWidget widget;
+
+    QJsonArray apply;
+    for (int i = 1; i <= 32; ++i)
+    {
+        apply.append(QJsonObject{ { "host_id", QString::number(i) },
+                                  { "profile_id", "p1" },
+                                  { "state", "applied" },
+                                  { "version", 1 },
+                                  { "last_attempt", 1000 - i } });
+    }
+
+    // The error of host 33 and the removal of host 34 - the last attempted, past the thirty.
+    apply.append(QJsonObject{ { "host_id", "33" },
+                              { "profile_id", "p2" },
+                              { "state", "error" },
+                              { "version", 1 },
+                              { "last_attempt", 0 } });
+    apply.append(QJsonObject{ { "host_id", "34" },
+                              { "profile_id", "p3" },
+                              { "state", "unapply" },
+                              { "version", 1 },
+                              { "last_attempt", 0 } });
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    // The thirty newest - hosts 1 down to 30 - plus the two that owe work.
+    ASSERT_EQ(tree->topLevelItemCount(), 32);
+
+    QStringList shown;
+    for (int i = 0; i < tree->topLevelItemCount(); ++i)
+        shown.append(tree->topLevelItem(i)->data(0, Qt::UserRole).toString());
+    EXPECT_TRUE(shown.contains(QStringLiteral("33")));
+    EXPECT_TRUE(shown.contains(QStringLiteral("34")));
+    EXPECT_FALSE(shown.contains(QStringLiteral("31")));
+    EXPECT_FALSE(shown.contains(QStringLiteral("32")));
+}
+
 //--------------------------------------------------------------------------------------------------
 // A rebuild of the assignments tree does not throw the user back to the top: the rows are the
 // same rows, so the scrollbar takes the same range, and the position is put back after the
@@ -2216,11 +2531,14 @@ TEST(RouterProfilesWidgetTest, ApplyJournalKeepsItsScrollAcrossARebuild)
     RouterProfilesWidget widget;
 
     // Enough journal rows to make the table taller than the widget: with a table that fits
-    // there is nothing to scroll and the test would pass without testing anything.
+    // there is nothing to scroll and the test would pass without testing anything. The hosts
+    // are all distinct - the table keeps one row per host - and all of them applied, so the
+    // limit of the journal is what decides how many of them reach the table: the first thirty
+    // of the sixty, which is still more than the table can hold at once.
     QJsonArray apply;
     for (int i = 0; i < 60; ++i)
     {
-        apply.append(QJsonObject{ { "host_id", "42" },
+        apply.append(QJsonObject{ { "host_id", QString::number(42 + i) },
                                   { "profile_id", "p1" },
                                   { "state", "applied" },
                                   { "version", 1 } });

@@ -35,6 +35,16 @@ qint64 clampHostsPerPage(qint64 value)
     return qBound<qint64>(50, value, static_cast<qint64>(proto::router::kMaxHostPageSize));
 }
 
+// How many hosts the apply-status journal shows at once. The range the spin box offers is 1..1000;
+// anything else - a stored value written by hand, a value that is not a number at all - reads as
+// the default 30 rather than as a limit the journal cannot honour.
+qint64 clampApplyJournalLimit(qint64 value)
+{
+    if (value < 1 || value > 1000)
+        return 30;
+    return value;
+}
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -193,4 +203,29 @@ qint64 SettingsStore::hostsPerPage() const
 bool SettingsStore::setHostsPerPage(qint64 value)
 {
     return writeSetting(kSettingHostsPerPage, QString::number(clampHostsPerPage(value)));
+}
+
+//--------------------------------------------------------------------------------------------------
+qint64 SettingsStore::applyJournalLimit() const
+{
+    // The number of hosts the apply-status journal shows at once. An absent or spoiled value is
+    // the default the journal shipped with; a stored one is kept within the range the settings
+    // offer.
+    const QString value = readSetting(kSettingApplyJournalLimit);
+    if (value.isEmpty())
+        return 30;
+
+    bool ok = false;
+    const qint64 result = value.toLongLong(&ok);
+    if (!ok)
+        return 30;
+
+    return clampApplyJournalLimit(result);
+}
+
+//--------------------------------------------------------------------------------------------------
+bool SettingsStore::setApplyJournalLimit(qint64 value)
+{
+    return writeSetting(kSettingApplyJournalLimit,
+                        QString::number(clampApplyJournalLimit(value)));
 }

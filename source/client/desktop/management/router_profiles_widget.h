@@ -106,6 +106,7 @@ private slots:
     void onRefreshPressed();
     void onApplyPressed();
     void onDiscardPressed();
+    void onRemoveApplyPressed();
     void onApplyTimerTick();
 
 protected:
@@ -159,6 +160,16 @@ private:
     void startForceApply(const QStringList& host_ids);
 
     void updateAssignmentButtons();
+
+    // The button of the apply journal: it works on the one host row the journal has selected -
+    // the row carries the host id in its data - and stays out of the way of a clear that is
+    // still sending. Called on every change of the selection and after every rebuild of the
+    // journal, which takes the selection with it.
+    void updateApplyButtons();
+
+    // The question the clear apply asks: the host its records go with - the label the journal
+    // names it by - and the profiles of its rows, the ones the records speak for.
+    QString clearApplyQuestion(const QString& host_id) const;
 
     // The stored inheritance state of the host of |node| in the workspace the node stands in:
     // 0 - auto, 2 - disabled. The legacy "enabled" (1) reads as auto: the personal "on" is no
@@ -360,6 +371,10 @@ private:
     // A run of the force apply commands is going out: the button stays off for as long as it
     // stands, so a second run cannot send the same hosts twice.
     bool force_apply_in_flight_ = false;
+
+    // A clear-apply command is going out: the button of the journal stays off for as long as it
+    // stands, so a second clear cannot take the same host's rows twice.
+    bool clear_apply_in_flight_ = false;
 
     // The self-refresh of the application journal while the section is shown (the updates
     // section pattern): ticking is skipped while a fetch is already in flight.

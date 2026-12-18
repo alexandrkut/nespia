@@ -52,6 +52,7 @@
 #include "client/desktop/management/router_profile_params.h"
 #include "client/desktop/management/ui_router_profiles_widget.h"
 #include "client/router/router_controller.h"
+#include "client/storage/settings_store.h"
 #include "common/desktop/msg_box.h"
 #include "proto/router_admin.h"
 #include "proto/router_constants.h"
@@ -148,6 +149,36 @@ QStringList payloadDisabledUserNames(const QJsonValue& payload)
             names.append(entry.value("name").toString());
     }
     return names;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The states of the journal, the one the worst of them paints a mixed row with: the order of
+// concern the priority runs in - an error first, then what is still waiting to be sent, then
+// what is owed removal, and an application that went through last. A state the journal does not
+// know is read as a pending one, in the text, in the color, and here.
+int applyStatePriority(const QString& state)
+{
+    if (state == QLatin1String("error"))
+        return 0;
+    if (state == QLatin1String("pending"))
+        return 1;
+    if (state == QLatin1String("unapply"))
+        return 2;
+    return 3;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The localized name of a state of the journal. The strings are the ones the rows of the table
+// have always used; a state the journal does not know reads as a pending one.
+QString applyStateText(const QString& state)
+{
+    if (state == QLatin1String("applied"))
+        return RouterProfilesWidget::tr("Applied");
+    if (state == QLatin1String("error"))
+        return RouterProfilesWidget::tr("Error");
+    if (state == QLatin1String("unapply"))
+        return RouterProfilesWidget::tr("Unapply");
+    return RouterProfilesWidget::tr("Pending");
 }
 
 } // namespace
@@ -249,9 +280,17 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             &RouterProfilesWidget::onTransferLeftPressed);
 
     connect(ui->button_refresh, &QPushButton::clicked, this, &RouterProfilesWidget::onRefreshPressed);
+    connect(ui->button_remove_apply, &QPushButton::clicked, this,
+            &RouterProfilesWidget::onRemoveApplyPressed);
     connect(ui->button_apply, &QPushButton::clicked, this, &RouterProfilesWidget::onApplyPressed);
     connect(ui->button_discard, &QPushButton::clicked,
             this, &RouterProfilesWidget::onDiscardPressed);
+
+    // The button of the journal follows the selection of its table: the row the user picked
+    // carries the host the command would act on, and the rebuild of the table takes the
+    // selection with it.
+    connect(ui->tree_apply, &QTreeWidget::itemSelectionChanged, this,
+            &RouterProfilesWidget::updateApplyButtons);
 
     updateDraftButtons();
 }
@@ -1181,91 +1220,194 @@ void RouterProfilesWidget::rebuildApply()
         host_labels.insert(hostIdToString(host.host_id), hostLabel(host));
 
     QHash<QString, QString> profile_names;
-    for (const QJsonValue& value : profiles_)
+    for (const QJsonValue& value : std::as_const(profiles_))
     {
         const QJsonObject profile = value.toObject();
         profile_names.insert(profile.value("id").toString(),
                              profile.value("name").toString());
     }
 
-    // Newest first: the journal is read as a timeline, and the router lists the rows in the
-    // order it keeps them, not in the order they were attempted. This is a copy - apply_ stays
-    // exactly what the router sent, and the next fetch replaces it anyway; nothing else reads
-    // it in this order. A row with no attempt yet carries 0, the smallest value there is, so
-    // it lands at the end of the list on its own.
-    QList<QJsonObject> rows;
-    rows.reserve(apply_.size());
-    for (const QJsonValue& value : apply_)
-        rows.append(value.toObject());
+    // One row per host: the journal rows are gathered by the host they belong to. The rows of a
+    // host are ordered newest attempt first, then by the name of the profile - and the very same
+    // order every column reads them in, so the values of the columns line up under each other.
+    // A row with no attempt yet carries 0, the smallest value there is, so it lands at the end
+    // of its host's list on its own. This is a copy - apply_ stays exactly what the router sent,
+    // and the next fetch replaces it anyway; nothing else reads it in this order.
+    QHash<QString, QList<QJsonObject>> rows_of_host;
+    for (const QJsonValue& value : std::as_const(apply_))
+        rows_of_host[value.toObject().value("host_id").toString()].append(value.toObject());
 
-    std::stable_sort(rows.begin(), rows.end(),
-                     [](const QJsonObject& left, const QJsonObject& right)
+    for (auto it = rows_of_host.begin(); it != rows_of_host.end(); ++it)
+    {
+        QList<QJsonObject>& rows = it.value();
+        std::stable_sort(rows.begin(), rows.end(),
+                         [&profile_names](const QJsonObject& left, const QJsonObject& right)
+                         {
+                             const qint64 left_attempt = left.value("last_attempt").toInteger();
+                             const qint64 right_attempt = right.value("last_attempt").toInteger();
+                             if (left_attempt != right_attempt)
+                                 return left_attempt > right_attempt;
+
+                             const QString left_id = left.value("profile_id").toString();
+                             const QString right_id = right.value("profile_id").toString();
+                             return profile_names.value(left_id, left_id) <
+                                    profile_names.value(right_id, right_id);
+                         });
+    }
+
+    // The hosts in the order of the table: the newest attempt of the host on top - the journal
+    // is read as a timeline, and the router lists the rows in the order it keeps them, not in
+    // the order they were attempted - and the hosts that share their newest attempt in the order
+    // of their ids, so the table is the same table every time it is drawn.
+    const auto newestAttempt = [](const QList<QJsonObject>& rows)
+    {
+        qint64 newest = 0;
+        for (const QJsonObject& row : rows)
+            newest = std::max(newest, row.value("last_attempt").toInteger());
+        return newest;
+    };
+
+    auto owesWork = [](const QList<QJsonObject>& rows)
+    {
+        for (const QJsonObject& row : rows)
+        {
+            if (row.value("state").toString() != QLatin1String("applied"))
+                return true;
+        }
+        return false;
+    };
+
+    QStringList host_ids = rows_of_host.keys();
+    std::stable_sort(host_ids.begin(), host_ids.end(),
+                     [&rows_of_host, &newestAttempt](const QString& left, const QString& right)
                      {
-                         return left.value("last_attempt").toInteger() >
-                                right.value("last_attempt").toInteger();
+                         const qint64 left_newest = newestAttempt(rows_of_host.value(left));
+                         const qint64 right_newest = newestAttempt(rows_of_host.value(right));
+                         if (left_newest != right_newest)
+                             return left_newest > right_newest;
+                         return left < right;
                      });
 
-    for (const QJsonObject& row : rows)
+    // How many hosts the table shows at once. A host that still has work queued - a row that is
+    // not an application that went through - is shown wherever it stands, the limit or past it:
+    // the queue is what the journal is about, and a host owing a removal or carrying an error
+    // must not hide behind the limit. The hosts that owe nothing and stand past the limit are
+    // left out of the table altogether.
+    const qint64 limit = SettingsStore().applyJournalLimit();
+
+    // The separator the joined columns share, one separator in all of them.
+    const QString separator = QStringLiteral("; ");
+
+    int shown = 0;
+    for (int index = 0; index < host_ids.size(); ++index)
     {
-        const QString host_id = row.value("host_id").toString();
-        const QString profile_id = row.value("profile_id").toString();
-        const QString state = row.value("state").toString();
-        const QString detail = row.value("detail").toString();
+        const QString& host_id = host_ids.at(index);
+        const QList<QJsonObject>& rows = rows_of_host.value(host_id);
+
+        const bool queued = owesWork(rows);
+        if (!queued && shown >= limit)
+            continue;
+        ++shown;
+
+        QStringList names;
+        QStringList profile_ids;
+        QStringList states;
+        QStringList versions;
+        QStringList attempts;
+        QStringList details;
+        QStringList status_tips;
+        QStringList detail_tips;
+
+        QSet<QString> state_set;
+
+        for (const QJsonObject& row : std::as_const(rows))
+        {
+            const QString profile_id = row.value("profile_id").toString();
+            const QString profile_name = profile_names.value(profile_id, profile_id);
+            const QString state = row.value("state").toString();
+            const QString detail = row.value("detail").toString();
+            const qint64 version = row.value("version").toInteger();
+            const qint64 last_attempt = row.value("last_attempt").toInteger();
+
+            const QString state_text = applyStateText(state);
+            const QString attempt_text = last_attempt > 0
+                                             ? QDateTime::fromSecsSinceEpoch(
+                                                   last_attempt, Qt::LocalTime)
+                                                   .toString(QStringLiteral("yyyy-MM-dd HH:mm"))
+                                             : QStringLiteral("—");
+
+            names.append(profile_name);
+            profile_ids.append(profile_id);
+            states.append(state_text);
+            versions.append(QStringLiteral("v%1").arg(version));
+            attempts.append(attempt_text);
+            state_set.insert(state);
+
+            // The line of the status tooltip: the profile, its state, its version, its attempt -
+            // and the detail, when there is one to say.
+            QString status_tip = QStringLiteral("%1 — %2, v%3, %4")
+                                     .arg(profile_name, state_text,
+                                          QString::number(version), attempt_text);
+            if (!detail.isEmpty())
+                status_tip += QStringLiteral(", %1").arg(detail);
+            status_tips.append(status_tip);
+
+            if (!detail.isEmpty())
+            {
+                details.append(detail);
+                detail_tips.append(QStringLiteral("%1: %2").arg(profile_name, detail));
+            }
+        }
 
         auto* item = new QTreeWidgetItem(ui->tree_apply);
         const auto known = host_labels.constFind(host_id);
         item->setText(0, known != host_labels.constEnd()
                              ? QStringLiteral("%1 (%2)").arg(*known, host_id)
                              : host_id);
-        item->setText(1, profile_names.value(profile_id, profile_id));
-        item->setText(3, QStringLiteral("v%1").arg(row.value("version").toInteger()));
+        item->setText(1, names.join(separator));
+        item->setText(2, states.join(separator));
+        item->setText(3, versions.join(separator));
+        item->setText(4, attempts.join(separator));
+        item->setText(5, details.join(separator));
 
-        const qint64 last_attempt = row.value("last_attempt").toInteger();
-        item->setText(4, last_attempt > 0
-                             ? QDateTime::fromSecsSinceEpoch(last_attempt, Qt::LocalTime)
-                                   .toString(QStringLiteral("yyyy-MM-dd HH:mm"))
-                             : QStringLiteral("—"));
+        // The icon of a single state - applied, error - survives a host of one state; a host of
+        // mixed states gets no icon, there is no icon for a mix, and the color takes the worst
+        // state the host has.
+        int worst = 3;
+        for (const QString& state : std::as_const(state_set))
+            worst = std::min(worst, applyStatePriority(state));
 
-        item->setText(5, detail);
-
-        if (state == QLatin1String("applied"))
+        if (state_set.size() == 1)
         {
-            item->setIcon(2, QIcon(QStringLiteral(":/img/done.svg")));
-            item->setText(2, tr("Applied"));
-            item->setForeground(2, QBrush(QColor(QStringLiteral("#2e7d32"))));
-        }
-        else if (state == QLatin1String("error"))
-        {
-            item->setIcon(2, QIcon(QStringLiteral(":/img/cancel.svg")));
-            item->setText(2, tr("Error"));
-            item->setForeground(2, QBrush(QColor(QStringLiteral("#c62828"))));
-        }
-        else if (state == QLatin1String("unapply"))
-        {
-            // The profile stopped applying to this host and its users are owed removal - a
-            // state of its own, not a pending application.
-            item->setText(2, tr("Unapply"));
-            item->setForeground(2, QBrush(QColor(QStringLiteral("#ef6c00"))));
-        }
-        else
-        {
-            // "pending" - and anything else the journal may grow - is waiting to be sent.
-            item->setText(2, tr("Pending"));
-            item->setForeground(2, QBrush(QColor(QStringLiteral("#b58900"))));
+            const QString state = *state_set.constBegin();
+            if (state == QLatin1String("applied"))
+                item->setIcon(2, QIcon(QStringLiteral(":/img/done.svg")));
+            else if (state == QLatin1String("error"))
+                item->setIcon(2, QIcon(QStringLiteral(":/img/cancel.svg")));
         }
 
-        if (!detail.isEmpty())
-        {
-            item->setToolTip(2, detail);
-            item->setToolTip(5, detail);
-        }
+        static const QColor kStateColors[] = {
+            QColor(QStringLiteral("#c62828")),   // error
+            QColor(QStringLiteral("#b58900")),   // pending - and anything unknown
+            QColor(QStringLiteral("#ef6c00")),   // unapply
+            QColor(QStringLiteral("#2e7d32")),   // applied
+        };
+        item->setForeground(2, QBrush(kStateColors[worst]));
+
+        item->setData(0, Qt::UserRole, host_id);
         item->setToolTip(0, host_id);
-        item->setToolTip(1, profile_id);
+        item->setToolTip(1, profile_ids.join(QStringLiteral("\n")));
+        item->setToolTip(2, status_tips.join(QStringLiteral("\n")));
+        if (!detail_tips.isEmpty())
+            item->setToolTip(5, detail_tips.join(QStringLiteral("\n")));
     }
 
     // And the position back, last of everything: the rows are the same rows, so the range is
     // the same range and the position fits exactly as it stood.
     ui->tree_apply->verticalScrollBar()->setValue(scroll_position);
+
+    // The rebuild took the selection with it; the button of the journal follows the selection.
+    updateApplyButtons();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1514,6 +1656,18 @@ void RouterProfilesWidget::updateAssignmentButtons()
     // gives it nothing - and stays out of the way of a run that is still sending.
     ui->button_force_apply->setEnabled(!force_apply_in_flight_ &&
                                        !forceApplyHosts(nodes).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The button of the apply journal follows the selection of its table: it works on the one host
+// row the user picked - the row carries the host id in its data - and stays out of the way of a
+// clear that is still sending, the way the draft run keeps Apply and Discard out of the way of
+// itself. The rebuild of the table takes the selection with it, so the journal rebuild calls
+// this as well.
+void RouterProfilesWidget::updateApplyButtons()
+{
+    ui->button_remove_apply->setEnabled(!clear_apply_in_flight_ &&
+                                        ui->tree_apply->selectedItems().size() == 1);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2766,6 +2920,78 @@ void RouterProfilesWidget::startForceApply(const QStringList& host_ids)
     };
 
     (*send_next)(0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The question the clear apply asks: the host its records go with - the label the journal names
+// it by - and the profiles of its rows, the ones the records speak for.
+QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
+{
+    QStringList names;
+    for (const QJsonValue& value : std::as_const(apply_))
+    {
+        const QJsonObject row = value.toObject();
+        if (row.value("host_id").toString() != host_id)
+            continue;
+
+        const QString profile_id = row.value("profile_id").toString();
+        QString name = profile_id;
+        for (const QJsonValue& value : std::as_const(profiles_))
+        {
+            const QJsonObject profile = value.toObject();
+            if (profile.value("id").toString() == profile_id)
+            {
+                name = profile.value("name").toString();
+                break;
+            }
+        }
+        names.append(name);
+    }
+
+    const QStringList labels = hostLabelsOf(QStringList{ host_id });
+
+    return tr("Remove the apply records of host %1 (profiles: %2)?")
+        .arg(labels.constFirst(), names.join(QStringLiteral(", ")));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The button of the journal: the records of the selected host - its queue and its journal
+// together - go to the router behind the question that names the host and its profiles. What
+// the host carries is left as it stands: nothing is reconciled and nothing is applied again,
+// the way the command itself says - the button serves the hosts that are gone from the router
+// while their queue still hangs on. The journal is read again when the answer comes, the way
+// sendProfileCommand reads it after every command, and the button stays off for as long as the
+// command is on its way.
+void RouterProfilesWidget::onRemoveApplyPressed()
+{
+    const QList<QTreeWidgetItem*> selected = ui->tree_apply->selectedItems();
+    if (selected.size() != 1 || clear_apply_in_flight_)
+        return;
+
+    const QString host_id = selected.first()->data(0, Qt::UserRole).toString();
+    if (host_id.isEmpty())
+        return;
+
+    if (MsgBox::question(this, clearApplyQuestion(host_id)) != MsgBox::Yes)
+        return;
+
+    clear_apply_in_flight_ = true;
+    updateApplyButtons();
+
+    sendProfileCommand(
+        proto::router::kCommandProfileClearApply,
+        QJsonObject{ { "host_id", host_id } },
+        [this](const QJsonObject&)
+        {
+            clear_apply_in_flight_ = false;
+            updateApplyButtons();
+        },
+        tr("Failed to remove the apply records: %1"),
+        [this]
+        {
+            clear_apply_in_flight_ = false;
+            updateApplyButtons();
+        });
 }
 
 //--------------------------------------------------------------------------------------------------

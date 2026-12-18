@@ -177,6 +177,10 @@ SettingsTab::SettingsTab(QWidget* parent)
     int page_index = ui->combo_hosts_per_page->findData(store.hostsPerPage());
     ui->combo_hosts_per_page->setCurrentIndex(page_index >= 0 ? page_index : 1);
 
+    // How many hosts the apply-status journal shows at once; the spin box offers the range the
+    // store accepts, so a stored value is always within it.
+    ui->spinbox_apply_journal_limit->setValue(static_cast<int>(store.applyJournalLimit()));
+
     ui->combo_router_session_type->addItem(tr("Administrator"), proto::router::SESSION_TYPE_ADMIN);
     ui->combo_router_session_type->addItem(tr("Manager"), proto::router::SESSION_TYPE_MANAGER);
     ui->combo_router_session_type->addItem(tr("Operator"), proto::router::SESSION_TYPE_OPERATOR);
@@ -299,6 +303,8 @@ SettingsTab::SettingsTab(QWidget* parent)
             this, &SettingsTab::onSettingsChanged);
     connect(ui->combo_hosts_per_page, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsTab::onHostsPerPageChanged);
+    connect(ui->spinbox_apply_journal_limit, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, &SettingsTab::onApplyJournalLimitChanged);
     connect(ui->combo_proxy_type, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SettingsTab::onProxyTypeChanged);
     connect(ui->checkbox_auto_unlock, &QCheckBox::toggled, this, &SettingsTab::onAutoUnlockToggled);
@@ -474,6 +480,17 @@ void SettingsTab::onHostsPerPageChanged()
     LOG(INFO) << "[ACTION] Hosts per page changed:" << page_size;
     SettingsStore().setHostsPerPage(page_size);
     emit sig_hostsPerPageChanged(page_size);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The apply-status journal limit is stored as it is changed - the journal reads it on its next
+// rebuild, and no signal follows it: nothing else in the section depends on the number.
+void SettingsTab::onApplyJournalLimitChanged()
+{
+    const qint64 limit = ui->spinbox_apply_journal_limit->value();
+
+    LOG(INFO) << "[ACTION] Apply journal limit changed:" << limit;
+    SettingsStore().setApplyJournalLimit(limit);
 }
 
 //--------------------------------------------------------------------------------------------------

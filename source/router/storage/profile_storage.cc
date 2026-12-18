@@ -1059,6 +1059,36 @@ std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::
 }
 
 //--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::dequeueHost(const std::string& host_id, qint64* removed)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (host_id.empty())
+        return proto::router::kErrorInvalidData;
+
+    if (removed)
+        *removed = 0;
+
+    SqlQuery query(db_, "DELETE FROM profile_apply_state WHERE host_id=?");
+    query.addText(host_id);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to drop the rows of the host:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (removed)
+        *removed = db_.changes();
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
 std::string_view ProfileStorage::requeue(const std::string& host_id,
                                          const QList<std::string>& profile_ids, qint64* requeued)
 {

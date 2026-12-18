@@ -613,6 +613,47 @@ TEST_F(ProfileStorageTest, QueueIsQueuedAndAnswered)
     EXPECT_TRUE(all.isEmpty());
 }
 
+ //--------------------------------------------------------------------------------------------------
+// The clear of a whole host: dequeueHost takes every row of the host - the queue and the
+// journal together - and reports how many went, and the rows of the other hosts stay. A host
+// that had none is not an error: the count is simply zero. An empty host id is invalid data.
+TEST_F(ProfileStorageTest, DequeueHostDropsTheRowsOfTheHostAlone)
+{
+    const std::string applied_id = addProfile("host_config", "applied");
+    const std::string pending_id = addProfile("host_config", "pending");
+    const std::string unapply_id = addProfile("host_config", "unapply");
+
+    ASSERT_EQ(storage_.enqueue("h1", pending_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueue("h1", applied_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", applied_id, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", unapply_id, 1, QStringList()),
+              proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.enqueue("h2", pending_id, 1), proto::router::kErrorOk);
+
+    ASSERT_EQ(rowsOf("h1").size(), 3);
+    ASSERT_EQ(rowsOf("h2").size(), 1);
+
+    qint64 removed = -1;
+    EXPECT_EQ(storage_.dequeueHost("h1", &removed), proto::router::kErrorOk);
+    EXPECT_EQ(removed, 3);
+
+    EXPECT_TRUE(rowsOf("h1").isEmpty());
+
+    const QList<ProfileStorage::ApplyState> h2_rows = rowsOf("h2");
+    ASSERT_EQ(h2_rows.size(), 1);
+    EXPECT_EQ(h2_rows.constFirst().profile_id, pending_id);
+
+    // A host that had none is not an error - the count is simply zero.
+    removed = -1;
+    EXPECT_EQ(storage_.dequeueHost("h3", &removed), proto::router::kErrorOk);
+    EXPECT_EQ(removed, 0);
+
+    // An empty host id is invalid data and takes nothing with it.
+    EXPECT_EQ(storage_.dequeueHost(std::string(), &removed), proto::router::kErrorInvalidData);
+    ASSERT_EQ(rowsOf("h2").size(), 1);
+}
+
 //--------------------------------------------------------------------------------------------------
 // The re-queue of the force apply: the applied and the errored rows of the listed profiles go
 // back to pending with their answers gone, the pending and the unapplication rows are left

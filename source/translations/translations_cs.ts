@@ -10009,13 +10009,13 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="64"/>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="342"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="355"/>
         <source>Version</source>
         <translation type="unfinished">Verze</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="72"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="372"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="411"/>
         <source>No host profiles yet.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10036,8 +10036,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1827"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1872"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1981"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2026"/>
         <source>Save current host users as profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10058,7 +10058,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="214"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2811"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3037"/>
         <source>Enable inheritance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10074,7 +10074,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="263"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3163"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3389"/>
         <source>Apply</source>
         <translation type="unfinished">Použít</translation>
     </message>
@@ -10124,287 +10124,307 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="308"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="311"/>
+        <source>Remove the apply records of the selected host - its queue and its journal - without applying anything again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="314"/>
+        <source>Remove from queue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="321"/>
         <source>Refresh</source>
         <translation type="unfinished">Obnovit</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="327"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="340"/>
         <source>Host</source>
         <translation type="unfinished">Hostitel</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="332"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="345"/>
         <source>Profile</source>
         <translation type="unfinished">Profil</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="337"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="350"/>
         <source>Status</source>
         <translation type="unfinished">Stav</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="347"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="360"/>
         <source>Attempt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.ui" line="352"/>
+        <location filename="../client/desktop/management/router_profiles_widget.ui" line="365"/>
         <source>Details</source>
         <translation type="unfinished">Podrobnosti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="360"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="399"/>
         <source>Unable to load host profiles.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="550"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1813"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2739"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="589"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1967"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2893"/>
         <source>No session to the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="605"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="644"/>
         <source> (to delete)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="619"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="658"/>
         <source>Credentials</source>
         <translation type="unfinished">Přihlašovací údaje</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="620"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="659"/>
         <source>Host settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="621"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="660"/>
         <source>by %1
 %2
 %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="760"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="799"/>
         <source>No workspace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="808"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1046"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="847"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1085"/>
         <source> (no inheritance)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1003"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1042"/>
         <source>Applied; the inheritance is turned off - the profile stays on the host without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1121"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1131"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1160"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1170"/>
         <source>from folder &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1135"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1174"/>
         <source>from workspace &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1234"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="176"/>
         <source>Applied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1240"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="178"/>
         <source>Error</source>
         <translation type="unfinished">Chyba</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1247"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="180"/>
         <source>Unapply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1253"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="181"/>
         <source>Pending</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1924"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2078"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2522"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2676"/>
         <source>Enable inheritance for %1 in all of its workspaces?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2525"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2679"/>
         <source>Enable inheritance for %1 in all of its workspaces and remove the profiles %2 from it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2669"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2823"/>
         <source>Force apply the profiles to %1?
 The profiles are sent again and overwrite the hosts: any change made locally on them - users, settings - is replaced by what the profiles say they have.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2722"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2876"/>
         <source>Failed to force apply the profiles: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2805"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3031"/>
         <source>Reset to inherited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="227"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2811"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3037"/>
         <source>Disable inheritance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2509"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2665"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2663"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2819"/>
         <source>%1 and %2 more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2531"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2685"/>
         <source>Enable inheritance in %1 (groups: %2; hosts: %3)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2541"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2695"/>
         <source>Remove the profiles %1 from them?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2911"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2953"/>
+        <source>Remove the apply records of host %1 (profiles: %2)?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2989"/>
+        <source>Failed to remove the apply records: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3137"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will stop getting the profile &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2917"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3143"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will get the profile &quot;%2&quot; (%3).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3163"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3389"/>
         <source>Apply (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3194"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3420"/>
         <source>Discard all staged changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3271"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3497"/>
         <source>Failed to assign the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3277"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3503"/>
         <source>Failed to remove the assignment: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3287"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3513"/>
         <source>Failed to change the inheritance: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3381"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3607"/>
         <source>Discard unsaved profile changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3253"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3259"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3479"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3485"/>
         <source>Failed to save the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2151"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2305"/>
         <source>Disable inheritance for the folder %1?
 The hosts of it will stop getting the default profiles of the folders above it and of the workspace; the default profiles of the folder itself keep coming; the profiles assigned to them by name stay; the profiles already applied stay on the hosts without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2161"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2315"/>
         <source>Disable inheritance for %1?
 The host will stop getting the default profiles of the workspace of the selected place and of its folders; the profiles assigned to it by name stay; the profiles already applied stay on the host without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2169"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2323"/>
         <source>Disable inheritance for %1?
 The hosts will stop getting the default profiles of their workspaces and folders entirely; the folders will keep their own default profiles and stop passing the ones above them on; the profiles assigned to them by name stay; the profiles already applied stay on the hosts without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3265"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3491"/>
         <source>Failed to delete the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1806"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1960"/>
         <source>No host is known to the router yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="809"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="848"/>
         <source>The hosts of this folder take no default profiles from the folders above it and from the workspace; the default profiles of the folder itself keep coming.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="855"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="894"/>
         <source>Assigned to the folder; not passed to the hosts above - the inheritance is turned off.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1047"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1086"/>
         <source>This host turned the inheritance of this place off itself: it takes no default profiles here at all, the ones of the folder it sits in included; the profiles assigned to it by name stay.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1056"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1095"/>
         <source>This host sits in the root of its workspace: the default profiles of the workspace reach it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1828"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1982"/>
         <source>Host:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1848"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2002"/>
         <source>The host did not answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1862"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2016"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1872"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2026"/>
         <source>Profile name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="1880"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2034"/>
         <source>The profile name can not be empty.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11639,22 +11659,22 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Povolen</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="712"/>
+        <location filename="../client/desktop/settings_tab.ui" line="729"/>
         <source>Check for updates on startup:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="796"/>
+        <location filename="../client/desktop/settings_tab.ui" line="813"/>
         <source>Update Settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="892"/>
+        <location filename="../client/desktop/settings_tab.ui" line="909"/>
         <source>Save Settings</source>
         <translation>Uložit nastavení</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="453"/>
+        <location filename="../client/desktop/settings_tab.ui" line="470"/>
         <source>Security</source>
         <translation>Zabezpečení</translation>
     </message>
@@ -11679,78 +11699,83 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="459"/>
+        <location filename="../client/desktop/settings_tab.ui" line="450"/>
+        <source>Apply journal limit:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/settings_tab.ui" line="476"/>
         <source>Lock after inactivity:</source>
         <translation>Uzamykat po nečinnosti:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="473"/>
+        <location filename="../client/desktop/settings_tab.ui" line="490"/>
         <source>Unlock automatically on startup</source>
         <translation>Automaticky odemknout při spuštění</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="480"/>
+        <location filename="../client/desktop/settings_tab.ui" line="497"/>
         <source>Change Master Password...</source>
         <translation>Změnit hlavní heslo...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="551"/>
+        <location filename="../client/desktop/settings_tab.ui" line="568"/>
         <source>MCP Connector</source>
         <translation>MCP konektor</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="557"/>
+        <location filename="../client/desktop/settings_tab.ui" line="574"/>
         <source>Allow the use of MCP</source>
         <translation>Povolit použití MCP</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="564"/>
+        <location filename="../client/desktop/settings_tab.ui" line="581"/>
         <source>Add this command to the MCP servers of the AI application:</source>
         <translation>Přidejte tento příkaz do seznamu MCP serverů v aplikaci AI:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="587"/>
+        <location filename="../client/desktop/settings_tab.ui" line="604"/>
         <source>Copy</source>
         <translation>Kopírovat</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="603"/>
+        <location filename="../client/desktop/settings_tab.ui" line="620"/>
         <source>Allowed Session Types</source>
         <translation>Povolené typy relací</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="617"/>
+        <location filename="../client/desktop/settings_tab.ui" line="634"/>
         <source>Actions</source>
         <translation>Akce</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="623"/>
+        <location filename="../client/desktop/settings_tab.ui" line="640"/>
         <source>Confirm actions automatically</source>
         <translation>Automaticky potvrzovat akce</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="630"/>
+        <location filename="../client/desktop/settings_tab.ui" line="647"/>
         <source>Allow signing in with saved credentials</source>
         <translation>Povolit přihlášení pomocí uložených přihlašovacích údajů</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="701"/>
+        <location filename="../client/desktop/settings_tab.ui" line="718"/>
         <location filename="../client/desktop/settings_tab.cc" line="111"/>
         <source>Update</source>
         <translation>Aktualizovat</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="736"/>
+        <location filename="../client/desktop/settings_tab.ui" line="753"/>
         <source>Update channel:</source>
         <translation>Kanál aktualizací:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="722"/>
+        <location filename="../client/desktop/settings_tab.ui" line="739"/>
         <source>Update server:</source>
         <translation>Server aktualizací:</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.ui" line="779"/>
+        <location filename="../client/desktop/settings_tab.ui" line="796"/>
         <source>Check for updates</source>
         <translation>Zkontrolovat aktualizace</translation>
     </message>
@@ -11786,102 +11811,102 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>1 rok</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="187"/>
+        <location filename="../client/desktop/settings_tab.cc" line="191"/>
         <source>Do not lock</source>
         <translation>Neuzamykat</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="188"/>
+        <location filename="../client/desktop/settings_tab.cc" line="192"/>
         <source>1 minute</source>
         <translation>1 minuta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="189"/>
+        <location filename="../client/desktop/settings_tab.cc" line="193"/>
         <source>5 minutes</source>
         <translation>5 minut</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="190"/>
+        <location filename="../client/desktop/settings_tab.cc" line="194"/>
         <source>10 minutes</source>
         <translation>10 minut</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="191"/>
+        <location filename="../client/desktop/settings_tab.cc" line="195"/>
         <source>30 minutes</source>
         <translation>30 minut</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="192"/>
+        <location filename="../client/desktop/settings_tab.cc" line="196"/>
         <source>1 hour</source>
         <translation>1 hodina</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="207"/>
+        <location filename="../client/desktop/settings_tab.cc" line="211"/>
         <source>No proxy</source>
         <translation>Bez proxy serveru</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="783"/>
+        <location filename="../client/desktop/settings_tab.cc" line="800"/>
         <source>Stable</source>
         <translation>Stabilní</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="785"/>
+        <location filename="../client/desktop/settings_tab.cc" line="802"/>
         <source>Beta</source>
         <translation>Beta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="787"/>
+        <location filename="../client/desktop/settings_tab.cc" line="804"/>
         <source>Alpha</source>
         <translation>Alfa</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="595"/>
+        <location filename="../client/desktop/settings_tab.cc" line="612"/>
         <source>Failed to save the settings.</source>
         <translation>Nepodařilo se uložit nastavení.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="612"/>
+        <location filename="../client/desktop/settings_tab.cc" line="629"/>
         <source>The new language will be applied after the application is restarted.</source>
         <translation>Nový jazyk bude použit po restartování aplikace.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="454"/>
+        <location filename="../client/desktop/settings_tab.cc" line="460"/>
         <source>Choose path</source>
         <translation>Vyberte cestu</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="366"/>
+        <location filename="../client/desktop/settings_tab.cc" line="372"/>
         <source>The settings have unsaved changes. Close the tab without saving?</source>
         <translation>Nastavení obsahuje neuložené změny. Zavřít kartu bez uložení?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="435"/>
+        <location filename="../client/desktop/settings_tab.cc" line="441"/>
         <source>The synchronized data on the router and on the other devices of the account will be replaced with the data of this device. Reset the synchronization?</source>
         <translation>Synchronizovaná data na routeru a na ostatních zařízeních účtu budou nahrazena daty tohoto zařízení. Resetovat synchronizaci?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="445"/>
+        <location filename="../client/desktop/settings_tab.cc" line="451"/>
         <source>Failed to reset the synchronization.</source>
         <translation>Nepodařilo se resetovat synchronizaci.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="615"/>
+        <location filename="../client/desktop/settings_tab.cc" line="632"/>
         <source>The settings will be applied after the application is restarted.</source>
         <translation>Nastavení budou použita po restartování aplikace.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="645"/>
+        <location filename="../client/desktop/settings_tab.cc" line="662"/>
         <source>Change Master Password</source>
         <translation>Změnit hlavní heslo</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="647"/>
+        <location filename="../client/desktop/settings_tab.cc" line="664"/>
         <source>Enter your current password and choose a new one.</source>
         <translation>Zadejte aktuální heslo a zvolte nové.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/settings_tab.cc" line="655"/>
+        <location filename="../client/desktop/settings_tab.cc" line="672"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation>
             <numerusform>Heslo nemůže být kratší než %n znak.</numerusform>
@@ -11890,12 +11915,12 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="662"/>
+        <location filename="../client/desktop/settings_tab.cc" line="679"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation>Zadané heslo nesplňuje požadavky na zabezpečení!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/settings_tab.cc" line="663"/>
+        <location filename="../client/desktop/settings_tab.cc" line="680"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation>
             <numerusform>Heslo musí obsahovat malá a velká písmena, číslice a nemělo by být kratší než %n znak.</numerusform>
@@ -11904,119 +11929,119 @@ The hosts will stop getting the default profiles of their workspaces and folders
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="666"/>
+        <location filename="../client/desktop/settings_tab.cc" line="683"/>
         <source>Do you want to enter a different password?</source>
         <translation>Chcete zadat jiné heslo?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="679"/>
+        <location filename="../client/desktop/settings_tab.cc" line="696"/>
         <source>Invalid current password.</source>
         <translation>Neplatné aktuální heslo.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="683"/>
+        <location filename="../client/desktop/settings_tab.cc" line="700"/>
         <source>Some records of the database are damaged. Fix or delete them and try again.</source>
         <translation>Některé záznamy databáze jsou poškozeny. Opravte je nebo odstraňte a zkuste to znovu.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="687"/>
+        <location filename="../client/desktop/settings_tab.cc" line="704"/>
         <source>Unable to change the password.</source>
         <translation>Nelze změnit heslo.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="716"/>
+        <location filename="../client/desktop/settings_tab.cc" line="733"/>
         <source>Unable to read the proxy settings.</source>
         <translation>Nelze číst nastavení proxy serveru.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="789"/>
+        <location filename="../client/desktop/settings_tab.cc" line="806"/>
         <source>Yes</source>
         <translation type="unfinished">Ano</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="789"/>
+        <location filename="../client/desktop/settings_tab.cc" line="806"/>
         <source>No</source>
         <translation type="unfinished">Ne</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="838"/>
+        <location filename="../client/desktop/settings_tab.cc" line="855"/>
         <source>The key of the database will be stored on this computer. Any program running under your account will be able to read it, even when the application is not running.</source>
         <translation>Klíč databáze bude uložen v tomto počítači. Bude jej moci přečíst jakýkoli program spuštěný pod vaším účtem, a to i v době, kdy aplikace neběží.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="841"/>
+        <location filename="../client/desktop/settings_tab.cc" line="858"/>
         <source>Do you want to continue?</source>
         <translation>Chcete pokračovat?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="852"/>
+        <location filename="../client/desktop/settings_tab.cc" line="869"/>
         <source>Unlock Automatically</source>
         <translation>Automatické odemknutí</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="854"/>
+        <location filename="../client/desktop/settings_tab.cc" line="871"/>
         <source>Enter the master password to unlock the application automatically on startup.</source>
         <translation>Zadejte hlavní heslo pro automatické odemknutí aplikace při spuštění.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="864"/>
+        <location filename="../client/desktop/settings_tab.cc" line="881"/>
         <source>Invalid master password.</source>
         <translation>Neplatné hlavní heslo.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="868"/>
+        <location filename="../client/desktop/settings_tab.cc" line="885"/>
         <source>Unable to unlock the database.</source>
         <translation>Nelze odemknout databázi.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="882"/>
+        <location filename="../client/desktop/settings_tab.cc" line="899"/>
         <source>Unable to turn on the automatic unlock.</source>
         <translation>Nelze zapnout automatické odemknutí.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="898"/>
-        <location filename="../client/desktop/settings_tab.cc" line="941"/>
+        <location filename="../client/desktop/settings_tab.cc" line="915"/>
+        <location filename="../client/desktop/settings_tab.cc" line="958"/>
         <source>Failed to read the router.</source>
         <translation>Nepodařilo se načíst router.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="950"/>
+        <location filename="../client/desktop/settings_tab.cc" line="967"/>
         <source>An invalid router address was entered.</source>
         <translation>Byla zadána neplatná adresa routeru.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="958"/>
+        <location filename="../client/desktop/settings_tab.cc" line="975"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, . characters.</source>
         <translation>Uživatelské jméno nemůže být prázdné a může obsahovat pouze písmena, číslice a znaky _, -, .</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="966"/>
+        <location filename="../client/desktop/settings_tab.cc" line="983"/>
         <source>Password cannot be empty.</source>
         <translation>Heslo nemůže být prázdné.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="993"/>
-        <location filename="../client/desktop/settings_tab.cc" line="1023"/>
+        <location filename="../client/desktop/settings_tab.cc" line="1010"/>
+        <location filename="../client/desktop/settings_tab.cc" line="1040"/>
         <source>Failed to save the router.</source>
         <translation>Nepodařilo se uložit router.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="180"/>
+        <location filename="../client/desktop/settings_tab.cc" line="184"/>
         <source>Administrator</source>
         <translation>Administrátor</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="181"/>
+        <location filename="../client/desktop/settings_tab.cc" line="185"/>
         <source>Manager</source>
         <translation>Správce</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="182"/>
+        <location filename="../client/desktop/settings_tab.cc" line="186"/>
         <source>Operator</source>
         <translation>Operátor</translation>
     </message>
     <message>
-        <location filename="../client/desktop/settings_tab.cc" line="1012"/>
+        <location filename="../client/desktop/settings_tab.cc" line="1029"/>
         <source>The synchronized data of this device will be sent to the storage of the account &quot;%1&quot;. Continue?</source>
         <translation>Synchronizovaná data tohoto zařízení budou odeslána do úložiště účtu &quot;%1&quot;. Pokračovat?</translation>
     </message>

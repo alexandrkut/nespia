@@ -444,6 +444,23 @@
                   </property>
                  </widget>
                 </item>
+                <item row="4" column="0">
+                 <widget class="QLabel" name="label_apply_journal_limit">
+                  <property name="text">
+                   <string>Apply journal limit:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="4" column="1" colspan="2">
+                 <widget class="QSpinBox" name="spinbox_apply_journal_limit">
+                  <property name="minimum">
+                   <number>1</number>
+                  </property>
+                  <property name="maximum">
+                   <number>1000</number>
+                  </property>
+                 </widget>
+                </item>
                </layout>
               </widget>
              </item>

@@ -179,6 +179,13 @@ public:
     // is left alone - the retroactive rollback of what was applied was dropped by the user.
     std::string_view dequeue(const std::string& host_id, const std::string& profile_id);
 
+    // Drops every row of |host_id| - the queue and the journal together - and reports in
+    // |removed| how many went (zero when the host had none; that is not an error). Nothing is
+    // re-applied and nothing is reconciled: the rows go and what the host carries is left as it
+    // stands, so the command serves the hosts that are gone from the router while their queue
+    // still hangs on.
+    std::string_view dequeueHost(const std::string& host_id, qint64* removed);
+
     // Puts the queue rows of |host_id| for the listed profiles back: every row that stands at
     // applied or error becomes pending with an empty detail - the answer of the host is not
     // current any more, the profile goes out again on purpose (e.g. after a change made locally

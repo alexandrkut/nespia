@@ -303,6 +303,19 @@
               </spacer>
              </item>
              <item>
+              <widget class="QPushButton" name="button_remove_apply">
+               <property name="enabled">
+                <bool>false</bool>
+               </property>
+               <property name="toolTip">
+                <string>Remove the apply records of the selected host - its queue and its journal - without applying anything again</string>
+               </property>
+               <property name="text">
+                <string>Remove from queue</string>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="QPushButton" name="button_refresh">
                <property name="text">
                 <string>Refresh</string>

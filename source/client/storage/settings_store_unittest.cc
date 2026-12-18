@@ -123,3 +123,34 @@ TEST_F(SettingsStoreTest, HostsPerPageDefaultsTo100AndClampsWhatItIsGiven)
     ASSERT_TRUE(settings_store_.setHostsPerPage(-10));
     EXPECT_EQ(settings_store_.hostsPerPage(), 100);
 }
+
+//--------------------------------------------------------------------------------------------------
+// The number of hosts the apply-status journal shows at once: absent means the default the journal
+// shipped with, a stored value is kept, and anything a caller could store by mistake falls back to
+// that default instead of ever reaching the journal.
+TEST_F(SettingsStoreTest, ApplyJournalLimitDefaultsTo30AndClampsWhatItIsGiven)
+{
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 30);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(50));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 50);
+
+    Database reopened;
+    ASSERT_TRUE(reopened.open(file_path_));
+    EXPECT_EQ(SettingsStore(reopened).applyJournalLimit(), 50);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(1000));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 1000);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(1));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 1);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(0));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 30);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(-10));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 30);
+
+    ASSERT_TRUE(settings_store_.setApplyJournalLimit(5000));
+    EXPECT_EQ(settings_store_.applyJournalLimit(), 30);
+}

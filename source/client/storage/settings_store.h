@@ -53,6 +53,11 @@ public:
 
     qint64 hostsPerPage() const;
     bool setHostsPerPage(qint64 value);
+
+    // How many hosts the apply-status journal shows at once: the newest ones, and every host
+    // that still has work queued regardless of the limit. Absent or out of range means 30.
+    qint64 applyJournalLimit() const;
+    bool setApplyJournalLimit(qint64 value);
 };
 
 #endif // CLIENT_STORAGE_SETTINGS_STORE_H

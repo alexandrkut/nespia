@@ -417,6 +417,12 @@ message ProfileRequest
     // "profile_set_group_inheritance" - params: group_id, state. state is "enabled" or
     //                      "disabled": whether the hosts under the group take the default
     //                      profiles (their own, their parents', the workspace's) at all.
+    // "profile_clear_apply"   - params: host_id. Removes every apply state row of the host -
+    //                      the queue and the journal together - and re-applies nothing: the
+    //                      command serves the hosts that are gone from the router while their
+    //                      queue still hangs on, and a live host would be queued again by the
+    //                      reconcile the command deliberately does not run. "invalid_data" is
+    //                      the answer to an empty or malformed host_id.
     // The router puts the name of the administrator into params as "initiator" before the command
     // runs, replacing whatever the client sent: the author of a change is never taken from the
     // request.

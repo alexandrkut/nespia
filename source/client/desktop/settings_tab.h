@@ -65,6 +65,7 @@ private slots:
     void onResetSyncClicked();
     void onSelectBackupPath();
     void onHostsPerPageChanged();
+    void onApplyJournalLimitChanged();
     void onProxyTypeChanged();
     void onAutoUnlockToggled();
     void onSaveSettings();
