@@ -2832,291 +2832,297 @@ Credenziali sostituite: %2</translation>
 <context>
     <name>DesktopToolBar</name>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="120"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="123"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="121"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="124"/>
         <source>Lock toolbar</source>
         <translation>Blocca barra strumenti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="132"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="133"/>
         <source>Auto size</source>
         <translation>Dimensione automatica</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="135"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="136"/>
         <source>Automatic window size</source>
         <translation>Dimensionamento finestra automatico</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="147"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="148"/>
         <source>Full screen</source>
         <translation>Schermo intero</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="150"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="151"/>
         <source>Switch to full screen mode or back</source>
         <translation>Passa a schermo intero o finestra</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="161"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="168"/>
+        <source>Enable audio</source>
+        <translation type="unfinished">Abilita audio</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="179"/>
         <source>Automatic scrolling</source>
         <translation>Scorrimento automatico</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="172"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="190"/>
         <source>Send key combinations</source>
         <translation>Invia combinazioni di tasti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="184"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="202"/>
         <source>Ctrl+Alt+Delete</source>
         <translation>Ctrl+Alt+Delete</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="187"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="205"/>
         <source>Send Ctrl+Alt+Delete</source>
         <translation>Invia Ctrl+Alt+Delete</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="199"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="202"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="217"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="220"/>
         <source>Advanced menu</source>
         <translation>Menu avanzato</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="207"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="210"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="213"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="225"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="228"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="231"/>
         <source>Save screenshot...</source>
         <translation>Salva schermata...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="222"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="225"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="240"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="243"/>
         <source>Terminal</source>
         <translation>Terminale</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="234"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="237"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="252"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="255"/>
         <source>File transfer</source>
         <translation>Trasferimento file</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="245"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1169"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="263"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1179"/>
         <source>Scale</source>
         <translation>Scala</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="254"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="257"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="272"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="275"/>
         <source>Power control</source>
         <translation>Spegnimento / Disconnesione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="269"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="287"/>
         <source>Shutdown</source>
         <translation>Spegni</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="278"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="296"/>
         <source>Reboot</source>
         <translation>Riavvia</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="287"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="305"/>
         <source>Logoff</source>
         <translation>Disconnetti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="296"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="314"/>
         <source>Lock</source>
         <translation>Blocca</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="305"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="323"/>
         <source>System Information</source>
         <translation>Informazioni Sistema</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="314"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="332"/>
         <source>Close</source>
         <translation>Chiudi</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="317"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="335"/>
         <source>Close session</source>
         <translation>Chiudi sessione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="376"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="394"/>
         <source>Fit window</source>
         <translation>Adatta finestra</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="385"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="403"/>
         <source>Minimize</source>
         <translation>Minimizza</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="388"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="406"/>
         <source>Minimize window</source>
         <translation>Minimizza finestra</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="393"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="396"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="411"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="414"/>
         <source>Statistics</source>
         <translation>Statistiche</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="408"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="426"/>
         <source>Reboot (Safe mode)</source>
         <translation>Riavvia (modalità sicura)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="411"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="429"/>
         <source>Reboot in safe mode</source>
         <translation>Riavvia in modalità sicura</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="423"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="441"/>
         <source>Paste clipboard as keystrokes</source>
         <translation>Incolla appunti come digitazione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="432"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="435"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="450"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="453"/>
         <source>Chat</source>
         <translation>Chat</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="447"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="450"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="729"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="465"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="468"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="739"/>
         <source>Start recording</source>
         <translation>Avvia registrazione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="459"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="462"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="477"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="480"/>
         <source>Task Manager</source>
         <translation>Gestione Attività</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="474"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="477"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="492"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="495"/>
         <source>Tools</source>
         <translation>Strumenti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="492"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="510"/>
         <source>Key combinations</source>
         <translation>Combinazioni di tasti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="495"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="513"/>
         <source>Send key combination</source>
         <translation>Invia combinazione di tasti</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="507"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="525"/>
         <source>Switch Session</source>
         <translation>Cambia sessione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="500"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="510"/>
         <source>Resolution selection</source>
         <translation>Selezione risoluzione</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1182"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1192"/>
         <source>Session settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1184"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1194"/>
         <source>Clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1186"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.ui" line="165"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1196"/>
         <source>Audio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1188"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1198"/>
         <source>Cursor shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1190"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1200"/>
         <source>Cursor position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1192"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1202"/>
         <source>Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1194"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1204"/>
         <source>Wallpaper</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1196"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1206"/>
         <source>Block input</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1199"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1209"/>
         <source>Lock at disconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1202"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1212"/>
         <source>Enable keyboard shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1205"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1215"/>
         <source>Quality</source>
         <translation type="unfinished">Qualità</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1208"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1218"/>
         <source>Auto</source>
         <translation type="unfinished">Automatico</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1210"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1220"/>
         <source>Low</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1212"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1222"/>
         <source>Medium</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1214"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1224"/>
         <source>High</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1478"/>
         <source>Session %1</source>
         <translation>Sessione %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1461"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1478"/>
         <source>Session %1 (%2)</source>
         <translation>Sessione %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="724"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="734"/>
         <source>Stop recording</source>
         <translation>Arresta registrazione</translation>
     </message>
@@ -3127,49 +3133,49 @@ Credenziali sostituite: %2</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="613"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="623"/>
         <source>Scripts</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="676"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="686"/>
         <source>Are you sure you want to run &quot;%1&quot; on the remote computer?</source>
         <translation>Eseguire lo script &quot;%1&quot; sul computer remoto?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="977"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="987"/>
         <source>Are you sure you want to shutdown the remote computer?</source>
         <translation>Spegnere il computer remoto?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="992"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1025"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1002"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1035"/>
         <source>Confirmation</source>
         <translation>Conferma</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="993"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1003"/>
         <source>Are you sure you want to reboot the remote computer?</source>
         <translation>Riavviare il computer remoto?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1001"/>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1034"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1011"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1044"/>
         <source>Wait for host</source>
         <translation>Attendi l&apos;host</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1026"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1036"/>
         <source>Are you sure you want to reboot the remote computer in Safe Mode?</source>
         <translation>Riavviare il computer remoto in modalità sicura?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1058"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1068"/>
         <source>Are you sure you want to end the user session on the remote computer?</source>
         <translation>Terminare la sessione dell&apos;utente sul computer remoto?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1073"/>
+        <location filename="../client/desktop/desktop/desktop_toolbar.cc" line="1083"/>
         <source>Are you sure you want to lock the user session on the remote computer?</source>
         <translation>Bloccare la sessione dell&apos;utente sul computer remoto?</translation>
     </message>
@@ -5502,17 +5508,17 @@ Credenziali sostituite: %2</translation>
         <translation>Chiudi tutte le finestre di dialogo per bloccare l&apos;applicazione.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.cc" line="1266"/>
+        <location filename="../client/desktop/main_window.cc" line="1277"/>
         <source>Unknown application</source>
         <translation>Applicazione sconosciuta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.cc" line="1269"/>
+        <location filename="../client/desktop/main_window.cc" line="1280"/>
         <source>MCP Connector. Connected: %1</source>
         <translation>Connettore MCP. Applicazioni connesse: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/main_window.cc" line="1270"/>
+        <location filename="../client/desktop/main_window.cc" line="1281"/>
         <source>%1 - AI is connected</source>
         <translation>%1 - IA connessa</translation>
     </message>

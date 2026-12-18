@@ -232,6 +232,11 @@ DesktopToolBar::DesktopToolBar(QWidget* parent)
         LOG(INFO) << "[ACTION] Close session";
         emit sig_closeSession();
     });
+    connect(ui->action_audio, &QAction::toggled, this, [this](bool checked)
+    {
+        LOG(INFO) << "[ACTION] Audio changed:" << checked;
+        emit sig_audioChanged(checked);
+    });
 
     createAdditionalMenu();
 
@@ -239,6 +244,11 @@ DesktopToolBar::DesktopToolBar(QWidget* parent)
     {
         ui->action_file_transfer->setVisible(false);
         ui->action_file_transfer->setEnabled(false);
+
+        // Quick Support keeps the live audio switch in the "Session settings" menu; a second
+        // control on the toolbar would have to stay in sync with it, so the button is hidden.
+        ui->action_audio->setVisible(false);
+        ui->action_audio->setEnabled(false);
     }
 
     connect(ui->action_cad, &QAction::triggered, this, &DesktopToolBar::onCtrlAltDel);
@@ -818,7 +828,7 @@ QList<QPair<Tab::ActionRole, QList<QAction*>>> DesktopToolBar::tabActionGroups()
     groups.append({ Tab::ActionRole::ACTION, actions});
     groups.append({ Tab::ActionRole::VIEW,
     {
-        ui->action_fullscreen, scale_menu_->menuAction(), ui->action_autoscroll, ui->action_send_key_combinations,
+        ui->action_fullscreen, ui->action_audio, scale_menu_->menuAction(), ui->action_autoscroll, ui->action_send_key_combinations,
     }});
     groups.append({ Tab::ActionRole::ACTION,
     {
@@ -1335,6 +1345,13 @@ void DesktopToolBar::createAdditionalMenu()
 //--------------------------------------------------------------------------------------------------
 void DesktopToolBar::setSessionSettings(const proto::control::Config& config)
 {
+    // The toolbar button exists in both client modes, so it is synced before the Quick Support
+    // only menu below; the signal blocker keeps a config reload from echoing back as a toggle.
+    {
+        const QSignalBlocker blocker(ui->action_audio);
+        ui->action_audio->setChecked(config.audio());
+    }
+
     if (!session_settings_menu_)
         return;
 

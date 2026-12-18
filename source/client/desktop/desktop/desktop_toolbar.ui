@@ -72,6 +72,7 @@
      <addaction name="separator"/>
      <addaction name="action_autosize"/>
      <addaction name="action_fullscreen"/>
+     <addaction name="action_audio"/>
      <addaction name="separator"/>
      <addaction name="action_terminal"/>
      <addaction name="action_file_transfer"/>
@@ -148,6 +149,23 @@
    </property>
    <property name="toolTip">
     <string>Switch to full screen mode or back</string>
+   </property>
+  </action>
+  <action name="action_audio">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../../../common/resources/common.qrc">
+     <normaloff>:/img/material/volume_off.svg</normaloff>:/img/material/volume_off.svg
+     <normalon>:/img/material/volume_up.svg</normalon>:/img/material/volume_up.svg
+    </iconset>
+   </property>
+   <property name="text">
+    <string>Audio</string>
+   </property>
+   <property name="toolTip">
+    <string>Enable audio</string>
    </property>
   </action>
   <action name="action_autoscroll">
