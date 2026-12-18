@@ -1177,16 +1177,27 @@ void MainWindow::onTabFullscreenRequested(bool enabled)
 
     if (enabled)
     {
+        // Remember the detached state before detaching below: it decides whether the
+        // window keeps its screen or follows the main window's one.
+        const bool was_detached = tab->isDetached();
+
         tab->setVisibleBeforeFullscreen(tabbar->isTabVisible(index));
 
-        if (!tab->isDetached())
+        if (!was_detached)
             tab->detachToWindow();
         tabbar->setTabVisible(index, false);
 
         if (QWidget* window = tab->detachedWindow())
         {
-            if (QScreen* target_screen = screen())
-                window->move(target_screen->geometry().topLeft());
+            // An already detached window may sit on a second monitor and must not be moved
+            // away from it: showFullScreen() fills the screen the window already sits on.
+            // Only a freshly detached window, placed by the window manager at an arbitrary
+            // position, is moved to the main window's screen first.
+            if (!was_detached)
+            {
+                if (QScreen* target_screen = screen())
+                    window->move(target_screen->geometry().topLeft());
+            }
             window->showFullScreen();
         }
     }
