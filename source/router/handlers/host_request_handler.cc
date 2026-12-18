@@ -205,6 +205,12 @@ RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
         }
     }
 
+    // The place the host holds right now, read before the edit: the memberships are the whole
+    // place - the workspace and the group of every membership. An edit that changes it moved the
+    // host, and a moved host must not keep the defaults it had applied at the place it left (the
+    // freeze is a rule about the flags, and a move is not a flag); a rename leaves it as it is.
+    std::vector<std::pair<qint64, qint64>> place_before = store.memberships(host_id);
+
     const std::string_view error_code = store.modify(
         host_id, host.revision(), target_workspace_id, group_id, host.display_name(),
         host.comment(), memberships);
@@ -220,8 +226,20 @@ RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
     // The edit may have moved the host between workspaces or groups, and with them the default
     // profiles that reach it: the host worker re-derives what it owes and applies it when the
     // host is connected (an offline host keeps the rows queued for its return).
+    //
+    // A move - the place changed - reconciles with the freeze off: the host left its old place,
+    // so the defaults it had applied there come off it (a credentials profile is unapplied with
+    // its users, a config row is dropped) instead of staying frozen. An edit that leaves the
+    // place as it is - a rename, a comment - keeps the freeze: the flags still decide what stays.
+    // The place is compared as a set of workspace-group pairs: the order the memberships sit in
+    // carries no meaning, so a reordering alone is not a move.
+    std::vector<std::pair<qint64, qint64>> place_after = store.memberships(host_id);
+    std::sort(place_before.begin(), place_before.end());
+    std::sort(place_after.begin(), place_after.end());
+    const bool moved = place_before != place_after;
+
     if (HostWorker* host_worker = CoreApplication::findWorker<HostWorker>())
-        host_worker->applyProfiles(host_id);
+        host_worker->applyProfiles(host_id, !moved);
 
     return result;
 }

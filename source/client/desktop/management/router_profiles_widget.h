@@ -176,10 +176,10 @@ private:
     // draft holds one for the place, the stored state otherwise.
     qint64 effectiveInheritanceState(const QJsonObject& node) const;
 
-    // Whether the resolution refuses the defaults for the node: the state is disabled, or it
-    // is auto and a disabled folder of the chain stops them. This is what the mark of the
-    // tree describes - the behavior, not the stored flag. Staged flags count, so the mark is
-    // where Apply will put it.
+    // Whether the node carries the refusal of its own: a folder with the inheritance off, a
+    // host that turned it off for itself - staged flags count, so the mark is where Apply
+    // will put it. A host under a disabled folder carries no mark of its own: it keeps
+    // inheriting the defaults of that folder, the cut is above the folder.
     bool inheritanceRefusedForNode(const QJsonObject& node) const;
 
     // The hosts and the folders of the selection - the places a flag can be staged for. A
@@ -368,6 +368,14 @@ private:
 
     int profiles_generation_ = 0;
     int tree_generation_ = 0;
+
+    // The scroll position pinned for the chain of rebuilds a fetchTreeData run drives: the
+    // first rebuild of the chain runs over the emptied data and clamps the position to the
+    // top, and the ones after it would restore that clamp - the tree would jump to the start
+    // on every refresh and Apply. While the pin stands (-1 when it does not) the rebuilds
+    // read and restore this value instead of the scrollbar's; the last rebuild of the chain,
+    // or an error that stops it, lets it go.
+    int pinned_scroll_ = -1;
 
     Q_DISABLE_COPY_MOVE(RouterProfilesWidget)
 

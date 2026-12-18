@@ -106,7 +106,11 @@ public:
     // Sends the profiles queued for |host_id|, one after the other, through setHostConfig. May be
     // called from any thread: the work happens in the worker thread. A host that is not connected
     // gets nothing and its rows stay pending until it connects.
-    void applyProfiles(HostId host_id);
+    // |allow_freeze| is passed to the reconcile that re-queues what the host owes: it stays on
+    // for the ordinary actions (a profile command, a flag, an approval), and an edit that moved
+    // the host turns it off - the host left its old place, so the defaults it had applied there
+    // are taken off it instead of staying frozen.
+    void applyProfiles(HostId host_id, bool allow_freeze = true);
 
 public slots:
     // Sends the update command with |params| to the host |host_id|. If the host has disconnected,
@@ -138,7 +142,7 @@ private:
     Host* hostByHostId(HostId host_id);
     void publishHostState(HostId host_id);
     void flushOfflineHosts();
-    void applyProfilesNow(HostId host_id);
+    void applyProfilesNow(HostId host_id, bool allow_freeze);
     proto::router::TempHostList doTempHostList(bool portable, qint64 offset, qint64 count) const;
     bool doDisconnectHost(HostId host_id);
     RemoveHostResult doRemoveHost(HostId host_id);

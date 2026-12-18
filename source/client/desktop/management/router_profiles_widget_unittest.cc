@@ -69,6 +69,43 @@ public:
         widget.rebuildAssignments();
     }
 
+    // The rebuild of the journal table on its own - the step every tick of the journal timer
+    // and every profile fetch goes through.
+    static void rebuildApply(RouterProfilesWidget& widget)
+    {
+        widget.rebuildApply();
+    }
+
+    // The pin of a fetchTreeData chain, put up the way the fetch puts it: the rebuilds read
+    // and restore this position instead of the scrollbar's until it lets go.
+    static void pinScroll(RouterProfilesWidget& widget)
+    {
+        QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+        widget.pinned_scroll_ = tree ? tree->verticalScrollBar()->value() : -1;
+    }
+
+    static void unpinScroll(RouterProfilesWidget& widget)
+    {
+        widget.pinned_scroll_ = -1;
+    }
+
+    // The steps of the fetch chain around the data: the clear of fetchTreeData and the fill
+    // of its answers, each followed by the rebuild the chain runs over it.
+    static void clearTreeData(RouterProfilesWidget& widget)
+    {
+        widget.workspaces_.clear();
+        widget.groups_.clear();
+        widget.hosts_.clear();
+        widget.rebuildAssignments();
+    }
+
+    static void fillTreeData(RouterProfilesWidget& widget,
+                             const QList<RouterWorkspace>& workspaces)
+    {
+        widget.workspaces_ = workspaces;
+        widget.rebuildAssignments();
+    }
+
     static QList<RouterProfileDraft::Entry> draftEntries(RouterProfilesWidget& widget)
     {
         return widget.draft_.entries();
@@ -910,10 +947,10 @@ TEST(RouterProfilesWidgetTest, HostColumnKeepsTheExplicitAssignmentFirst)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The inheritance a host turned off, and the one a disabled folder stops: the defaults of the
-// place are taken from nowhere - the columns of the host name only what it is assigned by
-// name, the host and the folder both carry the mark, and the columns of the stopped folder
-// stay empty.
+// The inheritance a host turned off for itself: the defaults of the place are taken from
+// nowhere - the columns of the host name only what it is assigned by name, and the host alone
+// carries the mark. The folder it sits in is enabled and keeps its place: the refusal is the
+// host's, it reaches nobody else.
 TEST(RouterProfilesWidgetTest, AnInheritanceOffStopsWhatTheNodeInherits)
 {
     RouterProfilesWidget widget;
@@ -962,8 +999,8 @@ TEST(RouterProfilesWidgetTest, AnInheritanceOffStopsWhatTheNodeInherits)
 
 //--------------------------------------------------------------------------------------------------
 // A folder with the inheritance off stops the defaults for its hosts: its label carries the
-// mark, its columns are empty, and the hosts under it show the mark and take their explicit
-// assignments only.
+// mark, its row shows its own defaults only, and the hosts under it take their explicit
+// assignments only - without a mark of their own, the refusal is the folder's, not theirs.
 TEST(RouterProfilesWidgetTest, AFolderWithTheInheritanceOffStopsItsHosts)
 {
     RouterProfilesWidget widget;
@@ -1002,7 +1039,10 @@ TEST(RouterProfilesWidgetTest, AFolderWithTheInheritanceOffStopsItsHosts)
 
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(0), QStringLiteral("box (no inheritance)"));
+    // The host keeps inheriting its folder, so it carries no mark of its own - the refusal is
+    // the folder's. Its explicit assignment is still there; the workspace default above the
+    // folder does not come down to it.
+    EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
     EXPECT_EQ(host_item->text(1), "office");
     EXPECT_EQ(host_item->text(2), QStringLiteral("—"));
 }
@@ -1367,7 +1407,9 @@ TEST(RouterProfilesWidgetTest, TheStateOfANodeIsReadBackAndRefusedWithTheFolders
     EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, node), 2);
     EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, node));
 
-    // A host without a choice of its own under a disabled folder is refused as well.
+    // A host without a choice of its own under a disabled folder is not refused: the cut stands
+    // at the folder, above the host, and the host keeps inheriting the defaults of the folder it
+    // sits in - so it carries no mark of its own.
     RouterHost automatic = host;
     automatic.workspace_inheritance.clear();
     RouterGroup disabled = folder;
@@ -1377,10 +1419,10 @@ TEST(RouterProfilesWidgetTest, TheStateOfANodeIsReadBackAndRefusedWithTheFolders
 
     const QJsonObject auto_node = hostNode(QStringLiteral("42"), 1, 11);
     EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, auto_node), 0);
-    EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, auto_node));
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, auto_node));
 
     // The legacy "enabled" (1) reads as auto: no state of its own any more, and under a
-    // disabled folder it is refused the way the auto one is - the cut stands at the folder.
+    // disabled folder it is no more refused than the auto one - the cut stands at the folder.
     RouterHost legacy = host;
     legacy.workspace_inheritance.clear();
     legacy.workspace_inheritance.insert(1, 1);
@@ -1388,7 +1430,7 @@ TEST(RouterProfilesWidgetTest, TheStateOfANodeIsReadBackAndRefusedWithTheFolders
                                            { legacy }, QString(), { disabled });
 
     EXPECT_EQ(RouterProfilesWidgetTestPeer::storedInheritanceState(widget, auto_node), 0);
-    EXPECT_TRUE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, auto_node));
+    EXPECT_FALSE(RouterProfilesWidgetTestPeer::inheritanceRefusedForNode(widget, auto_node));
 
     // A folder node answers with the group's own state.
     const QJsonObject group_node = QJsonObject{ { "node", "group" },
@@ -2133,10 +2175,116 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeKeepsItsScrollAndSelectionAcrossAR
 }
 
 //--------------------------------------------------------------------------------------------------
+// The journal table keeps its scroll across a rebuild too: it is redrawn on every tick of the
+// journal timer and after every profile fetch, and clearing the rows takes the scrollbar back
+// to the top - the position is remembered and put back once the rows are all there for the
+// scrollbar to take the range it had. The same rows, the same range, the same position.
+TEST(RouterProfilesWidgetTest, ApplyJournalKeepsItsScrollAcrossARebuild)
+{
+    RouterProfilesWidget widget;
+
+    // Enough journal rows to make the table taller than the widget: with a table that fits
+    // there is nothing to scroll and the test would pass without testing anything.
+    QJsonArray apply;
+    for (int i = 0; i < 60; ++i)
+    {
+        apply.append(QJsonObject{ { "host_id", "42" },
+                                  { "profile_id", "p1" },
+                                  { "state", "applied" },
+                                  { "version", 1 } });
+    }
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(),
+                                           QList<RouterWorkspace>(), QList<RouterHost>(),
+                                           QString(), QList<RouterGroup>(), apply);
+
+    widget.resize(700, 320);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    QScrollBar* bar = tree->verticalScrollBar();
+    ASSERT_NE(bar, nullptr);
+    ASSERT_GT(bar->maximum(), 0)
+        << "the journal has to be scrollable for this test to mean anything";
+
+    bar->setValue(bar->maximum() / 2);
+    const int before = bar->value();
+    ASSERT_GT(before, 0);
+
+    RouterProfilesWidgetTestPeer::rebuildApply(widget);
+
+    // The position: restored after the rows are rebuilt.
+    EXPECT_EQ(bar->value(), before);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The scroll of the assignments tree survives the chain of rebuilds a fetch drives: the fetch
+// empties the data and rebuilds over nothing - the scrollbar has no range to hold the position
+// and clamps it to the top - then fills it and rebuilds again. The pin the fetch puts up before
+// emptying the data stands in for the reading until the last rebuild, so the position comes back
+// instead of being lost at the first clamp. The whole async chain needs a live router session
+// the unit test does not have, so the pin and the rebuilds it guards are driven here directly.
+TEST(RouterProfilesWidgetTest, ThePinnedScrollHoldsTheTreeThroughAFetchChain)
+{
+    RouterProfilesWidget widget;
+
+    // Enough workspaces to make the tree taller than the widget.
+    QList<RouterWorkspace> workspaces;
+    for (int i = 1; i <= 60; ++i)
+    {
+        RouterWorkspace workspace;
+        workspace.entry_id = i;
+        workspace.name = QStringLiteral("workspace %1").arg(i);
+        workspaces.append(workspace);
+    }
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), workspaces,
+                                           QList<RouterHost>(), QString());
+
+    widget.resize(700, 320);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QScrollBar* bar = tree->verticalScrollBar();
+    ASSERT_NE(bar, nullptr);
+    ASSERT_GT(bar->maximum(), 0)
+        << "the tree has to be scrollable for this test to mean anything";
+
+    bar->setValue(bar->maximum() / 2);
+    const int before = bar->value();
+    ASSERT_GT(before, 0);
+
+    // The pin of a fetch, put up before the data is emptied: the first rebuild of the chain
+    // runs over the empty tree and clamps the position to the top - the pin is what remembers it.
+    RouterProfilesWidgetTestPeer::pinScroll(widget);
+    RouterProfilesWidgetTestPeer::clearTreeData(widget);
+    EXPECT_EQ(bar->value(), 0)
+        << "the empty tree clamps the scrollbar - that is what the pin is for";
+
+    // The data arrives and the tree is rebuilt over it: the pin puts the position back.
+    RouterProfilesWidgetTestPeer::fillTreeData(widget, workspaces);
+    EXPECT_EQ(bar->value(), before);
+
+    // The pin lets go with the last rebuild of the chain: the next one reads the scrollbar
+    // again, so a position taken by hand survives and the old pin does not come back.
+    RouterProfilesWidgetTestPeer::unpinScroll(widget);
+    bar->setValue(0);
+    RouterProfilesWidgetTestPeer::rebuildAssignments(widget);
+    EXPECT_EQ(bar->value(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
 // A flag staged in the draft reads the way the tree will show it after Apply, before Apply:
-// the mark of the folder, the cut profiles of its row, the mark of the host and its columns
-// all follow the staged state, and so do the two buttons - a Disable staged a moment ago
-// takes the Disable button down and leaves the Enable button up.
+// the mark of the folder, the column of its row (its own defaults only - the cut ones are
+// gone) and the columns of the host under it all follow the staged state, and so do the two
+// buttons - a Disable staged a moment ago takes the Disable button down and leaves the Enable
+// button up. The host carries no mark of its own: the refusal is the folder's.
 TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
 {
     RouterProfilesWidget widget;
@@ -2196,9 +2344,9 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
 
     ASSERT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
 
-    // The tree reads the staged state: the folder says so and its row keeps the whole
-    // picture readable - the workspace default above it is there, marked as cut - while the
-    // host under it takes only its assignment by name and says so as well.
+    // The tree reads the staged state: the folder says so and its row shows its own defaults
+    // only - the workspace default above it is cut and gone, the row is a dash - while the
+    // host under it takes only its assignment by name and carries no mark of its own.
     tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
 
@@ -2206,9 +2354,9 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
                   widget, itemAt(tree, { 0 })->data(0, Qt::UserRole).toJsonObject()),
               2);
     EXPECT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers (no inheritance)"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("⊘branch"));
-    EXPECT_TRUE(itemAt(tree, { 0 })->toolTip(1).contains(QLatin1String("cut off")));
-    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box (no inheritance)"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("—"));
+    EXPECT_TRUE(itemAt(tree, { 0 })->toolTip(1).contains(QLatin1String("not passed to the hosts above")));
+    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("office"));
 
     // The folder is still the selected place: the Disable button is gone for it (it is
@@ -2219,7 +2367,7 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     // The host of the same fixture has no flag of its own staged: it reads as auto, so only
     // the way down stands for it - there is nothing to turn on.
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
-        widget, QStringLiteral("box (no inheritance)")));
+        widget, QStringLiteral("box")));
     EXPECT_FALSE(enable->isEnabled());
     EXPECT_TRUE(disable->isEnabled());
 
@@ -2529,13 +2677,12 @@ TEST(RouterProfilesWidgetTest, ApplyDialogGroupsTheLinesByProfileKind)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The rule from the stand, in the tree: a folder with the inheritance off keeps its whole row
-// readable - its own default profiles without a mark (they are what it keeps passing to its
-// hosts) and the ones from above marked as cut (⊘): the flag stops them from reaching its
-// hosts, but hiding them leaves the row unreadable. A folder without defaults of its own shows
-// the cut ones instead of a dash. The hosts under the folder take the default of the folder
-// and not the one of the workspace - also with the legacy "enabled" flag, which reads as auto
-// now - and the folder row and the host rows all say the inheritance is off.
+// The rule from the stand, in the tree: a folder with the inheritance off shows its own default
+// profiles only, without a mark - they are what it keeps passing to its hosts; the ones from
+// above are cut and gone from the row entirely, and a folder without defaults of its own shows
+// a dash. The hosts under the folder take the default of the folder and not the one of the
+// workspace - also with the legacy "enabled" flag, which reads as auto now - and carry no mark
+// of their own: the refusal is the folder's. Only the folder row says the inheritance is off.
 TEST(RouterProfilesWidgetTest, ADisabledFolderRowShowsItsOwnDefaultsAndKeepsThemFlowing)
 {
     RouterProfilesWidget widget;
@@ -2580,34 +2727,33 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderRowShowsItsOwnDefaultsAndKeepsThem
     ASSERT_NE(tree, nullptr);
 
     // The folder keeps its own default without a mark - it is not inherited - and the
-    // workspace default above it stays visible, marked as cut; the mark of the stopped
+    // workspace default above it is cut and gone from the row; the mark of the stopped
     // inheritance stays on its name.
     QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
     ASSERT_NE(folder_item, nullptr);
     EXPECT_EQ(folder_item->text(0), QStringLiteral("servers (no inheritance)"));
-    EXPECT_EQ(folder_item->text(1), QStringLiteral("test, ⊘admin"));
-    EXPECT_TRUE(folder_item->toolTip(1).contains(QLatin1String("own profiles")));
-    EXPECT_TRUE(folder_item->toolTip(1).contains(QLatin1String("cut off")));
-    EXPECT_TRUE(folder_item->toolTip(1).contains(QLatin1String("admin")));
+    EXPECT_EQ(folder_item->text(1), QStringLiteral("test"));
+    EXPECT_TRUE(folder_item->toolTip(1).contains(QLatin1String("not passed to the hosts above")));
 
-    // The folder without defaults of its own: not a dash - the cut ones with the mark.
+    // The folder without defaults of its own: a dash - the cut ones are gone, not shown.
     QTreeWidgetItem* empty_item = itemAt(tree, { 1 });
     ASSERT_NE(empty_item, nullptr);
     EXPECT_EQ(empty_item->text(0), QStringLiteral("empty (no inheritance)"));
-    EXPECT_EQ(empty_item->text(1), QStringLiteral("⊘admin"));
+    EXPECT_EQ(empty_item->text(1), QStringLiteral("—"));
 
     // The host of the folder takes the default of the folder and not the one of the
-    // workspace above it - the cut is at the folder.
+    // workspace above it - the cut is at the folder. The host carries no mark of its own:
+    // the refusal is the folder's.
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(0), QStringLiteral("box (no inheritance)"));
+    EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
     EXPECT_EQ(host_item->text(1), QStringLiteral("*test"));
 
     // The legacy "enabled" host reads as auto: the workspace default does not come down
     // through the disabled folder for it either, and it carries no mark of its own.
     QTreeWidgetItem* legacy_item = itemAt(tree, { 0, 1 });
     ASSERT_NE(legacy_item, nullptr);
-    EXPECT_EQ(legacy_item->text(0), QStringLiteral("legacy-box (no inheritance)"));
+    EXPECT_EQ(legacy_item->text(0), QStringLiteral("legacy-box"));
     EXPECT_EQ(legacy_item->text(1), QStringLiteral("*test"));
 }
 

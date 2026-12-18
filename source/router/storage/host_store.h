@@ -82,6 +82,12 @@ public:
     // Empty when the host has no memberships or the database cannot be read.
     std::vector<qint64> workspaceIds(HostId host_id) const;
 
+    // Every membership of the host - the workspace it belongs to together with the group it has
+    // in it - in membership order (the first row added first). This is the host's whole place in
+    // the tree, the thing an edit moves; empty when the host has no memberships or the database
+    // cannot be read.
+    std::vector<std::pair<qint64, qint64>> memberships(HostId host_id) const;
+
     // Adds a membership of the host in the workspace (insert is idempotent: an existing
     // membership keeps its group). Bumps revision and last_modify. group_id == 0 places the host
     // at the workspace root. Returns a proto::router error code.

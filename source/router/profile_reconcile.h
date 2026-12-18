@@ -104,8 +104,14 @@ public:
     // Re-queues what |host_id| owes from what it resolves to now, and drops the rows of the
     // profiles it no longer resolves to. Idempotent: a host that already has the right version
     // applied is left saying so.
-    void reconcileHost(HostId host_id);
-    void reconcileHosts(const QList<HostId>& host_ids);
+    // |allow_freeze| decides whether the freeze rule holds an applied row the inheritance flags
+    // refuse but the host still reaches as a default. It is on for every flag action - turning
+    // the inheritance off keeps what the host already had - and off for a move: a host that
+    // changed its place owes the defaults of the place it left no more, so its stale applied
+    // rows fall through to the normal path (unapplication with the user names, config row
+    // dropped) instead of staying frozen.
+    void reconcileHost(HostId host_id, bool allow_freeze = true);
+    void reconcileHosts(const QList<HostId>& host_ids, bool allow_freeze = true);
 
 private:
     ProfileStorage& storage_;

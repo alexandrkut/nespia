@@ -748,6 +748,64 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The repro from the stand: a host that carried the workspace defaults is moved into a folder
+// with the inheritance off. The defaults of the place it left are cut from it now - the folder
+// is the cut, the workspace stands above it - so they come off the host: the credentials row
+// becomes an unapplication with the names of its users, the config row is dropped. The freeze
+// is a rule about the flags and a move is not a flag, so the move reconciles with it off; the
+// same rows left frozen by a flag action (the default) is what the flag actions still do.
+TEST_F(ProfileReconcileTest, MovingAHostIntoADisabledFolderUnappliesTheWorkspaceDefaults)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    // The folder the host is moved into, with the inheritance off: it cuts the workspace
+    // defaults from the host once the host sits in it.
+    const qint64 folder = addGroup(workspace, 0, "2");
+    ASSERT_GT(folder, 0);
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+
+    const HostId host = addHost("key-1");
+    ASSERT_NE(host, kInvalidHostId);
+    // The host starts at the root of the workspace: no group, so the workspace defaults reach it.
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string users = addProfile(ProfileStorage::kKindCredentials, "users",
+                                         R"([{"name":"alice"},{"name":"bob"}])");
+    const std::string config = addProfile(ProfileStorage::kKindHostConfig, "cfg");
+
+    assign(users, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    // The workspace defaults are queued and applied on the host.
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+
+    // The move: the host goes into the disabled folder. The workspace defaults are cut from it
+    // now, but they are still reachable as defaults when the flags are ignored - so a reconcile
+    // with the freeze on (the flag actions) leaves the applied rows frozen, exactly as before.
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        EXPECT_EQ(row.state, ProfileStorage::kStateApplied)
+            << "a flag action must not take the frozen row off the moved host";
+
+    // The move reconciles with the freeze off: the host owes nothing of the place it left, so
+    // the credentials row becomes an unapplication with the names of its users and the config
+    // row is dropped - a config has no users to take off.
+    reconcile().reconcileHost(host, /*allow_freeze=*/false);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, users);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+}
+
+//--------------------------------------------------------------------------------------------------
 // The rule, end to end on the database: a host that turned the inheritance off takes only what
 // it is assigned by name; one carrying the legacy "enabled" reads as auto and is stopped by a
 // disabled folder in its chain like every auto host - and turning the folder back on lets it

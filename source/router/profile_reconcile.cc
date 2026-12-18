@@ -519,7 +519,7 @@ QList<std::string> ProfileReconcile::wantedOf(
 }
 
 //--------------------------------------------------------------------------------------------------
-void ProfileReconcile::reconcileHost(HostId host_id)
+void ProfileReconcile::reconcileHost(HostId host_id, bool allow_freeze)
 {
     const QString host = hostIdToString(host_id);
     if (host.isEmpty())
@@ -589,6 +589,10 @@ void ProfileReconcile::reconcileHost(HostId host_id)
     // which the application run performs when the host is back - while a host_config row
     // simply goes: a config has no users to take off. An unapplication already queued stays
     // queued.
+    // The freeze is a rule about the flags, so a reconcile that does not allow it (|allow_freeze|
+    // off - the host moved to another place) skips it entirely: the applied rows of the place it
+    // left are no longer owed and fall through to the path above, however reachable they still
+    // are. The move is a change of place, and the old defaults go with the place.
     for (const ProfileStorage::ApplyState& row : std::as_const(rows))
     {
         if (wanted.contains(row.profile_id))
@@ -606,7 +610,7 @@ void ProfileReconcile::reconcileHost(HostId host_id)
 
         // The freeze: applied, no longer owed, yet still reachable as a default when the
         // flags are ignored - the host keeps it, the row is left alone.
-        if (row.state == ProfileStorage::kStateApplied && profile &&
+        if (allow_freeze && row.state == ProfileStorage::kStateApplied && profile &&
             reachable_without_flags(profile->kind).contains(
                 QString::fromStdString(row.profile_id)))
         {
@@ -683,8 +687,8 @@ void ProfileReconcile::reconcileHost(HostId host_id)
 }
 
 //--------------------------------------------------------------------------------------------------
-void ProfileReconcile::reconcileHosts(const QList<HostId>& host_ids)
+void ProfileReconcile::reconcileHosts(const QList<HostId>& host_ids, bool allow_freeze)
 {
     for (const HostId host_id : host_ids)
-        reconcileHost(host_id);
+        reconcileHost(host_id, allow_freeze);
 }

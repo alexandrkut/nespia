@@ -192,13 +192,13 @@ void HostWorker::setHostConfig(HostId host_id, const std::string& command_name, 
 }
 
 //--------------------------------------------------------------------------------------------------
-void HostWorker::applyProfiles(HostId host_id)
+void HostWorker::applyProfiles(HostId host_id, bool allow_freeze)
 {
-    post([this, host_id]() { applyProfilesNow(host_id); });
+    post([this, host_id, allow_freeze]() { applyProfilesNow(host_id, allow_freeze); });
 }
 
 //--------------------------------------------------------------------------------------------------
-void HostWorker::applyProfilesNow(HostId host_id)
+void HostWorker::applyProfilesNow(HostId host_id, bool allow_freeze)
 {
     if (host_id == kInvalidHostId)
         return;
@@ -217,7 +217,7 @@ void HostWorker::applyProfilesNow(HostId host_id)
     // host keeps the rows this queues pending and catches up on its next connection.
     {
         ProfileReconcile reconcile(Database::instance(), profile_storage_);
-        reconcile.reconcileHost(host_id);
+        reconcile.reconcileHost(host_id, allow_freeze);
     }
 
     // A host that is not connected gets nothing sent: its rows stay pending and the run happens

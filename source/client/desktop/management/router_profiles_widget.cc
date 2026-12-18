@@ -385,6 +385,13 @@ void RouterProfilesWidget::fetchTreeData()
 
     const int generation = ++tree_generation_;
 
+    // The scroll position the chain of rebuilds below keeps: the first one runs over the
+    // emptied data and clamps the position to the top, and the ones after it would restore
+    // that clamp - the tree would jump to the start on every refresh and Apply. The pin
+    // stands until the last page of hosts arrives (fetchHostsPage) or an error stops the
+    // chain; a newer fetch re-pins with the position the tree holds at that moment.
+    pinned_scroll_ = ui->tree_assignments->verticalScrollBar()->value();
+
     workspaces_.clear();
     groups_.clear();
     hosts_.clear();
@@ -399,6 +406,7 @@ void RouterProfilesWidget::fetchTreeData()
         if (list.error_code != proto::router::kErrorOk)
         {
             LOG(ERROR) << "Unable to get the list of the workspaces:" << list.error_code;
+            pinned_scroll_ = -1;
             return;
         }
 
@@ -427,7 +435,10 @@ void RouterProfilesWidget::fetchTreeData()
 
             RouterSession* session = RouterController::session();
             if (!session)
+            {
+                pinned_scroll_ = -1;
                 return;
+            }
 
             const qint64 workspace_id = workspaces_.at(static_cast<int>(index)).entry_id;
 
@@ -452,7 +463,15 @@ void RouterProfilesWidget::fetchTreeData()
                 rebuildAssignments();
 
                 if (keep_alive)
+                {
                     (*keep_alive)(index + 1);
+                }
+                else
+                {
+                    // The chain died with its holder: nothing continues it, the pin must not
+                    // outlive it.
+                    pinned_scroll_ = -1;
+                }
             } });
         };
         (*next_workspace)(0);
@@ -464,7 +483,10 @@ void RouterProfilesWidget::fetchHostsPage(int generation, qint64 offset)
 {
     RouterSession* session = RouterController::session();
     if (!session)
+    {
+        pinned_scroll_ = -1;
         return;
+    }
 
     // The hosts are read in pages of the size the router accepts; the section works with the
     // whole list, so the pages are walked until the list is complete.
@@ -487,6 +509,7 @@ void RouterProfilesWidget::fetchHostsPage(int generation, qint64 offset)
         if (list.error_code != proto::router::kErrorOk)
         {
             LOG(ERROR) << "Unable to get the list of the hosts:" << list.error_code;
+            pinned_scroll_ = -1;
             return;
         }
 
@@ -506,6 +529,10 @@ void RouterProfilesWidget::fetchHostsPage(int generation, qint64 offset)
         // tick of apply_timer_, seven seconds later, for no reason. The timer stays as it is:
         // it is there for the journal, not for the names.
         rebuildApply();
+
+        // The chain is done: the pin has served the rebuilds above it and lets go, the next
+        // rebuild reads the scrollbar again.
+        pinned_scroll_ = -1;
     } });
 }
 
@@ -674,8 +701,13 @@ void RouterProfilesWidget::rebuildAssignments()
 
     // Where the tree was scrolled to, read before the first thing that moves it: clearing the
     // rows below takes the scrollbar back to the top. It is put back at the very end of this
-    // function, after everything else that can move it - see there for why that order.
-    const int scroll_position = ui->tree_assignments->verticalScrollBar()->value();
+    // function, after everything else that can move it - see there for why that order. While a
+    // fetchTreeData chain pins its position the pin stands in for the reading: the first
+    // rebuild of the chain runs over the emptied data, the scrollbar has no range to hold the
+    // position, and the ones after it would restore the clamp of that first one.
+    const int scroll_position = pinned_scroll_ >= 0
+                                    ? pinned_scroll_
+                                    : ui->tree_assignments->verticalScrollBar()->value();
 
     ui->tree_assignments->clear();
 
@@ -794,53 +826,26 @@ void RouterProfilesWidget::rebuildAssignments()
         // The two profile columns name what this folder takes: its own defaults first, then the
         // defaults of the folders above it and of its workspace - what its hosts would take if
         // none of them carried an assignment of their own and the folder passed them on. A
-        // folder with the inheritance off keeps the whole picture readable: its own defaults
-        // without a mark (they are what it keeps passing to its hosts, the cut is above it)
-        // and the ones from above marked as cut (the flag stops them from reaching its hosts,
-        // but hiding them leaves the row unreadable).
+        // folder with the inheritance off still shows its own defaults: they are what it keeps
+        // passing to its hosts (the cut is above it), and only the part it would have
+        // inherited is gone.
         const auto folder_column = [this, &effective, &node, &group_by_id, group_id,
                                     workspace_id](const char* kind_name)
         {
             if (effectiveInheritanceState(node) == 2)
             {
-                // The resolution as the enabled folder would read it - its own assignments
-                // first, then the defaults of the folders above and of the workspace - drawn
-                // with the cut mark (⊘) on the inherited ones instead of the star: they are
-                // not inherited any more, the flag stopped them, but they are what the folder
-                // used to take and the row keeps them visible as cut.
-                const QList<RouterProfileParams::EffectiveProfile> in_effect =
+                // The folder's own defaults, without a star: they are its assignments, not
+                // something it inherited. Nothing of the folders above or of the workspace -
+                // that part stops here, and the row shows the cut as the dash it is.
+                const QList<RouterProfileParams::EffectiveProfile> own =
                     RouterProfileParams::effectiveProfiles(
-                        effective, profiles_, QLatin1String(kScopeSpace), QString::number(group_id),
-                        RouterProfileParams::spaceChainForFolder(group_by_id, group_id),
-                        QStringList{ QString::number(workspace_id) }, QLatin1String(kind_name));
+                        effective, profiles_, QLatin1String(kScopeSpace),
+                        QString::number(group_id), QStringList(), QStringList(),
+                        QLatin1String(kind_name));
 
-                QStringList texts;
-                QStringList cut_names;
-
-                for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
-                {
-                    if (entry.own)
-                        texts.append(entry.profile_name);
-                    else
-                    {
-                        texts.append(QStringLiteral("\u2298") + entry.profile_name);
-                        cut_names.append(entry.profile_name);
-                    }
-                }
-
-                ProfileColumn column;
-                column.text = texts.isEmpty() ? QStringLiteral("—")
-                                              : texts.join(QStringLiteral(", "));
-
-                if (cut_names.isEmpty())
-                    column.tooltip = tr("Assigned to the folder; not passed to the hosts above "
-                                        "- the inheritance is turned off.");
-                else
-                    column.tooltip =
-                        tr("The own profiles of the folder reach its hosts; the inherited ones "
-                           "(%1) are cut off - the inheritance of the folder is turned off.")
-                            .arg(cut_names.join(QStringLiteral(", ")));
-
+                ProfileColumn column = profileColumn(own, group_by_id);
+                column.tooltip = tr("Assigned to the folder; not passed to the hosts above "
+                                    "- the inheritance is turned off.");
                 return column;
             }
 
@@ -1019,28 +1024,22 @@ void RouterProfilesWidget::rebuildAssignments()
             item->setToolTip(1, credentials.tooltip);
             item->setToolTip(2, settings.tooltip);
 
-            // A host node whose resolution refuses the defaults of its place says so in its
-            // label, whatever of the two flags stopped them: a host that took the refusal
-            // itself is described differently from one a folder stopped. The legacy personal
-            // "on" carries no mark of its own any more - it reads as auto, the default
-            // inheritance, and there is nothing to explain.
+            // The mark stands on the place that made the choice itself: the host carries it
+            // only while its own refusal is what stops the defaults. A host under a folder
+            // with the inheritance off keeps inheriting the defaults of that folder - the cut
+            // is above the folder - so it carries no mark of its own. The legacy personal "on"
+            // carries no mark of its own any more - it reads as auto, the default inheritance,
+            // and there is nothing to explain.
             const QJsonObject node = item->data(0, Qt::UserRole).toJsonObject();
             bool marked = false;
 
             if (inheritanceRefusedForNode(node))
             {
                 item->setText(0, item->text(0) + tr(" (no inheritance)"));
-                item->setToolTip(0,
-                                 effectiveInheritanceState(node) == 2
-                                     ? tr("This host turned the inheritance of this place off "
-                                          "itself: it takes no default profiles here at all, "
-                                          "the ones of the folder it sits in included; the "
-                                          "profiles assigned to it by name stay.")
-                                     : tr("A folder with the inheritance off stops the "
-                                          "default profiles of the folders above it and of "
-                                          "the workspace for this host; the defaults of the "
-                                          "folder it sits in keep coming, and the profiles "
-                                          "assigned to it by name stay."));
+                item->setToolTip(0, tr("This host turned the inheritance of this place off "
+                                       "itself: it takes no default profiles here at all, "
+                                       "the ones of the folder it sits in included; the "
+                                       "profiles assigned to it by name stay."));
                 marked = true;
             }
 
@@ -1160,6 +1159,13 @@ RouterProfilesWidget::ProfileColumn RouterProfilesWidget::profileColumn(
 void RouterProfilesWidget::rebuildApply()
 {
     const QSignalBlocker blocker(ui->tree_apply);
+
+    // Where the journal was scrolled to. The rebuild runs on every tick of the journal timer
+    // and after every profile fetch, and clearing the rows takes the scrollbar back to the
+    // top - the position is remembered here and put back at the very end, once the rows are
+    // all there for the scrollbar to take the range it had.
+    const int scroll_position = ui->tree_apply->verticalScrollBar()->value();
+
     ui->tree_apply->clear();
 
     QHash<QString, QString> host_labels;
@@ -1248,6 +1254,10 @@ void RouterProfilesWidget::rebuildApply()
         item->setToolTip(0, host_id);
         item->setToolTip(1, profile_id);
     }
+
+    // And the position back, last of everything: the rows are the same rows, so the range is
+    // the same range and the position fits exactly as it stood.
+    ui->tree_apply->verticalScrollBar()->setValue(scroll_position);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1338,33 +1348,12 @@ qint64 RouterProfilesWidget::storedInheritanceState(const QJsonObject& node) con
 //--------------------------------------------------------------------------------------------------
 bool RouterProfilesWidget::inheritanceRefusedForNode(const QJsonObject& node) const
 {
-    if (node.value("node").toString() == QLatin1String("group"))
-        return effectiveInheritanceState(node) == 2;
-
-    if (node.value("node").toString() != QLatin1String("host"))
-        return false;
-
-    for (const RouterHost& host : std::as_const(hosts_))
-    {
-        if (hostIdToString(host.host_id) != node.value("host_id").toString())
-            continue;
-
-        // The stored flags with the staged ones in their place: the mark has to stand where
-        // Apply will put it, or the label would promise inheritance the draft is about to
-        // take away. The workspace id carries the mark of the refusal set, the folder id does
-        // not - the two id counters are independent and a folder can carry the number of the
-        // workspace it stands in.
-        const QSet<QString> no_defaults =
-            RouterProfileParams::refusedDefaultPlaces(groups_, host, stagedHostFlags(host),
-                                                      stagedGroupFlags());
-
-        return no_defaults.contains(QString(RouterProfileParams::
-                                                kNoDefaultsWorkspacePrefix) +
-                                    QString::number(node.value("workspace_id").toInteger())) ||
-               no_defaults.contains(QString::number(node.value("group_id").toInteger()));
-    }
-
-    return false;
+    // The refusal the mark stands for is the one the place made itself: a folder with the
+    // inheritance off, a host that turned it off for itself - the staged flag in place of the
+    // stored one, so the mark is where Apply will put it. A host under a disabled folder keeps
+    // inheriting the defaults of that folder (the cut is above the folder), so the refusal a
+    // folder gives gives the host no mark of its own.
+    return effectiveInheritanceState(node) == 2;
 }
 
 //--------------------------------------------------------------------------------------------------

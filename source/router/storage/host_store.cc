@@ -1555,6 +1555,35 @@ std::vector<qint64> HostStore::workspaceIds(HostId host_id) const
 }
 
 //--------------------------------------------------------------------------------------------------
+std::vector<std::pair<qint64, qint64>> HostStore::memberships(HostId host_id) const
+{
+    std::vector<std::pair<qint64, qint64>> memberships;
+
+    if (!isValid())
+    {
+        LOG(ERROR) << "Database is not valid";
+        return memberships;
+    }
+
+    SqlQuery query(db(), "SELECT workspace_id, group_id FROM host_workspaces WHERE host_id=? ORDER BY rowid");
+    query.addUInt64(host_id);
+
+    for (;;)
+    {
+        const SqlQuery::StepResult step = query.next();
+        if (step != SqlQuery::StepResult::ROW)
+        {
+            if (step == SqlQuery::StepResult::FAILED)
+                LOG(ERROR) << "Unable to execute query:" << db().lastError();
+            break;
+        }
+        memberships.emplace_back(query.columnInt64(0), query.columnInt64(1));
+    }
+
+    return memberships;
+}
+
+//--------------------------------------------------------------------------------------------------
 std::string_view HostStore::addMembership(HostId host_id, qint64 workspace_id, qint64 group_id)
 {
     if (!isValid())
