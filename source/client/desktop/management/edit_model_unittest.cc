@@ -106,6 +106,45 @@ TEST(WorkspaceEditModel, LandingComesFromTheWorkspaceReply)
     EXPECT_EQ(model.baseRevision(), 2);
 }
 
+ //--------------------------------------------------------------------------------------------------
+ // The mapping the dialog runs carries the whole reply over: a space flagged as landing comes
+ // back with the mark set, so the checkbox the dialog fills from serverLanding() reads checked
+ // when the properties of the landing space are opened again. The other fields travel too.
+ TEST(WorkspaceEditModel, DialogMappingCarriesTheLandingMarkToTheCheckboxSource)
+ {
+     RouterWorkspace landing_space;
+     landing_space.entry_id = kWorkspaceId;
+     landing_space.revision = 3;
+     landing_space.name = "field";
+     landing_space.comment = "the landing one";
+     landing_space.user_ids = { kAdminId };
+     landing_space.landing = 1;
+
+     RouterWorkspace plain_space;
+     plain_space.entry_id = 8;
+     plain_space.revision = 1;
+     plain_space.name = "office";
+
+     RouterWorkspaceList list;
+     list.workspaces.append(landing_space);
+     list.workspaces.append(plain_space);
+
+     const QList<WorkspaceEditModel::WorkspaceInfo> infos =
+         WorkspaceEditModel::workspaceInfosFromList(list);
+     ASSERT_EQ(infos.size(), 2);
+     EXPECT_EQ(infos.at(0).entry_id, kWorkspaceId);
+     EXPECT_EQ(infos.at(0).revision, 3);
+     EXPECT_EQ(infos.at(0).name, QStringLiteral("field"));
+     EXPECT_EQ(infos.at(0).comment, QStringLiteral("the landing one"));
+     EXPECT_TRUE(infos.at(0).access_ids.contains(kAdminId));
+     EXPECT_EQ(infos.at(0).landing, 1);
+     EXPECT_EQ(infos.at(1).landing, 0);
+
+     WorkspaceEditModel model(kWorkspaceId);
+     ASSERT_TRUE(model.applyWorkspaceList(infos));
+     EXPECT_EQ(model.serverLanding(), 1);
+ }
+
 //--------------------------------------------------------------------------------------------------
 TEST(WorkspaceEditModel, IntentsSurviveRefetch)
 {

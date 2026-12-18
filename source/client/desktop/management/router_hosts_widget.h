@@ -120,8 +120,13 @@ private:
     QTimer* filter_timer_ = nullptr;
 
     // Maps workspace entry_id -> name, kept in sync via onWorkspaceListReceived. Used to populate
-    // the workspace column without a dedicated workspaces view.
+    // the workspace column without a dedicated workspaces view. The names here are the clean
+    // ones: the filter sorts by them and the file export writes them.
     QHash<qint64, QString> workspace_names_;
+
+    // The same map with the landing mark ("*" before the name) - what the workspace column of
+    // the host list and the filter combo show. Display only: the filter still selects by id.
+    QHash<qint64, QString> workspace_display_names_;
 
     HostListModel* model_ = nullptr;
     PageModel hosts_page_;

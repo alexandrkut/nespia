@@ -132,7 +132,9 @@ SidebarRouterWorkspace::SidebarRouterWorkspace(const RouterWorkspace& workspace,
     : SidebarItem(ROUTER_WORKSPACE, /*group_id=*/0, parent),
       workspace_(workspace)
 {
-    setText(0, workspace.name);
+    // The landing space carries "*" in the shown text - display only, workspaceName() keeps
+    // returning the clean name the confirmation and the unassign question use.
+    setText(0, workspace.landing != 0 ? QStringLiteral("*") + workspace.name : workspace.name);
     setIcon(0, QIcon(":/img/workspace.svg"));
 }
 
@@ -140,7 +142,7 @@ SidebarRouterWorkspace::SidebarRouterWorkspace(const RouterWorkspace& workspace,
 void SidebarRouterWorkspace::update(const RouterWorkspace& workspace)
 {
     workspace_ = workspace;
-    setText(0, workspace.name);
+    setText(0, workspace.landing != 0 ? QStringLiteral("*") + workspace.name : workspace.name);
 }
 
 //--------------------------------------------------------------------------------------------------

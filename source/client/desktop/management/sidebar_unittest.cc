@@ -147,3 +147,50 @@ TEST_F(SidebarTest, CurrentGroupThatIsGoneGivesPlaceToTheGroupAboveIt)
     EXPECT_EQ(sidebar.currentGroupId(), office_id);
     EXPECT_EQ(switch_count, 1);
 }
+
+//--------------------------------------------------------------------------------------------------
+// The sidebar marks the landing space with "*" in the shown text. workspaceName() keeps
+// returning the clean name - the confirmation and the unassign question read it - and update()
+// follows the reply, mark included.
+TEST(SidebarRouterWorkspaceTest, LandingWorkspaceShowsTheMarkAndKeepsTheCleanName)
+{
+    RouterWorkspace workspace;
+    workspace.entry_id = 7;
+    workspace.name = "field";
+    workspace.landing = 1;
+
+    SidebarRouterWorkspace item(workspace, nullptr);
+    EXPECT_EQ(item.text(0), QStringLiteral("*field"));
+    EXPECT_EQ(item.workspaceName(), QStringLiteral("field"));
+
+    workspace.landing = 0;
+    item.update(workspace);
+    EXPECT_EQ(item.text(0), QStringLiteral("field"));
+    EXPECT_EQ(item.workspaceName(), QStringLiteral("field"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The drop decisions of a host drag: a plain drag moves, Ctrl copies, Shift plays no part any
+// more, and dropping onto "Approved Hosts" moves whatever is held.
+TEST(HostDropActionTest, PlainDragMovesAndCtrlCopies)
+{
+    EXPECT_EQ(hostDropAction(Qt::NoModifier, false), Qt::MoveAction);
+    EXPECT_EQ(hostDropAction(Qt::ControlModifier, false), Qt::CopyAction);
+    EXPECT_EQ(hostDropAction(Qt::ShiftModifier, false), Qt::MoveAction);
+    EXPECT_EQ(hostDropAction(Qt::NoModifier, true), Qt::MoveAction);
+    EXPECT_EQ(hostDropAction(Qt::ControlModifier, true), Qt::MoveAction);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A move takes the hosts out of the source: only a plain drag between two different spaces,
+// never onto "Approved Hosts" and never with Ctrl held - a drag out of no space at all (the
+// approved list) has nothing to take out of.
+TEST(HostDropActionTest, MoveOnlyBetweenDifferentSpacesWithoutCtrl)
+{
+    EXPECT_TRUE(isHostMove(Qt::NoModifier, false, 5, 3));
+    EXPECT_TRUE(isHostMove(Qt::ShiftModifier, false, 5, 3));
+    EXPECT_FALSE(isHostMove(Qt::ControlModifier, false, 5, 3));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, true, 5, 3));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 5));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 0, 3));
+}

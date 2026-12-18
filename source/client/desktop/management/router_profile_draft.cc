@@ -536,27 +536,39 @@ RouterProfileDraft::Summary RouterProfileDraft::summarize(const QList<Entry>& or
             }
             case Operation::ASSIGN:
             {
-                if (entry.scope == QLatin1String("space"))
+                // For a space or a workspace the payload line below already names the place
+                // and the hosts it reaches, so in the settings section the assignment line
+                // would repeat it and is skipped. A host keeps both lines; credentials carry
+                // no payload at all and keep their assignment line as it has always been.
+                const bool skip_assignment_line =
+                    !credentials && (entry.scope == QLatin1String("workspace") ||
+                                     entry.scope == QLatin1String("space"));
+
+                if (!skip_assignment_line)
                 {
-                    section.append(
-                        entry.is_default
-                            ? tr("Folder \"%1\" -> profile \"%2\" (default)")
-                                  .arg(entry.target_label, name)
-                            : tr("Folder \"%1\" -> profile \"%2\"").arg(entry.target_label, name));
-                }
-                else if (entry.scope == QLatin1String("workspace"))
-                {
-                    section.append(
-                        entry.is_default
-                            ? tr("Workspace \"%1\" -> profile \"%2\" (default)")
-                                  .arg(entry.target_label, name)
-                            : tr("Workspace \"%1\" -> profile \"%2\"")
-                                  .arg(entry.target_label, name));
-                }
-                else
-                {
-                    section.append(
-                        tr("Host \"%1\" -> profile \"%2\"").arg(entry.target_label, name));
+                    if (entry.scope == QLatin1String("space"))
+                    {
+                        section.append(
+                            entry.is_default
+                                ? tr("Folder \"%1\" -> profile \"%2\" (default)")
+                                      .arg(entry.target_label, name)
+                                : tr("Folder \"%1\" -> profile \"%2\"")
+                                      .arg(entry.target_label, name));
+                    }
+                    else if (entry.scope == QLatin1String("workspace"))
+                    {
+                        section.append(
+                            entry.is_default
+                                ? tr("Workspace \"%1\" -> profile \"%2\" (default)")
+                                      .arg(entry.target_label, name)
+                                : tr("Workspace \"%1\" -> profile \"%2\"")
+                                      .arg(entry.target_label, name));
+                    }
+                    else
+                    {
+                        section.append(
+                            tr("Host \"%1\" -> profile \"%2\"").arg(entry.target_label, name));
+                    }
                 }
 
                 if (!credentials)

@@ -241,18 +241,8 @@ void RouterWorkspaceDialog::onWorkspaceListReceived(const RouterWorkspaceList& l
 
     const bool initial_load = !model_->isLoaded();
 
-    QList<WorkspaceEditModel::WorkspaceInfo> workspaces;
-    workspaces.reserve(list.workspaces.size());
-    for (const RouterWorkspace& workspace : std::as_const(list.workspaces))
-    {
-        WorkspaceEditModel::WorkspaceInfo& info = workspaces.emplaceBack();
-        info.entry_id = workspace.entry_id;
-        info.revision = workspace.revision;
-        info.name = workspace.name;
-        info.comment = workspace.comment;
-        for (qint64 user_id : std::as_const(workspace.user_ids))
-            info.access_ids.insert(user_id);
-    }
+    const QList<WorkspaceEditModel::WorkspaceInfo> workspaces =
+        WorkspaceEditModel::workspaceInfosFromList(list);
 
     if (!model_->applyWorkspaceList(workspaces))
     {

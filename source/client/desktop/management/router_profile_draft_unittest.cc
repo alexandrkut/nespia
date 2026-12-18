@@ -505,3 +505,69 @@ TEST(RouterProfileDraftTest, SummaryLeavesTheInheritanceSectionOutWithoutFlags)
     EXPECT_TRUE(summary.settings.isEmpty());
     EXPECT_TRUE(summary.inheritance.isEmpty());
 }
+
+//--------------------------------------------------------------------------------------------------
+// The settings section of the confirmation: a workspace or a folder assignment shows only the
+// payload line - the assignment line would repeat the place and the hosts the payload already
+// names - while a host assignment keeps both lines. Credentials carry no payload and keep
+// their assignment line as it has always been.
+TEST(RouterProfileDraftTest, SummaryHidesTheAssignmentLineForSpacesAndFolders)
+{
+    RouterProfileDraft draft;
+
+    Entry workspace_assign = makeAssign("p2", "workspace", "w1");
+    workspace_assign.profile_name = "servers";
+    workspace_assign.profile_kind = "host_config";
+    workspace_assign.target_label = "field";
+    draft.stage(workspace_assign);
+
+    Entry folder_assign = makeAssign("p2", "space", "g1");
+    folder_assign.profile_name = "servers";
+    folder_assign.profile_kind = "host_config";
+    folder_assign.target_label = "root";
+    draft.stage(folder_assign);
+
+    Entry host_assign = makeAssign("p2", "host", "42");
+    host_assign.profile_name = "servers";
+    host_assign.profile_kind = "host_config";
+    host_assign.target_label = "box";
+    draft.stage(host_assign);
+
+    Entry credentials_assign = makeAssign("p1", "workspace", "w2");
+    credentials_assign.target_label = "yard";
+    draft.stage(credentials_assign);
+
+    RouterProfileDraft::DescribeContext context;
+    context.profile_names.insert("p1", "office");
+    context.profile_kinds.insert("p1", "credentials");
+    context.profile_names.insert("p2", "servers");
+    context.profile_kinds.insert("p2", "host_config");
+    context.scope_hosts.insert("workspace:w1", { "field-box" });
+    context.scope_hosts.insert("space:g1", { "root-box" });
+    context.scope_hosts.insert("host:42", { "box" });
+    context.scope_hosts.insert("workspace:w2", { "yard-box" });
+
+    const RouterProfileDraft::Summary summary =
+        RouterProfileDraft::summarize(draft.orderedEntries(), context);
+
+    // The workspace and the folder stand as the payload line alone - no "Workspace ..." and
+    // no "Folder ..." line repeats them.
+    ASSERT_EQ(summary.settings.size(), 4);
+    EXPECT_EQ(summary.settings.at(0),
+              QStringLiteral("The payload of profile \"servers\" will be applied to field: "
+                             "field-box"));
+    EXPECT_EQ(summary.settings.at(1),
+              QStringLiteral("The payload of profile \"servers\" will be applied to root: "
+                             "root-box"));
+
+    // The host keeps both lines: the assignment and the payload after it.
+    EXPECT_EQ(summary.settings.at(2),
+              QStringLiteral("Host \"box\" -> profile \"servers\""));
+    EXPECT_EQ(summary.settings.at(3),
+              QStringLiteral("The payload of profile \"servers\" will be applied to box: box"));
+
+    // The credentials assignment keeps its line, as always.
+    ASSERT_EQ(summary.credentials.size(), 1);
+    EXPECT_EQ(summary.credentials.constFirst(),
+              QStringLiteral("Workspace \"yard\" -> profile \"office\""));
+}

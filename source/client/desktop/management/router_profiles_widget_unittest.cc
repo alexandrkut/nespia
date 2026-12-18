@@ -465,6 +465,38 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The landing space is marked with "*" in the tree, the way an inherited profile is: the node
+// shows "*field" while an ordinary space shows its name. The mark is display only - the node
+// data keeps the workspace id, so the arrows and the columns work on the space as before.
+TEST(RouterProfilesWidgetTest, LandingWorkspaceIsMarkedWithAStar)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace landing;
+    landing.entry_id = 7;
+    landing.name = "field";
+    landing.landing = 1;
+
+    RouterWorkspace plain;
+    plain.entry_id = 8;
+    plain.name = "office";
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, { landing, plain }, {}, "");
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 2);
+
+    EXPECT_EQ(tree->topLevelItem(0)->text(0), "*field");
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), "office");
+
+    const QJsonObject landing_node =
+        tree->topLevelItem(0)->data(0, Qt::UserRole).value<QJsonObject>();
+    EXPECT_EQ(landing_node.value(QStringLiteral("node")).toString(), QStringLiteral("workspace"));
+    EXPECT_EQ(landing_node.value(QStringLiteral("workspace_id")).toInteger(), 7);
+}
+
+//--------------------------------------------------------------------------------------------------
 // Staging a place over with the arrows works on the place selected in the tree, and stages the
 // same draft entries the checkboxes used to: a workspace or a folder over the right arrow is
 // its default, over the left arrow is its removal, a host over the right arrow is an explicit

@@ -253,7 +253,13 @@ void RouterHostDialog::onWorkspacesButtonClicked()
     const QIcon workspace_icon(":/img/workspace.svg");
     for (const RouterWorkspace& workspace : std::as_const(workspaces_))
     {
-        auto* item = new QListWidgetItem(workspace_icon, workspace.name, list);
+        // The landing space carries "*" in the shown text - display only, the item keeps the
+        // workspace id in its data and the checks are collected from that.
+        const QString display_name = workspace.landing != 0
+                                         ? QStringLiteral("*") + workspace.name
+                                         : workspace.name;
+
+        auto* item = new QListWidgetItem(workspace_icon, display_name, list);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setData(Qt::UserRole, workspace.entry_id);
         item->setCheckState(checked_workspace_ids_.contains(workspace.entry_id) ?

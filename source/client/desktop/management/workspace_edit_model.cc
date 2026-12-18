@@ -26,6 +26,26 @@ WorkspaceEditModel::WorkspaceEditModel(qint64 entry_id)
 }
 
 //--------------------------------------------------------------------------------------------------
+QList<WorkspaceEditModel::WorkspaceInfo> WorkspaceEditModel::workspaceInfosFromList(
+    const RouterWorkspaceList& list)
+{
+    QList<WorkspaceInfo> workspaces;
+    workspaces.reserve(list.workspaces.size());
+    for (const RouterWorkspace& workspace : std::as_const(list.workspaces))
+    {
+        WorkspaceInfo& info = workspaces.emplaceBack();
+        info.entry_id = workspace.entry_id;
+        info.revision = workspace.revision;
+        info.name = workspace.name;
+        info.comment = workspace.comment;
+        info.landing = workspace.landing;
+        for (qint64 user_id : std::as_const(workspace.user_ids))
+            info.access_ids.insert(user_id);
+    }
+    return workspaces;
+}
+
+//--------------------------------------------------------------------------------------------------
 bool WorkspaceEditModel::applyWorkspaceList(const QList<WorkspaceInfo>& workspaces)
 {
     other_names_.clear();

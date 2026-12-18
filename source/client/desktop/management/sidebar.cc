@@ -140,7 +140,7 @@ QList<RouterHost> hostsToUnassign(const QList<RouterHost>& hosts,
 }
 
 //--------------------------------------------------------------------------------------------------
-// The hosts a Shift-move takes out of the source space that hostsToMove filtered out because
+// The hosts a move takes out of the source space that hostsToMove filtered out because
 // they already sit in the target place: nothing is added for them, but the move must still
 // take them out of the source. Same gating as hostsToUnassign: only an administrator may
 // change the workspaces a host belongs to, the router refuses that change from anybody else.
@@ -200,6 +200,25 @@ QByteArray itemKey(const SidebarItem* item)
 }
 
 } // namespace
+
+//--------------------------------------------------------------------------------------------------
+Qt::DropAction hostDropAction(Qt::KeyboardModifiers modifiers, bool unassign)
+{
+    // Dropping onto "Approved Hosts" takes the host out of its space: that is a move even
+    // with Ctrl held. Elsewhere Ctrl copies, and a plain drag moves.
+    if (unassign || !(modifiers & Qt::ControlModifier))
+        return Qt::MoveAction;
+
+    return Qt::CopyAction;
+}
+
+//--------------------------------------------------------------------------------------------------
+bool isHostMove(Qt::KeyboardModifiers modifiers, bool unassign,
+                qint64 source_workspace_id, qint64 target_workspace_id)
+{
+    return !unassign && !(modifiers & Qt::ControlModifier) && source_workspace_id > 0 &&
+           target_workspace_id != source_workspace_id;
+}
 
 //--------------------------------------------------------------------------------------------------
 Sidebar::Sidebar(QWidget* parent)
@@ -1534,10 +1553,9 @@ bool Sidebar::onDragMove(QDragMoveEvent* event)
             hostsToMove(host_mime_data->hosts(), target_workspace_id,
                         target_group_id);
 
-        const bool is_move = !unassign &&
-            (event->keyboardModifiers() & Qt::ShiftModifier) &&
-            host_mime_data->sourceWorkspaceId() > 0 &&
-            target_workspace_id != host_mime_data->sourceWorkspaceId();
+        const bool is_move = isHostMove(event->keyboardModifiers(), unassign,
+                                        host_mime_data->sourceWorkspaceId(),
+                                        target_workspace_id);
         if (is_move)
         {
             affected += hostsToLeaveOnMove(host_mime_data->hosts(), affected,
@@ -1550,11 +1568,9 @@ bool Sidebar::onDragMove(QDragMoveEvent* event)
         tree_widget_->clearSelection();
         target_tree_item->setSelected(true);
         // Dropping onto "Approved Hosts" takes the host out of its space: that is a move even
-        // without Shift. Elsewhere Shift moves and a plain drop copies.
-        if (unassign || (event->keyboardModifiers() & Qt::ShiftModifier))
-            event->setDropAction(Qt::MoveAction);
-        else
-            event->setDropAction(Qt::CopyAction);
+        // with Ctrl held. Elsewhere a plain drag moves and a Ctrl drag copies - the action is
+        // set here so the cursor shows what the drop will do.
+        event->setDropAction(hostDropAction(event->keyboardModifiers(), unassign));
 
         event->accept();
         return true;
@@ -1904,10 +1920,9 @@ bool Sidebar::onDrop(QDropEvent* event)
             return true;
         }
 
-        const bool is_move = !unassign &&
-            (event->keyboardModifiers() & Qt::ShiftModifier) &&
-            host_mime_data->sourceWorkspaceId() > 0 &&
-            target_workspace_id != host_mime_data->sourceWorkspaceId();
+        const bool is_move = isHostMove(event->keyboardModifiers(), unassign,
+                                        host_mime_data->sourceWorkspaceId(),
+                                        target_workspace_id);
 
         // Repeat the eligibility checks from onDragMove in case the user releases over a
         // target that wasn't validated (DragLeave without DragMove can happen).
@@ -1917,7 +1932,7 @@ bool Sidebar::onDrop(QDropEvent* event)
             hostsToMove(host_mime_data->hosts(), target_workspace_id,
                         target_group_id);
 
-        // A Shift-move also takes the hosts out of the source that hostsToMove filtered out
+        // A move also takes the hosts out of the source that hostsToMove filtered out
         // as already being in the target place: they join the same batch, one editHost each.
         if (is_move)
         {
@@ -2033,10 +2048,7 @@ bool Sidebar::onDrop(QDropEvent* event)
             } });
         }
 
-        if (unassign || (event->keyboardModifiers() & Qt::ShiftModifier))
-            event->setDropAction(Qt::MoveAction);
-        else
-            event->setDropAction(Qt::CopyAction);
+        event->setDropAction(hostDropAction(event->keyboardModifiers(), unassign));
 
         event->accept();
         restoreSelection();

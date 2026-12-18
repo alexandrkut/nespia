@@ -132,4 +132,15 @@ private:
     Q_DISABLE_COPY_MOVE(Sidebar)
 };
 
+//--------------------------------------------------------------------------------------------------
+// The drop decisions of a host drag, pure so they are unit-testable. Dropping onto
+// "Approved Hosts" (|unassign|) always moves, whatever is held; a drag with Ctrl copies;
+// a plain drag moves the host between spaces - Shift plays no part any more.
+Qt::DropAction hostDropAction(Qt::KeyboardModifiers modifiers, bool unassign);
+
+// Whether the drag takes the hosts out of the source space: a plain drag between two
+// different spaces, never onto "Approved Hosts" and never with Ctrl held.
+bool isHostMove(Qt::KeyboardModifiers modifiers, bool unassign,
+                qint64 source_workspace_id, qint64 target_workspace_id);
+
 #endif // CLIENT_DESKTOP_MANAGEMENT_SIDEBAR_H

@@ -739,17 +739,25 @@ void RouterProfilesWidget::rebuildAssignments()
         item = new QTreeWidgetItem(ui->tree_assignments);
 
         QString name;
+        bool landing = false;
         for (const RouterWorkspace& workspace : std::as_const(workspaces_))
         {
             if (workspace.entry_id == workspace_id)
             {
                 name = workspace.name;
+                landing = workspace.landing != 0;
                 break;
             }
         }
 
+        // The landing space carries "*" the way an inherited profile does - display only, the
+        // node keeps the workspace id in its data.
+        QString display_name = name;
+        if (landing)
+            display_name = QStringLiteral("*") + display_name;
+
         item->setIcon(0, QIcon(QStringLiteral(":/img/workspace.svg")));
-        item->setText(0, name.isEmpty() ? tr("No workspace") : name);
+        item->setText(0, display_name.isEmpty() ? tr("No workspace") : display_name);
         item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
         item->setData(0, Qt::UserRole,
                       QJsonObject{ { "node", "workspace" },

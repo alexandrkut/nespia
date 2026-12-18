@@ -732,6 +732,7 @@ RouterHostsWidget::RouterHostsWidget(QWidget* parent)
         {
             model_->setHosts({});
             workspace_names_.clear();
+            workspace_display_names_.clear();
             updateCountLabel();
         }
     });
@@ -754,6 +755,7 @@ void RouterHostsWidget::showRouter()
 
     clearFilter();
     workspace_names_.clear();
+    workspace_display_names_.clear();
     updateWorkspaceFilter();
 
     // Workspaces are fetched first so the id -> name map is ready when the host list arrives.
@@ -1294,7 +1296,7 @@ void RouterHostsWidget::onHostListReceived(const RouterHostList& list)
     const RouterHost* current = model_->hostAt(ui->tree_hosts->currentIndex().row());
     const HostId current_host_id = current ? current->host_id : kInvalidHostId;
 
-    model_->setWorkspaceNames(workspace_names_);
+    model_->setWorkspaceNames(workspace_display_names_);
     model_->setHosts(list.hosts);
 
     // The page is replaced whole, so the rows the user was on have to be found again by the hosts
@@ -1339,10 +1341,18 @@ void RouterHostsWidget::onWorkspaceListReceived(const RouterWorkspaceList& list)
     }
 
     workspace_names_.clear();
+    workspace_display_names_.clear();
     for (const RouterWorkspace& workspace : std::as_const(list.workspaces))
+    {
         workspace_names_.insert(workspace.entry_id, workspace.name);
+        // The landing space carries "*" in what is shown - the name used as a key, for the
+        // filter sorting and for the file export stays the clean one.
+        workspace_display_names_.insert(
+            workspace.entry_id,
+            workspace.landing != 0 ? QStringLiteral("*") + workspace.name : workspace.name);
+    }
 
-    model_->setWorkspaceNames(workspace_names_);
+    model_->setWorkspaceNames(workspace_display_names_);
     updateWorkspaceFilter();
 }
 
@@ -1509,8 +1519,10 @@ void RouterHostsWidget::updateWorkspaceFilter()
         while (combo->count() > 2)
             combo->removeItem(2);
 
+        // Shown with the landing mark, sorted by the clean name above; the filter selects by
+        // the id carried in the item data.
         for (qint64 workspace_id : std::as_const(workspace_ids))
-            combo->addItem(workspace_names_.value(workspace_id), QVariant::fromValue<qint64>(workspace_id));
+            combo->addItem(workspace_display_names_.value(workspace_id), QVariant::fromValue<qint64>(workspace_id));
 
         const int index = combo->findData(QVariant::fromValue<qint64>(current_id));
         combo->setCurrentIndex(index >= 0 ? index : 0);

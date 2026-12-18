@@ -26,6 +26,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "client/router/router_types.h"
+
 class WorkspaceEditModel
 {
 public:
@@ -44,6 +46,11 @@ public:
         QSet<qint64> access_ids;
         qint64 landing   = 0;
     };
+
+    // The workspace list reply mapped one record at a time - the mapping the dialog runs, as a
+    // static function so the whole reply-to-snapshot path is testable without a dialog. Every
+    // field travels, the landing mark included.
+    static QList<WorkspaceInfo> workspaceInfosFromList(const RouterWorkspaceList& list);
 
     // entry_id == 0 means create mode; > 0 means modify mode.
     explicit WorkspaceEditModel(qint64 entry_id);
