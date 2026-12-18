@@ -1660,14 +1660,60 @@ void RouterProfilesWidget::updateAssignmentButtons()
 
 //--------------------------------------------------------------------------------------------------
 // The button of the apply journal follows the selection of its table: it works on the one host
-// row the user picked - the row carries the host id in its data - and stays out of the way of a
-// clear that is still sending, the way the draft run keeps Apply and Discard out of the way of
-// itself. The rebuild of the table takes the selection with it, so the journal rebuild calls
-// this as well.
+// row the user picked - the row carries the host id in its data - and only when the clear has
+// something to take: the rows that are not applied of a host the router knows, any row of one it
+// does not. It stays out of the way of a clear that is still sending, the way the draft run keeps
+// Apply and Discard out of the way of itself. The rebuild of the table takes the selection with
+// it, so the journal rebuild calls this as well.
 void RouterProfilesWidget::updateApplyButtons()
 {
-    ui->button_remove_apply->setEnabled(!clear_apply_in_flight_ &&
-                                        ui->tree_apply->selectedItems().size() == 1);
+    bool enabled = !clear_apply_in_flight_ &&
+                   ui->tree_apply->selectedItems().size() == 1;
+
+    if (enabled)
+    {
+        const QString host_id =
+            ui->tree_apply->selectedItems().constFirst()->data(0, Qt::UserRole).toString();
+        enabled = applyHasWorkToRemove(host_id);
+    }
+
+    ui->button_remove_apply->setEnabled(enabled);
+}
+
+//--------------------------------------------------------------------------------------------------
+// Whether |host_id| is one of the hosts the section lists. The journal names a host the router
+// does not know by its bare id - the same question this answers decides what the clear of it
+// reaches and what its confirmation names.
+bool RouterProfilesWidget::hostIsKnown(const QString& host_id) const
+{
+    for (const RouterHost& host : std::as_const(hosts_))
+    {
+        if (hostIdToString(host.host_id) == host_id)
+            return true;
+    }
+
+    return false;
+}
+
+//--------------------------------------------------------------------------------------------------
+// Whether the clear of |host_id| has something to take: a row that is not applied - the queue of
+// a host the router knows, whose applied rows stay - or any row of a host it does not know, whose
+// every row goes with it. A host whose rows are all applied is done: there is nothing to remove.
+bool RouterProfilesWidget::applyHasWorkToRemove(const QString& host_id) const
+{
+    const bool known = hostIsKnown(host_id);
+
+    for (const QJsonValue& value : std::as_const(apply_))
+    {
+        const QJsonObject row = value.toObject();
+        if (row.value("host_id").toString() != host_id)
+            continue;
+
+        if (!known || row.value("state").toString() != QLatin1String("applied"))
+            return true;
+    }
+
+    return false;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2924,14 +2970,21 @@ void RouterProfilesWidget::startForceApply(const QStringList& host_ids)
 
 //--------------------------------------------------------------------------------------------------
 // The question the clear apply asks: the host its records go with - the label the journal names
-// it by - and the profiles of its rows, the ones the records speak for.
+// it by - and the profiles the clear will touch. A host the router knows keeps its applied rows,
+// so only the ones that are not applied are named; every row of a host the router does not know
+// goes, and every one of them is named.
 QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
 {
+    const bool known = hostIsKnown(host_id);
+
     QStringList names;
     for (const QJsonValue& value : std::as_const(apply_))
     {
         const QJsonObject row = value.toObject();
         if (row.value("host_id").toString() != host_id)
+            continue;
+
+        if (known && row.value("state").toString() == QLatin1String("applied"))
             continue;
 
         const QString profile_id = row.value("profile_id").toString();
@@ -2949,19 +3002,25 @@ QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
     }
 
     const QStringList labels = hostLabelsOf(QStringList{ host_id });
+    const QString profiles = names.join(QStringLiteral(", "));
 
-    return tr("Remove the apply records of host %1 (profiles: %2)?")
-        .arg(labels.constFirst(), names.join(QStringLiteral(", ")));
+    if (known)
+    {
+        return tr("Remove the queued apply records of host %1 (profiles: %2)?")
+            .arg(labels.constFirst(), profiles);
+    }
+
+    return tr("Remove all apply records of host %1 (profiles: %2)?")
+        .arg(labels.constFirst(), profiles);
 }
 
 //--------------------------------------------------------------------------------------------------
-// The button of the journal: the records of the selected host - its queue and its journal
-// together - go to the router behind the question that names the host and its profiles. What
-// the host carries is left as it stands: nothing is reconciled and nothing is applied again,
-// the way the command itself says - the button serves the hosts that are gone from the router
-// while their queue still hangs on. The journal is read again when the answer comes, the way
-// sendProfileCommand reads it after every command, and the button stays off for as long as the
-// command is on its way.
+// The button of the journal: the apply records of the selected host go to the router behind the
+// question that names the host and the profiles the clear will touch - the ones that are not
+// applied of a host the router knows, every row of one that is gone. What the host carries is
+// left as it stands: nothing is reconciled and nothing is applied again, the way the command
+// itself says. The journal is read again when the answer comes, the way sendProfileCommand reads
+// it after every command, and the button stays off for as long as the command is on its way.
 void RouterProfilesWidget::onRemoveApplyPressed()
 {
     const QList<QTreeWidgetItem*> selected = ui->tree_apply->selectedItems();

@@ -26,9 +26,11 @@
 #include <gtest/gtest.h>
 
 #include "base/crypto/secure_string.h"
+#include "base/peer/host_id.h"
 #include "base/peer/user.h"
 #include "proto/router_constants.h"
 #include "router/client_admin.h"
+#include "router/router_test_base.h"
 #include "router/storage/profile_storage.h"
 
 namespace {
@@ -762,4 +764,108 @@ TEST_F(ProfileCommandsTest, HostConfigWithUnlockPasswordKeysIsAccepted)
     ASSERT_EQ(stored.size(), 1);
     EXPECT_TRUE(QString::fromStdString(stored.constFirst().payload)
                     .contains(QLatin1String("password_hash")));
+}
+
+ //--------------------------------------------------------------------------------------------------
+// The prune of the apply states of the hosts the router has deleted. The fixture keeps a database
+// of its own with the hosts the router knows in it, beside a profile storage with the rows.
+class ProfilePruneTest : public RouterTestBase
+{
+protected:
+    void SetUp() override
+    {
+        RouterTestBase::SetUp();
+
+        ASSERT_TRUE(profile_temp_.isValid());
+        ASSERT_TRUE(profiles_.open(profile_temp_.path() + "/profiles.db3"));
+    }
+
+    // A profile in the storage, the way the command layer stores one.
+    std::string addProfile(const char* name)
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = ProfileStorage::kKindHostConfig;
+        profile.name = name;
+        profile.payload = R"({"system":{"update_channel":"stable"}})";
+        EXPECT_EQ(profiles_.add(&profile), proto::router::kErrorOk);
+        return profile.id;
+    }
+
+    // The rows of one host, the queue and the journal together.
+    QList<ProfileStorage::ApplyState> statesOf(const std::string& host_id)
+    {
+        QList<ProfileStorage::ApplyState> rows;
+        EXPECT_EQ(profiles_.statesForHost(host_id, &rows), proto::router::kErrorOk);
+        return rows;
+    }
+
+    QTemporaryDir profile_temp_;
+    ProfileStorage profiles_;
+};
+
+ //--------------------------------------------------------------------------------------------------
+// The prune takes the rows of the deleted hosts alone: every row of a host the router no longer
+// knows goes - applied included - and the rows of a host that is still there stay, applied
+// included. An id that parses but is nobody's and an id that is not an id at all are hosts the
+// router does not know, so their rows go too. A second call finds nothing left to take.
+TEST_F(ProfilePruneTest, PruneTakesTheRowsOfTheDeletedHostsAlone)
+{
+    const std::string cfg1 = addProfile("cfg1");
+    const std::string cfg2 = addProfile("cfg2");
+
+    const HostId live_host = addHost("hash-live");
+    ASSERT_NE(live_host, kInvalidHostId);
+    const std::string live = hostIdToString(live_host).toStdString();
+
+    // The live host carries one profile and owes another.
+    ASSERT_EQ(profiles_.enqueue(live, cfg1, 1), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(live, cfg1, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.enqueue(live, cfg2, 1), proto::router::kErrorOk);
+
+    // A host the router does not know: an id that parses but is nobody's, with rows of both
+    // kinds, and an id that is not one at all.
+    ASSERT_EQ(profiles_.enqueue("987654321", cfg1, 1), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.enqueue("987654321", cfg2, 1), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied("987654321", cfg1, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.enqueue("not-a-host", cfg1, 1), proto::router::kErrorOk);
+
+    ASSERT_EQ(statesOf(live).size(), 2);
+    ASSERT_EQ(statesOf("987654321").size(), 2);
+    ASSERT_EQ(statesOf("not-a-host").size(), 1);
+
+    EXPECT_EQ(ProfileCommands::pruneDeletedHosts(db_, profiles_), 3);
+
+    EXPECT_TRUE(statesOf("987654321").isEmpty());
+    EXPECT_TRUE(statesOf("not-a-host").isEmpty());
+
+    const QList<ProfileStorage::ApplyState> live_rows = statesOf(live);
+    ASSERT_EQ(live_rows.size(), 2);
+
+    // A second call: the rows that are left belong to hosts the router knows, so nothing goes.
+    EXPECT_EQ(ProfileCommands::pruneDeletedHosts(db_, profiles_), 0);
+    EXPECT_EQ(statesOf(live).size(), 2);
+}
+
+ //--------------------------------------------------------------------------------------------------
+// A database that cannot be read is not a set of hosts that are gone: the prune stops where it
+// stands and drops nothing.
+TEST_F(ProfilePruneTest, PruneAbortsWhenTheHostsCannotBeChecked)
+{
+    const std::string cfg = addProfile("cfg");
+
+    ASSERT_EQ(profiles_.enqueue("987654321", cfg, 1), proto::router::kErrorOk);
+
+    Database broken; // not open: no host of it can be checked
+    EXPECT_EQ(ProfileCommands::pruneDeletedHosts(broken, profiles_), 0);
+
+    EXPECT_EQ(statesOf("987654321").size(), 1);
+}
+
+ //--------------------------------------------------------------------------------------------------
+// A storage that cannot be read: the prune drops nothing - a read that fails is not a set of
+// hosts that are gone, and the list request it serves stays intact.
+TEST_F(ProfilePruneTest, PruneStaysOutWhenTheStatesCannotBeRead)
+{
+    ProfileStorage closed; // not open: the states cannot be read from it
+    EXPECT_EQ(ProfileCommands::pruneDeletedHosts(db_, closed), 0);
 }

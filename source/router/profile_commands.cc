@@ -31,8 +31,10 @@
 
 #include "base/crypto/srp_math.h"
 #include "base/logging.h"
+#include "base/peer/host_id.h"
 #include "base/peer/user.h"
 #include "proto/router_constants.h"
+#include "router/storage/host_store.h"
 #include "router/storage/profile_storage.h"
 
 namespace {
@@ -602,4 +604,66 @@ ProfileCommands::Result ProfileCommands::apply(ProfileStorage& storage,
 
     LOG(ERROR) << "Unknown profile request command:" << command_name;
     return failure(proto::router::kErrorInvalidRequest);
+}
+
+//--------------------------------------------------------------------------------------------------
+// static
+qint64 ProfileCommands::pruneDeletedHosts(Database& database, ProfileStorage& storage)
+{
+    QList<ProfileStorage::ApplyState> states;
+    const std::string_view read = storage.applyStates(&states);
+    if (read != proto::router::kErrorOk)
+    {
+        LOG(ERROR) << "Unable to read the apply states for the prune:" << read;
+        return 0;
+    }
+
+    // The hosts the rows speak for, each once, in the order the rows come. A host the router does
+    // not know - deleted, or an id that is not one of its hosts at all - takes every row with it.
+    // A database that cannot answer for one of them is not a set of hosts that are gone: the
+    // prune stops where it stands and drops nothing.
+    QList<std::string> gone_hosts;
+    QSet<std::string> seen;
+
+    for (const ProfileStorage::ApplyState& state : std::as_const(states))
+    {
+        if (seen.contains(state.host_id))
+            continue;
+        seen.insert(state.host_id);
+
+        const HostId host_id = stringToHostId(QString::fromStdString(state.host_id));
+        if (host_id != kInvalidHostId)
+        {
+            const std::string_view check = HostStore(database).checkEntry(host_id);
+            if (check == proto::router::kErrorInternalError)
+            {
+                LOG(ERROR) << "Unable to check the hosts of the apply states for the prune";
+                return 0;
+            }
+            if (check != proto::router::kErrorNotFound)
+                continue;
+        }
+
+        gone_hosts.append(state.host_id);
+    }
+
+    qint64 removed = 0;
+    for (const std::string& host_id : std::as_const(gone_hosts))
+    {
+        qint64 host_removed = 0;
+        const std::string_view error = storage.dequeueHost(host_id, /*clear_applied=*/true,
+                                                           &host_removed);
+        if (error != proto::router::kErrorOk)
+        {
+            LOG(ERROR) << "Unable to prune the rows of the deleted host"
+                       << QString::fromStdString(host_id) << ":" << error;
+            break;
+        }
+        removed += host_removed;
+    }
+
+    if (removed > 0)
+        LOG(INFO) << "Pruned" << removed << "apply state rows of hosts gone from the router";
+
+    return removed;
 }

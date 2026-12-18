@@ -614,43 +614,67 @@ TEST_F(ProfileStorageTest, QueueIsQueuedAndAnswered)
 }
 
  //--------------------------------------------------------------------------------------------------
-// The clear of a whole host: dequeueHost takes every row of the host - the queue and the
-// journal together - and reports how many went, and the rows of the other hosts stay. A host
-// that had none is not an error: the count is simply zero. An empty host id is invalid data.
+// The clear of a host: dequeueHost takes the rows of the host and reports how many went, and the
+// rows of the other hosts stay. With clear_applied every row goes - the queue and the journal
+// together; without it only the rows that are not applied go, and the applied one - the knowledge
+// that the host carries the profile - stays. A host that had none to drop is not an error: the
+// count is simply zero. An empty host id is invalid data.
 TEST_F(ProfileStorageTest, DequeueHostDropsTheRowsOfTheHostAlone)
 {
     const std::string applied_id = addProfile("host_config", "applied");
     const std::string pending_id = addProfile("host_config", "pending");
     const std::string unapply_id = addProfile("host_config", "unapply");
+    const std::string error_id = addProfile("host_config", "error");
 
     ASSERT_EQ(storage_.enqueue("h1", pending_id, 1), proto::router::kErrorOk);
     ASSERT_EQ(storage_.enqueue("h1", applied_id, 1), proto::router::kErrorOk);
     ASSERT_EQ(storage_.markApplied("h1", applied_id, 1, "ok"), proto::router::kErrorOk);
     ASSERT_EQ(storage_.enqueueUnapply("h1", unapply_id, 1, QStringList()),
               proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueue("h1", error_id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markError("h1", error_id, 1, "boom"), proto::router::kErrorOk);
 
     ASSERT_EQ(storage_.enqueue("h2", pending_id, 1), proto::router::kErrorOk);
 
-    ASSERT_EQ(rowsOf("h1").size(), 3);
+    ASSERT_EQ(rowsOf("h1").size(), 4);
     ASSERT_EQ(rowsOf("h2").size(), 1);
 
+    // Without clear_applied: the rows that are not applied go - pending, unapply and error - and
+    // the applied one stays, the other host untouched.
     qint64 removed = -1;
-    EXPECT_EQ(storage_.dequeueHost("h1", &removed), proto::router::kErrorOk);
+    EXPECT_EQ(storage_.dequeueHost("h1", false, &removed), proto::router::kErrorOk);
     EXPECT_EQ(removed, 3);
 
-    EXPECT_TRUE(rowsOf("h1").isEmpty());
+    const QList<ProfileStorage::ApplyState> h1_rows = rowsOf("h1");
+    ASSERT_EQ(h1_rows.size(), 1);
+    EXPECT_EQ(h1_rows.constFirst().profile_id, applied_id);
+    EXPECT_EQ(h1_rows.constFirst().state, ProfileStorage::kStateApplied);
 
     const QList<ProfileStorage::ApplyState> h2_rows = rowsOf("h2");
     ASSERT_EQ(h2_rows.size(), 1);
     EXPECT_EQ(h2_rows.constFirst().profile_id, pending_id);
 
-    // A host that had none is not an error - the count is simply zero.
+    // With clear_applied: everything of the host goes, the applied one included, and the other
+    // host is still untouched.
     removed = -1;
-    EXPECT_EQ(storage_.dequeueHost("h3", &removed), proto::router::kErrorOk);
+    EXPECT_EQ(storage_.dequeueHost("h1", true, &removed), proto::router::kErrorOk);
+    EXPECT_EQ(removed, 1);
+    EXPECT_TRUE(rowsOf("h1").isEmpty());
+
+    const QList<ProfileStorage::ApplyState> h2_rows_after = rowsOf("h2");
+    ASSERT_EQ(h2_rows_after.size(), 1);
+    EXPECT_EQ(h2_rows_after.constFirst().profile_id, pending_id);
+
+    // A host that had none to drop is not an error - the count is simply zero.
+    removed = -1;
+    EXPECT_EQ(storage_.dequeueHost("h3", false, &removed), proto::router::kErrorOk);
     EXPECT_EQ(removed, 0);
 
     // An empty host id is invalid data and takes nothing with it.
-    EXPECT_EQ(storage_.dequeueHost(std::string(), &removed), proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.dequeueHost(std::string(), false, &removed),
+              proto::router::kErrorInvalidData);
+    EXPECT_EQ(storage_.dequeueHost(std::string(), true, &removed),
+              proto::router::kErrorInvalidData);
     ASSERT_EQ(rowsOf("h2").size(), 1);
 }
 

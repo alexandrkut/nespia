@@ -1059,7 +1059,8 @@ std::string_view ProfileStorage::dequeue(const std::string& host_id, const std::
 }
 
 //--------------------------------------------------------------------------------------------------
-std::string_view ProfileStorage::dequeueHost(const std::string& host_id, qint64* removed)
+std::string_view ProfileStorage::dequeueHost(const std::string& host_id, bool clear_applied,
+                                             qint64* removed)
 {
     if (!isValid())
     {
@@ -1073,8 +1074,16 @@ std::string_view ProfileStorage::dequeueHost(const std::string& host_id, qint64*
     if (removed)
         *removed = 0;
 
-    SqlQuery query(db_, "DELETE FROM profile_apply_state WHERE host_id=?");
+    // The applied row is the knowledge that the host carries the profile: it goes only when every
+    // row of the host goes - the host is gone from the router. A host that is still there keeps
+    // it, so the clear takes the queue and the journal of what is not applied yet.
+    SqlQuery query(db_, clear_applied ? "DELETE FROM profile_apply_state WHERE host_id=?"
+                                      : "DELETE FROM profile_apply_state "
+                                        "WHERE host_id=? AND state<>?");
     query.addText(host_id);
+
+    if (!clear_applied)
+        query.addText(std::string_view(kStateApplied));
 
     if (!query.exec())
     {

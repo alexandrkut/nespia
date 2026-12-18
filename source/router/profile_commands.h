@@ -21,6 +21,9 @@
 
 #include <string>
 
+#include <QtGlobal>
+
+class Database;
 class ProfileStorage;
 
 // The six admin commands that manage the profiles: reading their JSON params, validating what the
@@ -41,6 +44,15 @@ public:
 
     static Result apply(ProfileStorage& storage, const std::string& command_name,
                         const std::string& params);
+
+    // Drops the apply state rows of the hosts the router no longer knows: the rows of a host
+    // gone from the hosts table - or of an id that is not one of its hosts at all - would hang
+    // in the profile storage for good, since no reconcile reaches them any more. Every row of
+    // such a host goes, the applied ones included: the host is gone. Returns how many rows went.
+    // A read that fails drops nothing and answers zero - a database that cannot be read is not a
+    // set of hosts that are gone. The list request calls it before its answer is built, so the
+    // client's refresh sweeps the garbage away on its own.
+    static qint64 pruneDeletedHosts(Database& database, ProfileStorage& storage);
 
 private:
     ProfileCommands() = delete;

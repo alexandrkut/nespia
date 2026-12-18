@@ -162,13 +162,26 @@ private:
     void updateAssignmentButtons();
 
     // The button of the apply journal: it works on the one host row the journal has selected -
-    // the row carries the host id in its data - and stays out of the way of a clear that is
-    // still sending. Called on every change of the selection and after every rebuild of the
-    // journal, which takes the selection with it.
+    // the row carries the host id in its data - and only when the clear has something to take:
+    // the rows that are not applied of a host the router knows, any row of one it does not (its
+    // every row goes with it). It stays out of the way of a clear that is still sending. Called
+    // on every change of the selection and after every rebuild of the journal, which takes the
+    // selection with it.
     void updateApplyButtons();
 
+    // Whether |host_id| is one of the hosts the section lists - the router knows it. A journal
+    // row of a host it does not know is a host gone from the router: the clear takes every row
+    // of it, applied included.
+    bool hostIsKnown(const QString& host_id) const;
+
+    // Whether the clear of |host_id| has something to take: a row that is not applied - the
+    // queue of a host the router knows, whose applied rows stay - or any row of a host it does
+    // not know. A host whose rows are all applied is done: there is nothing to remove.
+    bool applyHasWorkToRemove(const QString& host_id) const;
+
     // The question the clear apply asks: the host its records go with - the label the journal
-    // names it by - and the profiles of its rows, the ones the records speak for.
+    // names it by - and the profiles the clear will touch: the ones the records speak for, minus
+    // the applied rows of a host the router keeps.
     QString clearApplyQuestion(const QString& host_id) const;
 
     // The stored inheritance state of the host of |node| in the workspace the node stands in:

@@ -2313,6 +2313,62 @@ TEST(RouterProfilesWidgetTest, TheRemoveApplyButtonFollowsTheJournalSelection)
 }
 
  //--------------------------------------------------------------------------------------------------
+// The button of the journal works when the clear has something to take: the queue of a host the
+// router knows - its applied rows stay, so a host whose rows are all applied is done - and any
+// row of a host the router does not know, whose every row goes with the clear.
+TEST(RouterProfilesWidgetTest, TheRemoveApplyButtonWaitsForSomethingToRemove)
+{
+    RouterProfilesWidget widget;
+
+    QPushButton* button = widget.findChild<QPushButton*>(QStringLiteral("button_remove_apply"));
+    ASSERT_NE(button, nullptr);
+
+    RouterHost known;
+    known.host_id = 101;
+    known.display_name = "root-box";
+
+    // A host the router knows with a pending row: the queue is there to take - the button is on.
+    const QJsonArray queued = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "version", 1 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {}, queued);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_TRUE(button->isEnabled());
+
+    // The same host with only an applied row: the router knows it and the applied row stays -
+    // there is nothing for the clear to take, and the button is off.
+    const QJsonArray applied_only = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "applied" },
+                     { "version", 1 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {},
+                                           applied_only);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_FALSE(button->isEnabled());
+
+    // The same rows, but the host is not one of the hosts the section lists: every row of it goes
+    // with the clear - the button is on again.
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, applied_only);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_TRUE(button->isEnabled());
+
+    // The selection taken away: off with nothing selected, the work or not.
+    tree->setCurrentItem(nullptr);
+    EXPECT_FALSE(button->isEnabled());
+}
+
+ //--------------------------------------------------------------------------------------------------
 // The limit of the journal lives in the client database the widget reads. The fixture gives the
 // tests a database of their own to store the limit in, and takes the instance away from it when
 // they end: the bare tests of this file run without a database and read the default of the

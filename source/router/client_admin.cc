@@ -835,13 +835,15 @@ ProfileCommands::Result forceApplyProfiles(Database& database, ProfileStorage& s
 }
 
 //--------------------------------------------------------------------------------------------------
-// "profile_clear_apply": drop every apply state row of one host - the queue and the journal
-// together - without reconciling and without re-applying anything. The button that sends it
-// serves the hosts that are gone from the router while their queue still hangs on; a live host
-// would be queued again by the reconcile this command deliberately does not run, so no
-// reconcile and no applyProfiles go with it. The host is not checked against the router's list
-// on purpose: an id nothing knows is exactly who the command is for.
-ProfileCommands::Result clearApplyProfiles(ProfileStorage& storage, const QJsonObject& params)
+// "profile_clear_apply": drop the apply state rows of one host - without reconciling and without
+// re-applying anything. The button that sends it serves the hosts that are gone from the router
+// while their queue still hangs on; a live host would be queued again by the reconcile this
+// command deliberately does not run, so no reconcile and no applyProfiles go with it. The host is
+// checked against the router's list: a host the router knows keeps its applied rows - they are
+// the knowledge that the host carries the profile - and only the rows that are not applied go; a
+// host that is gone takes every row with it.
+ProfileCommands::Result clearApplyProfiles(Database& database, ProfileStorage& storage,
+                                           const QJsonObject& params)
 {
     const HostId host_id = stringToHostId(params.value("host_id").toString());
 
@@ -851,9 +853,17 @@ ProfileCommands::Result clearApplyProfiles(ProfileStorage& storage, const QJsonO
         return ProfileCommands::Result{ proto::router::kErrorInvalidData, "" };
     }
 
+    // A database that cannot be read is not a host that is gone: the command is refused and
+    // nothing is dropped, the way the read that fails drops nothing in the prune.
+    const std::string_view check = HostStore(database).checkEntry(host_id);
+    if (check == proto::router::kErrorInternalError)
+        return ProfileCommands::Result{ proto::router::kErrorInternalError, "" };
+
+    const bool clear_applied = check != proto::router::kErrorOk;
+
     qint64 removed = 0;
     const std::string_view error =
-        storage.dequeueHost(hostIdToString(host_id).toStdString(), &removed);
+        storage.dequeueHost(hostIdToString(host_id).toStdString(), clear_applied, &removed);
     if (error != proto::router::kErrorOk)
         return ProfileCommands::Result{ std::string(error), "" };
 
@@ -861,7 +871,8 @@ ProfileCommands::Result clearApplyProfiles(ProfileStorage& storage, const QJsonO
     result.error_code = std::string(proto::router::kErrorOk);
     result.result = QJsonDocument(QJsonObject{
             { "host_id", params.value("host_id") },
-            { "removed", removed } }).toJson(QJsonDocument::Compact).toStdString();
+            { "removed", removed },
+            { "clear_applied", clear_applied } }).toJson(QJsonDocument::Compact).toStdString();
     return result;
 }
 
@@ -952,14 +963,13 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
     else if (command_name == proto::router::kCommandProfileClearApply)
     {
         // The clear apply is handled here and not in ProfileCommands: it only drops the rows of
-        // the host, with no reconcile and no re-apply - a host that is gone from the router keeps
-        // its queue until this command takes it away, and a live host would be queued again by a
-        // reconcile that runs here it would not. Nothing of the host or the groups changes, so no
+        // the host - the queue of a host the router still knows, every row of one that is gone -
+        // with no reconcile and no re-apply. Nothing of the host or the groups changes, so no
         // notify flags go with it: the ordinary profile commands do not set them either.
         const QJsonObject object =
             QJsonDocument::fromJson(QByteArray::fromStdString(params)).object();
 
-        const ProfileCommands::Result handled = clearApplyProfiles(storage, object);
+        const ProfileCommands::Result handled = clearApplyProfiles(database(), storage, object);
 
         result->set_error_code(handled.error_code);
         if (!handled.result.empty())
@@ -977,6 +987,13 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
     }
     else
     {
+        // The rows of hosts the router has deleted would hang in the apply states for good - no
+        // reconcile reaches them any more, the hosts are gone. The list request is the moment
+        // that sweeps them away: the client reads it on every refresh, so the garbage goes before
+        // the answer is built and the answer carries the rows that are left.
+        if (command_name == proto::router::kCommandProfileList)
+            ProfileCommands::pruneDeletedHosts(database(), storage);
+
         const QList<HostId> affected = affectedHosts(database(), storage, command_name, params);
 
         const ProfileCommands::Result handled =
