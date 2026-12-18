@@ -308,7 +308,7 @@
                 <bool>false</bool>
                </property>
                <property name="toolTip">
-                <string>Remove the apply records of the selected host - its queue and its journal - without applying anything again</string>
+                <string>Remove the queued apply records of the selected host without applying anything again - the records the host never received, or all of them when the host is gone</string>
                </property>
                <property name="text">
                 <string>Remove from queue</string>

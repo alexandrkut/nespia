@@ -19,7 +19,10 @@
 #ifndef ROUTER_CLIENT_ADMIN_H
 #define ROUTER_CLIENT_ADMIN_H
 
+#include <QJsonObject>
+
 #include "router/client_manager.h"
+#include "router/profile_commands.h"
 #include "router/storage/profile_storage.h"
 
 namespace proto::router {
@@ -89,5 +92,12 @@ private:
 
     Q_DISABLE_COPY_MOVE(ClientAdmin)
 };
+
+// "profile_clear_apply": drop the apply state rows of one host - the work a live host never
+// received, every row of a host the router has deleted. No session, no reconcile and no
+// re-apply go with it: the command is a database question and a storage question, and nothing
+// else. Exposed for the tests, the way paramsWithInitiator is.
+ProfileCommands::Result clearApplyProfiles(Database& database, ProfileStorage& storage,
+                                           const QJsonObject& params);
 
 #endif // ROUTER_CLIENT_ADMIN_H

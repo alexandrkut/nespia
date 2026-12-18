@@ -164,7 +164,12 @@ int applyStatePriority(const QString& state)
         return 1;
     if (state == QLatin1String("unapply"))
         return 2;
-    return 3;
+    if (state == QLatin1String("applied"))
+        return 3;
+
+    // A state the journal does not know reads as a pending one, the way the text and the color
+    // read it - not as an application that went through.
+    return 1;
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -416,20 +421,35 @@ void RouterProfilesWidget::fetchProfileList()
 }
 
 //--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::pinScrollForFetch()
+{
+    // The scroll position the chain of rebuilds of fetchTreeData keeps: the first one runs
+    // over the emptied data and clamps the position to the top, and the ones after it would
+    // restore that clamp - the tree would jump to the start on every refresh and Apply. The
+    // pin stands until the last page of hosts arrives (fetchHostsPage) or an error stops the
+    // chain. A fetch while the pin is active keeps it: the tree is mid-chain, emptied and
+    // clamped, and reading the slider then would pin the clamp over the position the user
+    // was at - the position the running chain restores is the right one.
+    if (pinned_scroll_ < 0)
+        pinned_scroll_ = ui->tree_assignments->verticalScrollBar()->value();
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::fetchTreeData()
 {
     RouterSession* session = RouterController::session();
     if (!session)
+    {
+        // The chain that holds the pin cannot run on without a session, and a pin must not
+        // outlive the chain that set it: it goes, the way the dead ends of the chain below
+        // drop it.
+        pinned_scroll_ = -1;
         return;
+    }
 
     const int generation = ++tree_generation_;
 
-    // The scroll position the chain of rebuilds below keeps: the first one runs over the
-    // emptied data and clamps the position to the top, and the ones after it would restore
-    // that clamp - the tree would jump to the start on every refresh and Apply. The pin
-    // stands until the last page of hosts arrives (fetchHostsPage) or an error stops the
-    // chain; a newer fetch re-pins with the position the tree holds at that moment.
-    pinned_scroll_ = ui->tree_assignments->verticalScrollBar()->value();
+    pinScrollForFetch();
 
     workspaces_.clear();
     groups_.clear();
@@ -1661,10 +1681,11 @@ void RouterProfilesWidget::updateAssignmentButtons()
 //--------------------------------------------------------------------------------------------------
 // The button of the apply journal follows the selection of its table: it works on the one host
 // row the user picked - the row carries the host id in its data - and only when the clear has
-// something to take: the rows that are not applied of a host the router knows, any row of one it
-// does not. It stays out of the way of a clear that is still sending, the way the draft run keeps
-// Apply and Discard out of the way of itself. The rebuild of the table takes the selection with
-// it, so the journal rebuild calls this as well.
+// something to take: the rows the clear removes of a host the router knows (the work it never
+// received, see applyHasWorkToRemove), any row of one it does not. It stays out of the way of a
+// clear that is still sending, the way the draft run keeps Apply and Discard out of the way of
+// itself. The rebuild of the table takes the selection with it, so the journal rebuild calls this
+// as well.
 void RouterProfilesWidget::updateApplyButtons()
 {
     bool enabled = !clear_apply_in_flight_ &&
@@ -1696,9 +1717,12 @@ bool RouterProfilesWidget::hostIsKnown(const QString& host_id) const
 }
 
 //--------------------------------------------------------------------------------------------------
-// Whether the clear of |host_id| has something to take: a row that is not applied - the queue of
-// a host the router knows, whose applied rows stay - or any row of a host it does not know, whose
-// every row goes with it. A host whose rows are all applied is done: there is nothing to remove.
+// Whether the clear of |host_id| has something to take: the rows the clear actually removes - of
+// a host the router knows the work it never received (a row that is not applied and whose flag
+// says the host does not carry the profile), of a host it does not know every row, the host
+// being gone. A row the flag says the host carries stays with the host - an applied one, and a
+// newer-version row queued while it still has the old profile - so it owes nothing here. A host
+// whose rows are all kept is done: there is nothing to remove.
 bool RouterProfilesWidget::applyHasWorkToRemove(const QString& host_id) const
 {
     const bool known = hostIsKnown(host_id);
@@ -1709,8 +1733,14 @@ bool RouterProfilesWidget::applyHasWorkToRemove(const QString& host_id) const
         if (row.value("host_id").toString() != host_id)
             continue;
 
-        if (!known || row.value("state").toString() != QLatin1String("applied"))
+        if (!known)
             return true;
+
+        if (row.value("state").toString() != QLatin1String("applied") &&
+            !row.value("host_has_profile").toBool())
+        {
+            return true;
+        }
     }
 
     return false;
@@ -2500,9 +2530,12 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
         if (state == 2)
             scope.has_disabled = true;
 
-        // The legacy "enabled" (1) reads as auto now - the default inheritance, nothing to
-        // turn on - so a host carrying it is skipped like one already in auto.
-        if (state == 1)
+        // Only a disabled place owes a flag. Auto is the very state the reset would stage, and
+        // staging it over auto stages nothing - the draft would carry an entry that changes
+        // nothing and the confirmation would name a host the reset does not touch. The legacy
+        // "enabled" (1) reads as auto now - the default inheritance, nothing to turn on - so a
+        // host carrying it is skipped like one already in auto.
+        if (state != 2)
             return;
 
         flagged.insert(key);
@@ -2970,9 +3003,10 @@ void RouterProfilesWidget::startForceApply(const QStringList& host_ids)
 
 //--------------------------------------------------------------------------------------------------
 // The question the clear apply asks: the host its records go with - the label the journal names
-// it by - and the profiles the clear will touch. A host the router knows keeps its applied rows,
-// so only the ones that are not applied are named; every row of a host the router does not know
-// goes, and every one of them is named.
+// it by - and the profiles the clear will touch. A host the router knows keeps the rows the flag
+// says it carries - the applied ones, and the newer-version rows queued while it still has the
+// old profile - so only the work it never received is named; every row of a host the router does
+// not know goes, and every one of them is named.
 QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
 {
     const bool known = hostIsKnown(host_id);
@@ -2984,7 +3018,10 @@ QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
         if (row.value("host_id").toString() != host_id)
             continue;
 
-        if (known && row.value("state").toString() == QLatin1String("applied"))
+        // The rows the clear keeps of a known host: an applied one, and one the flag says the
+        // host carries - the newer-version rows queued while it still has the old profile.
+        if (known && (row.value("state").toString() == QLatin1String("applied") ||
+                      row.value("host_has_profile").toBool()))
             continue;
 
         const QString profile_id = row.value("profile_id").toString();
@@ -3016,8 +3053,8 @@ QString RouterProfilesWidget::clearApplyQuestion(const QString& host_id) const
 
 //--------------------------------------------------------------------------------------------------
 // The button of the journal: the apply records of the selected host go to the router behind the
-// question that names the host and the profiles the clear will touch - the ones that are not
-// applied of a host the router knows, every row of one that is gone. What the host carries is
+// question that names the host and the profiles the clear will touch - the work it never
+// received of a host the router knows, every row of one that is gone. What the host carries is
 // left as it stands: nothing is reconciled and nothing is applied again, the way the command
 // itself says. The journal is read again when the answer comes, the way sendProfileCommand reads
 // it after every command, and the button stays off for as long as the command is on its way.
@@ -3178,7 +3215,11 @@ QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
                 RouterProfileParams::spaceChainForHost(group_by_id, *host),
                 RouterProfileParams::workspaceChainForHost(*host),
                 profile.value("kind").toString(),
-                RouterProfileParams::refusedDefaultPlaces(groups_, *host));
+                // The places this host refuses, with the flags this section has staged - the
+                // same reading the host's column takes, so the question does not promise a
+                // profile the tree will cut off once the staged flags are applied.
+                RouterProfileParams::refusedDefaultPlaces(groups_, *host, stagedHostFlags(*host),
+                                                          stagedGroupFlags()));
 
         for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
         {

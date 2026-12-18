@@ -139,8 +139,12 @@ private:
 Qt::DropAction hostDropAction(Qt::KeyboardModifiers modifiers, bool unassign);
 
 // Whether the drag takes the hosts out of the source space: a plain drag between two
-// different spaces, never onto "Approved Hosts" and never with Ctrl held.
+// different spaces, never onto "Approved Hosts" and never with Ctrl held - and never for
+// a non-admin either: the router refuses the change of the workspaces a host belongs to
+// from anybody but an administrator, so a cross-workspace drag of a non-admin is not a
+// move - the drop regroups the host in the target space and leaves the membership of the
+// source alone, instead of taking it off and walking into the refusal with it.
 bool isHostMove(Qt::KeyboardModifiers modifiers, bool unassign,
-                qint64 source_workspace_id, qint64 target_workspace_id);
+                qint64 source_workspace_id, qint64 target_workspace_id, bool is_admin);
 
 #endif // CLIENT_DESKTOP_MANAGEMENT_SIDEBAR_H

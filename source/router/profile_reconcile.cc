@@ -404,9 +404,12 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
     // The freeze, from the union's side: an applied credentials profile the flags refuse but
     // the host still reaches as a default of its chains stays on the host - its users are
     // still the host's users, so they stay a source of the union too, or the next replace_users
-    // would take them off along with the flag. Appended after the resolved ones: the resolution
-    // order is what the precedence and the initiator of the command read, and a frozen profile
-    // wins nothing. A profile the resolved list already carries is not repeated.
+    // would take them off along with the flag. The users are the ones of the version the host
+    // carries - the snapshot the row kept at the application - not of a newer version the
+    // profile was edited into since: the host never got them, and sending them would take the
+    // frozen ones off with them. Appended after the resolved ones: the resolution order is what
+    // the precedence and the initiator of the command read, and a frozen profile wins nothing.
+    // A profile the resolved list already carries is not repeated.
     QList<ProfileStorage::ApplyState> rows;
     if (storage_.statesForHost(host_id_text, &rows) == proto::router::kErrorOk)
     {
@@ -439,14 +442,50 @@ QList<ProfileStorage::Profile> ProfileReconcile::credentialsProfilesOf(HostId ho
             if (taken)
                 continue;
 
+            // The profile as the storage carries it - the name and the author of the current
+            // one, which is all there is to carry beside the payload.
+            const ProfileStorage::Profile* current = nullptr;
             for (const ProfileStorage::Profile& profile : std::as_const(profiles))
             {
                 if (profile.id == row.profile_id && profile.version >= 1 &&
                     profile.kind == ProfileStorage::kKindCredentials)
                 {
-                    result.append(profile);
+                    current = &profile;
                     break;
                 }
+            }
+
+            if (current)
+            {
+                ProfileStorage::Profile frozen = *current;
+
+                // The snapshot of the version the host carries: the profile may have been
+                // edited since - a newer version the host never got - and the union must carry
+                // the users the host was actually given, or the next replace_users would take
+                // them off while the row still says the old version is applied. The version of
+                // the row goes with it: the answer confirms at the version the row carries, not
+                // at the edited one, and the snapshot it writes back is this very one. A row
+                // written before the snapshot existed carries none - the current profile is
+                // what there is to read then, the way it was read before.
+                if (!row.applied_payload.empty())
+                {
+                    frozen.payload = row.applied_payload;
+                    frozen.version = row.version;
+                }
+
+                result.append(frozen);
+            }
+            else if (!row.applied_payload.empty())
+            {
+                // The profile is gone from the storage and the row keeps the snapshot: its
+                // users are still the host's users, and the snapshot is all there is left of
+                // them.
+                ProfileStorage::Profile frozen;
+                frozen.id = row.profile_id;
+                frozen.kind = ProfileStorage::kKindCredentials;
+                frozen.payload = row.applied_payload;
+                frozen.version = row.version;
+                result.append(frozen);
             }
         }
     }

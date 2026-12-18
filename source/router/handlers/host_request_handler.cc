@@ -39,6 +39,17 @@
 #include "router/workers/host_worker.h"
 
 //--------------------------------------------------------------------------------------------------
+bool hostPlaceChanged(std::vector<std::pair<qint64, qint64>> before,
+                      std::vector<std::pair<qint64, qint64>> after)
+{
+    // The place is compared as a set of workspace-group pairs: the order the memberships sit in
+    // carries no meaning, so a reordering alone is not a move.
+    std::sort(before.begin(), before.end());
+    std::sort(after.begin(), after.end());
+    return before != after;
+}
+
+//--------------------------------------------------------------------------------------------------
 RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
                                 const proto::router::HostRequest& request)
 {
@@ -231,12 +242,8 @@ RequestResult handleHostRequest(Database& database, const RequestCaller& caller,
     // so the defaults it had applied there come off it (a credentials profile is unapplied with
     // its users, a config row is dropped) instead of staying frozen. An edit that leaves the
     // place as it is - a rename, a comment - keeps the freeze: the flags still decide what stays.
-    // The place is compared as a set of workspace-group pairs: the order the memberships sit in
-    // carries no meaning, so a reordering alone is not a move.
     std::vector<std::pair<qint64, qint64>> place_after = store.memberships(host_id);
-    std::sort(place_before.begin(), place_before.end());
-    std::sort(place_after.begin(), place_after.end());
-    const bool moved = place_before != place_after;
+    const bool moved = hostPlaceChanged(std::move(place_before), std::move(place_after));
 
     if (HostWorker* host_worker = CoreApplication::findWorker<HostWorker>())
         host_worker->applyProfiles(host_id, !moved);

@@ -23,6 +23,7 @@
 #include "proto/router_client.h"
 #include "proto/router_manager.h"
 #include "router/router_test_base.h"
+#include "router/storage/host_store.h"
 #include "router/workers/client_worker.h"
 
 // The host edit of the manager channel against a real database.
@@ -1270,4 +1271,63 @@ TEST_F(HostListTest, OutsideListValidation)
     const proto::router::HostList with_filter = hostList(filter_request);
     EXPECT_EQ(with_filter.error_code(), proto::router::kErrorInvalidRequest);
     EXPECT_EQ(with_filter.total_count(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The place of a host is compared as a set of workspace-group pairs: an edit that changed the
+// set moved the host, an edit that left it as it is did not. The order the memberships sit in
+// carries no meaning, so a reordering alone is not a move; a group or a workspace of a
+// membership, a membership added or taken away - a move.
+TEST(HostPlaceChangeTest, ThePlaceIsComparedAsASetOfMemberships)
+{
+    // The same place: not a change, in any order.
+    EXPECT_FALSE(hostPlaceChanged({ { 1, 2 } }, { { 1, 2 } }));
+    EXPECT_FALSE(hostPlaceChanged({ { 1, 2 }, { 3, 4 } }, { { 1, 2 }, { 3, 4 } }));
+    EXPECT_FALSE(hostPlaceChanged({ { 1, 2 }, { 3, 4 } }, { { 3, 4 }, { 1, 2 } }));
+    EXPECT_FALSE(hostPlaceChanged({}, {}));
+
+    // The group of a membership: a change.
+    EXPECT_TRUE(hostPlaceChanged({ { 1, 2 } }, { { 1, 3 } }));
+
+    // The workspace of a membership: a change.
+    EXPECT_TRUE(hostPlaceChanged({ { 1, 2 } }, { { 2, 2 } }));
+
+    // A membership added or taken away: a change.
+    EXPECT_TRUE(hostPlaceChanged({ { 1, 2 } }, { { 1, 2 }, { 3, 4 } }));
+    EXPECT_TRUE(hostPlaceChanged({ { 1, 2 }, { 3, 4 } }, { { 1, 2 } }));
+    EXPECT_TRUE(hostPlaceChanged({}, { { 1, 2 } }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The rename and the move read the place the same way the edit does: the memberships before
+// the edit and after it, compared as a set. A rename leaves the place exactly as it was - the
+// freeze stands, the flags still decide what stays. A move to another group changes the place -
+// the host left the place it had applied its defaults at.
+TEST_F(HostRequestHandlerTest, ARenameKeepsThePlaceAMoveChangesIt)
+{
+    HostStore store(db_);
+
+    const std::vector<std::pair<qint64, qint64>> before = store.memberships(host_id_);
+    ASSERT_EQ(before.size(), 1u);
+    EXPECT_EQ(before.at(0).first, workspace_id_);
+
+    // The rename: the edit goes through, the name changes, the place is the very one it was.
+    proto::router::HostRequest rename = makeRequest(host_id_, 0, "renamed");
+    EXPECT_EQ(handle(rename).error_code, proto::router::kErrorOk);
+    EXPECT_EQ(findHost(host_id_).display_name(), "renamed");
+
+    const std::vector<std::pair<qint64, qint64>> after_rename = store.memberships(host_id_);
+    EXPECT_FALSE(hostPlaceChanged(before, after_rename));
+
+    // The move to another group of the same workspace: the place changed.
+    const qint64 group = addGroup(workspace_id_, "target");
+    ASSERT_GT(group, 0);
+
+    proto::router::HostRequest move = makeRequest(host_id_, group, "renamed");
+    EXPECT_EQ(handle(move).error_code, proto::router::kErrorOk);
+
+    const std::vector<std::pair<qint64, qint64>> after_move = store.memberships(host_id_);
+    ASSERT_EQ(after_move.size(), 1u);
+    EXPECT_EQ(after_move.at(0).second, group);
+    EXPECT_TRUE(hostPlaceChanged(after_rename, after_move));
 }

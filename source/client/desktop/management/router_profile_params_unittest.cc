@@ -886,6 +886,42 @@ TEST(RouterProfileParamsTest, TheInheritanceFlagsDecideWhatDefaultsAreTaken)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The ids of the two tables are counted separately and can come out equal: a folder and a
+// workspace with the same number. The refusal marks the workspace with a prefix and the folders
+// bare, so the refusal of a workspace does not take the folder of the same number with it -
+// the two are refused for their own reasons, and the folder keeps its defaults unless its own
+// flag or the cut above it says otherwise.
+TEST(RouterProfileParamsTest, AFolderAndAWorkspaceOfTheSameIdAreRefusedApart)
+{
+    // The folder 5 of the workspace 6: the same number the host's first membership carries as
+    // its workspace.
+    const QList<RouterGroup> groups = { makeGroup(5, 6, 0, "five") };
+
+    // The host in the root of the workspace 5 with its flag off - the workspace is refused, no
+    // folder of its chain with it, it sits at the root - and in the folder 5 of the workspace
+    // 6 with no choice of its own.
+    RouterHost host;
+    host.host_id = 42;
+    host.memberships.append(QPair<qint64, qint64>(5, 0));
+    host.memberships.append(QPair<qint64, qint64>(6, 5));
+    host.workspace_inheritance.insert(5, 2);
+
+    const QSet<QString> refused = RouterProfileParams::refusedDefaultPlaces(groups, host);
+    EXPECT_TRUE(refused.contains(QStringLiteral("workspace:5")));
+    EXPECT_FALSE(refused.contains(QStringLiteral("5")));
+
+    // The folder default of the folder 5 reaches the host through its second membership: the
+    // refusal of the workspace did not take the folder of the same number with it.
+    const QJsonArray profiles = { profileRecord("cred-a", "credentials", "office") };
+    const QJsonArray assignments = { assignmentRow("cred-a", "space", "5", true) };
+
+    EXPECT_EQ(drawnNames(RouterProfileParams::effectiveProfiles(
+                  assignments, profiles, "host", "42", { "5" }, { "5", "6" }, "credentials",
+                  refused)),
+              QStringList({ "*office" }));
+}
+
+//--------------------------------------------------------------------------------------------------
 // The nearest disabled folder of the chain is the cut point: it keeps its own defaults
 // flowing and takes everything over it - the other disabled folders included - with the
 // workspace. Enabling the nearest one hands the cut to the next disabled folder up.

@@ -936,6 +936,53 @@ TEST_F(HostStoreTest, HostListAttachesEveryMembership)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The memberships of a host - the whole place it holds in the tree, the workspace and the group
+// of every membership, in the order they were added. An idempotent add keeps the group it has; a
+// removed membership drops its pair. A host with none, and an id that is nobody's, read empty.
+TEST_F(HostStoreTest, MembershipsReadTheWholePlaceInOrder)
+{
+    const qint64 ws1 = addWorkspace("one");
+    const qint64 ws2 = addWorkspace("two");
+    ASSERT_GT(ws1, 0);
+    ASSERT_GT(ws2, 0);
+
+    qint64 group1 = -1;
+    qint64 group2 = -1;
+    ASSERT_EQ(groups_.add(ws1, 0, "g1", std::string_view(), &group1), proto::router::kErrorOk);
+    ASSERT_EQ(groups_.add(ws2, 0, "g2", std::string_view(), &group2), proto::router::kErrorOk);
+
+    const HostId host_id = addHost("hash-1");
+    ASSERT_NE(host_id, kInvalidHostId);
+
+    // No membership yet: the host holds no place.
+    EXPECT_TRUE(hosts_.memberships(host_id).empty());
+
+    ASSERT_EQ(hosts_.addMembership(host_id, ws1, group1), proto::router::kErrorOk);
+    ASSERT_EQ(hosts_.addMembership(host_id, ws2, group2), proto::router::kErrorOk);
+
+    // The two memberships, in the order they were added - the first row added first.
+    const std::vector<std::pair<qint64, qint64>> places = hosts_.memberships(host_id);
+    ASSERT_EQ(places.size(), 2u);
+    EXPECT_EQ(places[0], (std::pair<qint64, qint64>(ws1, group1)));
+    EXPECT_EQ(places[1], (std::pair<qint64, qint64>(ws2, group2)));
+
+    // An add over an existing membership is idempotent: the group stays the one it has.
+    ASSERT_EQ(hosts_.addMembership(host_id, ws1, 0), proto::router::kErrorOk);
+    const std::vector<std::pair<qint64, qint64>> after_idempotent = hosts_.memberships(host_id);
+    ASSERT_EQ(after_idempotent.size(), 2u);
+    EXPECT_EQ(after_idempotent[0], (std::pair<qint64, qint64>(ws1, group1)));
+
+    // A removed membership drops its pair, the other one stays.
+    ASSERT_EQ(hosts_.removeMembership(host_id, ws2), proto::router::kErrorOk);
+    const std::vector<std::pair<qint64, qint64>> after_removal = hosts_.memberships(host_id);
+    ASSERT_EQ(after_removal.size(), 1u);
+    EXPECT_EQ(after_removal[0], (std::pair<qint64, qint64>(ws1, group1)));
+
+    // An id that is nobody's reads empty, the way a host with no memberships does.
+    EXPECT_TRUE(hosts_.memberships(kInvalidHostId).empty());
+}
+
+//--------------------------------------------------------------------------------------------------
 // hostsOutside is the complement of one workspace's membership: the other workspaces' hosts and
 // the hosts with no workspace at all. Its count uses exactly the same scope.
 TEST_F(HostStoreTest, HostsOutsideAndCountOutsideExcludeTheMembers)

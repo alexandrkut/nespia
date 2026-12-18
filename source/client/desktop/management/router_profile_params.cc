@@ -190,6 +190,12 @@ QJsonArray applyStatesOf(const QJsonObject& root)
         entry.insert("state", state.value("state"));
         entry.insert("last_attempt", state.value("last_attempt"));
         entry.insert("detail", state.value("detail"));
+
+        // Whether the host carries the profile: the clear of the journal reads it to tell the
+        // rows that go with the clear from the ones the host still carries. A router that does
+        // not answer the field reads as false, the way a row without the flag read before.
+        entry.insert("host_has_profile", state.value("host_has_profile"));
+
         result.append(entry);
     }
 

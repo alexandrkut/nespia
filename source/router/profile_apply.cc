@@ -531,6 +531,14 @@ void ProfileApply::sendNext(const std::string& host_id)
                 participant.profile_id = source.id;
                 participant.version = row->version;
                 participant.state = row->state;
+
+                // The payload the union was built from: for a frozen source the snapshot of the
+                // version the host carries (the edited profile of the storage would be a newer
+                // one the host never got), for a wanted source the profile as it stands. The
+                // answer writes it back as the snapshot of the row, so a frozen row re-confirms
+                // with the very payload it was applied at and stays at that version.
+                participant.applied_payload = source.payload;
+
                 participants.append(participant);
             }
 
@@ -571,12 +579,19 @@ void ProfileApply::sendNext(const std::string& host_id)
         LOG(INFO) << "Sending profile" << state.profile_id << "v" << state.version << "to host"
                   << host_id << "as" << command->command_name;
 
+        // The payload that goes out is what the answer writes back as the snapshot of the row:
+        // the profile as the storage carries it now, the version the row was queued at.
+        ProfileStorage::ApplyState participant = state;
+        participant.applied_payload = profile.payload;
+
         // The run is picked up from the answer: nothing of it is held across the send, so a
         // transport that answers straight away cannot leave a reference behind.
-        send_(host_id, *command, [this, host_id, state](const std::string& error_code,
-                                                        const std::string& detail)
+        send_(host_id, *command,
+              [this, host_id, participant](const std::string& error_code,
+                                           const std::string& detail)
         {
-            onAnswer(host_id, QList<ProfileStorage::ApplyState>{ state }, error_code, detail);
+            onAnswer(host_id, QList<ProfileStorage::ApplyState>{ participant }, error_code,
+                     detail);
         });
 
         return;
@@ -591,17 +606,49 @@ void ProfileApply::onAnswer(const std::string& host_id,
     if (error_code == proto::router::kErrorOk)
     {
         // Every row the command applied - one for a host_config, every source of a credentials
-        // union - is marked with the version it was sent at, each checked against its own row
-        // and the state it was sent from.
+        // union - is marked with the version it was sent at and the payload that went out, each
+        // checked against its own row and the state it was sent from.
         for (const ProfileStorage::ApplyState& state : states)
         {
             const std::string_view marked = storage_.markApplied(
-                host_id, state.profile_id, state.version, detail, state.state);
+                host_id, state.profile_id, state.version, detail, state.state,
+                state.applied_payload);
 
             if (marked == proto::router::kErrorOk)
             {
                 LOG(INFO) << "Profile" << state.profile_id << "v" << state.version
                           << "applied on host" << host_id;
+
+                // The one-config invariant: a host_config that went through takes the applied
+                // rows of the other host_config profiles of this host with it - they are configs
+                // the host does not carry any more, and left standing they would skip the
+                // re-apply of the config that wins again ("applied, same version") and leave the
+                // host on the config that lost. The rows of the other kind are none of it: a
+                // credentials union carries every applied source at once, so they stay. A row
+                // whose profile is gone cannot be answered at all - its delete dropped the row -
+                // so the kind is read from the storage and the cleanup skipped when it is not
+                // there to read.
+                ProfileStorage::Profile applied_profile;
+                if (storage_.find(state.profile_id, &applied_profile) ==
+                        proto::router::kErrorOk &&
+                    applied_profile.kind == ProfileStorage::kKindHostConfig)
+                {
+                    qint64 dropped = 0;
+                    const std::string_view cleaned = storage_.dropOtherApplied(
+                        host_id, state.profile_id, applied_profile.kind, &dropped);
+
+                    if (cleaned != proto::router::kErrorOk)
+                    {
+                        LOG(WARNING) << "Unable to drop the other applied config rows of host"
+                                     << host_id << "after applying profile" << state.profile_id
+                                     << ":" << cleaned;
+                    }
+                    else if (dropped > 0)
+                    {
+                        LOG(INFO) << "Dropped" << dropped << "stale applied config row(s) of"
+                                  << "host" << host_id;
+                    }
+                }
             }
             else
             {

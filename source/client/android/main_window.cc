@@ -185,17 +185,23 @@ AndroidMainWindow::AndroidMainWindow(QWidget* parent)
             this, &AndroidMainWindow::onSectionChanged);
 
 #if !defined(ASPIA_GOOGLE_PLAY)
-    connect(GuiApplication::findWorker<UpdateWorker>(), &UpdateWorker::sig_updateAvailable,
-            this, [this](const UpdateInfo& update_info)
+    // The worker is created with the application on every platform but the Google Play build;
+    // the guard keeps a build where it is not there (a mode that skips the workers) from
+    // connecting the signal to nothing.
+    if (UpdateWorker* update_worker = GuiApplication::findWorker<UpdateWorker>())
     {
-        if (!unlock_widget_->isHidden())
+        connect(update_worker, &UpdateWorker::sig_updateAvailable,
+                this, [this](const UpdateInfo& update_info)
         {
-            pending_update_ = update_info;
-            return;
-        }
+            if (!unlock_widget_->isHidden())
+            {
+                pending_update_ = update_info;
+                return;
+            }
 
-        showUpdatePrompt(update_info);
-    }, Qt::QueuedConnection);
+            showUpdatePrompt(update_info);
+        }, Qt::QueuedConnection);
+    }
 #endif // !defined(ASPIA_GOOGLE_PLAY)
 
     onSectionChanged(nav_bar_->currentIndex());

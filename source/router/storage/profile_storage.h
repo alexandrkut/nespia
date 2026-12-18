@@ -80,6 +80,14 @@ public:
         // successful unapplication, and left alone by an answer that failed - what the host
         // holds after a failed command is not known.
         bool host_has_profile = false;
+
+        // The payload of the version the host carries, written by a successful apply. It is
+        // what lets the freeze of a credentials row keep the users the host was actually
+        // given after the profile was edited since: the union is built from this snapshot,
+        // not from the edited profile. Empty on a row that was never applied and on a row
+        // written before the column existed - the caller falls back to the current profile
+        // for those, the way it read them before.
+        std::string applied_payload;
     };
 
     static constexpr const char* kKindCredentials = "credentials";
@@ -182,12 +190,22 @@ public:
     // Drops the rows of |host_id| and reports in |removed| how many went (zero when the host had
     // none to drop; that is not an error). |clear_applied| decides how far it reaches: with it on
     // every row of the host goes - the queue and the journal together, which is what serves the
-    // hosts that are gone from the router while their queue still hangs on; with it off only the
-    // rows that are not applied go - pending, unapply and error - and the applied row stays: it is
-    // the knowledge that the host carries the profile, and the unapplication owed by a profile
-    // removal is sent only while that knowledge stands. Nothing is re-applied and nothing is
-    // reconciled: the rows go and what the host carries is left as it stands.
+    // hosts that are gone from the router while their queue still hangs on; with it off the rows
+    // the host never received go - pending, unapply and error whose flag says the host does not
+    // carry the profile - and everything the flag says the host carries stays: the applied row
+    // itself, and the pending/error/unapply row of a newer version queued while the host still
+    // has the old one. The flag is the knowledge that the host carries the profile, and the
+    // unapplication owed by a profile removal is sent only while that knowledge stands - a row
+    // that carries it must not go with the clear, or the removal would be lost with it. Nothing
+    // is re-applied and nothing is reconciled: the rows go and what the host carries is left as
+    // it stands.
     std::string_view dequeueHost(const std::string& host_id, bool clear_applied, qint64* removed);
+
+    // Drops every row of every host of |host_ids| in one transaction and reports in |removed|
+    // how many went: either all of them or none. One of the list is refused - an empty id, a
+    // failed statement - and the whole prune rolls back, so a prune that could not finish leaves
+    // the rows of the hosts it already reached exactly as they were.
+    std::string_view dequeueHosts(const QList<std::string>& host_ids, qint64* removed);
 
     // Puts the queue rows of |host_id| for the listed profiles back: every row that stands at
     // applied or error becomes pending with an empty detail - the answer of the host is not
@@ -211,6 +229,18 @@ public:
     std::string_view completeUnapply(const std::string& host_id, const std::string& profile_id,
                                      qint64 version);
 
+    // Drops the other applied rows of |host_id| whose profile is of |kind|, keeping the row of
+    // |profile_id|: a host takes one host_config, and the applied row of a config it no longer
+    // carries is stale knowledge - left standing it would skip the re-apply of the config that
+    // wins again ("applied, same version"), and the host would stay on the config that lost.
+    // Only applied rows of the given kind go: pending and unapply rows are work in progress and
+    // the rows of the other kind are none of this host's config question - a credentials union
+    // carries every applied source at once, so its rows are never dropped here. |removed| reports
+    // how many went. A profile the storage does not carry matches no row: its rows are dropped
+    // by the delete of the profile itself, so none is left to clean up.
+    std::string_view dropOtherApplied(const std::string& host_id, const std::string& profile_id,
+                                      const std::string& kind, qint64* removed);
+
     // The rows of |host_id| that are waiting to be sent, in the order they are sent in (the
     // ascending profile id).
     std::string_view pendingForHost(const std::string& host_id, QList<ApplyState>* out) const;
@@ -230,9 +260,15 @@ public:
     // A success also decides the flag: an apply (from pending, or a re-confirm of a row that is
     // already applied) says the host carries the profile, an unapplication says it does not any
     // more. A failure decides nothing - what the host holds after a refused command is unknown.
+    //
+    // |applied_payload| is the payload of the version the answer applied: it is written into the
+    // row as the snapshot of what the host carries, so the freeze of a credentials row can keep
+    // the users the host was given after the profile was edited since. A re-confirm writes the
+    // snapshot back as it stands - the version the row carries is the version of the snapshot.
     std::string_view markApplied(const std::string& host_id, const std::string& profile_id,
                                  qint64 version, const std::string& detail,
-                                 const std::string& expected_state = kStatePending);
+                                 const std::string& expected_state = kStatePending,
+                                 const std::string& applied_payload = std::string());
     std::string_view markError(const std::string& host_id, const std::string& profile_id,
                                qint64 version, const std::string& detail,
                                const std::string& expected_state = kStatePending);

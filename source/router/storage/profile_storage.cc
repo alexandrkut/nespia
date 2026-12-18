@@ -91,6 +91,53 @@ bool ensureHostHasProfileColumn(SqlDatabase& db)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The snapshot column of a file that was created before it existed, the same way as
+// |host_has_profile| above: CREATE TABLE IF NOT EXISTS does not add columns to a table that is
+// already there, so an existing file gets it with ALTER TABLE. The rows that already say
+// "applied" were written before the snapshot existed and their payload is unknown - they keep
+// the empty default, and the reader that needs the snapshot falls back to the current profile
+// for them, the way it read them before. Nothing is backfilled here.
+bool ensureAppliedPayloadColumn(SqlDatabase& db)
+{
+    bool present = false;
+
+    {
+        SqlQuery query(db, "PRAGMA table_info(\"profile_apply_state\")");
+        while (true)
+        {
+            const SqlQuery::StepResult step = query.next();
+            if (step == SqlQuery::StepResult::FAILED)
+            {
+                LOG(ERROR)
+                    << "Unable to read the columns of the profile apply state table:"
+                    << db.lastError();
+                return false;
+            }
+            if (step == SqlQuery::StepResult::DONE)
+                break;
+
+            if (query.columnText(1) == QLatin1String("applied_payload"))
+            {
+                present = true;
+                break;
+            }
+        }
+    }
+
+    if (present)
+        return true;
+
+    if (!db.exec("ALTER TABLE \"profile_apply_state\" ADD COLUMN \"applied_payload\" "
+                 "TEXT NOT NULL DEFAULT ''"))
+    {
+        LOG(ERROR) << "Unable to add the applied_payload column:" << db.lastError();
+        return false;
+    }
+
+    return true;
+}
+
+//--------------------------------------------------------------------------------------------------
 // The exclusion a host used to carry on a profile: the row said the host takes the profile from
 // nobody, and the queue owed its users removal. The feature is gone - what replaces it is the
 // inheritance flags of the router database (host_workspaces.inherit_state), which work per
@@ -219,6 +266,7 @@ bool ensureSchema(SqlDatabase& db)
                  "\"last_attempt\" INTEGER NOT NULL,"
                  "\"detail\" TEXT NOT NULL,"
                  "\"host_has_profile\" INTEGER NOT NULL DEFAULT 0,"
+                 "\"applied_payload\" TEXT NOT NULL DEFAULT '',"
                  "PRIMARY KEY (\"host_id\", \"profile_id\"))"))
     {
         LOG(ERROR) << "Unable to create the profile apply state table:" << db.lastError();
@@ -226,6 +274,9 @@ bool ensureSchema(SqlDatabase& db)
     }
 
     if (!ensureHostHasProfileColumn(db))
+        return false;
+
+    if (!ensureAppliedPayloadColumn(db))
         return false;
 
     if (!migrateExclusions(db))
@@ -1076,10 +1127,15 @@ std::string_view ProfileStorage::dequeueHost(const std::string& host_id, bool cl
 
     // The applied row is the knowledge that the host carries the profile: it goes only when every
     // row of the host goes - the host is gone from the router. A host that is still there keeps
-    // it, so the clear takes the queue and the journal of what is not applied yet.
-    SqlQuery query(db_, clear_applied ? "DELETE FROM profile_apply_state WHERE host_id=?"
-                                      : "DELETE FROM profile_apply_state "
-                                        "WHERE host_id=? AND state<>?");
+    // it, so the clear takes the queue and the journal of what is not applied yet - and even then
+    // only the work the host never received: a row whose flag says the host carries the profile
+    // (the pending or error row of a newer version queued while the host still has the old one,
+    // an unapplication waiting for its turn) stays, or the clear would take away the very
+    // knowledge the removal owed by a profile delete is sent on.
+    const char* sql = clear_applied ? "DELETE FROM profile_apply_state WHERE host_id=?"
+                                    : "DELETE FROM profile_apply_state "
+                                      "WHERE host_id=? AND state<>? AND host_has_profile=0";
+    SqlQuery query(db_, sql);
     query.addText(host_id);
 
     if (!clear_applied)
@@ -1088,6 +1144,107 @@ std::string_view ProfileStorage::dequeueHost(const std::string& host_id, bool cl
     if (!query.exec())
     {
         LOG(ERROR) << "Unable to drop the rows of the host:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (removed)
+        *removed = db_.changes();
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::dequeueHosts(const QList<std::string>& host_ids, qint64* removed)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (removed)
+        *removed = 0;
+
+    // One transaction for the whole list: the prune of the rows of the hosts the router has
+    // deleted drops everything or nothing, so a run that fails half way through leaves the rows
+    // of the hosts it already reached exactly as they were - the next run takes them again.
+    SqlTransaction transaction(db_);
+    if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
+    {
+        LOG(ERROR) << "Unable to begin transaction:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    qint64 total = 0;
+
+    for (const std::string& host_id : host_ids)
+    {
+        // An empty id matches no row and is refused: a list that carries one is a caller that
+        // lost track, and the whole prune rolls back with it rather than drop half of it.
+        if (host_id.empty())
+        {
+            LOG(ERROR) << "The list of hosts to prune carries an empty id";
+            return proto::router::kErrorInvalidData;
+        }
+
+        {
+            SqlQuery query(db_, "DELETE FROM profile_apply_state WHERE host_id=?");
+            query.addText(host_id);
+
+            if (!query.exec())
+            {
+                LOG(ERROR) << "Unable to drop the rows of the host:" << db_.lastError();
+                return proto::router::kErrorInternalError;
+            }
+
+            total += db_.changes();
+        }
+    }
+
+    if (!transaction.commit())
+    {
+        LOG(ERROR) << "Unable to commit:" << db_.lastError();
+        return proto::router::kErrorInternalError;
+    }
+
+    if (removed)
+        *removed = total;
+
+    return proto::router::kErrorOk;
+}
+
+//--------------------------------------------------------------------------------------------------
+std::string_view ProfileStorage::dropOtherApplied(const std::string& host_id,
+                                                  const std::string& profile_id,
+                                                  const std::string& kind, qint64* removed)
+{
+    if (!isValid())
+    {
+        LOG(ERROR) << "Profile storage is not valid";
+        return proto::router::kErrorInternalError;
+    }
+
+    if (removed)
+        *removed = 0;
+
+    if (!isKnownKind(kind))
+        return proto::router::kErrorInvalidData;
+
+    // The rows of the other profiles of the kind: the state table carries no kind of its own, so
+    // the profiles table answers which of them are of it. A row whose profile is gone matches no
+    // profile and stays - the delete of a profile drops its rows itself, so no host_config row
+    // of a deleted profile is left to clean up.
+    SqlQuery query(db_, "DELETE FROM profile_apply_state "
+                        "WHERE host_id=? AND profile_id<>? AND state=? "
+                        "AND profile_id IN (SELECT id FROM profiles WHERE kind=?)");
+    query.addText(host_id);
+    query.addText(profile_id);
+    query.addText(std::string_view(kStateApplied));
+    query.addText(kind);
+
+    if (!query.exec())
+    {
+        LOG(ERROR) << "Unable to drop the other applied rows of the host:" << db_.lastError();
         return proto::router::kErrorInternalError;
     }
 
@@ -1270,7 +1427,7 @@ namespace {
 
 //--------------------------------------------------------------------------------------------------
 // Fills |state| from the row the query is standing on. The query has to carry the columns in
-// the order the readers below ask for them, host_has_profile last.
+// the order the readers below ask for them, applied_payload last.
 void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
 {
     state->host_id = query.columnText(0).toStdString();
@@ -1280,6 +1437,7 @@ void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
     state->last_attempt = query.columnInt64(4);
     state->detail = query.columnText(5).toStdString();
     state->host_has_profile = query.columnInt64(6) != 0;
+    state->applied_payload = query.columnText(7).toStdString();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1291,11 +1449,14 @@ void readApplyState(SqlQuery& query, ProfileStorage::ApplyState* state)
 //
 // |has_profile| is what the answer says about the host carrying the profile: 0 or 1 to write
 // it, negative to leave the flag as it stands (a failure decides nothing about what the host
-// holds).
+// holds). |applied_payload| is the payload of the version the answer applied, written as the
+// snapshot of what the host carries: a string to write it - an empty one erases the snapshot -
+// or null to leave it as it stands (a failure does not change what the host has).
 std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
                            const std::string& profile_id, qint64 version,
                            const std::string& expected_state, const char* state,
-                           const std::string& detail, int has_profile)
+                           const std::string& detail, int has_profile,
+                           const std::string* applied_payload)
 {
     SqlTransaction transaction(db);
     if (!transaction.begin(SqlTransaction::Mode::IMMEDIATE))
@@ -1344,13 +1505,18 @@ std::string_view setAnswer(SqlDatabase& db, const std::string& host_id,
     }
 
     SqlQuery query(db, "UPDATE profile_apply_state SET state=?, last_attempt=?, detail=?, "
-                       "host_has_profile=COALESCE(?, host_has_profile) "
+                       "host_has_profile=COALESCE(?, host_has_profile), "
+                       "applied_payload=COALESCE(?, applied_payload) "
                        "WHERE host_id=? AND profile_id=? AND version=? AND state=?");
     query.addText(std::string_view(state));
     query.addInt64(QDateTime::currentSecsSinceEpoch());
     query.addText(detail);
     if (has_profile >= 0)
         query.addInt64(has_profile);
+    else
+        query.addNull();
+    if (applied_payload)
+        query.addText(*applied_payload);
     else
         query.addNull();
     query.addText(host_id);
@@ -1404,7 +1570,7 @@ std::string_view ProfileStorage::pendingForHost(const std::string& host_id,
     // Both the applications and the unapplications waiting for the host: an unapply row is
     // pending work exactly like a pending one, only its command is built differently.
     SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
-                        "host_has_profile "
+                        "host_has_profile, applied_payload "
                         "FROM profile_apply_state WHERE host_id=? AND state IN (?, ?) "
                         "ORDER BY profile_id");
     query.addText(host_id);
@@ -1448,7 +1614,7 @@ std::string_view ProfileStorage::statesForHost(const std::string& host_id,
         return proto::router::kErrorInvalidData;
 
     SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
-                        "host_has_profile "
+                        "host_has_profile, applied_payload "
                         "FROM profile_apply_state WHERE host_id=? ORDER BY profile_id");
     query.addText(host_id);
 
@@ -1485,7 +1651,7 @@ std::string_view ProfileStorage::applyStates(QList<ApplyState>* out) const
     }
 
     SqlQuery query(db_, "SELECT host_id, profile_id, version, state, last_attempt, detail, "
-                        "host_has_profile "
+                        "host_has_profile, applied_payload "
                         "FROM profile_apply_state ORDER BY host_id, profile_id");
 
     while (true)
@@ -1511,7 +1677,8 @@ std::string_view ProfileStorage::applyStates(QList<ApplyState>* out) const
 std::string_view ProfileStorage::markApplied(const std::string& host_id,
                                              const std::string& profile_id, qint64 version,
                                              const std::string& detail,
-                                             const std::string& expected_state)
+                                             const std::string& expected_state,
+                                             const std::string& applied_payload)
 {
     if (!isValid())
     {
@@ -1525,7 +1692,7 @@ std::string_view ProfileStorage::markApplied(const std::string& host_id,
     const int has_profile = (expected_state == kStateUnapply) ? 0 : 1;
 
     return setAnswer(db_, host_id, profile_id, version, expected_state, kStateApplied, detail,
-                     has_profile);
+                     has_profile, &applied_payload);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1539,8 +1706,10 @@ std::string_view ProfileStorage::markError(const std::string& host_id, const std
         return proto::router::kErrorInternalError;
     }
 
-    // A failure says nothing about what the host holds: the flag stays as it stands.
-    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateError, detail, -1);
+    // A failure says nothing about what the host holds: the flag stays as it stands, and so does
+    // the snapshot of the version it holds - the refused command changed nothing on the host.
+    return setAnswer(db_, host_id, profile_id, version, expected_state, kStateError, detail, -1,
+                     nullptr);
 }
 
 //--------------------------------------------------------------------------------------------------

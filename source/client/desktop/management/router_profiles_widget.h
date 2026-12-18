@@ -119,6 +119,13 @@ private:
     void fetchTreeData();
     void fetchHostsPage(int generation, qint64 offset);
 
+    // The pin a fetch puts up before it empties the data: the first rebuild of the chain runs
+    // over the emptied tree and clamps the position to the top, and the pin is what remembers
+    // it until the chain is done. A fetch that finds the pin already up keeps it - the tree is
+    // mid-chain, clamped, and reading the slider then would pin the clamp over the position
+    // the user was at.
+    void pinScrollForFetch();
+
     // Sends one profile command; on success hands the parsed result root to |on_ok| (when given)
     // and refreshes the section. A failure is shown in words and |on_failed| is called (when
     // given) - the run of the draft has to learn that it stopped.

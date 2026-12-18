@@ -472,7 +472,10 @@ ProfileCommands::Result listProfiles(ProfileStorage& storage)
             { "version", state.version },
             { "state", QString::fromStdString(state.state) },
             { "last_attempt", state.last_attempt },
-            { "detail", QString::fromStdString(state.detail) } });
+            { "detail", QString::fromStdString(state.detail) },
+            // Whether the host carries the profile - the knowledge the client's clear of the
+            // journal reads to tell the rows that go with it from the ones that stay.
+            { "host_has_profile", state.host_has_profile } });
     }
 
     ProfileCommands::Result result;
@@ -647,19 +650,16 @@ qint64 ProfileCommands::pruneDeletedHosts(Database& database, ProfileStorage& st
         gone_hosts.append(state.host_id);
     }
 
+    // The whole prune in one transaction: every row of every gone host goes, or none of them -
+    // a run that fails half way through leaves the rows it already reached exactly as they
+    // were, and the next run takes them again. An empty id in the list is refused the same way,
+    // with the whole prune rolled back.
     qint64 removed = 0;
-    for (const std::string& host_id : std::as_const(gone_hosts))
+    const std::string_view error = storage.dequeueHosts(gone_hosts, &removed);
+    if (error != proto::router::kErrorOk)
     {
-        qint64 host_removed = 0;
-        const std::string_view error = storage.dequeueHost(host_id, /*clear_applied=*/true,
-                                                           &host_removed);
-        if (error != proto::router::kErrorOk)
-        {
-            LOG(ERROR) << "Unable to prune the rows of the deleted host"
-                       << QString::fromStdString(host_id) << ":" << error;
-            break;
-        }
-        removed += host_removed;
+        LOG(ERROR) << "Unable to prune the rows of the deleted hosts:" << error;
+        return 0;
     }
 
     if (removed > 0)

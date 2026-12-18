@@ -211,11 +211,13 @@ TEST_F(ProfileApplyTest, SendsTheQueueInOrderAndRecordsTheAnswers)
     EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostApplyFullConfig);
 
     const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
-    ASSERT_EQ(rows.size(), 2);
-    EXPECT_EQ(rows.at(0).profile_id, order[0]);
-    EXPECT_EQ(rows.at(1).profile_id, order[1]);
+    // The one-config invariant: the applied row of the first config went with the application
+    // of the second - a host carries one config, the one applied last. Both commands went in
+    // the order of the queue, and both answers were recorded; the row that stands is the
+    // config the host carries.
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.at(0).profile_id, order[1]);
     EXPECT_EQ(rows.at(0).state, ProfileStorage::kStateApplied);
-    EXPECT_EQ(rows.at(1).state, ProfileStorage::kStateApplied);
 
     // Nothing is queued any more, so a second run sends nothing.
     apply.run("h1");
@@ -676,4 +678,200 @@ TEST_F(ProfileApplyTest, CommandForUnionKeepsDisabledUsersAsTheyAre)
     const QJsonArray users = params.value("users").toArray();
     ASSERT_EQ(users.size(), 2);
     EXPECT_EQ(users.at(1).toObject().value("flags").toInteger(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The one-config invariant at the application: a host carries one config - the one applied
+// last. A config that wins takes the applied row of the config it replaced with it, or the
+// replaced one would stand frozen at the same version and the re-apply of the winner would be
+// skipped ("applied, same version"), leaving the host on the config that lost. The round trip
+// of a place that changes and comes back: the first applies, the second replaces it, the first
+// comes back and replaces the second - the host ends on the first config, and only its row
+// stands.
+TEST_F(ProfileApplyTest, ApplyingAConfigTakesTheStaleAppliedConfigsOfTheHost)
+{
+    const std::string first = addProfile(ProfileStorage::kKindHostConfig, "first");
+    const std::string second = addProfile(ProfileStorage::kKindHostConfig, "second");
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+
+    // The host carries the first config.
+    enqueue("h1", first, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, first);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    }
+
+    // The second config wins - the place changed; applying it takes the applied row of the
+    // first with it.
+    enqueue("h1", second, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 2);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, second);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    }
+
+    // The place comes back: the first is owed again - queued fresh, its row gone with the
+    // application that replaced it - and applying it takes the second's row: the host is back
+    // on the first config.
+    enqueue("h1", first, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 3);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, first);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The invariant is about configs only: a credentials union marks every source applied and
+// takes nothing else with it - the other credentials rows of the union stand beside it, and
+// the config the host carries is none of its business.
+TEST_F(ProfileApplyTest, ApplyingCredentialsLeavesTheOtherRowsAlone)
+{
+    const std::string config = addProfile(ProfileStorage::kKindHostConfig, "cfg");
+    const std::string users_a = addProfile(ProfileStorage::kKindCredentials, "a",
+                                           R"([{"name":"alice"}])");
+    const std::string users_b = addProfile(ProfileStorage::kKindCredentials, "b",
+                                           R"([{"name":"bob"}])");
+
+    // The host carries a config.
+    enqueue("h1", config, 1);
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+
+    // Two credentials profiles are queued: they go as one replace_users with the union, and
+    // the one answer marks every source row.
+    enqueue("h1", users_a, 1);
+    enqueue("h1", users_b, 1);
+
+    ProfileApply apply2(storage_, transport.fn(), [this, users_a, users_b](const std::string&)
+    {
+        QList<ProfileStorage::Profile> sources;
+        for (const std::string& id : { users_a, users_b })
+        {
+            ProfileStorage::Profile profile;
+            EXPECT_EQ(storage_.find(id, &profile), proto::router::kErrorOk);
+            sources.append(profile);
+        }
+        return sources;
+    });
+    apply2.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostReplaceUsers);
+
+    // All three rows stand applied - the union left the config alone, and the two
+    // credentials rows stand beside each other.
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 3);
+    for (const ProfileStorage::ApplyState& row : rows)
+        EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The frozen source of a union: the answer re-confirms it at the version and the payload the
+// snapshot keeps - not at the edited version the host never got. The edited payload went out
+// would take the frozen users off the host while the row still says the old version is
+// applied; the re-confirm writes the very snapshot back and the row stays where it is.
+TEST_F(ProfileApplyTest, AUnionReconfirmsAFrozenSourceAtItsOwnVersionAndSnapshot)
+{
+    const std::string own = addProfile(ProfileStorage::kKindCredentials, "own",
+                                       R"([{"name":"alice"}])");
+    const std::string frozen = addProfile(ProfileStorage::kKindCredentials, "frozen",
+                                          R"([{"name":"bob"}])");
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+
+    // The frozen profile is applied at v1 first - the row keeps the snapshot of that version.
+    enqueue("h1", frozen, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+        EXPECT_EQ(rows.constFirst().version, 1);
+        EXPECT_EQ(rows.constFirst().applied_payload, R"([{"name":"bob"}])");
+    }
+
+    // The profile is edited during the freeze: v2, a version the host never got - the row
+    // stays at v1 with its snapshot.
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(frozen, 1, std::nullopt,
+                              std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+
+    // The own profile is edited and queued too - it is what starts the run.
+    ASSERT_EQ(storage_.modify(own, 1, std::nullopt,
+                              std::string(R"([{"name":"alicia"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    enqueue("h1", own, 2);
+
+    // The run: the union is built by the provider the way the reconcile builds it - the own
+    // profile as it stands (alicia, v2), the frozen one as its snapshot keeps it (bob, v1).
+    ProfileApply apply2(storage_, transport.fn(),
+                        [this, own, frozen](const std::string&)
+    {
+        QList<ProfileStorage::Profile> sources;
+
+        ProfileStorage::Profile own_profile;
+        EXPECT_EQ(storage_.find(own, &own_profile), proto::router::kErrorOk);
+        sources.append(own_profile);
+
+        ProfileStorage::Profile frozen_profile;
+        EXPECT_EQ(storage_.find(frozen, &frozen_profile), proto::router::kErrorOk);
+        frozen_profile.payload = R"([{"name":"bob"}])";
+        frozen_profile.version = 1;
+        sources.append(frozen_profile);
+
+        return sources;
+    });
+    apply2.run("h1");
+
+    // One replace_users with the union: alicia and bob - not robert, the edited version the
+    // host never got.
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostReplaceUsers);
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(transport.sent.at(1).params)).object();
+    const QJsonArray users = params.value("users").toArray();
+    ASSERT_EQ(users.size(), 2);
+    EXPECT_EQ(users.at(0).toObject().value("name").toString(), "alicia");
+    EXPECT_EQ(users.at(1).toObject().value("name").toString(), "bob");
+
+    // The rows: the own profile applied at the new version with the new snapshot; the frozen
+    // one stays applied at v1 - the re-confirm wrote the very snapshot back.
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 2);
+    for (const ProfileStorage::ApplyState& row : rows)
+    {
+        if (row.profile_id == own)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+            EXPECT_EQ(row.version, 2);
+            EXPECT_EQ(row.applied_payload, R"([{"name":"alicia"}])");
+        }
+        else if (row.profile_id == frozen)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+            EXPECT_EQ(row.version, 1);
+            EXPECT_EQ(row.applied_payload, R"([{"name":"bob"}])");
+        }
+    }
 }

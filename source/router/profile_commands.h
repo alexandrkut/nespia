@@ -48,10 +48,12 @@ public:
     // Drops the apply state rows of the hosts the router no longer knows: the rows of a host
     // gone from the hosts table - or of an id that is not one of its hosts at all - would hang
     // in the profile storage for good, since no reconcile reaches them any more. Every row of
-    // such a host goes, the applied ones included: the host is gone. Returns how many rows went.
-    // A read that fails drops nothing and answers zero - a database that cannot be read is not a
-    // set of hosts that are gone. The list request calls it before its answer is built, so the
-    // client's refresh sweeps the garbage away on its own.
+    // such a host goes, the applied ones included: the host is gone. The whole prune runs in one
+    // transaction - every row of every gone host goes, or none of them - so a run that fails
+    // half way through leaves the rows it already reached as they were. Returns how many rows
+    // went. A read that fails drops nothing and answers zero - a database that cannot be read is
+    // not a set of hosts that are gone. The list request calls it before its answer is built, so
+    // the client's refresh sweeps the garbage away on its own.
     static qint64 pruneDeletedHosts(Database& database, ProfileStorage& storage);
 
 private:

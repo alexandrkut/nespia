@@ -19,6 +19,9 @@
 #ifndef ROUTER_HANDLERS_HOST_REQUEST_HANDLER_H
 #define ROUTER_HANDLERS_HOST_REQUEST_HANDLER_H
 
+#include <utility>
+#include <vector>
+
 #include "router/handlers/request_caller.h"
 #include "router/handlers/request_result.h"
 
@@ -39,6 +42,14 @@ class Database;
 // the live session table and turn the returned side effects into signals - the whole surface is
 // testable against a temporary database. Queries fill the reply message (that is their whole
 // result); commands return the RequestResult the session applies after the reply is sent.
+
+// Whether the place of a host changed between the two reads of its memberships: the place is
+// the set of workspace-group pairs the host holds, and the order the memberships sit in carries
+// no meaning, so a reordering alone is not a change. An edit that changed the place moved the
+// host - the defaults it had applied at the place it left are owed removal - while an edit
+// that leaves the place as it is, a rename or a comment, keeps them.
+bool hostPlaceChanged(std::vector<std::pair<qint64, qint64>> before,
+                      std::vector<std::pair<qint64, qint64>> after);
 
 // The host edit of the manager channel.
 RequestResult handleHostRequest(Database& database, const RequestCaller& caller,

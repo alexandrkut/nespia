@@ -839,9 +839,9 @@ ProfileCommands::Result forceApplyProfiles(Database& database, ProfileStorage& s
 // re-applying anything. The button that sends it serves the hosts that are gone from the router
 // while their queue still hangs on; a live host would be queued again by the reconcile this
 // command deliberately does not run, so no reconcile and no applyProfiles go with it. The host is
-// checked against the router's list: a host the router knows keeps its applied rows - they are
-// the knowledge that the host carries the profile - and only the rows that are not applied go; a
-// host that is gone takes every row with it.
+// checked against the router's list: a host the router knows keeps everything the flag says it
+// carries - the applied row and the newer-version rows queued while it still has the old profile
+// - and only the work the host never received goes; a host that is gone takes every row with it.
 ProfileCommands::Result clearApplyProfiles(Database& database, ProfileStorage& storage,
                                            const QJsonObject& params)
 {

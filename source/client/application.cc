@@ -242,11 +242,14 @@ void Application::loadSettings(Mode mode)
 
     addWorker(std::make_unique<SyncWorker>());
 
-#if !defined(Q_OS_ANDROID)
+    // The self-update worker is created on every platform but the Google Play build: the
+    // Android main window connects to its update signal, and a worker that is not there would
+    // leave that connect with nothing to talk to. The MCP worker stays off Android.
 #if !defined(ASPIA_GOOGLE_PLAY)
     addWorker(std::make_unique<UpdateWorker>());
 #endif // !defined(ASPIA_GOOGLE_PLAY)
 
+#if !defined(Q_OS_ANDROID)
     if (UserSettings().isMcpEnabled())
         addWorker(std::make_unique<McpWorker>());
 #endif // !defined(Q_OS_ANDROID)

@@ -1311,6 +1311,354 @@ TEST_F(ProfileReconcileTest, EditWhileFrozenWaitsForTheUnfreeze)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The freeze of the credentials and the edit: the union carries the users of the version the
+// host has - the snapshot the row kept at the application - not the edited profile, a newer
+// version the host never got. Sent from the edited profile, replace_users would take the frozen
+// users off the host while the row still says the old version is applied. When the flag comes
+// back the owed version is queued and applied, and the snapshot moves to it with the answer.
+TEST_F(ProfileReconcileTest, TheFrozenUnionCarriesTheSnapshotNotTheEditedVersion)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-snapshot");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string own_default =
+        addProfile(ProfileStorage::kKindCredentials, "own", R"([{"name":"alice"}])");
+    const std::string above_default =
+        addProfile(ProfileStorage::kKindCredentials, "above", R"([{"name":"bob"}])");
+
+    assign(own_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(above_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+
+    // Both applied, the row keeping the payload of the applied version - the snapshot the
+    // application writes on a successful answer.
+    ASSERT_EQ(profiles_.markApplied(host_text, own_default, 1, "ok",
+                                    ProfileStorage::kStatePending,
+                                    std::string(R"([{"name":"alice"}])")),
+              proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, above_default, 1, "ok",
+                                    ProfileStorage::kStatePending,
+                                    std::string(R"([{"name":"bob"}])")),
+              proto::router::kErrorOk);
+
+    // The folder is disabled: the cut is at the folder - its own default keeps flowing (still
+    // wanted), the workspace default above it is refused and frozen.
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    // Both profiles are edited during the freeze: the refused one keeps the old version in its
+    // row (the edit of a freeze does not re-queue), the wanted one is re-queued at once.
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(above_default, 1, std::nullopt,
+                               std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    ASSERT_EQ(profiles_.modify(own_default, 1, std::nullopt,
+                               std::string(R"([{"name":"alicia"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    reconcile().reconcileHost(host);
+
+    // The union replace_users is built from: the own profile as it stands (alicia, v2 - still
+    // wanted), the frozen one as the snapshot keeps it (bob, v1) - not robert, the edited
+    // version the host never got.
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 2);
+
+    for (const ProfileStorage::Profile& source : std::as_const(sources))
+    {
+        if (source.id == own_default)
+        {
+            EXPECT_EQ(source.payload, R"([{"name":"alicia"}])");
+            EXPECT_EQ(source.version, 2);
+        }
+        else if (source.id == above_default)
+        {
+            EXPECT_EQ(source.payload, R"([{"name":"bob"}])");
+            EXPECT_EQ(source.version, 1);
+        }
+        else
+        {
+            ADD_FAILURE() << "An unexpected profile in the union: " << source.id;
+        }
+    }
+
+    // The frozen row keeps the version it is applied at and its snapshot.
+    {
+        bool found = false;
+        for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        {
+            if (row.profile_id == above_default)
+            {
+                found = true;
+                EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+                EXPECT_EQ(row.version, 1);
+                EXPECT_EQ(row.applied_payload, R"([{"name":"bob"}])");
+            }
+        }
+        EXPECT_TRUE(found);
+    }
+
+    // The inheritance comes back: the refused profile is owed the version that waited - a
+    // normal update now, queued - and applied at it, the snapshot moves to the new version.
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritEnabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    {
+        bool found = false;
+        for (const ProfileStorage::ApplyState& row : statesOf(host_text))
+        {
+            if (row.profile_id == above_default)
+            {
+                found = true;
+                EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+                EXPECT_EQ(row.version, 2);
+            }
+        }
+        EXPECT_TRUE(found);
+    }
+
+    ASSERT_EQ(profiles_.markApplied(host_text, above_default, 2, "ok",
+                                    ProfileStorage::kStatePending,
+                                    std::string(R"([{"name":"robert"}])")),
+              proto::router::kErrorOk);
+
+    const QList<ProfileStorage::Profile> after = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(after.size(), 2);
+    for (const ProfileStorage::Profile& source : std::as_const(after))
+    {
+        if (source.id == above_default)
+        {
+            EXPECT_EQ(source.payload, R"([{"name":"robert"}])");
+            EXPECT_EQ(source.version, 2);
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// A row written before the snapshot existed keeps none: the union falls back to the profile as
+// the storage carries it - the way it was read before the snapshot - so a freeze of an old row
+// keeps working, and the edited version flows again when the flag comes back.
+TEST_F(ProfileReconcileTest, TheFrozenUnionFallsBackToTheCurrentProfileWithoutASnapshot)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+    const qint64 folder = addGroup(workspace, 0, "folder");
+
+    const HostId host = addHost("key-no-snapshot");
+    ASSERT_EQ(moveHost(host, workspace, folder), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string own_default =
+        addProfile(ProfileStorage::kKindCredentials, "own", R"([{"name":"alice"}])");
+    const std::string above_default =
+        addProfile(ProfileStorage::kKindCredentials, "above", R"([{"name":"bob"}])");
+
+    assign(own_default, ProfileStorage::kScopeSpace, std::to_string(folder), true);
+    assign(above_default, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(host);
+
+    // Applied without a snapshot - the way a row written before the column existed looks.
+    ASSERT_EQ(profiles_.markApplied(host_text, own_default, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, above_default, 1, "ok"), proto::router::kErrorOk);
+
+    ASSERT_EQ(groups_.setInheritance(folder, kInheritDisabled), proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+
+    qint64 version = 0;
+    ASSERT_EQ(profiles_.modify(above_default, 1, std::nullopt,
+                               std::string(R"([{"name":"robert"}])"), "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    reconcile().reconcileHost(host);
+
+    // The frozen one carries the current profile - there is no snapshot to read: the
+    // compatibility reading, the profile as the storage holds it.
+    const QList<ProfileStorage::Profile> sources = reconcile().credentialsProfilesOf(host);
+    ASSERT_EQ(sources.size(), 2);
+
+    for (const ProfileStorage::Profile& source : std::as_const(sources))
+    {
+        if (source.id == above_default)
+        {
+            EXPECT_EQ(source.payload, R"([{"name":"robert"}])");
+            EXPECT_EQ(source.version, 2);
+        }
+        else if (source.id == own_default)
+        {
+            EXPECT_EQ(source.payload, R"([{"name":"alice"}])");
+            EXPECT_EQ(source.version, 1);
+        }
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The one-config invariant across the freeze: while the host was on the second config - the
+// winner after the first workspace's flag went off - the applied row of the first config went
+// with its application, the invariant the answer keeps. When the flag comes back the first is
+// owed again - queued as a normal update, not skipped as "applied, same version" - and applying
+// it takes the second's row: the host is back on the first config. Before the invariant the
+// first row stood frozen at the same version, the re-apply was skipped, and the host stayed on
+// the second config.
+TEST_F(ProfileReconcileTest, ARefrozenConfigIsQueuedAgainWhenTheFlagComesBack)
+{
+    const qint64 workspace = addWorkspace("ws");
+    const qint64 other_workspace = addWorkspace("ws2");
+    ASSERT_GT(workspace, 0);
+    ASSERT_GT(other_workspace, 0);
+
+    const HostId host = addHost("key-refreeze");
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    ASSERT_TRUE(hosts_.addMembership(host, other_workspace, 0) == proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    // The config of the first workspace wins while its flag is on - the memberships walk in
+    // the order they were added; the config of the second workspace is the one that wins when
+    // the first is refused.
+    const std::string first_config = addProfile(ProfileStorage::kKindHostConfig, "first");
+    const std::string second_config = addProfile(ProfileStorage::kKindHostConfig, "second");
+    assign(first_config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    assign(second_config, ProfileStorage::kScopeWorkspace, std::to_string(other_workspace), true);
+
+    reconcile().reconcileHost(host);
+
+    // The first config wins and is applied - the host carries it.
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, first_config);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    }
+    ASSERT_EQ(profiles_.markApplied(host_text, first_config, 1, "ok"), proto::router::kErrorOk);
+
+    // The first workspace's flag goes off: its default is refused, the second becomes the
+    // winner and is queued - the first row frozen, still applied.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritDisabled),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 2);
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == first_config)
+                EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+            else if (row.profile_id == second_config)
+                EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+        }
+    }
+
+    // Applying the second takes the stale applied row of the first with it - the one-config
+    // invariant, what the application answer keeps on a successful application.
+    ASSERT_EQ(profiles_.markApplied(host_text, second_config, 1, "ok"), proto::router::kErrorOk);
+    qint64 dropped = 0;
+    ASSERT_EQ(profiles_.dropOtherApplied(host_text, second_config,
+                                         ProfileStorage::kKindHostConfig, &dropped),
+              proto::router::kErrorOk);
+    EXPECT_EQ(dropped, 1);
+
+    // The flag comes back: the first is owed again - a normal update now, queued, not skipped
+    // as "applied, same version"; the second row is frozen.
+    ASSERT_EQ(hosts_.setMembershipInheritance(host, workspace, kInheritEnabled),
+              proto::router::kErrorOk);
+    reconcile().reconcileHost(host);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 2);
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == first_config)
+            {
+                EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+                EXPECT_EQ(row.version, 1);
+            }
+            else if (row.profile_id == second_config)
+                EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+        }
+    }
+
+    // And applying the first takes the second's row with it: the host is back on the first
+    // config, and only its row stands.
+    ASSERT_EQ(profiles_.markApplied(host_text, first_config, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.dropOtherApplied(host_text, first_config,
+                                         ProfileStorage::kKindHostConfig, &dropped),
+              proto::router::kErrorOk);
+    EXPECT_EQ(dropped, 1);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, first_config);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The same invariant with an explicit assignment over a default: the default is applied, the
+// explicit config wins and is applied - the applied row of the default goes with it, the
+// freeze keeping it until then; when the explicit assignment is taken off, the default is owed
+// again - queued fresh, not skipped.
+TEST_F(ProfileReconcileTest, AnExplicitConfigIsQueuedAgainWhenTheExplicitOneIsTakenOff)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-explicit");
+    ASSERT_EQ(moveHost(host, workspace, 0), proto::router::kErrorOk);
+    const std::string host_text = hostIdToString(host).toStdString();
+
+    const std::string default_config = addProfile(ProfileStorage::kKindHostConfig, "default");
+    const std::string explicit_config = addProfile(ProfileStorage::kKindHostConfig, "explicit");
+
+    // The default is assigned and applied - the host carries it.
+    assign(default_config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+    reconcile().reconcileHost(host);
+    ASSERT_EQ(profiles_.markApplied(host_text, default_config, 1, "ok"), proto::router::kErrorOk);
+
+    // The explicit assignment comes over the default: it wins, the default row is frozen -
+    // reachable as a default, refused by nothing but the closer assignment.
+    assign(explicit_config, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 2);
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == explicit_config)
+                EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+            else if (row.profile_id == default_config)
+                EXPECT_EQ(row.state, ProfileStorage::kStateApplied);
+        }
+    }
+
+    // Applying the explicit config takes the applied row of the default with it.
+    ASSERT_EQ(profiles_.markApplied(host_text, explicit_config, 1, "ok"), proto::router::kErrorOk);
+    qint64 dropped = 0;
+    ASSERT_EQ(profiles_.dropOtherApplied(host_text, explicit_config,
+                                         ProfileStorage::kKindHostConfig, &dropped),
+              proto::router::kErrorOk);
+    EXPECT_EQ(dropped, 1);
+
+    // The explicit assignment is taken off: the default is owed again - queued fresh, its row
+    // gone with the application that replaced it; the explicit row is not reachable any more
+    // and goes.
+    unassign(explicit_config, ProfileStorage::kScopeHost, host_text);
+    reconcile().reconcileHost(host);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, default_config);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
 // The move is the one refusal the freeze does not cover: the old defaults are no longer
 // reachable through the chains of the host at all, so the rows fall through as before - the
 // credentials row becomes an unapplication with the users recorded, the config row is dequeued.

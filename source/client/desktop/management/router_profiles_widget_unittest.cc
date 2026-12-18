@@ -93,6 +93,25 @@ public:
         widget.pinned_scroll_ = -1;
     }
 
+    // The pin step a fetch puts up before it empties the data - the real one of fetchTreeData,
+    // which a unit test cannot run whole without a live session: a fetch that finds the pin
+    // already up keeps it.
+    static void pinScrollForFetch(RouterProfilesWidget& widget)
+    {
+        widget.pinScrollForFetch();
+    }
+
+    // The fetch itself, without a session it cannot find - the dead end that drops the pin.
+    static void fetchTreeData(RouterProfilesWidget& widget)
+    {
+        widget.fetchTreeData();
+    }
+
+    static int pinnedScroll(const RouterProfilesWidget& widget)
+    {
+        return widget.pinned_scroll_;
+    }
+
     // The steps of the fetch chain around the data: the clear of fetchTreeData and the fill
     // of its answers, each followed by the rebuild the chain runs over it.
     static void clearTreeData(RouterProfilesWidget& widget)
@@ -1203,6 +1222,58 @@ TEST(RouterProfilesWidgetTest, ResetToInheritedNamesWhereTheProfileComesFrom)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The question reads the flags the section has staged, not only the ones the router holds: a
+// folder staged disabled a moment ago cuts the workspace default above it, and the reset does
+// not promise a profile the tree will cut once the staged flags are applied - the host stops
+// getting the profile instead of taking it "from the workspace".
+TEST(RouterProfilesWidgetTest, ResetToInheritedReadsTheStagedFlags)
+{
+    const QJsonArray profiles = {
+        profileRecord("cred-office", "credentials", "office")
+    };
+
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost host;
+    host.host_id = 42;
+    host.display_name = "box";
+    host.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    // The host carries the profile explicitly; the workspace would carry it too - the default
+    // above the folder the host sits in.
+    RouterProfilesWidget widget;
+    RouterProfilesWidgetTestPeer::setState(
+        widget, profiles,
+        QJsonArray{ assignmentRow("cred-office", "host", "42", false),
+                    assignmentRow("cred-office", "workspace", "1", true) },
+        { workspace }, { host }, "cred-office", { folder });
+
+    // Without a staged flag the workspace default stands: the reset names it.
+    const QString question = RouterProfilesWidgetTestPeer::resetToInheritedText(widget, "42");
+    EXPECT_TRUE(question.contains(QLatin1String("box")));
+    EXPECT_TRUE(question.contains(QLatin1String("from workspace \"field\"")));
+
+    // The folder is staged disabled: the cut is at the folder, the workspace default above it
+    // is refused - the tree will cut the profile once Apply goes. The reset reads the staged
+    // flag: the host stops getting the profile, and the question does not promise the one the
+    // tree will cut.
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("servers")));
+    RouterProfilesWidgetTestPeer::stageInheritanceForSelection(
+        widget, QStringLiteral("disabled"));
+    ASSERT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
+
+    const QString staged_question =
+        RouterProfilesWidgetTestPeer::resetToInheritedText(widget, "42");
+    EXPECT_TRUE(staged_question.contains(QLatin1String("will stop getting the profile")));
+    EXPECT_FALSE(staged_question.contains(QLatin1String("from workspace")));
+}
+
+//--------------------------------------------------------------------------------------------------
 // The reset stages the very record the transfer to the left stages: Apply and the router see
 // one and the same thing under two names, and the two paths are pinned to each other here so
 // they can not drift apart.
@@ -1900,10 +1971,11 @@ TEST(RouterProfilesWidgetTest, TheMenuToggleActsOnTheWholeSelectionAndSkipsWorks
 }
 
 //--------------------------------------------------------------------------------------------------
-// The global reset of a folder: the flag of the folder it turns on, the flags of the hosts of
-// its subtree (every host of it reaches its workspace, whatever state it is in), and the
-// removals of the explicit assignments of those hosts - one draft, one Apply sends them. The
-// question names the folder with its workspace and the hosts it reaches.
+// The global reset of a folder: the flag of the folder it turns on, the flags of the disabled
+// hosts of its subtree (a host already in auto or in the legacy "enabled" owes nothing - the
+// reset would stage the very state it holds), and the removals of the explicit assignments of
+// the hosts - one draft, one Apply sends them. The question names the folder with its workspace
+// and every host of the subtree, whatever its state.
 TEST(RouterProfilesWidgetTest, TheGlobalResetOfAFolderTurnsItsFlagAndTheHostsOfTheSubtree)
 {
     RouterProfilesWidget widget;
@@ -1936,8 +2008,15 @@ TEST(RouterProfilesWidgetTest, TheGlobalResetOfAFolderTurnsItsFlagAndTheHostsOfT
     other.display_name = "folder-box";
     other.memberships.append(QPair<qint64, qint64>(7, 10)); // auto, with an explicit p1
 
+    RouterHost refused;
+    refused.host_id = 103;
+    refused.workspace_id = 7;
+    refused.display_name = "refused-box";
+    refused.memberships.append(QPair<qint64, qint64>(7, 10)); // disabled - owes a flag
+    refused.workspace_inheritance.insert(7, 2);
+
     RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace },
-                                           { host, other }, "p1", { outer, inner });
+                                           { host, other, refused }, "p1", { outer, inner });
 
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
         widget, QStringLiteral("servers (no inheritance)")));
@@ -1946,22 +2025,24 @@ TEST(RouterProfilesWidgetTest, TheGlobalResetOfAFolderTurnsItsFlagAndTheHostsOfT
         RouterProfilesWidgetTestPeer::selectedAssignmentNodes(widget);
     ASSERT_EQ(nodes.size(), 1);
 
-    // The question: the folder with its workspace, the hosts of the subtree, and the profile
+    // The question: the folder with its workspace, every host of the subtree, and the profile
     // the removals take away.
     const QString question =
         RouterProfilesWidgetTestPeer::globalResetQuestion(widget, nodes);
     EXPECT_TRUE(question.contains(QLatin1String("Enable inheritance in servers (field)")));
     EXPECT_TRUE(question.contains(QLatin1String("root-box")));
     EXPECT_TRUE(question.contains(QLatin1String("folder-box")));
+    EXPECT_TRUE(question.contains(QLatin1String("refused-box")));
     EXPECT_TRUE(question.contains(QLatin1String("office")));
 
     RouterProfilesWidgetTestPeer::stageGlobalReset(widget, nodes);
 
-    // The folder's flag, the flags of the two hosts of the subtree, and the removal of the
-    // explicit assignment of one of them - four entries, one Apply sends them.
+    // The folder's flag, the flag of the one disabled host of the subtree - the two hosts in
+    // auto owe nothing, the reset stages the state they already hold - and the removal of the
+    // explicit assignment of one of them: three entries, one Apply sends them.
     const QList<RouterProfileDraft::Entry> staged =
         RouterProfilesWidgetTestPeer::draftEntries(widget);
-    ASSERT_EQ(staged.size(), 4);
+    ASSERT_EQ(staged.size(), 3);
 
     int flags = 0;
     const RouterProfileDraft::Entry* removal = nullptr;
@@ -1971,7 +2052,7 @@ TEST(RouterProfilesWidgetTest, TheGlobalResetOfAFolderTurnsItsFlagAndTheHostsOfT
         {
             ++flags;
             // The folder turns back on with "enabled" - it has no auto of its own - and the
-            // hosts of the subtree go to "auto", the default inheritance.
+            // disabled host of the subtree goes to "auto", the default inheritance.
             EXPECT_EQ(entry.inheritance_state,
                       entry.scope == QLatin1String("host") ? QStringLiteral("auto")
                                                            : QStringLiteral("enabled"));
@@ -1984,12 +2065,12 @@ TEST(RouterProfilesWidgetTest, TheGlobalResetOfAFolderTurnsItsFlagAndTheHostsOfT
             removal = &entry;
         }
     }
-    EXPECT_EQ(flags, 3);
+    EXPECT_EQ(flags, 2);
     ASSERT_NE(removal, nullptr);
 
     QAbstractButton* apply = widget.findChild<QAbstractButton*>(QStringLiteral("button_apply"));
     ASSERT_NE(apply, nullptr);
-    EXPECT_EQ(apply->property("text").toString(), QStringLiteral("Apply (4)"));
+    EXPECT_EQ(apply->property("text").toString(), QStringLiteral("Apply (3)"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2264,6 +2345,55 @@ TEST(RouterProfilesWidgetTest, ApplyTableKeepsOneRowPerHost)
     EXPECT_EQ(uniform->foreground(2).color(), QColor(QStringLiteral("#2e7d32")));
 }
 
+//--------------------------------------------------------------------------------------------------
+// A state the journal does not know is read as a pending one everywhere: in the text and in the
+// order of concern the mixed row takes - a state over an applied one is a state still waiting,
+// not an application that went through, and the row keeps the color of the waiting one.
+TEST(RouterProfilesWidgetTest, AnUnknownStateReadsAsAPendingOne)
+{
+    RouterProfilesWidget widget;
+
+    const QJsonArray profiles = {
+        QJsonObject{ { "id", "p1" }, { "kind", "credentials" }, { "name", "alpha" } },
+        QJsonObject{ { "id", "p2" }, { "kind", "credentials" }, { "name", "beta" } }
+    };
+
+    // The rows of one host: an unknown state and an applied one - newest attempt first in the
+    // cells, beta (200) before alpha (100).
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "10" },
+                     { "profile_id", "p1" },
+                     { "state", "weird" },
+                     { "detail", QString() },
+                     { "version", 1 },
+                     { "last_attempt", 100 } },
+        QJsonObject{ { "host_id", "10" },
+                     { "profile_id", "p2" },
+                     { "state", "applied" },
+                     { "detail", QString() },
+                     { "version", 1 },
+                     { "last_attempt", 200 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, QJsonArray(),
+                                           QList<RouterWorkspace>(), QList<RouterHost>(),
+                                           QString(), QList<RouterGroup>(), apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 1);
+
+    QTreeWidgetItem* row = tree->topLevelItem(0);
+
+    // The text: the unknown state reads as pending, the applied one as it is.
+    EXPECT_EQ(row->text(2), QStringLiteral("Applied; Pending"));
+
+    // The color: the mixed row takes the worst state - the unknown one reads as a pending one,
+    // and a pending one over an applied one is still waiting, not done. The color of the
+    // waiting one, not the green of an application that went through.
+    EXPECT_EQ(row->foreground(2).color(), QColor(QStringLiteral("#b58900")));
+}
+
  //--------------------------------------------------------------------------------------------------
 // The button of the journal follows the selection of its table: off with an empty journal and
 // with nothing selected, on with the one host row the user picked - the row carries the host id
@@ -2366,6 +2496,79 @@ TEST(RouterProfilesWidgetTest, TheRemoveApplyButtonWaitsForSomethingToRemove)
     // The selection taken away: off with nothing selected, the work or not.
     tree->setCurrentItem(nullptr);
     EXPECT_FALSE(button->isEnabled());
+}
+
+ //--------------------------------------------------------------------------------------------------
+// The flag of the row decides what the clear of a known host takes: the work the host never
+// received - a row that is not applied and whose flag says the host does not carry the profile
+// - goes with the clear, and the rows the flag says the host carries stay with the host: a
+// newer-version row queued while it still has the old profile, the unapplication a removal
+// queued because it does. A host whose rows are all kept is done - the button is off; the same
+// rows of a host the router does not know go whole - the button is on.
+TEST(RouterProfilesWidgetTest, TheRemoveApplyButtonReadsTheCarriedFlagOfTheRows)
+{
+    RouterProfilesWidget widget;
+
+    QPushButton* button = widget.findChild<QPushButton*>(QStringLiteral("button_remove_apply"));
+    ASSERT_NE(button, nullptr);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+
+    RouterHost known;
+    known.host_id = 101;
+    known.display_name = "root-box";
+
+    // A known host with a pending row the flag marks as never received: the queue is there to
+    // take - the button is on.
+    const QJsonArray never_received = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "version", 1 },
+                     { "host_has_profile", false } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {},
+                                           never_received);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_TRUE(button->isEnabled());
+
+    // The same row with the flag: the host carries the profile - the row is newer-version work
+    // queued over an application the host has, and it stays with the host. The clear has
+    // nothing to take, the button is off.
+    const QJsonArray carried = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "version", 2 },
+                     { "host_has_profile", true } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {}, carried);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_FALSE(button->isEnabled());
+
+    // The unapplication a removal queued because the host carries the profile: the flag says
+    // so - the row stays owed to the host, the button is off.
+    const QJsonArray owed_removal = {
+        QJsonObject{ { "host_id", "101" },
+                     { "profile_id", "p1" },
+                     { "state", "unapply" },
+                     { "version", 1 },
+                     { "host_has_profile", true } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {},
+                                           owed_removal);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_FALSE(button->isEnabled());
+
+    // The same carried rows of a host the router does not know: the host is gone and nothing
+    // is owed on its name any more - every row goes with the clear, the button is on.
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, {}, QString(), {}, carried);
+    tree->setCurrentItem(tree->topLevelItem(0));
+    EXPECT_TRUE(button->isEnabled());
 }
 
  //--------------------------------------------------------------------------------------------------
@@ -2680,6 +2883,109 @@ TEST(RouterProfilesWidgetTest, ThePinnedScrollHoldsTheTreeThroughAFetchChain)
     // The pin lets go with the last rebuild of the chain: the next one reads the scrollbar
     // again, so a position taken by hand survives and the old pin does not come back.
     RouterProfilesWidgetTestPeer::unpinScroll(widget);
+    bar->setValue(0);
+    RouterProfilesWidgetTestPeer::rebuildAssignments(widget);
+    EXPECT_EQ(bar->value(), 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A second fetch while the first chain is still running: the tree is mid-chain, emptied and
+// clamped, and the pin of the running chain is what remembers the position the user was at -
+// the second fetch keeps the pin it finds instead of reading the clamped slider over it, or
+// the chain would restore the clamp and the tree would jump to the start. The pin lets go
+// with the last rebuild of the chain, as the first test pins.
+TEST(RouterProfilesWidgetTest, ASecondFetchDuringAChainKeepsThePinItFound)
+{
+    RouterProfilesWidget widget;
+
+    QList<RouterWorkspace> workspaces;
+    for (int i = 1; i <= 60; ++i)
+    {
+        RouterWorkspace workspace;
+        workspace.entry_id = i;
+        workspace.name = QStringLiteral("workspace %1").arg(i);
+        workspaces.append(workspace);
+    }
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), workspaces,
+                                           QList<RouterHost>(), QString());
+
+    widget.resize(700, 320);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QScrollBar* bar = tree->verticalScrollBar();
+    ASSERT_NE(bar, nullptr);
+    ASSERT_GT(bar->maximum(), 0)
+        << "the tree has to be scrollable for this test to mean anything";
+
+    bar->setValue(bar->maximum() / 2);
+    const int before = bar->value();
+    ASSERT_GT(before, 0);
+
+    // The first fetch: it pins the position before the data goes.
+    RouterProfilesWidgetTestPeer::pinScrollForFetch(widget);
+    RouterProfilesWidgetTestPeer::clearTreeData(widget);
+    EXPECT_EQ(bar->value(), 0);
+
+    // The second fetch starts while the first chain is still running: the pin is up, so it
+    // keeps the pin it found - the clamped slider is not read over the position the user was
+    // at. Reading the slider now would pin the clamp; the chain restores the wrong thing.
+    RouterProfilesWidgetTestPeer::pinScrollForFetch(widget);
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::pinnedScroll(widget), before);
+
+    // The data arrives and the tree is rebuilt over it: the pin puts the position back.
+    RouterProfilesWidgetTestPeer::fillTreeData(widget, workspaces);
+    EXPECT_EQ(bar->value(), before);
+
+    // The pin lets go with the last rebuild of the chain.
+    RouterProfilesWidgetTestPeer::unpinScroll(widget);
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::pinnedScroll(widget), -1);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A fetch that finds no session: the chain that holds the pin cannot run on without it, and a
+// pin must not outlive the chain that set it - the fetch drops it, the way the dead ends of
+// the chain drop it, and the next rebuild reads the scrollbar again.
+TEST(RouterProfilesWidgetTest, AFetchWithoutASessionDropsThePin)
+{
+    RouterProfilesWidget widget;
+
+    QList<RouterWorkspace> workspaces;
+    for (int i = 1; i <= 60; ++i)
+    {
+        RouterWorkspace workspace;
+        workspace.entry_id = i;
+        workspace.name = QStringLiteral("workspace %1").arg(i);
+        workspaces.append(workspace);
+    }
+
+    RouterProfilesWidgetTestPeer::setState(widget, QJsonArray(), QJsonArray(), workspaces,
+                                           QList<RouterHost>(), QString());
+
+    widget.resize(700, 320);
+    widget.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+
+    QScrollBar* bar = tree->verticalScrollBar();
+    ASSERT_NE(bar, nullptr);
+    ASSERT_GT(bar->maximum(), 0);
+
+    bar->setValue(bar->maximum() / 2);
+    RouterProfilesWidgetTestPeer::pinScrollForFetch(widget);
+    ASSERT_GE(RouterProfilesWidgetTestPeer::pinnedScroll(widget), 0);
+
+    // The fetch runs without a session - the unit test has none - and drops the pin.
+    RouterProfilesWidgetTestPeer::fetchTreeData(widget);
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::pinnedScroll(widget), -1);
+
+    // The old pin does not come back: a position taken by hand survives the rebuild.
     bar->setValue(0);
     RouterProfilesWidgetTestPeer::rebuildAssignments(widget);
     EXPECT_EQ(bar->value(), 0);

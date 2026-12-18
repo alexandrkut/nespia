@@ -213,9 +213,17 @@ Qt::DropAction hostDropAction(Qt::KeyboardModifiers modifiers, bool unassign)
 }
 
 //--------------------------------------------------------------------------------------------------
+// A non-admin is never a move: the router refuses the change of the workspaces a host belongs
+// to from anybody but an administrator, and a move is exactly that change - the source
+// membership comes off the payload with it. What a non-admin drops between spaces is a
+// regroup: the host is already a member of the target (hostsToMove lets no one else through),
+// the target membership is replaced and the source one stays.
 bool isHostMove(Qt::KeyboardModifiers modifiers, bool unassign,
-                qint64 source_workspace_id, qint64 target_workspace_id)
+                qint64 source_workspace_id, qint64 target_workspace_id, bool is_admin)
 {
+    if (!is_admin)
+        return false;
+
     return !unassign && !(modifiers & Qt::ControlModifier) && source_workspace_id > 0 &&
            target_workspace_id != source_workspace_id;
 }
@@ -1555,7 +1563,7 @@ bool Sidebar::onDragMove(QDragMoveEvent* event)
 
         const bool is_move = isHostMove(event->keyboardModifiers(), unassign,
                                         host_mime_data->sourceWorkspaceId(),
-                                        target_workspace_id);
+                                        target_workspace_id, isRouterAdmin());
         if (is_move)
         {
             affected += hostsToLeaveOnMove(host_mime_data->hosts(), affected,
@@ -1922,7 +1930,7 @@ bool Sidebar::onDrop(QDropEvent* event)
 
         const bool is_move = isHostMove(event->keyboardModifiers(), unassign,
                                         host_mime_data->sourceWorkspaceId(),
-                                        target_workspace_id);
+                                        target_workspace_id, isRouterAdmin());
 
         // Repeat the eligibility checks from onDragMove in case the user releases over a
         // target that wasn't validated (DragLeave without DragMove can happen).

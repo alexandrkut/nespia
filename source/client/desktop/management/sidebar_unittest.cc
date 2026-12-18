@@ -187,10 +187,27 @@ TEST(HostDropActionTest, PlainDragMovesAndCtrlCopies)
 // approved list) has nothing to take out of.
 TEST(HostDropActionTest, MoveOnlyBetweenDifferentSpacesWithoutCtrl)
 {
-    EXPECT_TRUE(isHostMove(Qt::NoModifier, false, 5, 3));
-    EXPECT_TRUE(isHostMove(Qt::ShiftModifier, false, 5, 3));
-    EXPECT_FALSE(isHostMove(Qt::ControlModifier, false, 5, 3));
-    EXPECT_FALSE(isHostMove(Qt::NoModifier, true, 5, 3));
-    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 5));
-    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 0, 3));
+    EXPECT_TRUE(isHostMove(Qt::NoModifier, false, 5, 3, true));
+    EXPECT_TRUE(isHostMove(Qt::ShiftModifier, false, 5, 3, true));
+    EXPECT_FALSE(isHostMove(Qt::ControlModifier, false, 5, 3, true));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, true, 5, 3, true));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 5, true));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 0, 3, true));
+}
+
+//--------------------------------------------------------------------------------------------------
+// A non-admin is never a move: the router refuses the change of the workspaces a host belongs
+// to from anybody but an administrator, and a move is exactly that change - the source
+// membership comes off with it. What a non-admin drops between spaces is a regroup: the drop
+// regroups the host in the target space and leaves the membership of the source alone, instead
+// of taking it off and walking into the refusal with it - whatever the drag is, plain, Ctrl or
+// onto the approved list.
+TEST(HostDropActionTest, ANonAdminNeverMoves)
+{
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 3, false));
+    EXPECT_FALSE(isHostMove(Qt::ShiftModifier, false, 5, 3, false));
+    EXPECT_FALSE(isHostMove(Qt::ControlModifier, false, 5, 3, false));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, true, 5, 3, false));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 5, false));
+    EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 0, 3, false));
 }
