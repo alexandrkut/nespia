@@ -24,7 +24,6 @@
 #include "base/build_config.h"
 #include "base/logging.h"
 #include "client/storage/system_settings.h"
-#include "client/storage/user_settings.h"
 #include "common/android/button.h"
 #include "common/android/combo_box.h"
 #include "common/android/label.h"
@@ -99,13 +98,10 @@ UpdateSettingsWidget::~UpdateSettingsWidget() = default;
 //--------------------------------------------------------------------------------------------------
 void UpdateSettingsWidget::load()
 {
-    UserSettings user_settings;
-
-    check_on_startup_->setChecked(user_settings.isCheckUpdatesEnabled());
-    channel_->setCurrentIndex(qMax(0, channel_->findData(user_settings.updateChannel())));
-
     SystemSettings settings;
 
+    check_on_startup_->setChecked(settings.isCheckUpdatesEnabled());
+    channel_->setCurrentIndex(qMax(0, channel_->findData(settings.updateChannel())));
     server_->setText(settings.updateServer());
 }
 
@@ -129,6 +125,8 @@ bool UpdateSettingsWidget::writeSettings()
 
     SystemSettings settings;
     settings.setUpdateServer(server);
+    settings.setCheckUpdatesEnabled(check_on_startup_->isChecked());
+    settings.setUpdateChannel(channel_->currentData().toString());
 
     if (!settings.sync())
     {
@@ -137,8 +135,5 @@ bool UpdateSettingsWidget::writeSettings()
         return false;
     }
 
-    UserSettings user_settings;
-    user_settings.setCheckUpdatesEnabled(check_on_startup_->isChecked());
-    user_settings.setUpdateChannel(channel_->currentData().toString());
     return true;
 }
