@@ -57,6 +57,7 @@
 #include "client/desktop/management/ui_router_profiles_widget.h"
 #include "client/router/router_controller.h"
 #include "client/storage/settings_store.h"
+#include "common/desktop/dialog_button_box.h"
 #include "common/desktop/msg_box.h"
 #include "proto/router_admin.h"
 #include "proto/router_constants.h"
@@ -3431,7 +3432,7 @@ void RouterProfilesWidget::onApplyItemDoubleClicked(QTreeWidgetItem* item, int /
     view->setReadOnly(true);
     view->setPlainText(text);
     layout->addWidget(view);
-    auto* button_box = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    auto* button_box = new DialogButtonBox(QDialogButtonBox::Close, &dialog);
     connect(button_box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(button_box);
     dialog.resize(560, 360);
