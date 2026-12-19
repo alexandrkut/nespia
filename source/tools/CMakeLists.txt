@@ -49,7 +49,6 @@ else()
 endif()
 
 if (WIN32)
-    add_subdirectory(sha256)
     add_subdirectory(nespia_alias)
 endif()
 
