@@ -735,52 +735,6 @@ TEST(RouterProfilesWidgetTest, ApplyTableHostColumnShowsNameAndId)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The details window of a journal row (opened by a double click) carries every record of the
-// host in full: the profile name, the state, the version, the attempt and the whole detail that
-// the narrow columns elide.
-TEST(RouterProfilesWidgetTest, ApplyDetailsTextCarriesEveryRecordInFull)
-{
-    RouterProfilesWidget widget;
-
-    RouterHost known;
-    known.host_id = 101;
-    known.display_name = "root-box";
-
-    const QJsonArray profiles = {
-        profileRecord("p1", "credentials", "Operators"),
-        profileRecord("p2", "host_config", "Settings")
-    };
-    const QString detail = QStringLiteral(
-        "conflict: user name \"duty\" is already taken on the host, the whole long text");
-    const QJsonArray apply = {
-        QJsonObject{ { "host_id", "101" }, { "profile_id", "p1" },
-                     { "state", "error" }, { "detail", detail },
-                     { "version", 3 }, { "last_attempt", 1797700000 } },
-        QJsonObject{ { "host_id", "101" }, { "profile_id", "p2" },
-                     { "state", "pending" }, { "detail", "" },
-                     { "version", 1 }, { "last_attempt", 0 } }
-    };
-
-    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, {}, { known }, QString(), {},
-                                           apply);
-
-    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
-    ASSERT_NE(tree, nullptr);
-    ASSERT_EQ(tree->topLevelItemCount(), 1);
-
-    const QString text =
-        RouterProfilesWidgetTestPeer::applyDetailsText(widget, tree->topLevelItem(0));
-    EXPECT_TRUE(text.contains(QLatin1String("root-box (101)")));
-    EXPECT_TRUE(text.contains(QLatin1String("Operators")));
-    EXPECT_TRUE(text.contains(QLatin1String("Settings")));
-    EXPECT_TRUE(text.contains(QLatin1String("Error")));
-    EXPECT_TRUE(text.contains(QLatin1String("Pending")));
-    EXPECT_TRUE(text.contains(QLatin1String("v3")));
-    EXPECT_TRUE(text.contains(QLatin1String("v1")));
-    EXPECT_TRUE(text.contains(detail));
-}
-
-//--------------------------------------------------------------------------------------------------
 // The profile edit dialog is window-modal: the section that owns it is blocked while it is up,
 // detached session windows are not.
 TEST(RouterProfilesWidgetTest, ProfileEditDialogIsWindowModal)
@@ -993,6 +947,52 @@ QJsonArray stagedRecords(RouterProfilesWidget& widget)
 }
 
 } // namespace
+
+//--------------------------------------------------------------------------------------------------
+// The details window of a journal row (opened by a double click) carries every record of the
+// host in full: the profile name, the state, the version, the attempt and the whole detail that
+// the narrow columns elide.
+TEST(RouterProfilesWidgetTest, ApplyDetailsTextCarriesEveryRecordInFull)
+{
+    RouterProfilesWidget widget;
+
+    RouterHost known;
+    known.host_id = 101;
+    known.display_name = "root-box";
+
+    const QJsonArray profiles = {
+        profileRecord("p1", "credentials", "Operators"),
+        profileRecord("p2", "host_config", "Settings")
+    };
+    const QString detail = QStringLiteral(
+        "conflict: user name \"duty\" is already taken on the host, the whole long text");
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "101" }, { "profile_id", "p1" },
+                     { "state", "error" }, { "detail", detail },
+                     { "version", 3 }, { "last_attempt", 1797700000 } },
+        QJsonObject{ { "host_id", "101" }, { "profile_id", "p2" },
+                     { "state", "pending" }, { "detail", "" },
+                     { "version", 1 }, { "last_attempt", 0 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, {}, { known }, QString(), {},
+                                           apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 1);
+
+    const QString text =
+        RouterProfilesWidgetTestPeer::applyDetailsText(widget, tree->topLevelItem(0));
+    EXPECT_TRUE(text.contains(QLatin1String("root-box (101)")));
+    EXPECT_TRUE(text.contains(QLatin1String("Operators")));
+    EXPECT_TRUE(text.contains(QLatin1String("Settings")));
+    EXPECT_TRUE(text.contains(QLatin1String("Error")));
+    EXPECT_TRUE(text.contains(QLatin1String("Pending")));
+    EXPECT_TRUE(text.contains(QLatin1String("v3")));
+    EXPECT_TRUE(text.contains(QLatin1String("v1")));
+    EXPECT_TRUE(text.contains(detail));
+}
 
 //--------------------------------------------------------------------------------------------------
 // The labels the questions and the errors of the section read for their hosts: a host by its
