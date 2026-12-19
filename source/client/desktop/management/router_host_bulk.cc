@@ -29,6 +29,7 @@
 #include <QVBoxLayout>
 
 #include "base/logging.h"
+#include "base/peer/host_id.h"
 #include "base/peer/user.h"
 #include "client/router/router_controller.h"
 #include "client/router/router_session.h"
@@ -56,16 +57,26 @@ QString statusText(const QString& status)
 }
 
 
-// Display label for a host in bulk tables.
+// Display label for a host in the bulk tables: the name with the id in brackets after it -
+// "Work (1032)" - so two similarly named hosts tell apart in the dialogs of the bulk run. A
+// host without a name reads as its id alone, without empty brackets.
 QString bulkHostLabel(const RouterHost& host)
 {
+    QString label;
     if (!host.display_name.isEmpty() && !host.computer_name.isEmpty())
-        return host.display_name + " (" + host.computer_name + ")";
-    if (!host.display_name.isEmpty())
-        return host.display_name;
-    if (!host.computer_name.isEmpty())
-        return host.computer_name;
-    return QString::number(host.host_id);
+        label = host.display_name + " (" + host.computer_name + ")";
+    else if (!host.display_name.isEmpty())
+        label = host.display_name;
+    else
+        label = host.computer_name;
+
+    const QString id = hostIdToString(host.host_id);
+
+    // No name, no id, or a name that is the id already: no brackets to add.
+    if (label.isEmpty() || id.isEmpty() || label == id)
+        return label.isEmpty() ? id : label;
+
+    return label + QStringLiteral(" (") + id + QLatin1Char(')');
 }
 
 } // namespace

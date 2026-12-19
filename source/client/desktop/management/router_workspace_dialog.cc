@@ -31,6 +31,7 @@
 #include <QToolButton>
 
 #include "base/logging.h"
+#include "base/peer/host_id.h"
 #include "client/desktop/management/ui_router_workspace_dialog.h"
 #include "client/router/router_controller.h"
 #include "client/storage/user_settings.h"
@@ -1099,9 +1100,17 @@ void RouterWorkspaceDialog::rebuildHostLists()
 
         for (const RouterHost& host : hosts)
         {
-            const QString name = host.computer_name.isEmpty()
-                ? QString::number(host.host_id)
-                : QString("%1 (%2)").arg(host.host_id).arg(host.computer_name);
+            // The host as this dialog names it: the name with the id in brackets after it -
+            // "Work (1032)" - so two similarly named hosts tell apart in the lists of the
+            // space; a host without a name reads as its id alone. The item keeps the id in its
+            // data - the lists read it from there, not from the text.
+            QString name = !host.display_name.isEmpty() ? host.display_name : host.computer_name;
+            const QString id = hostIdToString(host.host_id);
+
+            if (name.isEmpty())
+                name = id;
+            else if (!id.isEmpty() && name != id)
+                name += QStringLiteral(" (") + id + QLatin1Char(')');
 
             QListWidgetItem* item = new QListWidgetItem(QIcon(":/img/computer.svg"), name);
             item->setData(Qt::UserRole, host.host_id);

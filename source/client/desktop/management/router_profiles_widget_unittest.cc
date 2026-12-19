@@ -364,6 +364,13 @@ public:
     {
         return widget.forceApplyHosts(nodes);
     }
+
+    // The labels the questions and the error messages of the section read for |host_ids|: the
+    // hosts by name and id, the unknown ones by their id alone.
+    static QStringList hostLabelsOf(RouterProfilesWidget& widget, const QStringList& host_ids)
+    {
+        return widget.hostLabelsOf(host_ids);
+    }
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -517,6 +524,54 @@ TEST(RouterProfilesWidgetTest, LandingWorkspaceIsMarkedWithAStar)
         tree->topLevelItem(0)->data(0, Qt::UserRole).value<QJsonObject>();
     EXPECT_EQ(landing_node.value(QStringLiteral("node")).toString(), QStringLiteral("workspace"));
     EXPECT_EQ(landing_node.value(QStringLiteral("workspace_id")).toInteger(), 7);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The landing space stands first in the assignments tree whatever the order of names the
+// router reports them in: the two passes over workspaces_ create its node first, the rest
+// follow in the reported order. A landing named last in the list - the router sorts the
+// workspaces by the clean name - still comes out on top, and a third space between the two
+// does not take its place.
+TEST(RouterProfilesWidgetTest, TheLandingWorkspaceStandsFirstWhateverItsName)
+{
+    RouterProfilesWidget widget;
+
+    RouterWorkspace plain;
+    plain.entry_id = 8;
+    plain.name = "alpha";
+
+    RouterWorkspace middle;
+    middle.entry_id = 9;
+    middle.name = "middle";
+
+    RouterWorkspace landing;
+    landing.entry_id = 7;
+    landing.name = "z-landing"; // Lexicographically last - the order alone would put it below.
+    landing.landing = 1;
+
+    // The order the router reports them in - by name, the landing last.
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, { plain, landing }, {}, "");
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 2);
+
+    EXPECT_EQ(tree->topLevelItem(0)->text(0), "*z-landing");
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), "alpha");
+
+    // The mark is display only: the node keeps the workspace id, the arrows work on it.
+    const QJsonObject landing_node =
+        tree->topLevelItem(0)->data(0, Qt::UserRole).value<QJsonObject>();
+    EXPECT_EQ(landing_node.value(QStringLiteral("node")).toString(), QStringLiteral("workspace"));
+    EXPECT_EQ(landing_node.value(QStringLiteral("workspace_id")).toInteger(), 7);
+
+    // And with a space between them: the landing stays first, the rest keep the name order.
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, { plain, middle, landing }, {}, "");
+
+    ASSERT_EQ(tree->topLevelItemCount(), 3);
+    EXPECT_EQ(tree->topLevelItem(0)->text(0), "*z-landing");
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), "alpha");
+    EXPECT_EQ(tree->topLevelItem(2)->text(0), "middle");
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -887,6 +942,115 @@ QJsonArray stagedRecords(RouterProfilesWidget& widget)
 }
 
 } // namespace
+
+//--------------------------------------------------------------------------------------------------
+// The labels the questions and the errors of the section read for their hosts: a host by its
+// name with the id in brackets after it - "box (42)" - a host without a name as its id alone,
+// without empty brackets, and an id the section does not know as it stands.
+TEST(RouterProfilesWidgetTest, TheHostLabelsReadAsNameAndId)
+{
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    RouterHost named;
+    named.host_id = 42;
+    named.display_name = "box";
+    named.memberships.append(QPair<qint64, qint64>(1, 0));
+
+    RouterHost nameless;
+    nameless.host_id = 43;
+    nameless.memberships.append(QPair<qint64, qint64>(1, 0));
+
+    RouterProfilesWidget widget;
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, { workspace }, { named, nameless },
+                                           QString());
+
+    EXPECT_EQ(RouterProfilesWidgetTestPeer::hostLabelsOf(widget,
+                                                         { QStringLiteral("42"),
+                                                           QStringLiteral("43"),
+                                                           QStringLiteral("99") }),
+              (QStringList{ QStringLiteral("box (42)"),
+                            QStringLiteral("43"),
+                            QStringLiteral("99") }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The questions and the staged entries of the section name a host with its id: the disable
+// question carries "box (42)" for the host with a name and "43" for the one without, the reset
+// question names the host the same way, and the draft entries follow - a host entry carries
+// the mention, while the workspace and the folder entries keep their own names, no host id in
+// them.
+TEST(RouterProfilesWidgetTest, TheQuestionsAndTheDraftEntriesNameTheHostWithItsId)
+{
+    RouterWorkspace workspace;
+    workspace.entry_id = 1;
+    workspace.name = "field";
+
+    const RouterGroup folder = folderRecord(11, 1, 0, "servers");
+
+    RouterHost named;
+    named.host_id = 42;
+    named.display_name = "box";
+    named.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    RouterHost nameless;
+    nameless.host_id = 43;
+    nameless.memberships.append(QPair<qint64, qint64>(1, 11));
+
+    const QJsonArray profiles = { profileRecord("p1", "credentials", "office") };
+
+    RouterProfilesWidget widget;
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, { workspace },
+                                           { named, nameless }, "p1", { folder });
+
+    // The disable question over both hosts: the named one with its id, the nameless one as its
+    // id alone.
+    const QString disable_question =
+        RouterProfilesWidgetTestPeer::disableInheritanceQuestion(
+            widget, { hostNode(QStringLiteral("42"), 1, 11),
+                      hostNode(QStringLiteral("43"), 1, 11) });
+    EXPECT_TRUE(disable_question.contains(QLatin1String("box (42)")));
+    EXPECT_TRUE(disable_question.contains(QLatin1String("43")));
+
+    // The reset question names the host with its id.
+    EXPECT_TRUE(RouterProfilesWidgetTestPeer::resetToInheritedText(widget, "42")
+                    .contains(QLatin1String("box (42)")));
+
+    // The draft entries the arrows stage: the host carries the mention, the workspace and the
+    // folder keep their own names - no host id in them.
+    const auto target_label_of = [&widget](const QString& scope)
+    {
+        for (const RouterProfileDraft::Entry& entry :
+             RouterProfilesWidgetTestPeer::draftEntries(widget))
+        {
+            if (entry.scope == scope)
+                return entry.target_label;
+        }
+        return QString();
+    };
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("box")));
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    EXPECT_EQ(target_label_of(QStringLiteral("host")), QStringLiteral("box (42)"));
+    RouterProfilesWidgetTestPeer::clearDraft(widget);
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("field")));
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    EXPECT_EQ(target_label_of(QStringLiteral("workspace")), QStringLiteral("field"));
+    RouterProfilesWidgetTestPeer::clearDraft(widget);
+
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("servers")));
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::clickButton(widget,
+                                                          QStringLiteral("button_transfer_right")));
+    EXPECT_EQ(target_label_of(QStringLiteral("space")), QStringLiteral("servers"));
+    RouterProfilesWidgetTestPeer::clearDraft(widget);
+}
 
 //--------------------------------------------------------------------------------------------------
 // The columns name what a node actually takes, by inheritance: a host in a chain of folders

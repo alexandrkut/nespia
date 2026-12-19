@@ -93,6 +93,28 @@ QString hostLabel(const RouterHost& host)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The host as the dialogs and the messages of this section name it: the label it is known by
+// with its id in brackets after it - "Work (1032)" - so a question, an error or a draft line
+// never leaves the user to tell two similarly named hosts apart, the way the Host column of
+// the journal reads. A host without a name reads as its id alone, without empty brackets; the
+// tree columns and the journal keep the plain hostLabel.
+QString hostMention(const RouterHost& host)
+{
+    const QString name = hostLabel(host);
+    const QString id = hostIdToString(host.host_id);
+
+    // A host the router gives no id to: the label stands as it is, the brackets would be empty.
+    if (id.isEmpty())
+        return name;
+
+    // A host without a name: hostLabel already reads as the id - no brackets around it.
+    if (name == id)
+        return id;
+
+    return name + QStringLiteral(" (") + id + QLatin1Char(')');
+}
+
+//--------------------------------------------------------------------------------------------------
 // The words the state commands take, read as the states the tree counts them by: 0 - auto (the
 // host made no choice of its own), 1 - enabled, 2 - disabled. Anything that is not a word the
 // commands know reads as auto, which is what an empty state means everywhere else too.
@@ -840,8 +862,21 @@ void RouterProfilesWidget::rebuildAssignments()
         return item;
     };
 
+    // The landing space comes first in the tree, the rest keep the order the router reports
+    // them in (by name): the landing is where every newly approved host lands, and the tree the
+    // user reads top-down starts at the space new hosts arrive in. workspaces_ arrives sorted
+    // by the clean name, so a landing named last would otherwise stand last - the two passes
+    // create its node first whatever the name order is.
     for (const RouterWorkspace& workspace : std::as_const(workspaces_))
-        workspace_item_for(workspace.entry_id);
+    {
+        if (workspace.landing != 0)
+            workspace_item_for(workspace.entry_id);
+    }
+    for (const RouterWorkspace& workspace : std::as_const(workspaces_))
+    {
+        if (workspace.landing == 0)
+            workspace_item_for(workspace.entry_id);
+    }
 
     // The folders under their workspace first, then nested by parent - a folder the user reads
     // is the folder it sits in, and the default of a folder reaches the folders inside it.
@@ -1823,7 +1858,7 @@ void RouterProfilesWidget::stageAssignment(const QJsonObject& node, bool is_defa
         for (const RouterHost& host : std::as_const(hosts_))
         {
             if (hostIdToString(host.host_id) == entry.scope_id)
-                entry.target_label = hostLabel(host);
+                entry.target_label = hostMention(host);
         }
     }
     if (entry.target_label.isEmpty())
@@ -1887,7 +1922,7 @@ void RouterProfilesWidget::stageUnassignment(const QJsonObject& node)
         for (const RouterHost& host : std::as_const(hosts_))
         {
             if (hostIdToString(host.host_id) == entry.scope_id)
-                entry.target_label = hostLabel(host);
+                entry.target_label = hostMention(host);
         }
     }
     if (entry.target_label.isEmpty())
@@ -2046,12 +2081,12 @@ void RouterProfilesWidget::onSnapshotPressed()
 
     QStringList labels;
     for (const RouterHost& host : std::as_const(hosts_))
-        labels.append(hostLabel(host));
+        labels.append(hostMention(host));
 
-    // The row and not the text: two hosts can carry the same label, and the static getItem()
-    // hands back only the string the user picked - matching that string back would take the
-    // first of the two and save the users of the wrong host. The same dialog, driven by hand,
-    // lets the row be read straight off the combo box.
+    // The row and not the text: the text is a label - with the ids the labels tell the hosts
+    // apart, but matching a string back can still pick the wrong host when the list changed
+    // under the open dialog - and the static getItem() hands back only the string the user
+    // picked. The same dialog, driven by hand, lets the row be read straight off the combo box.
     QInputDialog dialog(this);
     dialog.setInputMode(QInputDialog::TextInput);
     dialog.setWindowTitle(tr("Save current host users as profile"));
@@ -2143,7 +2178,7 @@ void RouterProfilesWidget::onSnapshotPressed()
         assign_entry.profile_kind = QLatin1String(kKindCredentials);
         assign_entry.scope = QLatin1String(kScopeHost);
         assign_entry.scope_id = hostIdToString(host.host_id);
-        assign_entry.target_label = label;
+        assign_entry.target_label = hostMention(host);
         assign_entry.users = snapshot_users;
         assign_entry.disabled_users = snapshot_disabled;
         draft_.stage(assign_entry);
@@ -2241,7 +2276,7 @@ RouterProfileDraft::Entry RouterProfilesWidget::inheritanceEntryForNode(
         for (const RouterHost& host : std::as_const(hosts_))
         {
             if (hostIdToString(host.host_id) == entry.scope_id)
-                entry.target_label = hostLabel(host);
+                entry.target_label = hostMention(host);
         }
     }
     else
@@ -2372,7 +2407,7 @@ QString RouterProfilesWidget::disableInheritanceQuestion(
         for (const RouterHost& host : std::as_const(hosts_))
         {
             if (hostIdToString(host.host_id) == node.value("host_id").toString())
-                host_labels.append(hostLabel(host));
+                host_labels.append(hostMention(host));
         }
     }
 
@@ -2515,7 +2550,7 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
         if (!scope.host_ids.contains(host_id))
         {
             scope.host_ids.append(host_id);
-            scope.host_labels.append(hostLabel(host));
+            scope.host_labels.append(hostMention(host));
         }
 
         const QString key = host_id + QLatin1Char('/') + QString::number(workspace_id);
@@ -2546,7 +2581,7 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
         entry.scope_id = host_id;
         entry.workspace_id = workspace_id;
         entry.inheritance_state = QStringLiteral("auto");
-        entry.target_label = hostLabel(host);
+        entry.target_label = hostMention(host);
         scope.flags.append(entry);
     };
 
@@ -2607,7 +2642,7 @@ RouterProfilesWidget::GlobalResetScope RouterProfilesWidget::globalResetScope(
             if (!host)
                 continue;
 
-            place_of(hostLabel(*host));
+            place_of(hostMention(*host));
 
             // Every workspace of the host: the reset turns all of them, as it always did.
             for (const qint64 workspace_id : workspaces_of(*host))
@@ -2790,7 +2825,7 @@ void RouterProfilesWidget::stageGlobalReset(const GlobalResetPlan& plan)
     // The removals, one entry per host and profile, in the very shape the left arrow stages.
     QHash<QString, QString> host_labels;
     for (const RouterHost& host : std::as_const(hosts_))
-        host_labels.insert(hostIdToString(host.host_id), hostLabel(host));
+        host_labels.insert(hostIdToString(host.host_id), hostMention(host));
 
     for (const QPair<QString, QString>& removal : plan.removals)
     {
@@ -2870,7 +2905,7 @@ QStringList RouterProfilesWidget::hostLabelsOf(const QStringList& host_ids) cons
         {
             if (hostIdToString(host.host_id) == host_id)
             {
-                label = hostLabel(host);
+                label = hostMention(host);
                 break;
             }
         }
@@ -3178,7 +3213,7 @@ QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
         }
     }
 
-    const QString host_label = host ? hostLabel(*host) : host_id;
+    const QString host_label = host ? hostMention(*host) : host_id;
     const QJsonObject profile = selectedProfile();
     const QString profile_name = profile.value("name").toString();
 
@@ -3400,7 +3435,7 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
         for (const RouterHost& host : std::as_const(hosts_))
         {
             if (chain_of(host).contains(group.entry_id))
-                labels.append(hostLabel(host));
+                labels.append(hostMention(host));
         }
         context.scope_hosts.insert(QStringLiteral("space:%1").arg(group.entry_id), labels);
     }
@@ -3419,7 +3454,7 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
                 member = member || membership.first == workspace.entry_id;
 
             if (member)
-                labels.append(hostLabel(host));
+                labels.append(hostMention(host));
         }
 
         context.scope_hosts.insert(key, labels);
@@ -3428,8 +3463,8 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
     for (const RouterHost& host : std::as_const(hosts_))
     {
         const QString key = QStringLiteral("host:%1").arg(hostIdToString(host.host_id));
-        context.scope_labels.insert(key, hostLabel(host));
-        context.scope_hosts.insert(key, { hostLabel(host) });
+        context.scope_labels.insert(key, hostMention(host));
+        context.scope_hosts.insert(key, { hostMention(host) });
     }
 
     // The hosts every profile reaches today: its explicit hosts and the hosts of its default
@@ -3464,8 +3499,10 @@ RouterProfileDraft::DescribeContext RouterProfilesWidget::buildDescribeContext()
         for (const RouterHost& host : std::as_const(hosts_))
         {
             const QString key = QStringLiteral("host:%1").arg(hostIdToString(host.host_id));
-            if (labels.contains(hostLabel(host)))
-                reached.append(hostLabel(host));
+            // The same labels the scope holds - the mentions, so the comparison reads the very
+            // strings the summary shows and two hosts of one name stay apart.
+            if (labels.contains(hostMention(host)))
+                reached.append(hostMention(host));
         }
 
         context.profile_hosts.insert(profile_id, reached);

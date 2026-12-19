@@ -84,15 +84,26 @@ const qint64 kAllWorkspaces = -1;
 
 const char kColumnsKey[] = "columns";
 
+// Display label for a host in the bulk dialogs: the name with the id in brackets after it -
+// "Work (1032)" - so two similarly named hosts tell apart in the preview, the run and its
+// results. A host without a name reads as its id alone, without empty brackets.
 QString bulkHostLabel(const RouterHost& host)
 {
+    QString label;
     if (!host.display_name.isEmpty() && !host.computer_name.isEmpty())
-        return host.display_name + " (" + host.computer_name + ")";
-    if (!host.display_name.isEmpty())
-        return host.display_name;
-    if (!host.computer_name.isEmpty())
-        return host.computer_name;
-    return QString::number(host.host_id);
+        label = host.display_name + " (" + host.computer_name + ")";
+    else if (!host.display_name.isEmpty())
+        label = host.display_name;
+    else
+        label = host.computer_name;
+
+    const QString id = hostIdToString(host.host_id);
+
+    // No name, no id, or a name that is the id already: no brackets to add.
+    if (label.isEmpty() || id.isEmpty() || label == id)
+        return label.isEmpty() ? id : label;
+
+    return label + QStringLiteral(" (") + id + QLatin1Char(')');
 }
 
 QString newBulkId()
