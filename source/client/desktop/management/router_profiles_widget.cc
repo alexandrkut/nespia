@@ -1179,8 +1179,8 @@ void RouterProfilesWidget::rebuildAssignments()
             if (inheritanceRefusedForNode(node))
             {
                 item->setText(0, item->text(0) + tr(" (no inheritance)"));
-                item->setToolTip(0, tr("This host turned the inheritance of this place off "
-                                       "itself: it takes no default profiles here at all, "
+                item->setToolTip(0, tr("Inheritance is turned off for this host at this place: "
+                                       "it takes no default profiles here at all, "
                                        "the ones of the folder it sits in included; the "
                                        "profiles assigned to it by name stay."));
                 marked = true;
