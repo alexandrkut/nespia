@@ -201,12 +201,13 @@ void PortableServiceWorker::startClient(
     tcp_channel->setParent(this);
 
     const QVersionNumber& host_version = kCurrentVersion;
-    // The number of the build of the line of the versions tells nothing about the compatibility,
-    // so the versions are compared by the three numbers that matter.
-    if (compatibilityVersion(host_version) > compatibilityVersion(tcp_channel->peerVersion()))
+    const QVersionNumber client_version = tcp_channel->peerVersion();
+    // Same rule as the client-side protection: only the first segment matters, so a client of
+    // the same major line is accepted whatever its minor and patch numbers are.
+    if (!isHostVersionCompatible(host_version, client_version))
     {
         LOG(ERROR) << "Version mismatch (host:" << host_version << "client:"
-                   << tcp_channel->peerVersion() << ")";
+                   << client_version << ")";
         tcp_channel->deleteLater();
         return;
     }

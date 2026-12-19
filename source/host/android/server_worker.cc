@@ -538,12 +538,13 @@ void ServerWorker::startClient(TcpChannel* tcp_channel, const QString& stun_host
     }
 
     const QVersionNumber& host_version = kCurrentVersion;
-    // The number of the build of the line of the versions tells nothing about the compatibility,
-    // so the versions are compared by the three numbers that matter.
-    if (compatibilityVersion(host_version) > compatibilityVersion(channel->peerVersion()))
+    const QVersionNumber client_version = channel->peerVersion();
+    // Same rule as the client-side protection: only the first segment matters, so a client of
+    // the same major line is accepted whatever its minor and patch numbers are.
+    if (!isHostVersionCompatible(host_version, client_version))
     {
         LOG(ERROR) << "Version mismatch (host:" << host_version << "client:"
-                   << channel->peerVersion() << ")";
+                   << client_version << ")";
         return;
     }
 

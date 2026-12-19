@@ -32,11 +32,11 @@ extern const QVersionNumber kVersion_3_0_34;
 // versions work with each other.
 QVersionNumber compatibilityVersion(const QVersionNumber& version);
 
-// Whether a host of |host_version| may be talked to by a client of |client_version| under the
-// client-side version-mismatch protection: the first segment of the version must be the same
-// on both sides. A host of a newer minor line (3.9 for a 3.8 client) is compatible, the
-// remaining segments say nothing about the compatibility of the wire protocol the handshake
-// already agreed on; a host of another major line (2.x, 4.x) is not.
+// Whether two sides of a connection may talk to each other under the version-mismatch
+// protection (on both the client and the host): the first segment of the version must be the
+// same on both sides. A counterpart of a newer minor line (3.9 for a 3.8 client, 3.9.1.1 client
+// for a 3.9.3.1 host) is compatible, the remaining segments say nothing about the compatibility
+// of the wire protocol the handshake already agreed on; another major line (2.x, 4.x) is not.
 bool isHostVersionCompatible(const QVersionNumber& host_version,
                              const QVersionNumber& client_version);
 extern const QVersionNumber kVersion_3_2_0;

@@ -21,18 +21,21 @@
 #include <gtest/gtest.h>
 
 //--------------------------------------------------------------------------------------------------
-// The client-side version-mismatch protection compares the first segment only: a host of a
-// newer minor line of the same major may be talked to, a host of another major may not - in
-// either direction.
+// The version-mismatch protection compares the first segment only: a counterpart of a newer
+// minor line of the same major may be talked to, another major may not - in either direction.
 TEST(IsHostVersionCompatibleTest, SameMajorIsCompatibleWhateverTheMinorIs)
 {
     const QVersionNumber client = QVersionNumber::fromString("3.8.3.1");
 
-    // The case the change exists for: a 3.8 client against a 3.9 host.
+    // The case the client change exists for: a 3.8 client against a 3.9 host.
     EXPECT_TRUE(isHostVersionCompatible(QVersionNumber::fromString("3.9.1"), client));
     EXPECT_TRUE(isHostVersionCompatible(QVersionNumber::fromString("3.8.0"), client));
     EXPECT_TRUE(isHostVersionCompatible(QVersionNumber::fromString("3.0.0"), client));
     EXPECT_TRUE(isHostVersionCompatible(QVersionNumber::fromString("3.8.3.1"), client));
+
+    // The case the host change exists for: a 3.9.3.1 host against a 3.9.1.1 client.
+    EXPECT_TRUE(isHostVersionCompatible(QVersionNumber::fromString("3.9.3.1"),
+                                        QVersionNumber::fromString("3.9.1.1")));
 }
 
 //--------------------------------------------------------------------------------------------------
