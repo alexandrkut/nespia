@@ -22,6 +22,8 @@
 #include <QColor>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QHash>
 #include <QHeaderView>
 #include <QHideEvent>
@@ -31,7 +33,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QVBoxLayout>
 #include <QScrollBar>
 #include <QSet>
 #include <QShowEvent>
@@ -290,6 +294,8 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             this, &RouterProfilesWidget::onEnableInheritancePressed);
     connect(ui->button_disable_inheritance, &QPushButton::clicked,
             this, &RouterProfilesWidget::onDisableInheritancePressed);
+    connect(ui->button_reset_inherited, &QPushButton::clicked,
+            this, &RouterProfilesWidget::onResetToInheritedPressed);
     connect(ui->button_global_reset, &QPushButton::clicked,
             this, &RouterProfilesWidget::onGlobalResetPressed);
     connect(ui->button_force_apply, &QPushButton::clicked,
@@ -307,6 +313,8 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
             &RouterProfilesWidget::onTransferLeftPressed);
 
     connect(ui->button_refresh, &QPushButton::clicked, this, &RouterProfilesWidget::onRefreshPressed);
+    connect(ui->tree_apply, &QTreeWidget::itemDoubleClicked,
+            this, &RouterProfilesWidget::onApplyItemDoubleClicked);
     connect(ui->button_remove_apply, &QPushButton::clicked, this,
             &RouterProfilesWidget::onRemoveApplyPressed);
     connect(ui->button_apply, &QPushButton::clicked, this, &RouterProfilesWidget::onApplyPressed);
@@ -1013,8 +1021,9 @@ void RouterProfilesWidget::rebuildAssignments()
             // first, then what it inherits up the chain of folders and from its workspace, in
             // the order the router resolves them. After them come the frozen ones - the applied
             // rows of the journal the resolution no longer lists: the inheritance was turned
-            // off under them and they stay on the host without updates. Shown without the star:
-            // they are not inherited any more, they are what remains. The journal is the state
+            // off under them and they stay on the host without updates. The star stays on them
+            // as it does on an inherited name - they are not own assignments, the tooltip says
+            // that they are frozen. The journal is the state
             // the router holds, so a frozen profile is shown before Apply too - it is applied
             // already - and does not vanish after it. A row is frozen only while its profile
             // is still reachable as a default when the flags are ignored: a default the draft
@@ -1092,8 +1101,13 @@ void RouterProfilesWidget::rebuildAssignments()
                         continue;
 
                     shown.insert(profile_id);
-                    frozen_texts.append(profile_name);
-                    frozen_tips.append(profile_name + QLatin1String(" — ") +
+
+                    // A profile the host still carries from the defaults it used to take keeps
+                    // the inherited mark: it is not an own assignment of the host, and the
+                    // tooltip distinguishes the frozen state from the one still updated.
+                    const QString frozen_name = QStringLiteral("*") + profile_name;
+                    frozen_texts.append(frozen_name);
+                    frozen_tips.append(frozen_name + QLatin1String(" - ") +
                                        tr("Applied; the inheritance is turned off - the profile "
                                           "stays on the host without updates."));
                 }
@@ -1372,11 +1386,13 @@ void RouterProfilesWidget::rebuildApply()
         QStringList details;
         QStringList status_tips;
         QStringList detail_tips;
+        QJsonArray row_array;
 
         QSet<QString> state_set;
 
         for (const QJsonObject& row : std::as_const(rows))
         {
+            row_array.append(row);
             const QString profile_id = row.value("profile_id").toString();
             const QString profile_name = profile_names.value(profile_id, profile_id);
             const QString state = row.value("state").toString();
@@ -1450,6 +1466,8 @@ void RouterProfilesWidget::rebuildApply()
         item->setForeground(2, QBrush(kStateColors[worst]));
 
         item->setData(0, Qt::UserRole, host_id);
+        item->setData(0, Qt::UserRole + 1,
+                      QJsonDocument(row_array).toJson(QJsonDocument::Compact));
         item->setToolTip(0, host_id);
         item->setToolTip(1, profile_ids.join(QStringLiteral("\n")));
         item->setToolTip(2, status_tips.join(QStringLiteral("\n")));
@@ -1703,8 +1721,21 @@ void RouterProfilesWidget::updateAssignmentButtons()
         }
     }
 
+    // The reset button works on the hosts of the selection that carry an explicit assignment
+    // of the selected profile right now, draft included: the rest has nothing to reset.
+    bool can_reset = false;
+    for (const QJsonObject& node : nodes)
+    {
+        if (canResetToInherited(node))
+        {
+            can_reset = true;
+            break;
+        }
+    }
+
     ui->button_enable_inheritance->setEnabled(can_enable);
     ui->button_disable_inheritance->setEnabled(can_disable);
+    ui->button_reset_inherited->setEnabled(can_reset);
     ui->button_global_reset->setEnabled(can_global);
 
     // The force apply works on the hosts of the selection alone - a folder or a workspace
@@ -3139,50 +3170,61 @@ void RouterProfilesWidget::onAssignmentContextMenu(const QPoint& pos)
     {
         ui->tree_assignments->setCurrentItem(item);
     }
+    updateAssignmentButtons();
 
-    const QJsonObject clicked = nodeData(item);
-    const QString node_kind = clicked.value("node").toString();
-
-    // Assigning and removing live in the arrows next to the tree; the menu keeps the actions
-    // they can not express - the toggles of the inheritance, available without a profile, and
-    // putting a host back to whatever inherits the selected profile.
-    if (node_kind != QLatin1String("host") && node_kind != QLatin1String("group"))
-        return;
-
-    // The menu shows the transition the place under the mouse would make - the staged state
-    // when the draft holds one for it, the stored one otherwise; the command applies to every
-    // selected host and folder, each in the workspace of its own node.
-    const bool clicked_disabled = effectiveInheritanceState(clicked) == 2;
-
+    // The whole set of the section's actions, on the selection under the mouse: assigning and
+    // taking the selected profile back, resetting an explicit assignment to what the host
+    // inherits, the flags of the inheritance, the global reset, and the draft controls. The
+    // items keep the enabled state of the panel buttons they mirror, so the menu and the
+    // buttons can not disagree about what the selection can take; a workspace has no flag of
+    // its own, so only the actions that reach it stand for it.
     AutoQPointer<QMenu> menu(new QMenu(this));
 
-    QAction* action_reset = nullptr;
-    if (!selected_profile_id_.isEmpty() && node_kind == QLatin1String("host"))
-    {
-        action_reset = menu->addAction(tr("Reset to inherited"));
-        action_reset->setEnabled(canResetToInherited(clicked));
-        menu->addSeparator();
-    }
+    QAction* action_assign = menu->addAction(tr("Assign profile"));
+    action_assign->setEnabled(ui->button_transfer_right->isEnabled());
+    QAction* action_unassign = menu->addAction(tr("Remove assignment"));
+    action_unassign->setEnabled(ui->button_transfer_left->isEnabled());
+    QAction* action_reset = menu->addAction(tr("Reset to inherited"));
+    action_reset->setEnabled(ui->button_reset_inherited->isEnabled());
 
-    QAction* action_toggle =
-        menu->addAction(clicked_disabled ? tr("Enable inheritance") : tr("Disable inheritance"));
+    menu->addSeparator();
+    QAction* action_enable = menu->addAction(tr("Enable inheritance"));
+    action_enable->setEnabled(ui->button_enable_inheritance->isEnabled());
+    QAction* action_disable = menu->addAction(tr("Disable inheritance"));
+    action_disable->setEnabled(ui->button_disable_inheritance->isEnabled());
+    QAction* action_global = menu->addAction(tr("Global profile reset"));
+    action_global->setEnabled(ui->button_global_reset->isEnabled());
+
+    menu->addSeparator();
+    QAction* action_force = menu->addAction(tr("Force apply"));
+    action_force->setEnabled(ui->button_force_apply->isEnabled());
+    QAction* action_apply = menu->addAction(ui->button_apply->text());
+    action_apply->setEnabled(ui->button_apply->isEnabled());
+    QAction* action_discard = menu->addAction(ui->button_discard->text());
+    action_discard->setEnabled(ui->button_discard->isEnabled());
 
     const QAction* chosen = menu->exec(ui->tree_assignments->viewport()->mapToGlobal(pos));
     if (chosen == nullptr)
         return;
 
-    if (chosen == action_reset)
-    {
+    if (chosen == action_assign)
+        onTransferRightPressed();
+    else if (chosen == action_unassign)
+        onTransferLeftPressed();
+    else if (chosen == action_reset)
         onResetToInheritedPressed();
-        return;
-    }
-
-    if (chosen == action_toggle)
-    {
-        // The same handler the two panel buttons use: the hosts and the folders of the
-        // selection, each in the workspace of its own node.
-        toggleInheritanceForSelection(clicked_disabled);
-    }
+    else if (chosen == action_enable)
+        onEnableInheritancePressed();
+    else if (chosen == action_disable)
+        onDisableInheritancePressed();
+    else if (chosen == action_global)
+        onGlobalResetPressed();
+    else if (chosen == action_force)
+        onForceApplyPressed();
+    else if (chosen == action_apply)
+        onApplyPressed();
+    else if (chosen == action_discard)
+        onDiscardPressed();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3286,17 +3328,31 @@ QString RouterProfilesWidget::resetToInheritedText(const QString& host_id) const
 //--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::onResetToInheritedPressed()
 {
-    const QJsonObject node = nodeData(ui->tree_assignments->currentItem());
-    if (!canResetToInherited(node))
-        return;
-
-    if (MsgBox::question(this, resetToInheritedText(node.value("host_id").toString())) !=
-        MsgBox::Yes)
+    // Every selected host that carries an explicit assignment of the selected profile is reset
+    // in one go - the same record per host the left arrow stages, with the question per host
+    // so the user sees where each of them falls back to.
+    QList<QJsonObject> resettable;
+    for (const QJsonObject& node : selectedAssignmentNodes())
     {
-        return;
+        if (canResetToInherited(node))
+            resettable.append(node);
     }
 
-    stageResetToInherited(node);
+    if (resettable.isEmpty())
+        return;
+
+    QStringList questions;
+    for (const QJsonObject& node : resettable)
+        questions.append(resetToInheritedText(node.value("host_id").toString()));
+
+    if (MsgBox::question(this, questions.join(QStringLiteral("\n\n"))) != MsgBox::Yes)
+        return;
+
+    for (const QJsonObject& node : resettable)
+        stageUnassignment(node);
+
+    updateDraftButtons();
+    rebuildAssignments();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3305,6 +3361,81 @@ void RouterProfilesWidget::stageResetToInherited(const QJsonObject& node)
     // The record the left arrow stages, by name: Apply and the router see one and the
     // same thing under two names, and a test pins the two to each other.
     unassignNode(node);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The full text of the journal row of |item|: the host and, for every record of it, the profile,
+// state, version, last attempt and the whole detail - what the row's columns hold, without the
+// elision of the table. Double-clicking the row opens it in a window of its own.
+QString RouterProfilesWidget::applyDetailsText(const QTreeWidgetItem* item) const
+{
+    if (!item)
+        return QString();
+
+    const QJsonArray rows = QJsonDocument::fromJson(
+        item->data(0, Qt::UserRole + 1).toByteArray()).array();
+    if (rows.isEmpty())
+        return QString();
+
+    const QTreeWidgetItem* header = ui->tree_apply->headerItem();
+    QStringList blocks;
+    for (const QJsonValue& value : rows)
+    {
+        const QJsonObject row = value.toObject();
+        const QString profile_id = row.value("profile_id").toString();
+        QString profile_name = profile_id;
+        for (const QJsonValue& profile_value : std::as_const(profiles_))
+        {
+            const QJsonObject profile = profile_value.toObject();
+            if (profile.value("id").toString() == profile_id)
+            {
+                profile_name = profile.value("name").toString();
+                break;
+            }
+        }
+
+        const QString state = row.value("state").toString();
+        const qint64 version = row.value("version").toInteger();
+        const qint64 last_attempt = row.value("last_attempt").toInteger();
+        const QString attempt = last_attempt > 0
+                                    ? QDateTime::fromSecsSinceEpoch(last_attempt, Qt::LocalTime)
+                                          .toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"))
+                                    : QStringLiteral("-");
+        const QString detail = row.value("detail").toString();
+
+        QStringList lines;
+        lines.append(QStringLiteral("%1: %2").arg(header->text(1), profile_name));
+        lines.append(QStringLiteral("%1: %2").arg(header->text(2), applyStateText(state)));
+        lines.append(QStringLiteral("%1: v%2").arg(header->text(3), QString::number(version)));
+        lines.append(QStringLiteral("%1: %2").arg(header->text(4), attempt));
+        lines.append(QStringLiteral("%1: %2").arg(header->text(5),
+                                                   detail.isEmpty() ? QStringLiteral("-") : detail));
+        blocks.append(lines.join(QLatin1Char('\n')));
+    }
+
+    return QStringLiteral("%1: %2\n\n%3")
+        .arg(header->text(0), item->text(0), blocks.join(QStringLiteral("\n\n")));
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfilesWidget::onApplyItemDoubleClicked(QTreeWidgetItem* item, int /* column */)
+{
+    const QString text = applyDetailsText(item);
+    if (text.isEmpty())
+        return;
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Apply state"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* view = new QPlainTextEdit(&dialog);
+    view->setReadOnly(true);
+    view->setPlainText(text);
+    layout->addWidget(view);
+    auto* button_box = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    connect(button_box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(button_box);
+    dialog.resize(560, 360);
+    dialog.exec();
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3704,19 +3835,28 @@ void RouterProfilesWidget::showEvent(QShowEvent* event)
         }
     }
 
-    // The apply-status table follows the same pattern over its six columns - and since none
-    // of them stretches, the equal sixths hold as they are.
+    // The apply-status table is not equal sixths: the host and the profile names take the most,
+    // the version stays narrow, the rest goes to the attempt and details. All columns remain
+    // manually resizable and a saved header state is left as the user had it.
     if (!apply_columns_restored_ && !apply_columns_sized_)
     {
         apply_columns_sized_ = true;
 
         QHeaderView* header = ui->tree_apply->header();
         const int sections = ui->tree_apply->columnCount();
-        const int width = sections > 0 ? ui->tree_apply->viewport()->width() / sections : 0;
-        if (width > 0)
+        const int viewport = ui->tree_apply->viewport()->width();
+        if (sections == 6 && viewport > 0)
         {
-            for (int section = 0; section < sections; ++section)
+            // Shares of the viewport: host, host profile, status, version, attempt, details.
+            static const int kShares[] = { 20, 20, 11, 6, 18, 25 };
+            int used = 0;
+            for (int section = 0; section < sections - 1; ++section)
+            {
+                const int width = std::max(1, viewport * kShares[section] / 100);
                 header->resizeSection(section, width);
+                used += width;
+            }
+            header->resizeSection(sections - 1, std::max(1, viewport - used));
         }
     }
 

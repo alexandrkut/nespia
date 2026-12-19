@@ -567,12 +567,28 @@ TEST(RouterProfileParamsTest, SessionLettersCoverEveryBit)
     EXPECT_EQ(RouterProfileParams::sessionsToString(1 | 16 | 32), "D,C,T");
 
     EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
-                                                              { "sessions", 25 } }),
+                                                              { "sessions", 25 },
+                                                              { "flags", User::ENABLED } }),
               "alice (D,I,C)");
     EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
-                                                              { "sessions", 0 } }),
+                                                              { "sessions", 0 },
+                                                              { "flags", User::ENABLED } }),
               "alice");
-    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" } }), "alice");
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
+                                                              { "flags", User::ENABLED } }),
+              "alice");
+
+    // A disabled user is visibly marked in the list; a missing flags field carries no ENABLED bit.
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
+                                                              { "sessions", 25 },
+                                                              { "flags", 0 } }),
+              "alice (D,I,C) (disabled)");
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" },
+                                                              { "sessions", 0 },
+                                                              { "flags", 0 } }),
+              "alice (disabled)");
+    EXPECT_EQ(RouterProfileParams::userListLabel(QJsonObject{ { "name", "alice" } }),
+              "alice (disabled)");
 }
 
 //--------------------------------------------------------------------------------------------------

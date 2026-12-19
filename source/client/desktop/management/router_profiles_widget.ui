@@ -201,80 +201,101 @@
             </widget>
            </item>
            <item>
-            <layout class="QHBoxLayout" name="layout_assignment_buttons">
+            <layout class="QVBoxLayout" name="layout_assignment_buttons">
               <item>
-               <widget class="QPushButton" name="button_enable_inheritance">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="toolTip">
-                 <string>Put the selected hosts and folders back to the default profiles of their workspaces</string>
-                </property>
-                <property name="text">
-                 <string>Enable inheritance</string>
-                </property>
-               </widget>
+               <layout class="QHBoxLayout" name="layout_inheritance_buttons">
+                <item>
+                 <widget class="QPushButton" name="button_enable_inheritance">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Put the selected hosts and folders back to the default profiles of their workspaces</string>
+                  </property>
+                  <property name="text">
+                   <string>Enable inheritance</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_disable_inheritance">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Stop the selected hosts and folders from taking the default profiles of their workspaces</string>
+                  </property>
+                  <property name="text">
+                   <string>Disable inheritance</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_reset_inherited">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Remove the explicit assignment of the selected profile from the selected hosts and return them to inheritance</string>
+                  </property>
+                  <property name="text">
+                   <string>Reset to inherited</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_global_reset">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Enable inheritance in every workspace of the selected hosts and stage the removal of their explicitly assigned profiles</string>
+                  </property>
+                  <property name="text">
+                   <string>Global profile reset</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
               <item>
-               <widget class="QPushButton" name="button_disable_inheritance">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="toolTip">
-                 <string>Stop the selected hosts and folders from taking the default profiles of their workspaces</string>
-                </property>
-                <property name="text">
-                 <string>Disable inheritance</string>
-                </property>
-               </widget>
+               <layout class="QHBoxLayout" name="layout_draft_buttons">
+                <item>
+                 <widget class="QPushButton" name="button_force_apply">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="toolTip">
+                   <string>Send the profiles to the host again - for example, when the settings were changed locally on the host</string>
+                  </property>
+                  <property name="text">
+                   <string>Force apply</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_apply">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>Apply</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="button_discard">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>Discard draft</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
-              <item>
-               <widget class="QPushButton" name="button_global_reset">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="toolTip">
-                 <string>Enable inheritance in every workspace of the selected hosts and stage the removal of their explicitly assigned profiles</string>
-                </property>
-                <property name="text">
-                 <string>Global profile reset</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="button_force_apply">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="toolTip">
-                 <string>Send the profiles to the host again - for example, when the settings were changed locally on the host</string>
-                </property>
-                <property name="text">
-                 <string>Force apply</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-          <widget class="QPushButton" name="button_apply">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="text">
-            <string>Apply</string>
-           </property>
-          </widget>
-         </item>
-              <item>
-          <widget class="QPushButton" name="button_discard">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="text">
-            <string>Discard draft</string>
-           </property>
-          </widget>
-         </item>
-                         </layout>
+             </layout>
            </item>
           </layout>
          </widget>

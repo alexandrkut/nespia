@@ -260,8 +260,9 @@ QJsonArray usersFromRecords(const QList<CredentialConfig>& records);
 // list both show instead of the bare mask number. An empty mask gives an empty string.
 QString sessionsToString(quint32 mask);
 
-// The line of a user in a user list: the name, and its session rights as letters in brackets
-// when it has any - "alice (D,F,C)", or plain "alice" for a user with no session at all.
+// The line of a user in a user list: the name, its session rights as letters in brackets when it
+// has any - "alice (D,F,C)", or plain "alice" for a user with no session at all - and
+// " (disabled)" for an account whose ENABLED flag is off.
 QString userListLabel(const QJsonObject& user);
 
 // The users of a profile with the pair of |user_name| recomputed from |password|: how the password

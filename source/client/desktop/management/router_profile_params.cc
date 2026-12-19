@@ -886,10 +886,14 @@ QString userListLabel(const QJsonObject& user)
     const QString letters =
         sessionsToString(static_cast<quint32>(user.value("sessions").toInteger()));
 
-    if (letters.isEmpty())
-        return user.value("name").toString();
+    QString label = letters.isEmpty()
+        ? user.value("name").toString()
+        : QStringLiteral("%1 (%2)").arg(user.value("name").toString(), letters);
 
-    return QStringLiteral("%1 (%2)").arg(user.value("name").toString(), letters);
+    if (!(user.value("flags").toInteger() & User::ENABLED))
+        label += QCoreApplication::translate("RouterProfileParams", " (disabled)");
+
+    return label;
 }
 
 //--------------------------------------------------------------------------------------------------

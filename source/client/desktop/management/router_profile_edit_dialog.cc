@@ -131,9 +131,11 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
 
     auto* user_buttons = new QHBoxLayout();
     auto* button_add_user = new QPushButton(tr("Add User..."), credentials_page);
+    auto* button_edit_user = new QPushButton(tr("Edit User..."), credentials_page);
     auto* button_remove_user = new QPushButton(tr("Remove User"), credentials_page);
     auto* button_change_password = new QPushButton(tr("Change Password..."), credentials_page);
     user_buttons->addWidget(button_add_user);
+    user_buttons->addWidget(button_edit_user);
     user_buttons->addWidget(button_remove_user);
     user_buttons->addWidget(button_change_password);
     user_buttons->addStretch();
@@ -367,6 +369,7 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
     }
     updateFormEditors();
     connect(button_add_user, &QPushButton::clicked, this, &RouterProfileEditDialog::onAddUserPressed);
+    connect(button_edit_user, &QPushButton::clicked, this, &RouterProfileEditDialog::onEditUserPressed);
     connect(button_remove_user, &QPushButton::clicked,
             this, &RouterProfileEditDialog::onRemoveUserPressed);
     connect(button_change_password, &QPushButton::clicked,
@@ -471,6 +474,53 @@ void RouterProfileEditDialog::onAddUserPressed()
 
     rebuildUsersList();
     list_users_->setCurrentRow(list_users_->count() - 1);
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileEditDialog::onEditUserPressed()
+{
+    const int row = list_users_->currentRow();
+    if (row < 0 || row >= users_.size())
+    {
+        MsgBox::warning(this, tr("Select a user first."));
+        return;
+    }
+
+    const QJsonObject current = users_.at(row).toObject();
+
+    AutoQPointer<RouterHostUserDialog> dialog(new RouterHostUserDialog(
+        row + 1, current.value("name").toString(),
+        static_cast<quint32>(current.value("sessions").toInteger()),
+        static_cast<quint32>(current.value("flags").toInteger()),
+        userNames(), QJsonArray(), this,
+        RouterProfileParams::takenUserNames(profiles_, profile_id_)));
+    if (dialog->exec() != QDialog::Accepted)
+        return;
+
+    QJsonObject entry = current;
+    entry.insert("name", dialog->userName());
+    entry.insert("sessions", static_cast<qint64>(dialog->sessions()));
+    entry.insert("flags", static_cast<qint64>(dialog->flags()));
+
+    QJsonArray updated = users_;
+    updated.replace(row, entry);
+
+    if (dialog->passwordChanged())
+    {
+        // The pair for the new name (and password) is computed in the group the user already has;
+        // changing the name without a new password is refused by the dialog itself.
+        updated = RouterProfileParams::usersWithPassword(
+            updated, entry.value("name").toString(), dialog->password());
+        if (updated.isEmpty())
+        {
+            MsgBox::warning(this, tr("Failed to create user credentials."));
+            return;
+        }
+    }
+
+    users_ = updated;
+    rebuildUsersList();
+    list_users_->setCurrentRow(row);
 }
 
 //--------------------------------------------------------------------------------------------------

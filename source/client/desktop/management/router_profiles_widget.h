@@ -107,6 +107,8 @@ private slots:
     void onApplyPressed();
     void onDiscardPressed();
     void onRemoveApplyPressed();
+    void onApplyItemDoubleClicked(QTreeWidgetItem* item, int column);
+    QString applyDetailsText(const QTreeWidgetItem* item) const;
     void onApplyTimerTick();
 
 protected:

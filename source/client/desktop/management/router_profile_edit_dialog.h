@@ -45,9 +45,11 @@ class RouterProfileEditDialogTestPeer;
 // the latter built on the version the edit started from.
 //
 // A credentials profile is edited user by user: a user is added with a typed account (the pair
-// is computed from the entered password, which is never stored), removed, or given a new
-// password by re-entering it - the pair is recomputed for the group the user already has and
-// the old password is not needed. A host_config profile is edited either as a form - the update
+// is computed from the entered password, which is never stored), edited - the rights, the flag
+// of the account and the name, the latter with a new password because the pair belongs to the
+// name, so a rename asks for it - removed, or given a new password by re-entering it - the pair
+// is recomputed for the group the user already has and the old password is not needed. A
+// host_config profile is edited either as a form - the update
 // and login settings, each with its own "include" checkbox, only the checked fields go into
 // the payload and the host keeps the rest - or as raw JSON, with the file of a host
 // configuration loadable into it and saveable from it. The two settings the form does not offer
@@ -79,6 +81,7 @@ public:
 private slots:
     void onKindChanged(int index);
     void onAddUserPressed();
+    void onEditUserPressed();
     void onRemoveUserPressed();
     void onChangePasswordPressed();
     void onConfigModeChanged(int index);

@@ -134,6 +134,11 @@ public:
         return widget.draft_.entries();
     }
 
+    static QString applyDetailsText(const RouterProfilesWidget& widget, const QTreeWidgetItem* item)
+    {
+        return widget.applyDetailsText(item);
+    }
+
     // The same entries in the order the Apply run sends them.
     static QList<RouterProfileDraft::Entry> orderedDraftEntries(const RouterProfilesWidget& widget)
     {
@@ -727,6 +732,52 @@ TEST(RouterProfilesWidgetTest, ApplyTableHostColumnShowsNameAndId)
     // The label, the id in parentheses - and a bare id when there is no host to name.
     EXPECT_EQ(tree->topLevelItem(0)->text(0), QStringLiteral("root-box (101)"));
     EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("555"));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The details window of a journal row (opened by a double click) carries every record of the
+// host in full: the profile name, the state, the version, the attempt and the whole detail that
+// the narrow columns elide.
+TEST(RouterProfilesWidgetTest, ApplyDetailsTextCarriesEveryRecordInFull)
+{
+    RouterProfilesWidget widget;
+
+    RouterHost known;
+    known.host_id = 101;
+    known.display_name = "root-box";
+
+    const QJsonArray profiles = {
+        profileRecord("p1", "credentials", "Operators"),
+        profileRecord("p2", "host_config", "Settings")
+    };
+    const QString detail = QStringLiteral(
+        "conflict: user name \"duty\" is already taken on the host, the whole long text");
+    const QJsonArray apply = {
+        QJsonObject{ { "host_id", "101" }, { "profile_id", "p1" },
+                     { "state", "error" }, { "detail", detail },
+                     { "version", 3 }, { "last_attempt", 1797700000 } },
+        QJsonObject{ { "host_id", "101" }, { "profile_id", "p2" },
+                     { "state", "pending" }, { "detail", "" },
+                     { "version", 1 }, { "last_attempt", 0 } }
+    };
+
+    RouterProfilesWidgetTestPeer::setState(widget, profiles, {}, {}, { known }, QString(), {},
+                                           apply);
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 1);
+
+    const QString text =
+        RouterProfilesWidgetTestPeer::applyDetailsText(widget, tree->topLevelItem(0));
+    EXPECT_TRUE(text.contains(QLatin1String("root-box (101)")));
+    EXPECT_TRUE(text.contains(QLatin1String("Operators")));
+    EXPECT_TRUE(text.contains(QLatin1String("Settings")));
+    EXPECT_TRUE(text.contains(QLatin1String("Error")));
+    EXPECT_TRUE(text.contains(QLatin1String("Pending")));
+    EXPECT_TRUE(text.contains(QLatin1String("v3")));
+    EXPECT_TRUE(text.contains(QLatin1String("v1")));
+    EXPECT_TRUE(text.contains(detail));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1354,6 +1405,15 @@ TEST(RouterProfilesWidgetTest, ResetToInheritedNamesWhereTheProfileComesFrom)
 
     EXPECT_TRUE(RouterProfilesWidgetTestPeer::canResetToInherited(widget, node));
 
+    // The separate panel button follows the selection: live while a host with an explicit
+    // assignment of the selected profile is selected, off once nothing is left to reset.
+    QAbstractButton* reset_button =
+        widget.findChild<QAbstractButton*>(QStringLiteral("button_reset_inherited"));
+    ASSERT_NE(reset_button, nullptr);
+    ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(
+        widget, QStringLiteral("box")));
+    EXPECT_TRUE(reset_button->isEnabled());
+
     const QString question = RouterProfilesWidgetTestPeer::resetToInheritedText(widget,
                                                                                 "42");
     EXPECT_TRUE(question.contains(QLatin1String("box")));
@@ -1363,6 +1423,7 @@ TEST(RouterProfilesWidgetTest, ResetToInheritedNamesWhereTheProfileComesFrom)
     // Staging the reset takes the explicit assignment out, so there is nothing left to reset.
     RouterProfilesWidgetTestPeer::stageResetToInherited(widget, node);
     EXPECT_FALSE(RouterProfilesWidgetTestPeer::canResetToInherited(widget, node));
+    EXPECT_FALSE(reset_button->isEnabled());
 
     // A host with the profile only of its own, and nothing above it to fall back to: the
     // question says the host stops getting the profile instead of naming a source.
@@ -2306,10 +2367,10 @@ TEST(RouterProfilesWidgetTest, TheForceApplyButtonFollowsTheHostsOfTheSelection)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The apply-status table: six manually resizable columns, none of them stretched, equal at
-// the first show; a saved header state restores the user's widths and the modes come back
-// Interactive.
-TEST(RouterProfilesWidgetTest, ApplyTreeColumnsAreInteractiveAndEqual)
+// The apply-status table: six manually resizable columns, none of them stretched, sized by shares
+// at the first show (the version takes the narrowest share); a saved header state restores the
+// user's widths and the modes come back Interactive.
+TEST(RouterProfilesWidgetTest, ApplyTreeColumnsAreInteractiveWithCompactVersion)
 {
     RouterProfilesWidget widget;
 
@@ -2326,11 +2387,15 @@ TEST(RouterProfilesWidgetTest, ApplyTreeColumnsAreInteractiveAndEqual)
     widget.show();
     QCoreApplication::processEvents();
 
-    // First show with no saved state: the six columns are equal.
-    const int first_width = header->sectionSize(0);
-    EXPECT_GT(first_width, 0);
-    for (int section = 1; section < 6; ++section)
-        EXPECT_NEAR(header->sectionSize(section), first_width, 2) << section;
+    // First show with no saved state: every column has a width and the version column is the
+    // narrowest - it only carries "vN".
+    for (int section = 0; section < 6; ++section)
+        EXPECT_GT(header->sectionSize(section), 0) << section;
+    EXPECT_LT(header->sectionSize(3), header->sectionSize(0));
+    EXPECT_LT(header->sectionSize(3), header->sectionSize(1));
+    EXPECT_LT(header->sectionSize(3), header->sectionSize(2));
+    EXPECT_LT(header->sectionSize(3), header->sectionSize(4));
+    EXPECT_LT(header->sectionSize(3), header->sectionSize(5));
 
     // A user-resized width saved into the state survives a restore untouched.
     header->resizeSection(3, 123);
@@ -3730,11 +3795,11 @@ TEST(RouterProfilesWidgetTest, TheEnableToggleTakesThePersonalChoiceBackToAuto)
 
 //--------------------------------------------------------------------------------------------------
 // The freeze in the column: an applied profile the resolution no longer lists - the inheritance
-// was turned off under it - is still named in the host column, without the star and with a
+// was turned off under it - is still named in the host column, with the inherited star and with a
 // tooltip that says it stays on the host without updates. The effective ones keep their stars,
 // the kind filter holds, the row of another host is not this host's, and a staged flag does not
 // take the frozen name away before Apply - the journal is the state the router holds.
-TEST(RouterProfilesWidgetTest, AFrozenProfileShowsInTheHostColumnWithoutTheStar)
+TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsTheInheritedMarkInTheHostColumn)
 {
     RouterProfilesWidget widget;
 
@@ -3779,9 +3844,10 @@ TEST(RouterProfilesWidgetTest, AFrozenProfileShowsInTheHostColumnWithoutTheStar)
     ASSERT_NE(host_item, nullptr);
 
     // The workspace defaults are refused (the folder is the cut), but the journal says the host
-    // carries them: both are named without a star, and the tooltip says what they are.
-    EXPECT_EQ(host_item->text(1), QStringLiteral("admin"));
-    EXPECT_EQ(host_item->text(2), QStringLiteral("office"));
+    // still carries them: both are named with the inherited mark (they are not own assignments),
+    // and the tooltip says they are frozen.
+    EXPECT_EQ(host_item->text(1), QStringLiteral("*admin"));
+    EXPECT_EQ(host_item->text(2), QStringLiteral("*office"));
     EXPECT_TRUE(host_item->toolTip(1).contains(
         QLatin1String("stays on the host without updates")));
     EXPECT_TRUE(host_item->toolTip(2).contains(
@@ -3809,7 +3875,7 @@ TEST(RouterProfilesWidgetTest, AFrozenProfileShowsInTheHostColumnWithoutTheStar)
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("admin"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("*admin"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3900,7 +3966,7 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
 
     // The other side of the rule: a folder with the inheritance off cuts the workspace
     // defaults above it, but the flags are what the freeze looks past - both applied defaults
-    // stay frozen, without the star, as they have always been.
+    // stay frozen with the inherited star, as they have always been.
     RouterProfilesWidgetTestPeer::clearDraft(widget);
 
     RouterGroup disabled = folder;
@@ -3913,7 +3979,7 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("admin, test"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("*admin, *test"));
 }
 
 //--------------------------------------------------------------------------------------------------
