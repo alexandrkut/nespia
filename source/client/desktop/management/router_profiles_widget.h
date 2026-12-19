@@ -235,6 +235,18 @@ private:
     QHash<qint64, qint64> stagedHostFlags(const RouterHost& host) const;
     QHash<qint64, qint64> stagedGroupFlags() const;
 
+    // The inheritance mask the two profile columns of a host row carry in front of their
+    // lists: one sign per level that still supplies the host with defaults - the workspace
+    // and every folder of the chain the row is drawn in, one more sign for every nesting of
+    // the folders ("***" for a host under two of them, a single "-" or "*" for a host at the
+    // root of one). The signs read the flags the way the resolution does - the staged flag of
+    // the draft in place of the stored one of the same place - so a flag staged a moment ago
+    // already shows here what Apply will leave behind.
+    QString inheritanceMaskForHost(const QJsonObject& node,
+                                   const QHash<qint64, RouterGroup>& group_by_id,
+                                   const QStringList& workspace_chain,
+                                   const QHash<qint64, qint64>& staged_group_flags) const;
+
     // Stages the flags of |places| as |state| ("enabled", "disabled", "auto" - the last one
     // what Enable stages for a host: the personal choice taken back, and a folder has no such
     // state, only its enabled and disabled exist) and refreshes the tree: the confirmation,

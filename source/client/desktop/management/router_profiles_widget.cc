@@ -777,6 +777,18 @@ QString folderPathOf(const QHash<qint64, RouterGroup>& group_by_id, qint64 group
 }
 
 //--------------------------------------------------------------------------------------------------
+// A host cell: the inheritance mask in front of the profiles of the column. A column that holds
+// nothing - the dash an empty one carries - shows the mask alone: a dash behind the mask would
+// read as a profile of its own, and the mask already says there is nothing to name.
+QString maskedCell(const QString& mask, const QString& text)
+{
+    if (text.isEmpty() || text == QStringLiteral("—"))
+        return mask;
+
+    return mask + QLatin1Char(' ') + text;
+}
+
+//--------------------------------------------------------------------------------------------------
 void RouterProfilesWidget::rebuildAssignments()
 {
     const QSignalBlocker blocker(ui->tree_assignments);
@@ -978,6 +990,12 @@ void RouterProfilesWidget::rebuildAssignments()
         item->setToolTip(2, settings.tooltip);
     }
 
+    // The flags the draft stages for the folders, read once for every host: a staged flag
+    // takes the place of the stored one of the same folder, and both the resolution of the
+    // columns and the mask of the host rows read them. The draft does not change while the
+    // tree is being rebuilt, so one reading serves the whole loop.
+    const QHash<qint64, qint64> staged_group_flags = stagedGroupFlags();
+
     // The hosts under every folder they sit in. A host of several folders appears under each of
     // them: the assignment belongs to the host, not to the place it is shown at.
     for (const RouterHost& host : std::as_const(hosts_))
@@ -990,7 +1008,7 @@ void RouterProfilesWidget::rebuildAssignments()
         // tree will show it after Apply.
         const QSet<QString> no_defaults =
             RouterProfileParams::refusedDefaultPlaces(groups_, host, stagedHostFlags(host),
-                                                      stagedGroupFlags());
+                                                      staged_group_flags);
 
         // The chains the resolution walks for this host, built once: every appearance of it
         // under its memberships and both of its columns read the same pair, and building them
@@ -1007,11 +1025,11 @@ void RouterProfilesWidget::rebuildAssignments()
                                                : QStringLiteral(":/img/computer-offline.svg")));
             item->setText(0, hostLabel(host));
             item->setFlags(item->flags() & ~Qt::ItemIsUserCheckable);
-            item->setData(0, Qt::UserRole,
-                          QJsonObject{ { "node", "host" },
-                                       { "host_id", host_id },
-                                       { "workspace_id", workspace_id },
-                                       { "group_id", group_id } });
+            const QJsonObject node{ { "node", "host" },
+                                    { "host_id", host_id },
+                                    { "workspace_id", workspace_id },
+                                    { "group_id", group_id } };
+            item->setData(0, Qt::UserRole, node);
 
             const RouterProfileParams::AssignmentKind kind =
                 RouterProfileParams::assignmentKind(effective, profile_id,
@@ -1136,8 +1154,17 @@ void RouterProfilesWidget::rebuildAssignments()
             const ProfileColumn credentials = host_column(kKindCredentials);
             const ProfileColumn settings = host_column(kKindHostConfig);
 
-            item->setText(1, credentials.text);
-            item->setText(2, settings.text);
+            // The inheritance mask at the start of both columns: one sign per level that
+            // still supplies the host with defaults - the workspace and every folder of the
+            // chain the row is drawn in, or the workspace alone at the root of one. The mask
+            // is the same in both columns; the lists behind it stay exactly as the columns
+            // built them. An empty list loses its dash under the mask - the mask says the
+            // column is empty just as well, and the dash would only take up room.
+            const QString mask = inheritanceMaskForHost(node, group_by_id, workspace_chain,
+                                                        staged_group_flags);
+
+            item->setText(1, maskedCell(mask, credentials.text));
+            item->setText(2, maskedCell(mask, settings.text));
             item->setToolTip(1, credentials.tooltip);
             item->setToolTip(2, settings.tooltip);
 
@@ -1147,7 +1174,6 @@ void RouterProfilesWidget::rebuildAssignments()
             // is above the folder - so it carries no mark of its own. The legacy personal "on"
             // carries no mark of its own any more - it reads as auto, the default inheritance,
             // and there is nothing to explain.
-            const QJsonObject node = item->data(0, Qt::UserRole).toJsonObject();
             bool marked = false;
 
             if (inheritanceRefusedForNode(node))
@@ -1614,6 +1640,81 @@ QHash<qint64, qint64> RouterProfilesWidget::stagedGroupFlags() const
     }
 
     return flags;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::inheritanceMaskForHost(const QJsonObject& node,
+                                                     const QHash<qint64, RouterGroup>& group_by_id,
+                                                     const QStringList& workspace_chain,
+                                                     const QHash<qint64, qint64>& staged_group_flags) const
+{
+    const qint64 workspace_id = node.value("workspace_id").toInteger();
+    const qint64 group_id = node.value("group_id").toInteger();
+
+    // The host's own state for this workspace - the staged flag in place of the stored one,
+    // the same reading the row's mark takes: a refusal the draft stages already reads the
+    // way Apply will leave it.
+    const bool host_refused = effectiveInheritanceState(node) == 2;
+
+    // The folders between the place of the row and the root of the workspace, the nearest
+    // first: one sign per folder, the workspace sign in front of them all - the mask grows
+    // with the depth of the place the row is drawn in.
+    const QStringList folder_chain =
+        RouterProfileParams::spaceChainForFolder(group_by_id, group_id);
+
+    if (group_id == 0)
+    {
+        // The workspace alone supplies defaults to the host at the root of it: a single sign.
+        // The host turned the inheritance of the workspace off - nothing reaches it. The host
+        // belongs to no workspace at all - the workspace chain the resolution walks is empty,
+        // the level is not inherited either, and the sign reads as the cut it is.
+        return host_refused || !workspace_chain.contains(QString::number(workspace_id))
+                   ? QStringLiteral("-")
+                   : QStringLiteral("*");
+    }
+
+    // The host turned the inheritance of this place off itself: every level is cut with it -
+    // the workspace and every folder of the chain, one sign each, no defaults reach it.
+    if (host_refused)
+        return QString(1 + folder_chain.size(), QLatin1Char('-'));
+
+    // The nearest folder of the chain that turned the inheritance off - the cut the resolution
+    // makes. The folder itself keeps passing its own defaults down whatever stands above it,
+    // and so does everything below it; the cut stops the levels over it and the workspace. A
+    // flag staged in the draft takes the place of the stored one of the same folder, the way
+    // the resolution reads it; a folder the router no longer holds reads as enabled, the way
+    // it reads there.
+    int cut = -1;
+    for (int i = 0; i < folder_chain.size(); ++i)
+    {
+        const qint64 id = folder_chain.at(i).toLongLong();
+
+        const auto staged = staged_group_flags.constFind(id);
+        const bool disabled =
+            staged != staged_group_flags.constEnd()
+                ? staged.value() == 2
+                : group_by_id.value(id).inheritance == 2;
+
+        if (disabled)
+        {
+            cut = i;
+            break;
+        }
+    }
+
+    // The signs, from the workspace down to the folder of the row: the workspace passes only
+    // while no folder of the chain stands in the way; a folder passes its own defaults down
+    // when it is the cut or stands below it. With no disabled folder at all every level
+    // passes. The chain runs nearest-first; the mask reads from the root down to the host, so
+    // the folder signs go on in reverse order of the chain.
+    QString mask;
+    mask.reserve(folder_chain.size() + 1);
+    mask += cut >= 0 ? QLatin1Char('-') : QLatin1Char('*');
+
+    for (int i = folder_chain.size() - 1; i >= 0; --i)
+        mask += cut < 0 || i <= cut ? QLatin1Char('*') : QLatin1Char('-');
+
+    return mask;
 }
 
 //--------------------------------------------------------------------------------------------------
