@@ -21,7 +21,7 @@ Remote desktop, file transfer and system information tool.
 публикуется по адресу https://aspia.org/changelog , а ниже — только
 изменения мода.
 
-Актуальная версия — [v3.8.3.1](https://github.com/alexandrkut/nespia/releases/tag/v3.8.3.1).
+Актуальная версия — [v3.9.3.1](https://github.com/alexandrkut/nespia/releases/tag/v3.9.3.1).
 
 ## Совместимость с оригиниалом и миграция
 
