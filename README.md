@@ -79,6 +79,9 @@ Remote desktop, file transfer and system information tool.
 Изменения мода
 --------------
 
+- **Система профилей для хостов — пользователи и настройки.** Документация —
+  [руководство по профилям хостов](https://github.com/alexandrkut/nespia/blob/master/docs/profiles-hosts.md).
+
 - **Подключение к хосту через командную строку.**  
   Ключ `--connect` (он же `-c`) принимает ID записи адресной книги, ID хоста или адрес
   хоста. Логин и пароль для этой сессии задаются ключами `--username` и `--password`,
