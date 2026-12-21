@@ -237,6 +237,12 @@ quint32 RouterHostUserDialog::flags() const
 //--------------------------------------------------------------------------------------------------
 bool RouterHostUserDialog::eventFilter(QObject* object, QEvent* event)
 {
+    // Once the account is being changed the fields are live: a double click selects a word in
+    // the field, the way it does in any line edit - it must not enter edit mode again and
+    // wipe what has already been typed.
+    if (account_changed_)
+        return false;
+
     if (event->type() == QEvent::MouseButtonDblClick &&
         (object == edit_password_ || object == edit_password_repeat_))
     {

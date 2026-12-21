@@ -1313,7 +1313,7 @@ void RouterProfilesWidget::rebuildApply()
 
     QHash<QString, QString> host_labels;
     for (const RouterHost& host : std::as_const(hosts_))
-        host_labels.insert(hostIdToString(host.host_id), hostLabel(host));
+        host_labels.insert(hostIdToString(host.host_id), hostMention(host));
 
     QHash<QString, QString> profile_names;
     for (const QJsonValue& value : std::as_const(profiles_))
@@ -1459,9 +1459,7 @@ void RouterProfilesWidget::rebuildApply()
 
         auto* item = new QTreeWidgetItem(ui->tree_apply);
         const auto known = host_labels.constFind(host_id);
-        item->setText(0, known != host_labels.constEnd()
-                             ? QStringLiteral("%1 (%2)").arg(*known, host_id)
-                             : host_id);
+        item->setText(0, known != host_labels.constEnd() ? *known : host_id);
         item->setText(1, names.join(separator));
         item->setText(2, states.join(separator));
         item->setText(3, versions.join(separator));
@@ -3432,20 +3430,37 @@ void RouterProfilesWidget::onResetToInheritedPressed()
 {
     // Every selected host that carries an explicit assignment of the selected profile is reset
     // in one go - the same record per host the left arrow stages, with the question per host
-    // so the user sees where each of them falls back to.
+    // so the user sees where each of them falls back to. A host shown in several places is
+    // one host with one assignment, so its row in the tree only supplies it once.
     QList<QJsonObject> resettable;
+    QSet<QString> seen_host_ids;
     for (const QJsonObject& node : selectedAssignmentNodes())
     {
-        if (canResetToInherited(node))
-            resettable.append(node);
+        if (!canResetToInherited(node))
+            continue;
+
+        const QString host_id = node.value("host_id").toString();
+        if (seen_host_ids.contains(host_id))
+            continue;
+
+        seen_host_ids.insert(host_id);
+        resettable.append(node);
     }
 
     if (resettable.isEmpty())
         return;
 
+    // A question has to stay readable when the selection holds hundreds of hosts: the first
+    // few groups carry the full question of where they fall back to, the rest is a count.
+    constexpr int kLimit = 5;
+    const int listed = std::min(static_cast<int>(resettable.size()), kLimit);
     QStringList questions;
-    for (const QJsonObject& node : resettable)
-        questions.append(resetToInheritedText(node.value("host_id").toString()));
+    for (int i = 0; i < listed; ++i)
+        questions.append(resetToInheritedText(resettable.at(i).value("host_id").toString()));
+
+    if (resettable.size() > listed)
+        questions.append(tr("Also resetting %n more host(s).", "",
+                            static_cast<int>(resettable.size()) - listed));
 
     if (MsgBox::question(this, questions.join(QStringLiteral("\n\n"))) != MsgBox::Yes)
         return;

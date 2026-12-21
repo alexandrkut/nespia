@@ -8793,63 +8793,63 @@ Clear the server?</source>
         <translation type="unfinished">모두 선택 해제</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="313"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="319"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, ., @ characters. It can not consist of digits only.</source>
         <translation type="unfinished">사용자 이름은 비워 둘 수 없으며 영문자, 숫자 및 _, -, ., @ 문자만 사용할 수 있습니다. 숫자로만 구성할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="322"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="328"/>
         <source>The username you entered already exists.</source>
         <translation type="unfinished">입력한 사용자 이름이 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="330"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="336"/>
         <source>The user name &quot;%1&quot; is already used in the host profile &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="344"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="350"/>
         <source>The passwords you entered do not match.</source>
         <translation type="unfinished">입력한 암호가 일치하지 않습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="353"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="359"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="355"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="361"/>
         <source>The password can not be longer than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 %n자를 초과할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="367"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="373"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation type="unfinished">입력한 암호가 보안 요구 사항을 충족하지 않습니다!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="370"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="376"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation type="unfinished">
             <numerusform>암호는 대문자와 소문자, 숫자를 포함해야 하며 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="374"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="380"/>
         <source>Do you want to enter a different password?</source>
         <translation type="unfinished">다른 암호를 입력하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="377"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="383"/>
         <source>Warning</source>
         <translation type="unfinished">경고</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="467"/>
+        <location filename="../client/desktop/management/router_host_user_dialog.cc" line="473"/>
         <source>Double-click to change</source>
         <translation type="unfinished">두 번 클릭하여 변경</translation>
     </message>
@@ -9952,8 +9952,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="104"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2225"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2270"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2223"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2268"/>
         <source>Save current host users as profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9979,7 +9979,7 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="216"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3293"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3291"/>
         <source>Enable inheritance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9990,13 +9990,13 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="255"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3297"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3295"/>
         <source>Global profile reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="282"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3759"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3774"/>
         <source>Apply</source>
         <translation type="unfinished">적용</translation>
     </message>
@@ -10042,13 +10042,13 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="272"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3301"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3299"/>
         <source>Force apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="309"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3530"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3545"/>
         <source>Apply state</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10094,8 +10094,8 @@ Sections: %2. Users: %3.</source>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.cc" line="640"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2211"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3140"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2209"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3138"/>
         <source>No session to the router.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10174,157 +10174,164 @@ Sections: %2. Users: %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2322"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2320"/>
         <source>The profile is in the draft. Press Apply to save it on the router.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2923"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2921"/>
         <source>Enable inheritance for %1 in all of its workspaces?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2926"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2924"/>
         <source>Enable inheritance for %1 in all of its workspaces and remove the profiles %2 from it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3070"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3068"/>
         <source>Force apply the profiles to %1?
 The profiles are sent again and overwrite the hosts: any change made locally on them - users, settings - is replaced by what the profiles say they have.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3123"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3121"/>
         <source>Failed to force apply the profiles: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3214"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3212"/>
         <source>Remove the queued apply records of host %1 (profiles: %2)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3218"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3216"/>
         <source>Remove all apply records of host %1 (profiles: %2)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="242"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3289"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3287"/>
         <source>Reset to inherited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_profiles_widget.ui" line="229"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3295"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3293"/>
         <source>Disable inheritance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2910"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3066"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2908"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3064"/>
         <source>%1 and %2 more</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2932"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2930"/>
         <source>Enable inheritance in %1 (groups: %2; hosts: %3)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2942"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2940"/>
         <source>Remove the profiles %1 from them?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3253"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3251"/>
         <source>Failed to remove the apply records: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3285"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3283"/>
         <source>Assign profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3287"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3285"/>
         <source>Remove assignment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3416"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3414"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will stop getting the profile &quot;%2&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3422"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3420"/>
         <source>Reset %1 to the profile it inherits?
 After the reset the host will get the profile &quot;%2&quot; (%3).</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3462"/>
+        <source>Also resetting %n more host(s).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3759"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3774"/>
         <source>Apply (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3790"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3805"/>
         <source>Discard all staged changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3867"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3882"/>
         <source>Failed to assign the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3873"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3888"/>
         <source>Failed to remove the assignment: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3883"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3898"/>
         <source>Failed to change the inheritance: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3986"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="4001"/>
         <source>Discard unsaved profile changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3849"/>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3855"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3864"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3870"/>
         <source>Failed to save the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2549"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2547"/>
         <source>Disable inheritance for the folder %1?
 The hosts of it will stop getting the default profiles of the folders above it and of the workspace; the default profiles of the folder itself keep coming; the profiles assigned to them by name stay; the profiles already applied stay on the hosts without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2559"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2557"/>
         <source>Disable inheritance for %1?
 The host will stop getting the default profiles of the workspace of the selected place and of its folders; the profiles assigned to it by name stay; the profiles already applied stay on the host without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2567"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2565"/>
         <source>Disable inheritance for %1?
 The hosts will stop getting the default profiles of their workspaces and folders entirely; the folders will keep their own default profiles and stop passing the ones above them on; the profiles assigned to them by name stay; the profiles already applied stay on the hosts without updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3861"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="3876"/>
         <source>Failed to delete the host profile: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2204"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2202"/>
         <source>No host is known to the router yet.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10344,27 +10351,27 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2226"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2224"/>
         <source>Host:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2246"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2244"/>
         <source>The host did not answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2260"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2258"/>
         <source>The host did not report its users with their credentials. A snapshot needs a host that reports them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2270"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2268"/>
         <source>Profile name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2278"/>
+        <location filename="../client/desktop/management/router_profiles_widget.cc" line="2276"/>
         <source>The profile name can not be empty.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10822,27 +10829,27 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>모두 로그아웃</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="359"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="365"/>
         <source>Resetting two-factor authentication will sign this user out of all sessions and force them to enroll again on next login. Continue?</source>
         <translation>2단계 인증을 다시 설정하면 이 사용자는 모든 세션에서 로그아웃되며 다음 로그인 시 다시 등록해야 합니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="411"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="417"/>
         <source>Are you sure you want to sign this user out of this session?</source>
         <translation>이 사용자를 이 세션에서 로그아웃하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="436"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="442"/>
         <source>Are you sure you want to sign this user out of all sessions?</source>
         <translation>이 사용자를 모든 세션에서 로그아웃하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="550"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="556"/>
         <source>The passwords you entered do not match.</source>
         <translation>입력한 암호가 일치하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="228"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="234"/>
         <source>Failed to get list of users.</source>
         <translation>사용자 목록을 가져오지 못했습니다.</translation>
     </message>
@@ -10852,103 +10859,103 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation type="unfinished">빠른 지원</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="256"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="262"/>
         <source>The user was deleted from another console.</source>
         <translation>다른 콘솔에서 사용자가 삭제되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="357"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="363"/>
         <source>Resetting two-factor authentication will sign you out of all sessions and force you to enroll again on next login. Continue?</source>
         <translation>2단계 인증을 다시 설정하면 모든 세션에서 로그아웃되며 다음 로그인 시 다시 등록해야 합니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="410"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="416"/>
         <source>This is the token of your current session. Revoking it will disconnect you. Continue?</source>
         <translation>이것은 현재 세션의 토큰입니다. 철회하면 연결이 끊어집니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="522"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="528"/>
         <source>The email address is invalid.</source>
         <translation>이메일 주소가 올바르지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="537"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="543"/>
         <source>The user name can not be empty and can contain only alphabet characters, numbers and _, -, ., @ characters. It can not consist of digits only.</source>
         <translation>사용자 이름은 비워 둘 수 없으며 영문자, 숫자 및 _, -, ., @ 문자만 사용할 수 있습니다. 숫자로만 구성할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="561"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="567"/>
         <source>The password can not be shorter than %n characters.</source>
         <translation>
             <numerusform>암호는 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="562"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="568"/>
         <source>The password can not be longer than %n characters.</source>
         <translation>
             <numerusform>암호는 %n자를 초과할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="573"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="579"/>
         <source>Password you entered does not meet the security requirements!</source>
         <translation>입력한 암호가 보안 요구 사항을 충족하지 않습니다!</translation>
     </message>
     <message numerus="yes">
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="574"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="580"/>
         <source>The password must contain lowercase and uppercase characters, numbers and should not be shorter than %n characters.</source>
         <translation>
             <numerusform>암호는 대문자와 소문자, 숫자를 포함해야 하며 %n자보다 짧을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="578"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="584"/>
         <source>Do you want to enter a different password?</source>
         <translation>다른 암호를 입력하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="581"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="587"/>
         <source>Warning</source>
         <translation>경고</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="601"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="607"/>
         <source>Unknown internal error when creating or modifying a user.</source>
         <translation>사용자를 만들거나 수정하는 동안 알 수 없는 내부 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="665"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="671"/>
         <source>The user name you entered already exists.</source>
         <translation>입력한 사용자 이름이 이미 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="747"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="753"/>
         <source>Double-click to change</source>
         <translation>두 번 클릭하여 변경</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="800"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="806"/>
         <source>The token of your current session.</source>
         <translation>현재 세션의 토큰입니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="842"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="848"/>
         <source>Administrator</source>
         <translation>관리자</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="846"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="852"/>
         <source>Manager</source>
         <translation>매니저</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="850"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="856"/>
         <source>Operator</source>
         <translation>운영자</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_user_dialog.cc" line="868"/>
+        <location filename="../client/desktop/management/router_user_dialog.cc" line="874"/>
         <source>Never</source>
         <translation>없음</translation>
     </message>

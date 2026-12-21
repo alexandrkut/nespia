@@ -202,6 +202,12 @@ RouterUserDialog::~RouterUserDialog()
 //--------------------------------------------------------------------------------------------------
 bool RouterUserDialog::eventFilter(QObject* object, QEvent* event)
 {
+    // Once the account is being changed the fields are live: a double click selects a word in
+    // the field, the way it does in any line edit - it must not enter edit mode again and
+    // wipe what has already been typed.
+    if (model_.accountChanged())
+        return false;
+
     if (event->type() == QEvent::MouseButtonDblClick &&
         (object == ui->edit_password || object == ui->edit_password_retry))
     {

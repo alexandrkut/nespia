@@ -710,12 +710,23 @@ TEST(RouterProfilesWidgetTest, ApplyTableHostColumnShowsNameAndId)
     known.host_id = 101;
     known.display_name = "root-box";
 
+    // A host the section knows but that has neither a display nor a computer name yet: its
+    // label is already the bare id, so the id must not be appended to it a second time.
+    RouterHost nameless;
+    nameless.host_id = 202;
+
     const QJsonArray apply = {
         QJsonObject{ { "host_id", "101" },
                      { "profile_id", "p1" },
                      { "state", "pending" },
                      { "detail", "{}" },
                      { "version", 3 },
+                     { "last_attempt", 0 } },
+        QJsonObject{ { "host_id", "202" },
+                     { "profile_id", "p1" },
+                     { "state", "pending" },
+                     { "detail", "{}" },
+                     { "version", 2 },
                      { "last_attempt", 0 } },
         QJsonObject{ { "host_id", "555" },
                      { "profile_id", "p1" },
@@ -725,15 +736,17 @@ TEST(RouterProfilesWidgetTest, ApplyTableHostColumnShowsNameAndId)
                      { "last_attempt", 0 } }
     };
 
-    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known }, QString(), {}, apply);
+    RouterProfilesWidgetTestPeer::setState(widget, {}, {}, {}, { known, nameless }, QString(), {},
+                                           apply);
 
     QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_apply"));
     ASSERT_NE(tree, nullptr);
-    ASSERT_EQ(tree->topLevelItemCount(), 2);
+    ASSERT_EQ(tree->topLevelItemCount(), 3);
 
-    // The label, the id in parentheses - and a bare id when there is no host to name.
+    // The label, the id in parentheses - and a bare id when the host has no name or is unknown.
     EXPECT_EQ(tree->topLevelItem(0)->text(0), QStringLiteral("root-box (101)"));
-    EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("555"));
+    EXPECT_EQ(tree->topLevelItem(1)->text(0), QStringLiteral("202"));
+    EXPECT_EQ(tree->topLevelItem(2)->text(0), QStringLiteral("555"));
 }
 
 //--------------------------------------------------------------------------------------------------
