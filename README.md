@@ -15,7 +15,7 @@ Remote desktop, file transfer and system information tool.
 оригинальный клиент, клиент мода нужен только администраторам для использования
 расширенного функционала.
 
-Телеграм-канал: https://t.me/aspia_mod
+Телеграм-канал: https://t.me/nespia
 
 Мод построен поверх оригинальных изменений Aspia: их список
 публикуется по адресу https://aspia.org/changelog , а ниже — только
