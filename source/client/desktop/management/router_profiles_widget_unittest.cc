@@ -440,6 +440,35 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The profiles list opens with a column wide enough for the profile names, the version column
+// filling the rest of the panel. A saved header state (user-resized widths) survives a restore
+// untouched.
+TEST(RouterProfilesWidgetTest, ProfileListOpensWithRoomForProfileNames)
+{
+    RouterProfilesWidget widget;
+
+    QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_profiles"));
+    ASSERT_NE(tree, nullptr);
+    QHeaderView* header = tree->header();
+    EXPECT_GE(header->sectionSize(0), 200);
+
+    // A user-resized width saved into the state survives a restore untouched.
+    header->resizeSection(0, 123);
+    const QVariantMap state = widget.saveState();
+
+    RouterProfilesWidget restored;
+    restored.restoreState(state);
+    restored.resize(1000, 600);
+    restored.show();
+    QCoreApplication::processEvents();
+
+    QTreeWidget* restored_tree =
+        restored.findChild<QTreeWidget*>(QStringLiteral("tree_profiles"));
+    ASSERT_NE(restored_tree, nullptr);
+    EXPECT_EQ(restored_tree->header()->sectionSize(0), 123);
+}
+
+//--------------------------------------------------------------------------------------------------
 // The workspace node carries a default like a folder does: the two columns name the workspace
 // defaults by kind - and a host at the root of the workspace takes them over by inheritance,
 // with the tooltip naming the workspace they come from.

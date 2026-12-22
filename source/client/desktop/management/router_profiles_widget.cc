@@ -227,6 +227,11 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
     ui->tree_assignments->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tree_apply->setContextMenuPolicy(Qt::NoContextMenu);
 
+    // The profiles list opens with enough room for a profile name; the version column takes
+    // the rest of the panel. A saved header state, when there is one, restores the user's
+    // widths instead (see restoreState).
+    ui->tree_profiles->header()->resizeSection(0, 220);
+
     // The assignments tree: all three columns are manually resizable and start out with the
     // host column twice as wide as either profile column (see showEvent) - a saved header
     // state, when there is one, restores the user's widths instead and only the modes are
