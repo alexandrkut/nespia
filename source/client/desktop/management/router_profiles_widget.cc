@@ -227,9 +227,10 @@ RouterProfilesWidget::RouterProfilesWidget(QWidget* parent)
     ui->tree_assignments->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->tree_apply->setContextMenuPolicy(Qt::NoContextMenu);
 
-    // The assignments tree: all three columns are manually resizable and start out equal
-    // (see showEvent) - a saved header state, when there is one, restores the user's widths
-    // instead and only the modes are forced back to Interactive.
+    // The assignments tree: all three columns are manually resizable and start out with the
+    // host column twice as wide as either profile column (see showEvent) - a saved header
+    // state, when there is one, restores the user's widths instead and only the modes are
+    // forced back to Interactive.
     QHeaderView* assignments_header = ui->tree_assignments->header();
     assignments_header->setSectionResizeMode(0, QHeaderView::Interactive);
     assignments_header->setSectionResizeMode(1, QHeaderView::Interactive);
@@ -3937,18 +3938,27 @@ void RouterProfilesWidget::showEvent(QShowEvent* event)
 {
     ContentWidget::showEvent(event);
 
-    // No saved header state: the three columns start out equal. Done here, on the first show,
-    // because only now does the viewport have its real width; a restored state is left alone.
+    // No saved header state: the host column starts out twice as wide as either profile
+    // column - half of the viewport against a quarter for each profile column. Done here, on
+    // the first show, because only now does the viewport have its real width; a restored state
+    // is left alone.
     if (!assignments_columns_restored_ && !assignments_columns_sized_)
     {
         assignments_columns_sized_ = true;
 
         QHeaderView* header = ui->tree_assignments->header();
-        const int width = ui->tree_assignments->viewport()->width() / 3;
-        if (width > 0)
+        const int viewport = ui->tree_assignments->viewport()->width();
+        if (viewport > 0)
         {
-            for (int section = 0; section < 3; ++section)
+            static const int kShares[] = { 50, 25, 25 };
+            int used = 0;
+            for (int section = 0; section < 2; ++section)
+            {
+                const int width = std::max(1, viewport * kShares[section] / 100);
                 header->resizeSection(section, width);
+                used += width;
+            }
+            header->resizeSection(2, std::max(1, viewport - used));
         }
     }
 

@@ -380,9 +380,9 @@ public:
 
 //--------------------------------------------------------------------------------------------------
 // The assignments tree: three manually resizable columns under Hosts/User Profiles/Host
-// Settings Profiles, equal at the first show, and the section opens narrower than it used to -
-// the left panel of the splitter is the smaller share. A saved header state (user-resized
-// widths) is restored as it stands, not re-equalized.
+// Settings Profiles, the host column at first show twice as wide as either profile column, and
+// the section opens narrower than it used to - the left panel of the splitter is the smaller
+// share. A saved header state (user-resized widths) is restored as it stands, not resized.
 TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
 {
     RouterProfilesWidget widget;
@@ -413,11 +413,14 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
     EXPECT_LT(splitter->sizes().at(1), splitter->sizes().at(0));
     EXPECT_EQ(widget.minimumWidth(), 640);
 
-    // First show with no saved state: the three columns are equal.
-    const int first_width = header->sectionSize(0);
-    EXPECT_GT(first_width, 0);
-    EXPECT_NEAR(header->sectionSize(1), first_width, 2);
-    EXPECT_NEAR(header->sectionSize(2), first_width, 2);
+    // First show with no saved state: the host column is twice as wide as either profile
+    // column (half the viewport against a quarter each).
+    const int host_width = header->sectionSize(0);
+    const int user_width = header->sectionSize(1);
+    EXPECT_GT(host_width, 0);
+    EXPECT_GT(user_width, 0);
+    EXPECT_NEAR(host_width, user_width * 2, 2);
+    EXPECT_NEAR(header->sectionSize(2), user_width, 2);
 
     // A user-resized width saved into the state survives a restore untouched.
     header->resizeSection(0, 123);
