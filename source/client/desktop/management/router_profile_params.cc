@@ -764,6 +764,31 @@ QString conflictingProfileNameForUser(const QJsonArray& profiles, const QString&
 }
 
 //--------------------------------------------------------------------------------------------------
+QString conflictingProfileNameForProfileName(const QJsonArray& profiles,
+                                             const QString& profile_name,
+                                             const QString& exclude_profile_id)
+{
+    // Every kind takes part: the name is unique on the router whatever the kind of the profile,
+    // the way a user name is unique across the address book. The case does not tell two names
+    // apart either - the router stores them under casefold(), and the early check reads the
+    // same rule. The profile being edited does not count against itself.
+    const QString key = profile_name.toLower();
+
+    for (const QJsonValue& value : profiles)
+    {
+        const QJsonObject profile = value.toObject();
+
+        if (profile.value("id").toString() == exclude_profile_id)
+            continue;
+
+        if (profile.value("name").toString().toLower() == key)
+            return profile.value("name").toString();
+    }
+
+    return QString();
+}
+
+//--------------------------------------------------------------------------------------------------
 QJsonObject addUserParams(const QJsonObject& user)
 {
     // The record of a profile is already the shape add_user takes - the router checked it when the

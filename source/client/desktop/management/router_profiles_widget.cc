@@ -783,13 +783,17 @@ QString folderPathOf(const QHash<qint64, RouterGroup>& group_by_id, qint64 group
 }
 
 //--------------------------------------------------------------------------------------------------
-// A host cell: the inheritance mask in front of the profiles of the column. A column that holds
+// A tree cell: the inheritance mask in front of the profiles of the column. A column that holds
 // nothing - the dash an empty one carries - shows the mask alone: a dash behind the mask would
-// read as a profile of its own, and the mask already says there is nothing to name.
+// read as a profile of its own, and the mask already says there is nothing to name. An empty
+// mask - a chain the tree can not read - leaves the text as it is, without a leading space.
 QString maskedCell(const QString& mask, const QString& text)
 {
     if (text.isEmpty() || text == QStringLiteral("—"))
         return mask;
+
+    if (mask.isEmpty())
+        return text;
 
     return mask + QLatin1Char(' ') + text;
 }
@@ -964,9 +968,22 @@ void RouterProfilesWidget::rebuildAssignments()
         // none of them carried an assignment of their own and the folder passed them on. A
         // folder with the inheritance off still shows its own defaults: they are what it keeps
         // passing to its hosts (the cut is above it), and only the part it would have
-        // inherited is gone.
+        // inherited is gone. An enabled folder under a disabled folder above it reads the cut
+        // the way its hosts do: the workspace and the folders over the cut are gone from its
+        // row too, the folder itself and the folders below the cut keep flowing.
+        //
+        // The places whose defaults a host in auto at this place would not take - the refusal
+        // set the resolution works out for it, built off a stand-in host carrying the one
+        // membership of the folder, so the rule stays in the one place that works it out. The
+        // folder made no choice of its own here: the stand-in host carries none, and the
+        // folder's own state has already taken the disabled branch away.
+        RouterHost folder_host;
+        folder_host.memberships.append(QPair<qint64, qint64>(workspace_id, group_id));
+        const QSet<QString> no_defaults = RouterProfileParams::refusedDefaultPlaces(
+            groups_, folder_host, {}, staged_group_flags);
+
         const auto folder_column = [this, &effective, &node, &group_by_id, group_id,
-                                    workspace_id](const char* kind_name)
+                                    workspace_id, &no_defaults](const char* kind_name)
         {
             if (effectiveInheritanceState(node) == 2)
             {
@@ -989,7 +1006,8 @@ void RouterProfilesWidget::rebuildAssignments()
                 RouterProfileParams::effectiveProfiles(
                     effective, profiles_, QLatin1String(kScopeSpace), QString::number(group_id),
                     RouterProfileParams::spaceChainForFolder(group_by_id, group_id),
-                    QStringList{ QString::number(workspace_id) }, QLatin1String(kind_name));
+                    QStringList{ QString::number(workspace_id) }, QLatin1String(kind_name),
+                    no_defaults);
 
             return profileColumn(in_effect, group_by_id);
         };
@@ -1647,6 +1665,53 @@ QHash<qint64, qint64> RouterProfilesWidget::stagedGroupFlags() const
 }
 
 //--------------------------------------------------------------------------------------------------
+int RouterProfilesWidget::inheritanceCutForChain(
+    const QStringList& folder_chain, const QHash<qint64, RouterGroup>& group_by_id,
+    const QHash<qint64, qint64>& staged_group_flags) const
+{
+    // The nearest folder of the chain that turned the inheritance off - the cut the resolution
+    // makes. The chain runs from the place up to the root (spaceChainForFolder), so the first
+    // disabled folder in it is the nearest one. A flag staged in the draft takes the place of
+    // the stored one of the same folder, the way the resolution reads it; a folder the router
+    // no longer holds reads as enabled, the way it reads there.
+    for (int i = 0; i < folder_chain.size(); ++i)
+    {
+        const qint64 id = folder_chain.at(i).toLongLong();
+
+        const auto staged = staged_group_flags.constFind(id);
+        const bool disabled =
+            staged != staged_group_flags.constEnd()
+                ? staged.value() == 2
+                : group_by_id.value(id).inheritance == 2;
+
+        if (disabled)
+            return i;
+    }
+
+    return -1;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::inheritanceMaskForChain(const QStringList& folder_chain, int cut,
+                                                      bool workspace_cut) const
+{
+    // The signs, from the workspace down to the folder of the row: the workspace passes only
+    // while nothing cuts it - a cut above, or a workspace that supplies no defaults at all; a
+    // folder passes its own defaults down when it is the cut or stands below it. With no
+    // disabled folder at all every level passes. The chain runs nearest-first; the mask reads
+    // from the root down to the place of the row, so the folder signs go on in reverse order
+    // of the chain.
+    QString mask;
+    mask.reserve(folder_chain.size() + 1);
+    mask += workspace_cut ? QLatin1Char('-') : QLatin1Char('*');
+
+    for (int i = folder_chain.size() - 1; i >= 0; --i)
+        mask += cut < 0 || i <= cut ? QLatin1Char('*') : QLatin1Char('-');
+
+    return mask;
+}
+
+//--------------------------------------------------------------------------------------------------
 QString RouterProfilesWidget::inheritanceMaskForHost(const QJsonObject& node,
                                                      const QHash<qint64, RouterGroup>& group_by_id,
                                                      const QStringList& workspace_chain,
@@ -1684,41 +1749,10 @@ QString RouterProfilesWidget::inheritanceMaskForHost(const QJsonObject& node,
 
     // The nearest folder of the chain that turned the inheritance off - the cut the resolution
     // makes. The folder itself keeps passing its own defaults down whatever stands above it,
-    // and so does everything below it; the cut stops the levels over it and the workspace. A
-    // flag staged in the draft takes the place of the stored one of the same folder, the way
-    // the resolution reads it; a folder the router no longer holds reads as enabled, the way
-    // it reads there.
-    int cut = -1;
-    for (int i = 0; i < folder_chain.size(); ++i)
-    {
-        const qint64 id = folder_chain.at(i).toLongLong();
+    // and so does everything below it; the cut stops the levels over it and the workspace.
+    const int cut = inheritanceCutForChain(folder_chain, group_by_id, staged_group_flags);
 
-        const auto staged = staged_group_flags.constFind(id);
-        const bool disabled =
-            staged != staged_group_flags.constEnd()
-                ? staged.value() == 2
-                : group_by_id.value(id).inheritance == 2;
-
-        if (disabled)
-        {
-            cut = i;
-            break;
-        }
-    }
-
-    // The signs, from the workspace down to the folder of the row: the workspace passes only
-    // while no folder of the chain stands in the way; a folder passes its own defaults down
-    // when it is the cut or stands below it. With no disabled folder at all every level
-    // passes. The chain runs nearest-first; the mask reads from the root down to the host, so
-    // the folder signs go on in reverse order of the chain.
-    QString mask;
-    mask.reserve(folder_chain.size() + 1);
-    mask += cut >= 0 ? QLatin1Char('-') : QLatin1Char('*');
-
-    for (int i = folder_chain.size() - 1; i >= 0; --i)
-        mask += cut < 0 || i <= cut ? QLatin1Char('*') : QLatin1Char('-');
-
-    return mask;
+    return inheritanceMaskForChain(folder_chain, cut, cut >= 0);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1726,6 +1760,7 @@ QString RouterProfilesWidget::inheritanceMaskForGroup(
     const QJsonObject& node, const QHash<qint64, RouterGroup>& group_by_id,
     const QHash<qint64, qint64>& staged_group_flags) const
 {
+    const qint64 workspace_id = node.value("workspace_id").toInteger();
     const qint64 group_id = node.value("group_id").toInteger();
 
     // The workspace and the folders from the root down to this folder, one sign each: the
@@ -1737,32 +1772,23 @@ QString RouterProfilesWidget::inheritanceMaskForGroup(
     if (folder_chain.isEmpty())
         return QString();
 
-    int cut = -1;
-    for (int i = 0; i < folder_chain.size(); ++i)
+    const int cut = inheritanceCutForChain(folder_chain, group_by_id, staged_group_flags);
+
+    // The workspace level supplies defaults only while the workspace the folder belongs to is
+    // real: a folder whose workspace is gone from the tree - or whose record carries no
+    // workspace at all - takes nothing from it, and the level reads as the cut it is, the way
+    // a host in the same situation reads.
+    bool workspace_found = false;
+    for (const RouterWorkspace& workspace : std::as_const(workspaces_))
     {
-        const qint64 id = folder_chain.at(i).toLongLong();
-
-        const auto staged = staged_group_flags.constFind(id);
-        const bool disabled =
-            staged != staged_group_flags.constEnd()
-                ? staged.value() == 2
-                : group_by_id.value(id).inheritance == 2;
-
-        if (disabled)
+        if (workspace.entry_id == workspace_id)
         {
-            cut = i;
+            workspace_found = true;
             break;
         }
     }
 
-    QString mask;
-    mask.reserve(folder_chain.size() + 1);
-    mask += cut >= 0 ? QLatin1Char('-') : QLatin1Char('*');
-
-    for (int i = folder_chain.size() - 1; i >= 0; --i)
-        mask += cut < 0 || i <= cut ? QLatin1Char('*') : QLatin1Char('-');
-
-    return mask;
+    return inheritanceMaskForChain(folder_chain, cut, cut >= 0 || !workspace_found);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2324,6 +2350,18 @@ void RouterProfilesWidget::onSnapshotPressed()
         if (trimmed_name.isEmpty())
         {
             MsgBox::warning(this, tr("The profile name can not be empty."));
+            return;
+        }
+
+        // The name is unique on the router whatever the kind - the snapshot takes a profile of
+        // its own like any other, and a name another profile already holds is refused here
+        // before anything is staged, with the message the storage's refusal carries anyway.
+        const QString conflicting = RouterProfileParams::conflictingProfileNameForProfileName(
+            profiles_, trimmed_name, QString());
+        if (!conflicting.isEmpty())
+        {
+            MsgBox::warning(this, RouterProfileParams::profileErrorText(
+                proto::router::kErrorAlreadyExists));
             return;
         }
 

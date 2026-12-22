@@ -124,11 +124,16 @@ public:
 
     // Writes a new profile with the version 1. An empty |id| is filled with a new uuid, the
     // version, the author and the time are set by the storage and written back into |profile|.
+    // The name has to be free - unique whatever the kind, case-insensitively, the way user
+    // names are unique across the address book; a name another profile already holds answers
+    // kErrorAlreadyExists. Duplicates the file already holds are left alone.
     std::string_view add(Profile* profile);
 
     // Rewrites the name and/or the payload of the profile and raises its version. A |base_version|
     // the stored version has already moved past answers kErrorConflict and writes nothing: the
-    // edit was built on a snapshot somebody else has changed since.
+    // edit was built on a snapshot somebody else has changed since. A rename into a name another
+    // profile holds answers kErrorAlreadyExists - the same uniqueness rule add works by; the
+    // profile's own name is not a conflict against itself.
     std::string_view modify(const std::string& id, qint64 base_version,
                             const std::optional<std::string>& name,
                             const std::optional<std::string>& payload,

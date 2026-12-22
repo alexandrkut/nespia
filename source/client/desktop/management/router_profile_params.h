@@ -242,6 +242,18 @@ QHash<QString, QString> takenUserNames(const QJsonArray& profiles,
 QString conflictingProfileNameForUser(const QJsonArray& profiles, const QString& user_name,
                                       const QString& exclude_profile_id);
 
+// The name of the profile in |profiles| (other than |exclude_profile_id|) that already carries
+// |profile_name|, compared case-insensitively and across every kind - a profile name is unique
+// on the router whatever its kind, the way a user name is unique across the address book - or
+// an empty string when no other profile holds it. The early check of the profile dialogs, so a
+// name taken is refused before anything is staged and sent; the router answers
+// kErrorAlreadyExists for the same name when the check did not run (a profile created elsewhere
+// since). The profile of |exclude_profile_id| (the one being edited, empty when a new one is
+// created) does not count against itself.
+QString conflictingProfileNameForProfileName(const QJsonArray& profiles,
+                                             const QString& profile_name,
+                                             const QString& exclude_profile_id);
+
 // The params of add_user for one user of a profile: the same shape, one record deep.
 QJsonObject addUserParams(const QJsonObject& user);
 

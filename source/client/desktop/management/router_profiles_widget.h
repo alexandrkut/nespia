@@ -249,10 +249,32 @@ private:
 
     // The same mask on a folder row: the workspace and the folders from the root down to this
     // folder, one sign each. The folder itself always passes its own defaults down, so a
-    // disabled folder cuts the levels above it and keeps its own star.
+    // disabled folder cuts the levels above it and keeps its own star. The workspace level
+    // supplies defaults only while the workspace the folder belongs to is real - a folder
+    // whose workspace is gone from the tree reads that level as the cut it is.
     QString inheritanceMaskForGroup(const QJsonObject& node,
                                     const QHash<qint64, RouterGroup>& group_by_id,
                                     const QHash<qint64, qint64>& staged_group_flags) const;
+
+    // The nearest folder of |folder_chain| that turned the inheritance off - the cut the
+    // resolution makes: that folder keeps passing its own defaults down, the folders over it
+    // and the workspace are refused. The chain runs nearest-first, so the first disabled
+    // folder in it is the nearest one; -1 when no folder of the chain stands in the way. A
+    // flag staged in the draft takes the place of the stored one of the same folder, and a
+    // folder the router no longer holds reads as enabled, the way the resolution reads them.
+    int inheritanceCutForChain(const QStringList& folder_chain,
+                               const QHash<qint64, RouterGroup>& group_by_id,
+                               const QHash<qint64, qint64>& staged_group_flags) const;
+
+    // The signs of the inheritance mask for a chain and its cut, from the workspace down to
+    // the folder of the row: the workspace sign in front - a cut, or a workspace that supplies
+    // nothing, reads as the cut it is - then one sign per folder, from the root down: a folder
+    // passes its own defaults down when it is the cut or stands below it, and the folders over
+    // the cut are refused. With no disabled folder at all every level passes. The chain runs
+    // nearest-first; the mask reads from the root down, so the folder signs go on in reverse
+    // order of the chain.
+    QString inheritanceMaskForChain(const QStringList& folder_chain, int cut,
+                                    bool workspace_cut) const;
 
     // Stages the flags of |places| as |state| ("enabled", "disabled", "auto" - the last one
     // what Enable stages for a host: the personal choice taken back, and a folder has no such

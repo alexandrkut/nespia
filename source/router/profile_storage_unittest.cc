@@ -188,6 +188,60 @@ TEST_F(ProfileStorageTest, StaleBaseVersionIsRefused)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The name of a profile is unique whatever its kind, the way user names are unique across the
+// address book: a create or a rename into a name another profile holds - in the same or in a
+// different case - is refused, while the profile's own name is not a conflict against itself.
+// The rule is for what comes next: duplicates the file already holds are left alone.
+TEST_F(ProfileStorageTest, DuplicateProfileNameIsAlreadyExists)
+{
+    const std::string first = addProfile(ProfileStorage::kKindHostConfig, "office");
+    ASSERT_FALSE(first.empty());
+
+    // The same name in another kind is still the same name.
+    {
+        ProfileStorage::Profile profile =
+            makeProfile(ProfileStorage::kKindCredentials, "office", "[]");
+        EXPECT_EQ(storage_.add(&profile), proto::router::kErrorAlreadyExists);
+    }
+
+    // The case does not tell two names apart either.
+    {
+        ProfileStorage::Profile profile =
+            makeProfile(ProfileStorage::kKindHostConfig, "OFFICE", kConfigPayload);
+        EXPECT_EQ(storage_.add(&profile), proto::router::kErrorAlreadyExists);
+    }
+
+    // Neither refusal wrote anything.
+    EXPECT_EQ(profiles().size(), 1);
+
+    // Renaming a profile into its own name is not a conflict - the check excludes the row
+    // being modified.
+    qint64 version = 0;
+    EXPECT_EQ(storage_.modify(first, 1, std::string("office"), std::nullopt, "admin-1", &version),
+              proto::router::kErrorOk);
+    EXPECT_EQ(version, 2);
+
+    // Renaming it into the name of another profile is refused, and the other profile keeps the
+    // name it has.
+    const std::string second = addProfile(ProfileStorage::kKindHostConfig, "branch");
+    ASSERT_FALSE(second.empty());
+
+    qint64 ignored = 0;
+    EXPECT_EQ(storage_.modify(second, 1, std::string("Office"), std::nullopt, "admin-2", &ignored),
+              proto::router::kErrorAlreadyExists);
+
+    const QList<ProfileStorage::Profile> kept = profiles();
+    ASSERT_EQ(kept.size(), 2);
+    for (const ProfileStorage::Profile& profile : kept)
+    {
+        if (profile.id == second)
+            EXPECT_EQ(profile.name, "branch");
+        else
+            EXPECT_EQ(profile.name, "office");
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
 // The resolution is a pure function of the assignments: a host of a space takes the default
 // profile of that space, and a profile of another kind is not in the way.
 TEST_F(ProfileStorageTest, HostTakesTheDefaultOfItsSpace)
@@ -1234,7 +1288,9 @@ TEST_F(ProfileStorageTest, DeletingAProfileLeavesErrorRowsAndDropsUnapplications
     ASSERT_EQ(storage_.enqueue("h1", error_id, 1), proto::router::kErrorOk);
     ASSERT_EQ(storage_.markError("h1", error_id, 1, "invalid_data"), proto::router::kErrorOk);
 
-    const std::string unapply_id = addProfile(ProfileStorage::kKindCredentials, "users",
+    // The name is unique whatever the kind now, so the second profile carries a name of its
+    // own - the test is about the rows the delete leaves, not about the names.
+    const std::string unapply_id = addProfile(ProfileStorage::kKindCredentials, "users-2",
                                               R"([{"name":"bob"}])");
     ASSERT_EQ(storage_.enqueue("h1", unapply_id, 1), proto::router::kErrorOk);
     ASSERT_EQ(storage_.enqueueUnapply("h1", unapply_id, 1, { "bob" }), proto::router::kErrorOk);

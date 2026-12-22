@@ -730,6 +730,19 @@ void RouterProfileEditDialog::onButtonBoxClicked(QAbstractButton* button)
         return;
     }
 
+    // The name is unique on the router whatever the kind - the same rule the storage stores
+    // by, checked here first so the user hears it before the dialog closes and the draft
+    // stages it. A profile being edited does not count against itself.
+    const QString conflicting = RouterProfileParams::conflictingProfileNameForProfileName(
+        profiles_, profileName(), profile_id_);
+    if (!conflicting.isEmpty())
+    {
+        MsgBox::warning(this, RouterProfileParams::profileErrorText(
+            proto::router::kErrorAlreadyExists));
+        edit_name_->setFocus();
+        return;
+    }
+
     if (profileKind() == QLatin1String(kKindCredentials))
     {
         if (users_.isEmpty())

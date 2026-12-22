@@ -4140,7 +4140,9 @@ TEST(RouterProfilesWidgetTest, TheRootHostMaskReadsTheWorkspaceLevel)
 // the disabled folder - the workspace and every folder above it are refused - while the folder
 // of the host itself keeps passing its own defaults down, and so does the default of the
 // disabled folder above it (the cut is above it, its own defaults keep flowing). The mask
-// reads as "-**": the workspace is cut, both folders of the chain still supply the host.
+// reads as "-**": the workspace is cut, both folders of the chain still supply the host. The
+// row of the folder itself under the cut reads as its hosts do: the workspace default is gone
+// from it too, the default of the disabled folder above keeps coming.
 TEST(RouterProfilesWidgetTest, ADisabledFolderAboveCutsTheWorkspaceOfTheHostsInside)
 {
     RouterProfilesWidget widget;
@@ -4184,6 +4186,15 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderAboveCutsTheWorkspaceOfTheHostsIns
     ASSERT_NE(outer_item, nullptr);
     EXPECT_EQ(outer_item->text(0), QStringLiteral("root-folder (no inheritance)"));
     EXPECT_EQ(outer_item->text(1), QStringLiteral("-* office"));
+
+    // The inner folder under the cut reads as the hosts inside it do: the workspace default
+    // is gone from its row too - the disabled folder above it cut it - while the default of
+    // the disabled folder itself keeps coming down. The mask says the same thing.
+    QTreeWidgetItem* inner_item = itemAt(tree, { 0, 0 });
+    ASSERT_NE(inner_item, nullptr);
+    EXPECT_EQ(inner_item->text(0), QStringLiteral("inner-folder"));
+    EXPECT_EQ(inner_item->text(1), QStringLiteral("-** office"));
+    EXPECT_EQ(inner_item->text(2), QStringLiteral("-**"));
 
     // The host under the inner folder: the workspace defaults are cut at the disabled folder,
     // but the default of the disabled folder above it - and anything the inner folder would

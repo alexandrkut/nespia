@@ -441,6 +441,29 @@ std::string_view ProfileStorage::add(Profile* profile)
             return proto::router::kErrorAlreadyExists;
     }
 
+    // The name is unique whatever the kind, the way user names are unique across the address
+    // book: checked here inside the transaction instead of relying on a constraint the table
+    // does not carry, so a lost create race answers with a defined refusal and not with the
+    // internal error of a failed insert. A new profile has no name of its own to collide
+    // with - the id check above has already taken the one row that could. Duplicates the file
+    // already holds are left alone: the rule is for what comes next, not for the past.
+    {
+        SqlQuery name_check(db_, "SELECT 1 FROM profiles WHERE casefold(name)=casefold(?)");
+        name_check.addText(profile->name);
+
+        const SqlQuery::StepResult name_step = name_check.next();
+        if (name_step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+        if (name_step == SqlQuery::StepResult::ROW)
+        {
+            LOG(ERROR) << "Profile name already exists:" << profile->name;
+            return proto::router::kErrorAlreadyExists;
+        }
+    }
+
     SqlQuery query(db_, "INSERT INTO profiles (id, kind, name, payload, version, updated_by, "
                         "updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
     query.addText(profile->id);
@@ -521,6 +544,31 @@ std::string_view ProfileStorage::modify(const std::string& id, qint64 base_versi
         LOG(WARNING) << "Profile" << id << "was changed concurrently (stored version"
                      << stored_version << ", request based on" << base_version << ")";
         return proto::router::kErrorConflict;
+    }
+
+    // A rename into a name another profile holds is refused the way add refuses it - own name
+    // is not a conflict, the check excludes the row being modified. Same reasoning as in
+    // user_store: a rename that lost a race has to answer kErrorAlreadyExists, not the
+    // internal error of a constraint failure. Kept inside the transaction of the write for
+    // the same reason.
+    if (name.has_value())
+    {
+        SqlQuery name_check(db_, "SELECT 1 FROM profiles WHERE casefold(name)=casefold(?) "
+                                 "AND id!=?");
+        name_check.addText(*name);
+        name_check.addText(id);
+
+        const SqlQuery::StepResult name_step = name_check.next();
+        if (name_step == SqlQuery::StepResult::FAILED)
+        {
+            LOG(ERROR) << "Unable to execute query:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+        if (name_step == SqlQuery::StepResult::ROW)
+        {
+            LOG(ERROR) << "Profile name already exists:" << *name;
+            return proto::router::kErrorAlreadyExists;
+        }
     }
 
     // A field the request does not carry keeps the value it has: COALESCE(NULL, column) is the
