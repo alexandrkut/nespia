@@ -25,12 +25,14 @@
 #include <array>
 
 inline constexpr QLatin1StringView kDefaultLocale("en");
-inline constexpr QLatin1StringView kUpdateServer("https://aspia.kn1ght.ru/updates");
+// The update server this build uses by default. It serves the signed files of the releases, so
+// the public key covers it.
+inline constexpr QLatin1StringView kUpdateServer("https://nespia.org/updates");
 
-// The public mirror of the update server, on our own domain. It serves the same signed files,
-// so the public key is the same. Behind it is a GitHub Pages mirror (origin
-// https://alexandrkut.github.io/nespia-updates/updates, repository alexandrkut/nespia-updates).
-inline constexpr QLatin1StringView kMirrorUpdateServer("https://nespia.org/updates");
+// The public mirror of the update server, on GitHub Pages (repository alexandrkut/nespia-updates).
+// It serves the same signed files, so the public key is the same.
+inline constexpr QLatin1StringView kMirrorUpdateServer(
+    "https://alexandrkut.github.io/nespia-updates/updates");
 
 // The upstream server. The router-version guard protects against builds from there; our own server
 // publishes builds of the same protocol line, so it must not stop a host from updating from it.

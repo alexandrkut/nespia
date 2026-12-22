@@ -103,6 +103,7 @@ private:
     QJsonObject formMergedConfig() const;
     void applySettingsToForm(const QJsonObject& settings);
     void updateFormEditors();
+    void syncServerPreset(const QString& url);
     QString formValidationError() const;
 
     bool create_mode_ = false;
@@ -137,6 +138,7 @@ private:
     // The value editors beside them.
     QComboBox* combo_update_channel_ = nullptr;
     QLineEdit* edit_update_server_ = nullptr;
+    QComboBox* combo_server_preset_ = nullptr;
     QComboBox* combo_update_frequency_ = nullptr;
     QCheckBox* checkbox_auto_update_ = nullptr;
     QCheckBox* checkbox_one_time_password_ = nullptr;

@@ -47,10 +47,12 @@ private:
     void applyResult(const proto::router::HostResult& result);
     bool validate() const;
     void clearServer();
+    void syncServerPreset(const QString& url);
 
     qint64 host_id_ = 0;
 
     QLineEdit* edit_server_ = nullptr;
+    QComboBox* combo_server_preset_ = nullptr;
     QComboBox* combo_channel_ = nullptr;
     QCheckBox* check_auto_update_ = nullptr;
     QComboBox* combo_frequency_ = nullptr;

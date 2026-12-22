@@ -19,8 +19,10 @@
 #include "client/desktop/update_settings_dialog.h"
 
 #include <QAbstractButton>
+#include <QComboBox>
 #include <QLayout>
 #include <QResizeEvent>
+#include <QSignalBlocker>
 #include <QUrl>
 
 #include "base/build_config.h"
@@ -28,6 +30,15 @@
 #include "client/desktop/ui_update_settings_dialog.h"
 #include "client/storage/system_settings.h"
 #include "common/desktop/msg_box.h"
+
+namespace {
+
+// The presets of the update server combo, in the order the items are added: the built-in server
+// and the public mirror carry the URL they write into the address field; "Custom server" carries
+// none and leaves the field as it is.
+enum ServerPreset { kServerPresetNespia = 0, kServerPresetGitHub, kServerPresetCustom };
+
+} // namespace
 
 //--------------------------------------------------------------------------------------------------
 UpdateSettingsDialog::UpdateSettingsDialog(QWidget* parent)
@@ -43,6 +54,33 @@ UpdateSettingsDialog::UpdateSettingsDialog(QWidget* parent)
 
     ui->edit_server->setPlaceholderText(kUpdateServer);
     ui->edit_server->setText(settings.updateServer());
+
+    // The combo mirrors the address field: it offers the two known servers and "Custom server"
+    // for anything else, and picking a known server fills the field with its URL. An empty field
+    // is the built-in server, so it reads as the nespia preset.
+    ui->combo_server_preset->addItem(tr("Nespia.org (default)"), QString(kUpdateServer));
+    ui->combo_server_preset->addItem(tr("GitHub"), QString(kMirrorUpdateServer));
+    ui->combo_server_preset->addItem(tr("Custom server"));
+
+    connect(ui->combo_server_preset, &QComboBox::currentIndexChanged, this,
+            [this](int index)
+            {
+                if (index != kServerPresetCustom)
+                    ui->edit_server->setText(
+                        ui->combo_server_preset->itemData(index).toString());
+            });
+
+    {
+        const QString server = ui->edit_server->text().trimmed();
+        int preset = kServerPresetCustom;
+        if (server.isEmpty() || server == QString(kUpdateServer))
+            preset = kServerPresetNespia;
+        else if (server == QString(kMirrorUpdateServer))
+            preset = kServerPresetGitHub;
+
+        const QSignalBlocker blocker(ui->combo_server_preset);
+        ui->combo_server_preset->setCurrentIndex(preset);
+    }
 
     ui->combobox_channel->addItem(tr("Stable"), kStableUpdateChannel);
     ui->combobox_channel->addItem(tr("Beta"), kBetaUpdateChannel);

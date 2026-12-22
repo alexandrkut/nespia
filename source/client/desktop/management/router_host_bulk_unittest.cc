@@ -17,8 +17,15 @@
 //
 
 #include "client/desktop/management/router_host_bulk.h"
+#include "client/desktop/management/router_host_bulk_config_dialog.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLineEdit>
 
 #include <gtest/gtest.h>
+
+#include "base/build_config.h"
 
 //--------------------------------------------------------------------------------------------------
 // The dry run of a full-config bulk tells two things apart, and runFullConfigBulk reads both:
@@ -53,4 +60,42 @@ TEST(RouterHostBulkRunnerTest, ARefusedHostAndAStoppedRunAreDifferentThings)
     // start() takes it down for the next.
     stopped.start();
     EXPECT_FALSE(stopped.wasCanceled());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The server preset combo mirrors the address field: picking a known server fills the field,
+// "Custom server" leaves it as it is, and the "Server address" checkbox gates both of them. A
+// fresh dialog holds an empty field - the built-in server - which reads as the nespia preset.
+TEST(RouterHostBulkConfigDialogTest, TheServerPresetMirrorsTheAddressField)
+{
+    RouterHostBulkConfigDialog dialog(QStringLiteral("fleet"), 1);
+
+    QComboBox* preset = dialog.findChild<QComboBox*>(QStringLiteral("preset_update_server"));
+    QLineEdit* edit = dialog.findChild<QLineEdit*>(QStringLiteral("editor_update_server"));
+    QCheckBox* check = dialog.findChild<QCheckBox*>(QStringLiteral("check_server"));
+    ASSERT_TRUE(preset);
+    ASSERT_TRUE(edit);
+    ASSERT_TRUE(check);
+
+    // A fresh dialog: the empty field reads as the nespia preset, and the unchecked checkbox
+    // keeps both the field and the combo off.
+    EXPECT_EQ(preset->currentIndex(), 0);
+    EXPECT_TRUE(edit->text().isEmpty());
+    EXPECT_FALSE(preset->isEnabled());
+    EXPECT_FALSE(edit->isEnabled());
+
+    check->setChecked(true);
+    EXPECT_TRUE(preset->isEnabled());
+    EXPECT_TRUE(edit->isEnabled());
+
+    // Picking a known server fills the field with its URL.
+    preset->setCurrentIndex(1);
+    EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+    preset->setCurrentIndex(0);
+    EXPECT_EQ(edit->text(), QString(kUpdateServer));
+
+    // "Custom server" leaves the field as it is.
+    edit->setText(QStringLiteral("https://updates.example"));
+    preset->setCurrentIndex(2);
+    EXPECT_EQ(edit->text(), QStringLiteral("https://updates.example"));
 }

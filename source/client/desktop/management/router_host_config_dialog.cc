@@ -24,9 +24,11 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include "base/build_config.h"
 #include "base/logging.h"
 #include "client/router/router_controller.h"
 #include "client/router/router_session.h"
@@ -45,6 +47,11 @@ bool isValidUrl(const QString& url)
            (parsed.scheme() == "https" || parsed.scheme() == "http");
 }
 
+// The presets of the update server combo, in the order the items are added: the built-in server
+// and the public mirror carry the URL they write into the address field; "Custom server" carries
+// none and leaves the field as it is.
+enum ServerPreset { kServerPresetNespia = 0, kServerPresetGitHub, kServerPresetCustom };
+
 } // namespace
 
 //--------------------------------------------------------------------------------------------------
@@ -57,9 +64,25 @@ RouterHostConfigDialog::RouterHostConfigDialog(qint64 host_id, QWidget* parent)
 
     auto* layout = new QFormLayout(this);
 
+    combo_server_preset_ = new QComboBox(this);
+    combo_server_preset_->setObjectName(QStringLiteral("preset_update_server"));
+    combo_server_preset_->addItem(tr("Nespia.org (default)"), QString(kUpdateServer));
+    combo_server_preset_->addItem(tr("GitHub"), QString(kMirrorUpdateServer));
+    combo_server_preset_->addItem(tr("Custom server"));
+    layout->addRow(tr("Server preset:"), combo_server_preset_);
+
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
+            [this](int index)
+            {
+                if (index == kServerPresetCustom)
+                    return;
+                edit_server_->setText(combo_server_preset_->itemData(index).toString());
+            });
+
     edit_server_ = new QLineEdit(this);
     edit_server_->setPlaceholderText(tr("https://... (empty = default)"));
     layout->addRow(tr("Server address:"), edit_server_);
+    syncServerPreset(edit_server_->text());
 
     combo_channel_ = new QComboBox(this);
     combo_channel_->addItem("stable");
@@ -145,6 +168,7 @@ void RouterHostConfigDialog::onTelemetryReceived(const proto::router::HostTeleme
     {
         const QString address = update.value("address").toString();
         edit_server_->setText(address);
+        syncServerPreset(address);
         check_auto_update_->setChecked(update.value("auto_update").toBool());
         const int frequency_index =
             combo_frequency_->findData(update.value("check_frequency").toInt(7));
@@ -211,4 +235,20 @@ void RouterHostConfigDialog::applyResult(const proto::router::HostResult& result
 void RouterHostConfigDialog::clearServer()
 {
     edit_server_->clear();
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostConfigDialog::syncServerPreset(const QString& url)
+{
+    // The combo mirrors the address field. An empty field is the built-in server, so it reads as
+    // the nespia preset; an address that is not one of the two known ones is a custom server.
+    const QString trimmed = url.trimmed();
+    int preset = kServerPresetCustom;
+    if (trimmed.isEmpty() || trimmed == QString(kUpdateServer))
+        preset = kServerPresetNespia;
+    else if (trimmed == QString(kMirrorUpdateServer))
+        preset = kServerPresetGitHub;
+
+    const QSignalBlocker blocker(combo_server_preset_);
+    combo_server_preset_->setCurrentIndex(preset);
 }

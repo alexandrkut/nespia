@@ -18,17 +18,21 @@
 
 #include "client/desktop/management/router_profile_edit_dialog.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QScreen>
 #include <QSpinBox>
 
 #include <gtest/gtest.h>
 
+#include "base/build_config.h"
 #include "base/crypto/password_hash.h"
 #include "base/crypto/secure_string.h"
 #include "base/peer/user.h"
@@ -519,4 +523,105 @@ TEST(RouterProfileEditDialogTest, TheValidationNamesWhatIsWrong)
 
     RouterProfileEditDialog good(false, "host_config", "servers", good_payload, nullptr);
     EXPECT_TRUE(RouterProfileEditDialogTestPeer::formValidationError(good).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The dialog opens at the size of its content. The first show of a window that was never
+// resized goes through QWidget::adjustSize(), which caps the window at 2/3 of the screen
+// (QWidgetPrivate::adjustedSize()) - less than the form of this dialog needs on common
+// screens - so the dialog used to open shorter than its content and the layout crushed the
+// fields of the Login group, the spin boxes down to a few pixels, until the window was
+// resized by hand. The constructor now sizes the dialog to its content, bounded by the
+// screen, and the first show keeps that size.
+TEST(RouterProfileEditDialogTest, TheDialogOpensAtTheSizeOfItsContent)
+{
+    RouterProfileEditDialog dialog(true, "credentials", QString(), QJsonArray(), nullptr);
+
+    QScreen* screen = QGuiApplication::primaryScreen();
+    const QSize available = screen ? screen->availableGeometry().size() : QSize();
+    const QSize expected =
+        dialog.sizeHint().boundedTo(available).expandedTo(dialog.minimumSize());
+
+    // The constructor has committed the size of the content.
+    EXPECT_EQ(dialog.width(), expected.width());
+    EXPECT_EQ(dialog.height(), expected.height());
+
+    // The first show keeps it - no 2/3-of-the-screen cap on the way in.
+    dialog.show();
+    for (int i = 0; i < 5; ++i)
+        QApplication::processEvents();
+
+    EXPECT_EQ(dialog.width(), expected.width());
+    EXPECT_EQ(dialog.height(), expected.height());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The server preset combo mirrors the address field: the address the form holds picks the item,
+// picking a known server fills the field, "Custom server" leaves it as it is, and the include
+// checkbox gates the field and the combo together.
+TEST(RouterProfileEditDialogTest, TheServerPresetMirrorsTheAddressField)
+{
+    const auto preset_of = [](RouterProfileEditDialog& dialog)
+    { return dialog.findChild<QComboBox*>(QStringLiteral("preset_update_server")); };
+    const auto edit_of = [](RouterProfileEditDialog& dialog)
+    { return dialog.findChild<QLineEdit*>(QStringLiteral("editor_update_server")); };
+    const auto check_of = [](RouterProfileEditDialog& dialog)
+    { return dialog.findChild<QCheckBox*>(QStringLiteral("include_update_server")); };
+
+    const auto payload_with = [](const QString& server)
+    {
+        return QJsonObject{ { "system", QJsonObject{ { "update_server", server } } },
+                            { "database", QJsonObject() } };
+    };
+
+    // A known address picks its own item; an address that is not known reads as a custom server.
+    {
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QString(kUpdateServer)), nullptr);
+        EXPECT_EQ(preset_of(dialog)->currentIndex(), 0);
+        EXPECT_EQ(edit_of(dialog)->text(), QString(kUpdateServer));
+        EXPECT_TRUE(check_of(dialog)->isChecked());
+    }
+    {
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QString(kMirrorUpdateServer)), nullptr);
+        EXPECT_EQ(preset_of(dialog)->currentIndex(), 1);
+    }
+    {
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QStringLiteral("https://updates.example")),
+                                       nullptr);
+        EXPECT_EQ(preset_of(dialog)->currentIndex(), 2);
+        EXPECT_EQ(edit_of(dialog)->text(), QStringLiteral("https://updates.example"));
+    }
+
+    // Picking a known server fills the field; "Custom server" leaves it as it is.
+    {
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QStringLiteral("https://updates.example")),
+                                       nullptr);
+        QComboBox* preset = preset_of(dialog);
+        QLineEdit* edit = edit_of(dialog);
+
+        preset->setCurrentIndex(1);
+        EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+
+        preset->setCurrentIndex(2);
+        EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+    }
+
+    // The include checkbox gates the field and the combo together.
+    {
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QString(kUpdateServer)), nullptr);
+        QComboBox* preset = preset_of(dialog);
+        QLineEdit* edit = edit_of(dialog);
+
+        EXPECT_TRUE(preset->isEnabled());
+        EXPECT_TRUE(edit->isEnabled());
+
+        check_of(dialog)->setChecked(false);
+        EXPECT_FALSE(preset->isEnabled());
+        EXPECT_FALSE(edit->isEnabled());
+    }
 }

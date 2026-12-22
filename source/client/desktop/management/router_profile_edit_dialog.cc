@@ -24,6 +24,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QGuiApplication>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -34,6 +35,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QScreen>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStackedWidget>
@@ -44,6 +46,7 @@
 #include <climits>
 
 #include "base/auto_qpointer.h"
+#include "base/build_config.h"
 #include "base/crypto/password_hash.h"
 #include "base/crypto/random.h"
 #include "base/logging.h"
@@ -62,6 +65,11 @@ namespace {
 // The kinds of a host profile, as the router keeps them.
 const char kKindCredentials[] = "credentials";
 const char kKindHostConfig[] = "host_config";
+
+// The presets of the update server combo, in the order the items are added: the built-in server
+// and the public mirror carry the URL they write into the address field; "Custom server" carries
+// none and leaves the field as it is.
+enum ServerPreset { kServerPresetNespia = 0, kServerPresetGitHub, kServerPresetCustom };
 
 // The payload of a new host_config profile: an empty system section the user fills in.
 QJsonObject emptyConfig()
@@ -174,12 +182,28 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
     combo_update_channel_->addItem("alpha", QStringLiteral("alpha"));
     updates_form->addRow(check_update_channel_, combo_update_channel_);
 
+    combo_server_preset_ = new QComboBox(updates_group);
+    combo_server_preset_->setObjectName(QStringLiteral("preset_update_server"));
+    combo_server_preset_->addItem(tr("Nespia.org (default)"), QString(kUpdateServer));
+    combo_server_preset_->addItem(tr("GitHub"), QString(kMirrorUpdateServer));
+    combo_server_preset_->addItem(tr("Custom server"));
+    updates_form->addRow(tr("Update server preset:"), combo_server_preset_);
+
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
+            [this](int index)
+            {
+                if (index == kServerPresetCustom)
+                    return;
+                edit_update_server_->setText(combo_server_preset_->itemData(index).toString());
+            });
+
     check_update_server_ = new QCheckBox(tr("Update server address:"), updates_group);
     check_update_server_->setObjectName(QStringLiteral("include_update_server"));
     edit_update_server_ = new QLineEdit(updates_group);
     edit_update_server_->setObjectName(QStringLiteral("editor_update_server"));
     edit_update_server_->setPlaceholderText(tr("https://... (empty = built-in)"));
     updates_form->addRow(check_update_server_, edit_update_server_);
+    syncServerPreset(edit_update_server_->text());
 
     check_update_frequency_ = new QCheckBox(tr("Check updates every (days):"), updates_group);
     check_update_frequency_->setObjectName(QStringLiteral("include_update_check_frequency"));
@@ -380,6 +404,18 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
             this, &RouterProfileEditDialog::onSaveConfigPressed);
     connect(button_box, &QDialogButtonBox::clicked,
             this, &RouterProfileEditDialog::onButtonBoxClicked);
+
+    // Open at the size of the content. The first show of a window that was never resized goes
+    // through QWidget::adjustSize(), which caps the window at 2/3 of the screen
+    // (QWidgetPrivate::adjustedSize()) - less than the form of this dialog needs on common
+    // screens, so the window used to open shorter than its content and the layout crushed the
+    // fields (the spin boxes of the Login group down to a few pixels) until the window was
+    // resized by hand. Setting the size here marks the widget resized, so the first show keeps
+    // it; it is bounded by the screen so the window never grows past it.
+    if (const QScreen* screen = QGuiApplication::primaryScreen())
+        resize(sizeHint().boundedTo(screen->availableGeometry().size()));
+    else
+        resize(sizeHint());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -916,6 +952,7 @@ void RouterProfileEditDialog::applySettingsToForm(const QJsonObject& settings)
     check_update_server_->setChecked(present("update_server"));
     if (present("update_server"))
         edit_update_server_->setText(settings.value("update_server").toString());
+    syncServerPreset(edit_update_server_->text());
 
     check_update_frequency_->setChecked(present("update_check_frequency"));
     if (present("update_check_frequency"))
@@ -998,6 +1035,7 @@ void RouterProfileEditDialog::updateFormEditors()
 {
     combo_update_channel_->setEnabled(check_update_channel_->isChecked());
     edit_update_server_->setEnabled(check_update_server_->isChecked());
+    combo_server_preset_->setEnabled(check_update_server_->isChecked());
     combo_update_frequency_->setEnabled(check_update_frequency_->isChecked());
     checkbox_auto_update_->setEnabled(check_auto_update_->isChecked());
     checkbox_one_time_password_->setEnabled(check_one_time_password_->isChecked());
@@ -1023,6 +1061,22 @@ void RouterProfileEditDialog::updateFormEditors()
 
     edit_unlock_password_->setEnabled(check_protect_settings_->isChecked());
     edit_unlock_password_repeat_->setEnabled(check_protect_settings_->isChecked());
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterProfileEditDialog::syncServerPreset(const QString& url)
+{
+    // The combo mirrors the address field. An empty field is the built-in server, so it reads as
+    // the nespia preset; an address that is not one of the two known ones is a custom server.
+    const QString trimmed = url.trimmed();
+    int preset = kServerPresetCustom;
+    if (trimmed.isEmpty() || trimmed == QString(kUpdateServer))
+        preset = kServerPresetNespia;
+    else if (trimmed == QString(kMirrorUpdateServer))
+        preset = kServerPresetGitHub;
+
+    const QSignalBlocker blocker(combo_server_preset_);
+    combo_server_preset_->setCurrentIndex(preset);
 }
 
 //--------------------------------------------------------------------------------------------------

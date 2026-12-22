@@ -25,6 +25,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include "base/build_config.h"
 #include "common/desktop/msg_box.h"
 
 namespace {
@@ -37,6 +38,11 @@ bool isValidUrl(const QString& url)
     return parsed.isValid() && !parsed.host().isEmpty() &&
            (parsed.scheme() == "https" || parsed.scheme() == "http");
 }
+
+// The presets of the update server combo, in the order the items are added: the built-in server
+// and the public mirror carry the URL they write into the address field; "Custom server" carries
+// none and leaves the field as it is.
+enum ServerPreset { kServerPresetNespia = 0, kServerPresetGitHub, kServerPresetCustom };
 
 } // namespace
 
@@ -79,8 +85,25 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     auto* form = new QFormLayout();
     layout->addLayout(form);
 
+    combo_server_preset_ = new QComboBox(this);
+    combo_server_preset_->setObjectName(QStringLiteral("preset_update_server"));
+    combo_server_preset_->addItem(tr("Nespia.org (default)"), QString(kUpdateServer));
+    combo_server_preset_->addItem(tr("GitHub"), QString(kMirrorUpdateServer));
+    combo_server_preset_->addItem(tr("Custom server"));
+    form->addRow(tr("Server preset:"), combo_server_preset_);
+
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
+            [this](int index)
+            {
+                if (index == kServerPresetCustom)
+                    return;
+                edit_server_->setText(combo_server_preset_->itemData(index).toString());
+            });
+
     check_server_ = new QCheckBox(tr("Server address:"), this);
+    check_server_->setObjectName(QStringLiteral("check_server"));
     edit_server_ = new QLineEdit(this);
+    edit_server_->setObjectName(QStringLiteral("editor_update_server"));
     edit_server_->setPlaceholderText(tr("https://... (empty = default)"));
     form->addRow(check_server_, edit_server_);
 
@@ -211,6 +234,7 @@ void RouterHostBulkConfigDialog::updateEditors()
     hint_->setEnabled(manual);
 
     edit_server_->setEnabled(manual && check_server_->isChecked());
+    combo_server_preset_->setEnabled(manual && check_server_->isChecked());
     combo_channel_->setEnabled(manual && check_channel_->isChecked());
     edit_auto_->setEnabled(manual && check_auto_->isChecked());
     combo_frequency_->setEnabled(manual && check_frequency_->isChecked());

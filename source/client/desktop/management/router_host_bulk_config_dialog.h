@@ -69,6 +69,7 @@ private:
     QComboBox* combo_source_ = nullptr;
     QCheckBox* check_server_ = nullptr;
     QLineEdit* edit_server_ = nullptr;
+    QComboBox* combo_server_preset_ = nullptr;
     QCheckBox* check_channel_ = nullptr;
     QComboBox* combo_channel_ = nullptr;
     QCheckBox* check_auto_ = nullptr;
