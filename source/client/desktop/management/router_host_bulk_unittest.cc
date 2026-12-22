@@ -98,4 +98,17 @@ TEST(RouterHostBulkConfigDialogTest, TheServerPresetMirrorsTheAddressField)
     edit->setText(QStringLiteral("https://updates.example"));
     preset->setCurrentIndex(2);
     EXPECT_EQ(edit->text(), QStringLiteral("https://updates.example"));
+
+    // A manual edit reads as "Custom server"; choosing a known server fills the field again,
+    // even when the combo's index does not change (the user activates the same item).
+    edit->setText(QStringLiteral("https://updates.example"));
+    edit->textEdited(edit->text());
+    EXPECT_EQ(preset->currentIndex(), 2);
+    preset->activated(1);
+    EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+
+    // A known address with a trailing slash is still that known item.
+    edit->setText(QString(kUpdateServer) + "/");
+    edit->textEdited(edit->text());
+    EXPECT_EQ(preset->currentIndex(), 0);
 }

@@ -22,6 +22,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -92,13 +93,14 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     combo_server_preset_->addItem(tr("Custom server"));
     form->addRow(tr("Server preset:"), combo_server_preset_);
 
-    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
-            [this](int index)
-            {
-                if (index == kServerPresetCustom)
-                    return;
-                edit_server_->setText(combo_server_preset_->itemData(index).toString());
-            });
+    const auto apply_preset = [this](int index)
+    {
+        if (index == kServerPresetCustom)
+            return;
+        edit_server_->setText(combo_server_preset_->itemData(index).toString());
+    };
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this, apply_preset);
+    connect(combo_server_preset_, &QComboBox::activated, this, apply_preset);
 
     check_server_ = new QCheckBox(tr("Server address:"), this);
     check_server_->setObjectName(QStringLiteral("check_server"));
@@ -106,6 +108,9 @@ RouterHostBulkConfigDialog::RouterHostBulkConfigDialog(const QString& fleet_summ
     edit_server_->setObjectName(QStringLiteral("editor_update_server"));
     edit_server_->setPlaceholderText(tr("https://... (empty = default)"));
     form->addRow(check_server_, edit_server_);
+    connect(edit_server_, &QLineEdit::textEdited, this,
+            &RouterHostBulkConfigDialog::syncServerPreset);
+    syncServerPreset(edit_server_->text());
 
     check_channel_ = new QCheckBox(tr("Channel:"), this);
     combo_channel_ = new QComboBox(this);
@@ -218,6 +223,27 @@ void RouterHostBulkConfigDialog::clearServer()
 {
     check_server_->setChecked(true);
     edit_server_->clear();
+    syncServerPreset(edit_server_->text());
+}
+
+//--------------------------------------------------------------------------------------------------
+void RouterHostBulkConfigDialog::syncServerPreset(const QString& url)
+{
+    // The combo mirrors the address field. An empty field is the built-in server, so it reads as
+    // the nespia preset; an address that is not one of the two known ones is a custom server.
+    // Trailing slashes do not tell a known address apart - UpdateChecker strips them too.
+    QString normalized = url.trimmed();
+    while (normalized.endsWith(QLatin1Char('/')))
+        normalized.chop(1);
+
+    int preset = kServerPresetCustom;
+    if (normalized.isEmpty() || normalized == QString(kUpdateServer))
+        preset = kServerPresetNespia;
+    else if (normalized == QString(kMirrorUpdateServer))
+        preset = kServerPresetGitHub;
+
+    const QSignalBlocker blocker(combo_server_preset_);
+    combo_server_preset_->setCurrentIndex(preset);
 }
 //--------------------------------------------------------------------------------------------------
 void RouterHostBulkConfigDialog::updateEditors()

@@ -71,17 +71,19 @@ RouterHostConfigDialog::RouterHostConfigDialog(qint64 host_id, QWidget* parent)
     combo_server_preset_->addItem(tr("Custom server"));
     layout->addRow(tr("Server preset:"), combo_server_preset_);
 
-    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
-            [this](int index)
-            {
-                if (index == kServerPresetCustom)
-                    return;
-                edit_server_->setText(combo_server_preset_->itemData(index).toString());
-            });
+    const auto apply_preset = [this](int index)
+    {
+        if (index == kServerPresetCustom)
+            return;
+        edit_server_->setText(combo_server_preset_->itemData(index).toString());
+    };
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this, apply_preset);
+    connect(combo_server_preset_, &QComboBox::activated, this, apply_preset);
 
     edit_server_ = new QLineEdit(this);
     edit_server_->setPlaceholderText(tr("https://... (empty = default)"));
     layout->addRow(tr("Server address:"), edit_server_);
+    connect(edit_server_, &QLineEdit::textEdited, this, &RouterHostConfigDialog::syncServerPreset);
     syncServerPreset(edit_server_->text());
 
     combo_channel_ = new QComboBox(this);
@@ -235,6 +237,7 @@ void RouterHostConfigDialog::applyResult(const proto::router::HostResult& result
 void RouterHostConfigDialog::clearServer()
 {
     edit_server_->clear();
+    syncServerPreset(edit_server_->text());
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -242,11 +245,15 @@ void RouterHostConfigDialog::syncServerPreset(const QString& url)
 {
     // The combo mirrors the address field. An empty field is the built-in server, so it reads as
     // the nespia preset; an address that is not one of the two known ones is a custom server.
-    const QString trimmed = url.trimmed();
+    // Trailing slashes do not tell a known address apart - UpdateChecker strips them too.
+    QString normalized = url.trimmed();
+    while (normalized.endsWith(QLatin1Char('/')))
+        normalized.chop(1);
+
     int preset = kServerPresetCustom;
-    if (trimmed.isEmpty() || trimmed == QString(kUpdateServer))
+    if (normalized.isEmpty() || normalized == QString(kUpdateServer))
         preset = kServerPresetNespia;
-    else if (trimmed == QString(kMirrorUpdateServer))
+    else if (normalized == QString(kMirrorUpdateServer))
         preset = kServerPresetGitHub;
 
     const QSignalBlocker blocker(combo_server_preset_);

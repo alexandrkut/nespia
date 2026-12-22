@@ -189,13 +189,14 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
     combo_server_preset_->addItem(tr("Custom server"));
     updates_form->addRow(tr("Update server preset:"), combo_server_preset_);
 
-    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this,
-            [this](int index)
-            {
-                if (index == kServerPresetCustom)
-                    return;
-                edit_update_server_->setText(combo_server_preset_->itemData(index).toString());
-            });
+    const auto apply_preset = [this](int index)
+    {
+        if (index == kServerPresetCustom)
+            return;
+        edit_update_server_->setText(combo_server_preset_->itemData(index).toString());
+    };
+    connect(combo_server_preset_, &QComboBox::currentIndexChanged, this, apply_preset);
+    connect(combo_server_preset_, &QComboBox::activated, this, apply_preset);
 
     check_update_server_ = new QCheckBox(tr("Update server address:"), updates_group);
     check_update_server_->setObjectName(QStringLiteral("include_update_server"));
@@ -203,6 +204,8 @@ RouterProfileEditDialog::RouterProfileEditDialog(bool create_mode,
     edit_update_server_->setObjectName(QStringLiteral("editor_update_server"));
     edit_update_server_->setPlaceholderText(tr("https://... (empty = built-in)"));
     updates_form->addRow(check_update_server_, edit_update_server_);
+    connect(edit_update_server_, &QLineEdit::textEdited, this,
+            &RouterProfileEditDialog::syncServerPreset);
     syncServerPreset(edit_update_server_->text());
 
     check_update_frequency_ = new QCheckBox(tr("Check updates every (days):"), updates_group);
@@ -1068,11 +1071,15 @@ void RouterProfileEditDialog::syncServerPreset(const QString& url)
 {
     // The combo mirrors the address field. An empty field is the built-in server, so it reads as
     // the nespia preset; an address that is not one of the two known ones is a custom server.
-    const QString trimmed = url.trimmed();
+    // Trailing slashes do not tell a known address apart - UpdateChecker strips them too.
+    QString normalized = url.trimmed();
+    while (normalized.endsWith(QLatin1Char('/')))
+        normalized.chop(1);
+
     int preset = kServerPresetCustom;
-    if (trimmed.isEmpty() || trimmed == QString(kUpdateServer))
+    if (normalized.isEmpty() || normalized == QString(kUpdateServer))
         preset = kServerPresetNespia;
-    else if (trimmed == QString(kMirrorUpdateServer))
+    else if (normalized == QString(kMirrorUpdateServer))
         preset = kServerPresetGitHub;
 
     const QSignalBlocker blocker(combo_server_preset_);

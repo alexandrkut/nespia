@@ -21,6 +21,7 @@
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QLayout>
+#include <QLineEdit>
 #include <QResizeEvent>
 #include <QSignalBlocker>
 #include <QUrl>
@@ -62,25 +63,32 @@ UpdateSettingsDialog::UpdateSettingsDialog(QWidget* parent)
     ui->combo_server_preset->addItem(tr("GitHub"), QString(kMirrorUpdateServer));
     ui->combo_server_preset->addItem(tr("Custom server"));
 
-    connect(ui->combo_server_preset, &QComboBox::currentIndexChanged, this,
-            [this](int index)
-            {
-                if (index != kServerPresetCustom)
-                    ui->edit_server->setText(
-                        ui->combo_server_preset->itemData(index).toString());
-            });
-
+    const auto apply_preset = [this](int index)
     {
-        const QString server = ui->edit_server->text().trimmed();
+        if (index != kServerPresetCustom)
+            ui->edit_server->setText(ui->combo_server_preset->itemData(index).toString());
+    };
+    const auto sync_preset = [this](const QString& url)
+    {
+        QString normalized = url.trimmed();
+        while (normalized.endsWith(QLatin1Char('/')))
+            normalized.chop(1);
+
         int preset = kServerPresetCustom;
-        if (server.isEmpty() || server == QString(kUpdateServer))
+        if (normalized.isEmpty() || normalized == QString(kUpdateServer))
             preset = kServerPresetNespia;
-        else if (server == QString(kMirrorUpdateServer))
+        else if (normalized == QString(kMirrorUpdateServer))
             preset = kServerPresetGitHub;
 
         const QSignalBlocker blocker(ui->combo_server_preset);
         ui->combo_server_preset->setCurrentIndex(preset);
-    }
+    };
+
+    connect(ui->combo_server_preset, &QComboBox::currentIndexChanged, this, apply_preset);
+    connect(ui->combo_server_preset, &QComboBox::activated, this, apply_preset);
+    connect(ui->edit_server, &QLineEdit::textEdited, this, sync_preset);
+
+    sync_preset(ui->edit_server->text());
 
     ui->combobox_channel->addItem(tr("Stable"), kStableUpdateChannel);
     ui->combobox_channel->addItem(tr("Beta"), kBetaUpdateChannel);

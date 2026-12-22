@@ -588,6 +588,13 @@ TEST(RouterProfileEditDialogTest, TheServerPresetMirrorsTheAddressField)
         EXPECT_EQ(preset_of(dialog)->currentIndex(), 1);
     }
     {
+        // A trailing slash does not make a known address a custom one - UpdateChecker strips
+        // them before it compares the server.
+        RouterProfileEditDialog dialog(false, "host_config", "servers",
+                                       payload_with(QString(kUpdateServer) + "/"), nullptr);
+        EXPECT_EQ(preset_of(dialog)->currentIndex(), 0);
+    }
+    {
         RouterProfileEditDialog dialog(false, "host_config", "servers",
                                        payload_with(QStringLiteral("https://updates.example")),
                                        nullptr);
@@ -608,6 +615,19 @@ TEST(RouterProfileEditDialogTest, TheServerPresetMirrorsTheAddressField)
 
         preset->setCurrentIndex(2);
         EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+
+        // A manual edit switches the combo to "Custom server"; choosing a known server fills
+        // the field again even when the index did not change (the user activates the item).
+        edit->setText(QStringLiteral("https://updates.example"));
+        edit->textEdited(edit->text());
+        EXPECT_EQ(preset->currentIndex(), 2);
+        preset->activated(1);
+        EXPECT_EQ(edit->text(), QString(kMirrorUpdateServer));
+
+        // A known address typed by hand reads as its own item.
+        edit->setText(QString(kUpdateServer) + "/");
+        edit->textEdited(edit->text());
+        EXPECT_EQ(preset->currentIndex(), 0);
     }
 
     // The include checkbox gates the field and the combo together.

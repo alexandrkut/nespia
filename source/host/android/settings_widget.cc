@@ -201,15 +201,23 @@ void SettingsWidget::onShowUserEditor(qint64 entry_id)
 //--------------------------------------------------------------------------------------------------
 void SettingsWidget::onShowUpdate()
 {
+    SystemSettings settings;
+
+    // The router-version guard is an upstream rule for updates from the original server. Our own
+    // and custom servers publish builds of the same protocol line, and a router reports only the
+    // three handshake numbers, so applying the guard to them would stop a mod host from seeing
+    // its own updates. The desktop host worker skips it the same way.
+    const bool upstream_server =
+        settings.updateServer().trimmed() == QString(kOriginalUpdateServer);
+
     QVersionNumber maximum_version;
-    if (Database::instance().isRouterEnabled())
+    if (upstream_server && Database::instance().isRouterEnabled())
     {
         maximum_version = HostStorage().routerVersion();
         if (maximum_version.isNull())
             maximum_version = kCurrentVersion;
     }
 
-    SystemSettings settings;
     update_page_->setMaximumVersion(maximum_version);
     update_page_->check(settings.updateServer(), settings.updateChannel());
 

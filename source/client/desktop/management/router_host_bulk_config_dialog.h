@@ -65,6 +65,7 @@ private slots:
 private:
     bool validate() const;
     void clearServer();
+    void syncServerPreset(const QString& url);
 
     QComboBox* combo_source_ = nullptr;
     QCheckBox* check_server_ = nullptr;

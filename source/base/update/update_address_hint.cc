@@ -22,6 +22,7 @@
 #include <QFile>
 #include <QStringList>
 
+#include <algorithm>
 #include <cstdio>
 
 #if defined(Q_OS_WINDOWS)
@@ -95,8 +96,16 @@ bool ensureUpdateAddressHint(const QString& file_path, const QString& configured
     // keeping them), so they go: the hint then stands immediately before the address line.
     lines.removeAll(QString());
 
-    lines.removeAll(primary_hint);
-    lines.removeAll(mirror_hint);
+    // The hint lines are removed by their prefix, not by their exact text: a configuration
+    // synced by an older build carries the hint of that build's server pair. Removing the
+    // current pair alone would keep those old lines and leave two sets of hints behind.
+    const auto is_hint_line = [](const QString& line)
+    {
+        const QString trimmed = line.trimmed();
+        return trimmed.startsWith(QLatin1String("; primary:")) ||
+               trimmed.startsWith(QLatin1String("; mirror:"));
+    };
+    lines.erase(std::remove_if(lines.begin(), lines.end(), is_hint_line), lines.end());
 
     int insert_at = -1;
     bool in_update = false;

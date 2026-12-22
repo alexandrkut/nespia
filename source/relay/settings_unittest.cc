@@ -288,6 +288,30 @@ TEST_F(RelaySettingsTest, UpdateAddressHintNamesOnlyTheMirrorForOtherAddresses)
 }
 
 //--------------------------------------------------------------------------------------------------
+// A configuration written by an older build carries the hint of that build's server pair. The
+// hints are replaced by the current ones, not doubled with the old lines kept beside them.
+TEST_F(RelaySettingsTest, OldHintLinesAreReplacedByTheCurrentOnes)
+{
+    writeConfig("[update]\n"
+                "; primary: https://aspia.kn1ght.ru/updates\n"
+                "; mirror: https://nespia.org/updates\n"
+                "address=\n"
+                "channel=stable\n");
+
+    {
+        Settings settings;
+        ASSERT_TRUE(settings.sync());
+    }
+
+    const QString content = QString::fromUtf8(readConfig());
+    EXPECT_EQ(content.count(QLatin1String("; primary:")), 1);
+    EXPECT_EQ(content.count(QLatin1String("; mirror:")), 1);
+    EXPECT_FALSE(content.contains(QLatin1String("aspia.kn1ght.ru")));
+    EXPECT_TRUE(content.contains(QStringLiteral("; primary: %1\n; mirror: %2\naddress=")
+                                     .arg(QString(kUpdateServer), QString(kMirrorUpdateServer))));
+}
+
+//--------------------------------------------------------------------------------------------------
 // A configuration that predates [update] gains its keys on load, hint included.
 TEST_F(RelaySettingsTest, LoadAddsTheUpdateKeysWithTheirHint)
 {
