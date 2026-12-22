@@ -941,6 +941,12 @@ void RouterProfilesWidget::rebuildAssignments()
         }
     }
 
+    // The flags the draft stages for the folders, read once for every folder and host: a
+    // staged flag takes the place of the stored one of the same folder, and the masks and the
+    // resolution of the columns read them. The draft does not change while the tree is being
+    // rebuilt, so one reading serves the whole tree.
+    const QHash<qint64, qint64> staged_group_flags = stagedGroupFlags();
+
     for (auto* item : group_items)
     {
         const QJsonObject node = item->data(0, Qt::UserRole).toJsonObject();
@@ -982,20 +988,16 @@ void RouterProfilesWidget::rebuildAssignments()
             return profileColumn(in_effect, group_by_id);
         };
 
+        const QString mask = inheritanceMaskForGroup(node, group_by_id, staged_group_flags);
+
         const ProfileColumn credentials = folder_column(kKindCredentials);
         const ProfileColumn settings = folder_column(kKindHostConfig);
 
-        item->setText(1, credentials.text);
-        item->setText(2, settings.text);
+        item->setText(1, maskedCell(mask, credentials.text));
+        item->setText(2, maskedCell(mask, settings.text));
         item->setToolTip(1, credentials.tooltip);
         item->setToolTip(2, settings.tooltip);
     }
-
-    // The flags the draft stages for the folders, read once for every host: a staged flag
-    // takes the place of the stored one of the same folder, and both the resolution of the
-    // columns and the mask of the host rows read them. The draft does not change while the
-    // tree is being rebuilt, so one reading serves the whole loop.
-    const QHash<qint64, qint64> staged_group_flags = stagedGroupFlags();
 
     // The hosts under every folder they sit in. A host of several folders appears under each of
     // them: the assignment belongs to the host, not to the place it is shown at.
@@ -1706,6 +1708,50 @@ QString RouterProfilesWidget::inheritanceMaskForHost(const QJsonObject& node,
     // when it is the cut or stands below it. With no disabled folder at all every level
     // passes. The chain runs nearest-first; the mask reads from the root down to the host, so
     // the folder signs go on in reverse order of the chain.
+    QString mask;
+    mask.reserve(folder_chain.size() + 1);
+    mask += cut >= 0 ? QLatin1Char('-') : QLatin1Char('*');
+
+    for (int i = folder_chain.size() - 1; i >= 0; --i)
+        mask += cut < 0 || i <= cut ? QLatin1Char('*') : QLatin1Char('-');
+
+    return mask;
+}
+
+//--------------------------------------------------------------------------------------------------
+QString RouterProfilesWidget::inheritanceMaskForGroup(
+    const QJsonObject& node, const QHash<qint64, RouterGroup>& group_by_id,
+    const QHash<qint64, qint64>& staged_group_flags) const
+{
+    const qint64 group_id = node.value("group_id").toInteger();
+
+    // The workspace and the folders from the root down to this folder, one sign each: the
+    // folder itself always passes its own defaults down (a disabled folder cuts only the levels
+    // above it), so the cut is the nearest disabled folder of the chain and the folder itself
+    // carries a star - the same reading a host under this folder gets.
+    const QStringList folder_chain =
+        RouterProfileParams::spaceChainForFolder(group_by_id, group_id);
+    if (folder_chain.isEmpty())
+        return QString();
+
+    int cut = -1;
+    for (int i = 0; i < folder_chain.size(); ++i)
+    {
+        const qint64 id = folder_chain.at(i).toLongLong();
+
+        const auto staged = staged_group_flags.constFind(id);
+        const bool disabled =
+            staged != staged_group_flags.constEnd()
+                ? staged.value() == 2
+                : group_by_id.value(id).inheritance == 2;
+
+        if (disabled)
+        {
+            cut = i;
+            break;
+        }
+    }
+
     QString mask;
     mask.reserve(folder_chain.size() + 1);
     mask += cut >= 0 ? QLatin1Char('-') : QLatin1Char('*');

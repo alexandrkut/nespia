@@ -1174,15 +1174,17 @@ TEST(RouterProfilesWidgetTest, HostColumnShowsTheChainOfFolders)
         QLatin1String("from folder \"field / root / leaf\"")));
     EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
 
-    // The inner folder: its own default unmarked, the ones above it and the workspace marked.
+    // The inner folder: its own default unmarked, the ones above it and the workspace marked;
+    // the mask reads the workspace and both folders - "***" - exactly as the host below it.
     QTreeWidgetItem* inner_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(inner_item, nullptr);
-    EXPECT_EQ(inner_item->text(1), "field, *branch, *office");
+    EXPECT_EQ(inner_item->text(1), "*** field, *branch, *office");
 
-    // The outer folder: its own default and the workspace, the inner folder's out of reach.
+    // The outer folder: its own default and the workspace, the inner folder's out of reach;
+    // the mask reads the workspace and this folder - "**".
     QTreeWidgetItem* outer_item = itemAt(tree, { 0 });
     ASSERT_NE(outer_item, nullptr);
-    EXPECT_EQ(outer_item->text(1), "branch, *office");
+    EXPECT_EQ(outer_item->text(1), "** branch, *office");
 
     // The workspace node itself has nothing above it: its defaults stand unmarked, as before.
     QTreeWidgetItem* workspace_item = tree->topLevelItem(0);
@@ -1368,9 +1370,10 @@ TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
     ASSERT_NE(tree, nullptr);
     ASSERT_NE(itemAt(tree, { 0 }), nullptr);
     ASSERT_NE(itemAt(tree, { 0, 0 }), nullptr);
-    ASSERT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("—"));
-    // The host column is empty too, but under the mask the dash is gone: the signs say what
-    // the row inherits, and they stand in for the dash.
+    // Both the folder and the host are empty, but under the mask the dash is gone: the signs
+    // say what the row inherits, and they stand in for the dash - "**" for the folder, the
+    // workspace and the folder, and the same for the host under it.
+    ASSERT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("**"));
     ASSERT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("**"));
 
     // The folder default goes into the draft through the arrows, the way a user stages it.
@@ -1386,7 +1389,7 @@ TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
 
     QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
     ASSERT_NE(folder_item, nullptr);
-    EXPECT_EQ(folder_item->text(1), "office");
+    EXPECT_EQ(folder_item->text(1), "** office");
 
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
@@ -3284,7 +3287,7 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     // Before the flag: nothing is refused, the folder takes the workspace default and the
     // host takes its explicit assignment first and the inherited one after it.
     ASSERT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("*branch"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** *branch"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, *branch"));
 
@@ -3310,8 +3313,9 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     ASSERT_EQ(RouterProfilesWidgetTestPeer::draftEntries(widget).size(), 1);
 
     // The tree reads the staged state: the folder says so and its row shows its own defaults
-    // only - the workspace default above it is cut and gone, the row is a dash - while the
-    // host under it takes only its assignment by name and carries no mark of its own.
+    // only - the workspace default above it is cut and gone, its row keeps the cut as the mask
+    // and the workspace default is gone: the mask reads "-*" - while the host under it takes
+    // only its assignment by name and carries no mark of its own.
     tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
 
@@ -3319,7 +3323,7 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
                   widget, itemAt(tree, { 0 })->data(0, Qt::UserRole).toJsonObject()),
               2);
     EXPECT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers (no inheritance)"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("—"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("-*"));
     EXPECT_TRUE(itemAt(tree, { 0 })->toolTip(1).contains(QLatin1String("not passed to the hosts above")));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
     // The staged folder flag already reads in the mask of the host: the workspace is cut,
@@ -3351,7 +3355,7 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
     EXPECT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("*branch"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** *branch"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, *branch"));
 }
@@ -3695,18 +3699,21 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderRowShowsItsOwnDefaultsAndKeepsThem
 
     // The folder keeps its own default without a mark - it is not inherited - and the
     // workspace default above it is cut and gone from the row; the mark of the stopped
-    // inheritance stays on its name.
+    // inheritance stays on its name. The mask reads the cut workspace and the folder that
+    // keeps passing its own defaults: "-*".
     QTreeWidgetItem* folder_item = itemAt(tree, { 0 });
     ASSERT_NE(folder_item, nullptr);
     EXPECT_EQ(folder_item->text(0), QStringLiteral("servers (no inheritance)"));
-    EXPECT_EQ(folder_item->text(1), QStringLiteral("test"));
+    EXPECT_EQ(folder_item->text(1), QStringLiteral("-* test"));
     EXPECT_TRUE(folder_item->toolTip(1).contains(QLatin1String("not passed to the hosts above")));
 
-    // The folder without defaults of its own: a dash - the cut ones are gone, not shown.
+    // The folder without defaults of its own: the cut ones are gone, not shown; the mask
+    // stands in for the dash and reads as the cut workspace with the folder's own level:
+    // "-*".
     QTreeWidgetItem* empty_item = itemAt(tree, { 1 });
     ASSERT_NE(empty_item, nullptr);
     EXPECT_EQ(empty_item->text(0), QStringLiteral("empty (no inheritance)"));
-    EXPECT_EQ(empty_item->text(1), QStringLiteral("—"));
+    EXPECT_EQ(empty_item->text(1), QStringLiteral("-*"));
 
     // The host of the folder takes the default of the folder and not the one of the
     // workspace above it - the cut is at the folder. The host carries no mark of its own:
@@ -4145,7 +4152,7 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderAboveCutsTheWorkspaceOfTheHostsIns
     QTreeWidgetItem* outer_item = itemAt(tree, { 0 });
     ASSERT_NE(outer_item, nullptr);
     EXPECT_EQ(outer_item->text(0), QStringLiteral("root-folder (no inheritance)"));
-    EXPECT_EQ(outer_item->text(1), QStringLiteral("office"));
+    EXPECT_EQ(outer_item->text(1), QStringLiteral("-* office"));
 
     // The host under the inner folder: the workspace defaults are cut at the disabled folder,
     // but the default of the disabled folder above it - and anything the inner folder would

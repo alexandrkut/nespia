@@ -247,6 +247,13 @@ private:
                                    const QStringList& workspace_chain,
                                    const QHash<qint64, qint64>& staged_group_flags) const;
 
+    // The same mask on a folder row: the workspace and the folders from the root down to this
+    // folder, one sign each. The folder itself always passes its own defaults down, so a
+    // disabled folder cuts the levels above it and keeps its own star.
+    QString inheritanceMaskForGroup(const QJsonObject& node,
+                                    const QHash<qint64, RouterGroup>& group_by_id,
+                                    const QHash<qint64, qint64>& staged_group_flags) const;
+
     // Stages the flags of |places| as |state| ("enabled", "disabled", "auto" - the last one
     // what Enable stages for a host: the personal choice taken back, and a folder has no such
     // state, only its enabled and disabled exist) and refreshes the tree: the confirmation,
