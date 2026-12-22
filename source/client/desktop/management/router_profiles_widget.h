@@ -62,9 +62,9 @@ class QTreeWidgetItem;
 // inheriting - one per workspace of the node, the other in every workspace of the host
 // together with the removal of its explicit assignments. The two profile columns name what a
 // node actually takes: its own assignments first, then what it inherits up the chain of
-// folders and from its workspace, in the order the router resolves them - an inherited
-// profile marked with "*" and its source named in the tooltip. What is checked is what Apply
-// will send, the draft included.
+// folders and from its workspace, in the order the router resolves them - the inherited
+// profiles are named without a mark of their own and their source is named in the tooltip.
+// What is checked is what Apply will send, the draft included.
 //
 // Nothing of the section is sent at once: creations, edits, deletions, assignment changes and
 // the flags of the inheritance are staged in a draft (RouterProfileDraft) and go out only
@@ -337,10 +337,10 @@ private:
     };
 
     // The column of |kind| for a node the profiles of |in_effect| are in effect for: the names
-    // in the order the router applies them, an inherited one marked with "*", and a tooltip
-    // naming the folder or workspace it comes from. |group_by_id| is the folder-by-id map the
-    // caller built once - the tooltip reads the path of a folder through it, and rebuilding
-    // the map per entry turned the tree rebuild quadratic in the number of folders.
+    // in the order the router applies them, without a mark of their own, and a tooltip naming
+    // the folder or workspace each inherited one comes from. |group_by_id| is the folder-by-id
+    // map the caller built once - the tooltip reads the path of a folder through it, and
+    // rebuilding the map per entry turned the tree rebuild quadratic in the number of folders.
     ProfileColumn profileColumn(
         const QList<RouterProfileParams::EffectiveProfile>& in_effect,
         const QHash<qint64, RouterGroup>& group_by_id) const;

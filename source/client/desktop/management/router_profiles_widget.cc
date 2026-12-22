@@ -853,8 +853,9 @@ void RouterProfilesWidget::rebuildAssignments()
             }
         }
 
-        // The landing space carries "*" the way an inherited profile does - display only, the
-        // node keeps the workspace id in its data.
+        // The landing space carries "*" as its display mark - the router runs new hosts into it
+        // and it is otherwise indistinguishable by name; display only, the node keeps the
+        // workspace id in its data.
         QString display_name = name;
         if (landing)
             display_name = QStringLiteral("*") + display_name;
@@ -964,9 +965,9 @@ void RouterProfilesWidget::rebuildAssignments()
         {
             if (effectiveInheritanceState(node) == 2)
             {
-                // The folder's own defaults, without a star: they are its assignments, not
-                // something it inherited. Nothing of the folders above or of the workspace -
-                // that part stops here, and the row shows the cut as the dash it is.
+                // The folder's own defaults only: they are its assignments, not something it
+                // inherited. Nothing of the folders above or of the workspace - that part
+                // stops here, and the mask in front of the list shows the cut.
                 const QList<RouterProfileParams::EffectiveProfile> own =
                     RouterProfileParams::effectiveProfiles(
                         effective, profiles_, QLatin1String(kScopeSpace),
@@ -1043,14 +1044,14 @@ void RouterProfilesWidget::rebuildAssignments()
             // first, then what it inherits up the chain of folders and from its workspace, in
             // the order the router resolves them. After them come the frozen ones - the applied
             // rows of the journal the resolution no longer lists: the inheritance was turned
-            // off under them and they stay on the host without updates. The star stays on them
-            // as it does on an inherited name - they are not own assignments, the tooltip says
-            // that they are frozen. The journal is the state
-            // the router holds, so a frozen profile is shown before Apply too - it is applied
-            // already - and does not vanish after it. A row is frozen only while its profile
-            // is still reachable as a default when the flags are ignored: a default the draft
-            // takes away (the staged UNASSIGN of an assignment) is not frozen - after Apply the
-            // router removes it, the column must not promise it stays.
+            // off under them and they stay on the host without updates. They are named like the
+            // other inherited profiles, without a mark of their own, and the tooltip says that
+            // they are frozen. The journal is the state the router holds, so a frozen profile
+            // is shown before Apply too - it is applied already - and does not vanish after
+            // it. A row is frozen only while its profile is still reachable as a default when
+            // the flags are ignored: a default the draft takes away (the staged UNASSIGN of an
+            // assignment) is not frozen - after Apply the router removes it, the column must not
+            // promise it stays.
             const auto host_column = [this, &effective, &host_id, &host, &no_defaults,
                                       &space_chain, &workspace_chain,
                                       &group_by_id](const char* kind_name)
@@ -1124,12 +1125,11 @@ void RouterProfilesWidget::rebuildAssignments()
 
                     shown.insert(profile_id);
 
-                    // A profile the host still carries from the defaults it used to take keeps
-                    // the inherited mark: it is not an own assignment of the host, and the
+                    // A profile the host still carries from the defaults it used to take stays
+                    // named as the frozen profile it is - no inherited mark any more, the
                     // tooltip distinguishes the frozen state from the one still updated.
-                    const QString frozen_name = QStringLiteral("*") + profile_name;
-                    frozen_texts.append(frozen_name);
-                    frozen_tips.append(frozen_name + QLatin1String(" - ") +
+                    frozen_texts.append(profile_name);
+                    frozen_tips.append(profile_name + QLatin1String(" - ") +
                                        tr("Applied; the inheritance is turned off - the profile "
                                           "stays on the host without updates."));
                 }
@@ -1283,11 +1283,9 @@ RouterProfilesWidget::ProfileColumn RouterProfilesWidget::profileColumn(
 
     for (const RouterProfileParams::EffectiveProfile& entry : in_effect)
     {
-        // The mark is a single character on purpose: the three columns take a fixed share of
-        // the viewport, and a "(from ...)" suffix on every inherited name would push the rest
-        // of them out of the column. What the mark stands for is spelled out in the tooltip.
-        const QString name =
-            entry.own ? entry.profile_name : QStringLiteral("*") + entry.profile_name;
+        // The names carry no mark of their own: the inheritance is said by the mask in front
+        // of the list, and the tooltip names the place an inherited profile comes over from.
+        const QString& name = entry.profile_name;
 
         texts.append(name);
         tips.append(entry.own || entry.source_id.isEmpty()

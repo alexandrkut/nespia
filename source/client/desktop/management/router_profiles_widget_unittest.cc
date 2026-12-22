@@ -442,7 +442,7 @@ TEST(RouterProfilesWidgetTest, AssignmentsTreeHasTwoProfileColumns)
 //--------------------------------------------------------------------------------------------------
 // The workspace node carries a default like a folder does: the two columns name the workspace
 // defaults by kind - and a host at the root of the workspace takes them over by inheritance,
-// marked with "*" and with the tooltip naming the workspace they come from.
+// with the tooltip naming the workspace they come from.
 TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
 {
     RouterProfilesWidget widget;
@@ -497,17 +497,17 @@ TEST(RouterProfilesWidgetTest, WorkspaceNodeCarriesItsDefaults)
     // Inherited, and marked as such: the workspace carries both and the host takes them over.
     // The mask of a host at the root of a workspace is a single sign - the workspace level
     // still supplies the host with its defaults.
-    EXPECT_EQ(host_item->text(1), "* *office");
-    EXPECT_EQ(host_item->text(2), "* *servers");
+    EXPECT_EQ(host_item->text(1), "* office");
+    EXPECT_EQ(host_item->text(2), "* servers");
     EXPECT_TRUE(host_item->toolTip(0).contains(QLatin1String("default profiles of the workspace")));
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from workspace \"field\"")));
     EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
 }
 
 //--------------------------------------------------------------------------------------------------
-// The landing space is marked with "*" in the tree, the way an inherited profile is: the node
-// shows "*field" while an ordinary space shows its name. The mark is display only - the node
-// data keeps the workspace id, so the arrows and the columns work on the space as before.
+// The landing space is marked with "*" in the tree: the node shows "*field" while an ordinary
+// space shows its name. The mark is display only - the node data keeps the workspace id, so
+// the arrows and the columns work on the space as before.
 TEST(RouterProfilesWidgetTest, LandingWorkspaceIsMarkedWithAStar)
 {
     RouterProfilesWidget widget;
@@ -1124,9 +1124,10 @@ TEST(RouterProfilesWidgetTest, TheQuestionsAndTheDraftEntriesNameTheHostWithItsI
 //--------------------------------------------------------------------------------------------------
 // The columns name what a node actually takes, by inheritance: a host in a chain of folders
 // takes the default of the nearest folder first, then of the folders above it, then of its
-// workspace - every inherited name marked with "*" and the tooltip naming the folder it comes
-// over from. The folder columns agree: a folder takes what its hosts would, its own default
-// first.
+// workspace - every inherited name carries no mark of its own, the mask in front of the list
+// says which levels pass their defaults down, and the tooltip names the folder the profile
+// comes over from. The folder columns agree: a folder takes what its hosts would, its own
+// default first.
 TEST(RouterProfilesWidgetTest, HostColumnShowsTheChainOfFolders)
 {
     RouterProfilesWidget widget;
@@ -1164,12 +1165,12 @@ TEST(RouterProfilesWidgetTest, HostColumnShowsTheChainOfFolders)
     ASSERT_NE(tree, nullptr);
 
     // The host, drawn under the innermost folder: nearest folder first, then its parent, then
-    // the workspace - all of them inherited, all of them marked. The mask reads as three
-    // stars: the two folders and the workspace all still supply the host with defaults.
+    // the workspace - all of them inherited, none marked. The mask reads as three stars: the
+    // two folders and the workspace all still supply the host with defaults.
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), "*** *field, *branch, *office");
-    EXPECT_EQ(host_item->text(2), "*** *servers");
+    EXPECT_EQ(host_item->text(1), "*** field, branch, office");
+    EXPECT_EQ(host_item->text(2), "*** servers");
     EXPECT_TRUE(host_item->toolTip(1).contains(
         QLatin1String("from folder \"field / root / leaf\"")));
     EXPECT_TRUE(host_item->toolTip(2).contains(QLatin1String("from workspace \"field\"")));
@@ -1178,13 +1179,13 @@ TEST(RouterProfilesWidgetTest, HostColumnShowsTheChainOfFolders)
     // the mask reads the workspace and both folders - "***" - exactly as the host below it.
     QTreeWidgetItem* inner_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(inner_item, nullptr);
-    EXPECT_EQ(inner_item->text(1), "*** field, *branch, *office");
+    EXPECT_EQ(inner_item->text(1), "*** field, branch, office");
 
     // The outer folder: its own default and the workspace, the inner folder's out of reach;
     // the mask reads the workspace and this folder - "**".
     QTreeWidgetItem* outer_item = itemAt(tree, { 0 });
     ASSERT_NE(outer_item, nullptr);
-    EXPECT_EQ(outer_item->text(1), "** branch, *office");
+    EXPECT_EQ(outer_item->text(1), "** branch, office");
 
     // The workspace node itself has nothing above it: its defaults stand unmarked, as before.
     QTreeWidgetItem* workspace_item = tree->topLevelItem(0);
@@ -1231,7 +1232,7 @@ TEST(RouterProfilesWidgetTest, HostColumnKeepsTheExplicitAssignmentFirst)
 
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), "** office, *branch, *field");
+    EXPECT_EQ(host_item->text(1), "** office, branch, field");
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("office\n")));
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from folder \"field / servers\"")));
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from workspace \"field\"")));
@@ -1393,7 +1394,7 @@ TEST(RouterProfilesWidgetTest, TheDraftIsVisibleInTheColumnsBeforeApply)
 
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), "** *office");
+    EXPECT_EQ(host_item->text(1), "** office");
     EXPECT_TRUE(host_item->toolTip(1).contains(QLatin1String("from folder \"field / servers\"")));
 }
 
@@ -3287,9 +3288,9 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     // Before the flag: nothing is refused, the folder takes the workspace default and the
     // host takes its explicit assignment first and the inherited one after it.
     ASSERT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** *branch"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** branch"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
-    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, *branch"));
+    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, branch"));
 
     QPushButton* enable =
         widget.findChild<QPushButton*>(QStringLiteral("button_enable_inheritance"));
@@ -3355,9 +3356,9 @@ TEST(RouterProfilesWidgetTest, StagedFlagsTurnTheMarksAndTheColumnsBeforeApply)
     tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
     EXPECT_EQ(itemAt(tree, { 0 })->text(0), QStringLiteral("servers"));
-    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** *branch"));
+    EXPECT_EQ(itemAt(tree, { 0 })->text(1), QStringLiteral("** branch"));
     EXPECT_EQ(itemAt(tree, { 0, 0 })->text(0), QStringLiteral("box"));
-    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, *branch"));
+    EXPECT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, branch"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3396,7 +3397,7 @@ TEST(RouterProfilesWidgetTest, ExplicitAssignmentSurvivesDisablingInheritance)
 
     QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
-    ASSERT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, *branch"));
+    ASSERT_EQ(itemAt(tree, { 0, 0 })->text(1), QStringLiteral("** office, branch"));
 
     // The Disable staged for the host, the way the button stages it.
     ASSERT_TRUE(
@@ -3722,14 +3723,14 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderRowShowsItsOwnDefaultsAndKeepsThem
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
     EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
-    EXPECT_EQ(host_item->text(1), QStringLiteral("-* *test"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("-* test"));
 
     // The legacy "enabled" host reads as auto: the workspace default does not come down
     // through the disabled folder for it either, and it carries no mark of its own.
     QTreeWidgetItem* legacy_item = itemAt(tree, { 0, 1 });
     ASSERT_NE(legacy_item, nullptr);
     EXPECT_EQ(legacy_item->text(0), QStringLiteral("legacy-box"));
-    EXPECT_EQ(legacy_item->text(1), QStringLiteral("-* *test"));
+    EXPECT_EQ(legacy_item->text(1), QStringLiteral("-* test"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3829,11 +3830,12 @@ TEST(RouterProfilesWidgetTest, TheEnableToggleTakesThePersonalChoiceBackToAuto)
 
 //--------------------------------------------------------------------------------------------------
 // The freeze in the column: an applied profile the resolution no longer lists - the inheritance
-// was turned off under it - is still named in the host column, with the inherited star and with a
-// tooltip that says it stays on the host without updates. The effective ones keep their stars,
-// the kind filter holds, the row of another host is not this host's, and a staged flag does not
-// take the frozen name away before Apply - the journal is the state the router holds.
-TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsTheInheritedMarkInTheHostColumn)
+// was turned off under it - is still named in the host column, without a mark of its own, with
+// a tooltip that says it stays on the host without updates. The effective ones are named the
+// same way, the kind filter holds, the row of another host is not this host's, and a staged
+// flag does not take the frozen name away before Apply - the journal is the state the router
+// holds.
+TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsItsNameInTheHostColumn)
 {
     RouterProfilesWidget widget;
 
@@ -3878,19 +3880,19 @@ TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsTheInheritedMarkInTheHostColum
     ASSERT_NE(host_item, nullptr);
 
     // The workspace defaults are refused (the folder is the cut), but the journal says the host
-    // still carries them: both are named with the inherited mark (they are not own assignments),
-    // and the tooltip says they are frozen. The mask reads as the cut workspace and the folder
-    // that keeps supplying its defaults: "-*".
-    EXPECT_EQ(host_item->text(1), QStringLiteral("-* *admin"));
-    EXPECT_EQ(host_item->text(2), QStringLiteral("-* *office"));
+    // still carries them: both are named without a mark of their own (they are not own
+    // assignments), and the tooltip says they are frozen. The mask reads as the cut workspace
+    // and the folder that keeps supplying its defaults: "-*".
+    EXPECT_EQ(host_item->text(1), QStringLiteral("-* admin"));
+    EXPECT_EQ(host_item->text(2), QStringLiteral("-* office"));
     EXPECT_TRUE(host_item->toolTip(1).contains(
         QLatin1String("stays on the host without updates")));
     EXPECT_TRUE(host_item->toolTip(2).contains(
         QLatin1String("stays on the host without updates")));
 
-    // The staged flag reads the same way before Apply: the host in auto takes the default with
-    // its star, and staging the refusal for it leaves the frozen name in the column - the
-    // journal row is what the router holds, the flag only stages what comes next.
+    // The staged flag reads the same way before Apply: the host in auto takes the default,
+    // and staging the refusal for it leaves the frozen name in the column - the journal row is
+    // what the router holds, the flag only stages what comes next.
     RouterGroup open_folder = folderRecord(11, 1, 0, "servers");
 
     RouterProfilesWidgetTestPeer::setState(widget, profiles, assignments, { workspace }, { host },
@@ -3900,7 +3902,7 @@ TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsTheInheritedMarkInTheHostColum
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("** *admin"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("** admin"));
 
     ASSERT_TRUE(RouterProfilesWidgetTestPeer::selectAssignmentNode(widget, QStringLiteral("box")));
     RouterProfilesWidgetTestPeer::stageInheritanceForSelection(widget, QStringLiteral("disabled"));
@@ -3910,7 +3912,7 @@ TEST(RouterProfilesWidgetTest, AFrozenProfileKeepsTheInheritedMarkInTheHostColum
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("-- *admin"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("-- admin"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -3960,12 +3962,12 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
     QTreeWidget* tree = widget.findChild<QTreeWidget*>(QStringLiteral("tree_assignments"));
     ASSERT_NE(tree, nullptr);
 
-    // Both defaults in effect and both carried by the journal: the column shows them with
-    // their stars - nothing is frozen while everything is in effect. The mask of the host
-    // in the enabled folder reads as two stars.
+    // Both defaults in effect and both carried by the journal: the column shows them without
+    // marks of their own - nothing is frozen while everything is in effect. The mask of the
+    // host in the enabled folder reads as two stars.
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("** *admin, *test"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("** admin, test"));
 
     // The default taken off the workspace with the draft - the staged UNASSIGN.
     const QJsonObject workspace_node =
@@ -3980,7 +3982,7 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("** *admin"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("** admin"));
     EXPECT_EQ(itemAt(tree, {})->text(1), QStringLiteral("admin"));
 
     // After Apply the router takes the profile off: its journal row is no longer applied and
@@ -3998,12 +4000,12 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("** *admin"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("** admin"));
 
     // The other side of the rule: a folder with the inheritance off cuts the workspace
     // defaults above it, but the flags are what the freeze looks past - both applied defaults
-    // stay frozen with the inherited star, as they have always been. The mask of the host
-    // under the disabled folder reads as "-*".
+    // stay frozen, as they have always been. The mask of the host under the disabled folder
+    // reads as "-*".
     RouterProfilesWidgetTestPeer::clearDraft(widget);
 
     RouterGroup disabled = folder;
@@ -4016,7 +4018,7 @@ TEST(RouterProfilesWidgetTest, AStagedUnassignOfADefaultLeavesTheHostColumnAtOnc
 
     host_item = itemAt(tree, { 0, 0 });
     ASSERT_NE(host_item, nullptr);
-    EXPECT_EQ(host_item->text(1), QStringLiteral("-* *admin, *test"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("-* admin, test"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -4087,7 +4089,7 @@ TEST(RouterProfilesWidgetTest, TheRootHostMaskReadsTheWorkspaceLevel)
     QTreeWidgetItem* root_item = workspace_item->child(0);
     ASSERT_NE(root_item, nullptr);
     EXPECT_EQ(root_item->text(0), QStringLiteral("root-box"));
-    EXPECT_EQ(root_item->text(1), QStringLiteral("* *office"));
+    EXPECT_EQ(root_item->text(1), QStringLiteral("* office"));
     // The host_config column holds no profiles of its kind: the mask stands in for the dash.
     EXPECT_EQ(root_item->text(2), QStringLiteral("*"));
 
@@ -4160,7 +4162,7 @@ TEST(RouterProfilesWidgetTest, ADisabledFolderAboveCutsTheWorkspaceOfTheHostsIns
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0, 0 });
     ASSERT_NE(host_item, nullptr);
     EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
-    EXPECT_EQ(host_item->text(1), QStringLiteral("-** *office"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("-** office"));
     // The host_config column: the workspace default of that kind is cut and nothing of the
     // kind is left - the mask stands in for the dash.
     EXPECT_EQ(host_item->text(2), QStringLiteral("-**"));
@@ -4212,8 +4214,8 @@ TEST(RouterProfilesWidgetTest, ANestedChainOfFoldersCountsEveryLevelInTheMask)
     QTreeWidgetItem* host_item = itemAt(tree, { 0, 0, 0 });
     ASSERT_NE(host_item, nullptr);
     EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
-    EXPECT_EQ(host_item->text(1), QStringLiteral("*** office, *branch"));
-    EXPECT_EQ(host_item->text(2), QStringLiteral("*** *servers"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("*** office, branch"));
+    EXPECT_EQ(host_item->text(2), QStringLiteral("*** servers"));
 
     // The Disable staged for the folder of the host - through the staging half of the toggle,
     // the question of which is modal and cannot be answered in a test.
@@ -4232,7 +4234,7 @@ TEST(RouterProfilesWidgetTest, ANestedChainOfFoldersCountsEveryLevelInTheMask)
     host_item = itemAt(tree, { 0, 0, 0 });
     ASSERT_NE(host_item, nullptr);
     EXPECT_EQ(host_item->text(0), QStringLiteral("box"));
-    EXPECT_EQ(host_item->text(1), QStringLiteral("--* office, *branch"));
+    EXPECT_EQ(host_item->text(1), QStringLiteral("--* office, branch"));
     EXPECT_EQ(host_item->text(2), QStringLiteral("--*"));
 
     // The Disable staged for the host itself: every level is cut with it, the own assignment
