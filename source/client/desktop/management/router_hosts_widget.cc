@@ -48,7 +48,6 @@
 #include <QToolButton>
 #include <QUuid>
 
-#include <algorithm>
 #include <memory>
 
 #include "base/auto_qpointer.h"

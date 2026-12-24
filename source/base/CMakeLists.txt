@@ -182,7 +182,7 @@ if (ASPIA_ROUTER_ONLY)
     list(FILTER SOURCE_BASE_NET EXCLUDE REGEX "port_mapper")
 
     # The X server is not needed either: the files that talk to it are for the desktop.
-    list(FILTER SOURCE_BASE_LINUX EXCLUDE REGEX "x_server_clipboard|x11_headers")
+    list(FILTER SOURCE_BASE_LINUX EXCLUDE REGEX "x_server_clipboard|x11_headers|x11_util")
 endif()
 
 source_group("" FILES ${SOURCE_BASE} ${SOURCE_BASE_TESTS})

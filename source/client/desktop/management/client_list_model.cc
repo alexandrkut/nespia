@@ -22,8 +22,6 @@
 #include <QIcon>
 #include <QLocale>
 
-#include <algorithm>
-
 #include "base/peer/user.h"
 #include "proto/peer.h"
 #include "proto/router_admin.h"

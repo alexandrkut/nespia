@@ -75,7 +75,7 @@ QString UpdatePlatform::format()
     format = "apk";
 #elif defined(Q_OS_LINUX)
     // ALT Linux has apt-get, but it installs rpm packages.
-    if (LinuxUtil::isAltLinux())
+    if (LinuxUtil::isAltLinux() || LinuxUtil::isSuse())
         format = "rpm";
     else if (!QStandardPaths::findExecutable("apt-get").isEmpty())
         format = "deb";
