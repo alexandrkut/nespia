@@ -99,6 +99,14 @@ set(THIRD_PARTY_LIBS
     unofficial::sqlite3::sqlite3)
 
 if (NOT ASPIA_ROUTER_ONLY)
+    list(APPEND THIRD_PARTY_LIBS dav1d::dav1d)
+endif()
+
+if (NOT ANDROID AND NOT ASPIA_ROUTER_ONLY)
+    list(APPEND THIRD_PARTY_LIBS AOM::aom)
+endif()
+
+if (NOT ASPIA_ROUTER_ONLY)
     # The picture, the sound and the terminal. Only the host and the client have them.
     list(APPEND THIRD_PARTY_LIBS
         Opus::opus

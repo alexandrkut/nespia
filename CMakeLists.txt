@@ -101,6 +101,11 @@ else()
     find_package(unofficial-libvpx CONFIG REQUIRED)
     find_package(unofficial-libwebm CONFIG REQUIRED)
     find_package(unofficial-nayuki-qr-code-generator CONFIG REQUIRED)
+
+    find_package(dav1d REQUIRED)
+    if (NOT ANDROID)
+        find_package(AOM CONFIG REQUIRED)
+    endif()
 endif()
 
 find_package(asio CONFIG REQUIRED)

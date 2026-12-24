@@ -1535,6 +1535,7 @@ void DesktopWindow::sendCapabilities()
 
     add_flag(kFlagVideoVP8, true);
     add_flag(kFlagVideoVP9, true);
+    add_flag(kFlagVideoAV1, !qEnvironmentVariableIsSet("ASPIA_DISABLE_AV1"));
     add_flag(kFlagAudioOpus, true);
 
 #if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
