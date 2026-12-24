@@ -27,7 +27,7 @@
 
 #include <utility>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/peer/user.h"
 #include "common/android/card.h"
 #include "common/android/label.h"

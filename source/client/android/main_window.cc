@@ -28,7 +28,7 @@
 
 #include <optional>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/peer/host_id.h"
 #include "client/android/authorization_window.h"

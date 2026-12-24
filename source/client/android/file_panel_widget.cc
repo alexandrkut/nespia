@@ -23,7 +23,7 @@
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "client/file_error_code.h"
 #include "common/file_platform_util.h"
 #include "common/android/bottom_sheet.h"

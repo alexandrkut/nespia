@@ -27,7 +27,7 @@
 
 #include "base/auto_qpointer.h"
 #include "base/build_config.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/update/update_channel.h"
 #include "client/desktop/management/ui_router_updates_widget.h"
 #include "client/router/router_controller.h"

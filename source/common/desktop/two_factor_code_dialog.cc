@@ -24,7 +24,7 @@
 #include <QRegularExpressionValidator>
 #include <QTimer>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/crypto/totp.h"
 #include "common/desktop/ui_two_factor_code_dialog.h"
 

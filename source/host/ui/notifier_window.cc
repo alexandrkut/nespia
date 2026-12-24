@@ -32,7 +32,7 @@
 #include <QToolButton>
 #include <QWindow>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "common/desktop/session_type.h"
 #include "host/ui/ui_notifier_window.h"

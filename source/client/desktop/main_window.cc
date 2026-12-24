@@ -33,7 +33,7 @@
 
 #include "base/auto_qpointer.h"
 #include "base/peer/host_id.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/update/update_info.h"
 #include "client/config.h"

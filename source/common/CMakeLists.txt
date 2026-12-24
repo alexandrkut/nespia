@@ -35,6 +35,8 @@ list(APPEND SOURCE_COMMON
     file_task.h
     file_task_factory.cc
     file_task_factory.h
+    gui_application.cc
+    gui_application.h
     keycode_converter.cc
     keycode_converter.h
     system_info_constants.cc
@@ -119,8 +121,7 @@ add_library(aspia_common STATIC
 target_link_libraries(aspia_common PRIVATE
     aspia_base
     aspia_proto
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS}
+    ${QT_CORE_LIBS} ${QT_GUI_LIBS}
     ${THIRD_PARTY_LIBS})
 set_property(TARGET aspia_common PROPERTY AUTOMOC ON)
 set_property(TARGET aspia_common PROPERTY AUTORCC ON)
@@ -148,8 +149,7 @@ target_link_libraries(aspia_common_tests PRIVATE
     Qt6::Test
     ${COMMON_TESTS_PLATFORM_LIBS}
     ${THIRD_PARTY_LIBS}
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS})
+    ${QT_CORE_LIBS} ${QT_GUI_LIBS})
 set_property(TARGET aspia_common_tests PROPERTY AUTOMOC ON)
 set_property(TARGET aspia_common_tests PROPERTY AUTOUIC ON)
 set_property(TARGET aspia_common_tests PROPERTY AUTORCC ON)

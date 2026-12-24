@@ -34,5 +34,4 @@ target_link_libraries(aspia_signer PRIVATE
     aspia_proto
     ${SIGNER_PLATFORM_LIBS}
     ${THIRD_PARTY_LIBS}
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS})
+    ${QT_CORE_LIBS})

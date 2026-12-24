@@ -21,7 +21,7 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/version_constants.h"
 #include "base/net/http_file_downloader.h"

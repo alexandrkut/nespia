@@ -18,7 +18,7 @@
 
 #include "client/android/credential_combo_box.h"
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "client/router/router_controller.h"
 #include "client/storage/credential_store.h"

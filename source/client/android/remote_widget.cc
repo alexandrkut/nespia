@@ -28,7 +28,7 @@
 #include <functional>
 
 #include "base/crypto/data_cryptor.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "client/config.h"
 #include "client/android/router_host_editor.h"
 #include "client/android/search_widget.h"

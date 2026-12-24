@@ -19,7 +19,7 @@
 #include "client/router/router_session.h"
 
 #include "base/build_config.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/peer/router_user.h"
 #include "base/serialization.h"

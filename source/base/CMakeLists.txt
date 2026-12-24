@@ -82,14 +82,6 @@ list(APPEND SOURCE_BASE
     version_constants.cc
     version_constants.h)
 
-if (NOT ASPIA_ROUTER_ONLY)
-    # The application with a window. It is a QApplication, so it needs QtGui, and a router
-    # that draws nothing has no use for it.
-    list(APPEND SOURCE_BASE
-        gui_application.cc
-        gui_application.h)
-endif()
-
 if (WIN32)
     list(APPEND SOURCE_BASE
         core_service.h
@@ -236,10 +228,9 @@ add_library(aspia_base STATIC
 set_property(TARGET aspia_base PROPERTY AUTOMOC ON)
 set_property(TARGET aspia_base PROPERTY AUTOUIC ON)
 set_property(TARGET aspia_base PROPERTY AUTORCC ON)
-qt_import_plugins(aspia_base INCLUDE "" EXCLUDE "" INCLUDE_BY_TYPE "" EXCLUDE_BY_TYPE imageformats)
 
 if (WIN32)
-    set(BASE_PLATFORM_LIBS pdh wevtapi)
+    set(BASE_PLATFORM_LIBS pdh setupapi wevtapi wtsapi32)
 endif()
 
 if (LINUX)
@@ -267,7 +258,7 @@ if (APPLE)
 endif()
 
 target_link_libraries(aspia_base PRIVATE aspia_proto
-    ${THIRD_PARTY_LIBS} ${BASE_PLATFORM_LIBS} ${QT_COMMON_LIBS} ${QT_PLATFORM_LIBS})
+    ${THIRD_PARTY_LIBS} ${BASE_PLATFORM_LIBS} ${QT_CORE_LIBS})
 
 if (WIN32)
     set(BASE_TESTS_PLATFORM_LIBS avrt crypt32 dbghelp iphlpapi ws2_32)
@@ -303,12 +294,10 @@ if (NOT ASPIA_ROUTER_ONLY)
         Qt6::Test
         ${BASE_TESTS_PLATFORM_LIBS}
         ${THIRD_PARTY_LIBS}
-        ${QT_COMMON_LIBS}
-        ${QT_PLATFORM_LIBS})
+        ${QT_CORE_LIBS})
     set_property(TARGET aspia_base_tests PROPERTY AUTOMOC ON)
     set_property(TARGET aspia_base_tests PROPERTY AUTOUIC ON)
     set_property(TARGET aspia_base_tests PROPERTY AUTORCC ON)
-    qt_import_plugins(aspia_base_tests INCLUDE "" EXCLUDE "" INCLUDE_BY_TYPE "" EXCLUDE_BY_TYPE imageformats)
 
     add_test(NAME aspia_base_tests COMMAND aspia_base_tests)
 endif()

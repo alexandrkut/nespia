@@ -117,8 +117,7 @@ target_link_libraries(aspia_router_core
     aspia_proto
     OpenSSL::Crypto
     ${Protobuf_LITE_LIBRARIES}
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS}
+    ${QT_CORE_LIBS}
     ${ROUTER_PLATFORM_LIBS})
 
 set_property(TARGET aspia_router_core PROPERTY AUTOMOC ON)
@@ -147,6 +146,10 @@ set_property(TARGET aspia_router PROPERTY AUTOMOC ON)
 set_property(TARGET aspia_router PROPERTY AUTOUIC ON)
 set_property(TARGET aspia_router PROPERTY AUTORCC ON)
 
+if (LINUX)
+    split_symbols(aspia_router)
+endif()
+
 if (NOT ASPIA_ROUTER_ONLY)
     # The tests need the test framework of Qt and of Google, which a build of the router
     # alone does not have.
@@ -161,7 +164,6 @@ if (NOT ASPIA_ROUTER_ONLY)
     set_property(TARGET aspia_router_tests PROPERTY AUTOMOC ON)
     set_property(TARGET aspia_router_tests PROPERTY AUTOUIC ON)
     set_property(TARGET aspia_router_tests PROPERTY AUTORCC ON)
-    qt_import_plugins(aspia_router_tests INCLUDE "" EXCLUDE "" INCLUDE_BY_TYPE "" EXCLUDE_BY_TYPE imageformats)
 
     add_test(NAME aspia_router_tests COMMAND aspia_router_tests)
 endif()

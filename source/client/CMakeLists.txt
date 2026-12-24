@@ -257,8 +257,7 @@ target_link_libraries(aspia_client_core
     aspia_common
     aspia_proto
     ${CLIENT_PLATFORM_LIBS}
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS}
+    ${QT_CORE_LIBS} ${QT_GUI_LIBS}
     ${THIRD_PARTY_LIBS})
 
 set_property(TARGET aspia_client_core PROPERTY AUTOMOC ON)
@@ -283,6 +282,7 @@ qt_import_plugins(aspia_client INCLUDE "" EXCLUDE "" INCLUDE_BY_TYPE imageformat
 
 if (LINUX)
     qt_import_plugins(aspia_client INCLUDE Qt6::QComposePlatformInputContextPlugin)
+    split_symbols(aspia_client)
 endif()
 
 if (ANDROID)

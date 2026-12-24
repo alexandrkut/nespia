@@ -23,7 +23,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/serialization.h"
 #include "base/net/tcp_channel.h"

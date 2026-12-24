@@ -20,7 +20,7 @@
 
 #include <QVBoxLayout>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/os_account.h"
 #include "base/crypto/secure_string.h"

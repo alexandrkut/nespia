@@ -18,7 +18,7 @@
 
 #include "client/router/router_controller.h"
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/serialization.h"
 #include "base/version_constants.h"

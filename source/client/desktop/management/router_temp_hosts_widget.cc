@@ -28,7 +28,7 @@
 #include <QVBoxLayout>
 
 #include "base/auto_qpointer.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/shared_pointer.h"
 #include "base/time_types.h"

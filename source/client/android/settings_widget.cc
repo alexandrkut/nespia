@@ -29,7 +29,7 @@
 
 #include "base/auto_qpointer.h"
 #include "base/build_config.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "client/android/biometric_gate.h"
 #include "client/android/credentials_widget.h"
 #include "client/android/master_password_dialog.h"

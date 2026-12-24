@@ -26,7 +26,7 @@
 #include "version.h"
 #include "base/build_config.h"
 #include "base/core_application.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/service_controller.h"
 #include "base/threading/asio_event_dispatcher.h"

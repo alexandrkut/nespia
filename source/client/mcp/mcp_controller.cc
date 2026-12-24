@@ -22,7 +22,7 @@
 
 #include <algorithm>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "client/config.h"
 #include "client/mcp/mcp_worker.h"

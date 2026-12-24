@@ -28,7 +28,7 @@
 
 #include "base/build_config.h"
 #include "base/crypto/secure_string.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/version_constants.h"
 #include "common/android/about_widget.h"
 #include "common/android/button.h"

@@ -67,7 +67,7 @@ if (ANDROID)
         aspia_base
         aspia_common
         aspia_proto
-        ${QT_COMMON_LIBS}
+        ${QT_CORE_LIBS} ${QT_GUI_LIBS}
         ${THIRD_PARTY_LIBS})
     set_property(TARGET aspia_host PROPERTY AUTOMOC ON)
     set_property(TARGET aspia_host PROPERTY AUTORCC ON)
@@ -318,8 +318,7 @@ target_link_libraries(aspia_host_core
     aspia_common
     aspia_proto
     ${HOST_PLATFORM_LIBS}
-    ${QT_COMMON_LIBS}
-    ${QT_PLATFORM_LIBS}
+    ${QT_CORE_LIBS} ${QT_GUI_LIBS}
     ${THIRD_PARTY_LIBS})
 
 set_property(TARGET aspia_host_core PROPERTY AUTOMOC ON)
@@ -395,6 +394,7 @@ qt_import_plugins(aspia_host INCLUDE "" EXCLUDE "" INCLUDE_BY_TYPE imageformats 
 
 if (LINUX)
     qt_import_plugins(aspia_host INCLUDE Qt6::QComposePlatformInputContextPlugin)
+    split_symbols(aspia_host)
 endif()
 
 add_executable(aspia_host_tests ${SOURCE_HOST_TESTS} ${SOURCE_HOST_WORKERS_TESTS})

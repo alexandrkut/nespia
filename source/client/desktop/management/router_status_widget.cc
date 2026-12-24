@@ -25,7 +25,7 @@
 #include <QPushButton>
 #include <QTreeWidget>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "client/desktop/management/ui_router_status_widget.h"
 #include "client/router/router_controller.h"

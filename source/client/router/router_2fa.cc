@@ -26,7 +26,7 @@
 #include <algorithm>
 
 #include "base/crypto/os_crypt.h"
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/serialization.h"
 #include "client/router/router_controller.h"

@@ -21,7 +21,7 @@
 #include <QCloseEvent>
 #include <QTimer>
 
-#include "base/gui_application.h"
+#include "common/gui_application.h"
 #include "base/logging.h"
 #include "base/process_util.h"
 #include "base/version_constants.h"

@@ -50,59 +50,41 @@ add_definitions(#-DQT_NO_CAST_FROM_ASCII
                 -DQT_NO_CAST_FROM_BYTEARRAY
                 -DQT_USE_QSTRINGBUILDER)
 
-# The parts of Qt that every component needs, and the parts that only the ones with a
+# The parts of Qt that the console components need, and the parts that only the ones with a
 # window need. The router draws nothing, so it is built with the first list alone, and
 # then QtGui is not built at all.
-set(QT_CORE_LIBS
-    Qt6::Core
-    Qt6::Network)
-
-set(QT_GUI_LIBS
-    Qt6::Gui
-    Qt6::Widgets
-    Qt6::Svg
-    Qt6::Xml)
-
-set(QT_COMMON_LIBS ${QT_CORE_LIBS})
-
-if (NOT ASPIA_ROUTER_ONLY)
-    list(APPEND QT_COMMON_LIBS ${QT_GUI_LIBS})
-endif()
+set(QT_CORE_LIBS Qt6::Core Qt6::Network Qt6::Xml)
+set(QT_GUI_LIBS Qt6::Gui Qt6::Widgets Qt6::Svg)
 
 if (NOT ANDROID)
-    if (NOT ASPIA_ROUTER_ONLY)
-        list(APPEND QT_COMMON_LIBS
-            Qt6::DeviceDiscoverySupportPrivate
-            Qt6::FbSupportPrivate
-            Qt6::QICOPlugin
-            Qt6::PrintSupport Qt6::PrintSupport_resources_1 Qt6::PrintSupport_resources_2
-            Qt6::Widgets_resources_1 Qt6::Widgets_resources_2)
-    endif()
+    list(APPEND QT_GUI_LIBS
+        Qt6::DeviceDiscoverySupportPrivate
+        Qt6::FbSupportPrivate
+        Qt6::QICOPlugin
+        Qt6::PrintSupport Qt6::PrintSupport_resources_1 Qt6::PrintSupport_resources_2
+        Qt6::Widgets_resources_1 Qt6::Widgets_resources_2)
 endif()
 
 if (WIN32)
-    # The platform plugin of Qt puts a window on the screen; a router has none.
-    if (NOT ASPIA_ROUTER_ONLY)
-        set(QT_PLATFORM_LIBS Qt6::QWindowsIntegrationPlugin)
-    endif()
+    list(APPEND QT_GUI_LIBS Qt6::QWindowsIntegrationPlugin)
 endif()
 
 if (LINUX)
-    if (ASPIA_ROUTER_ONLY)
-        set(QT_PLATFORM_LIBS Qt6::DBus)
-    else()
-        set(QT_PLATFORM_LIBS
-            Qt6::XcbQpaPrivate
-            Qt6::DBus)
-    endif()
+    list(APPEND QT_CORE_LIBS Qt6::DBus)
+    list(APPEND QT_GUI_LIBS Qt6::XcbQpaPrivate)
 endif()
 
 if (APPLE)
-    if (NOT ASPIA_ROUTER_ONLY)
-        set(QT_PLATFORM_LIBS
-            Qt6::OpenGL
-            Qt6::QMacStylePlugin)
+    list(APPEND QT_GUI_LIBS Qt6::OpenGL Qt6::QMacStylePlugin)
+endif()
+
+if (ASPIA_ROUTER_ONLY)
+    # A router draws nothing: the window parts of Qt are not even looked for in this build.
+    set(QT_CORE_LIBS Qt6::Core Qt6::Network)
+    if (LINUX)
+        list(APPEND QT_CORE_LIBS Qt6::DBus)
     endif()
+    set(QT_GUI_LIBS "")
 endif()
 
 # The libraries that every component needs. The router speaks the protocol, keeps the
@@ -157,11 +139,11 @@ endif()
 if (MSVC)
     # C++ compliller flags.
     # /Zi enables PDB with source and line info so the crash handler can symbolize frames.
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /W3 /MP /Zi")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /W3 /MP /Zi /volatileMetadata-")
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /W3 /MP")
 
     # C compiller flags.
-    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /W3 /MP /Zi")
+    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /W3 /MP /Zi /volatileMetadata-")
     set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} /W3 /MP")
 
     if (${CMAKE_CL_64} EQUAL 0)
@@ -179,11 +161,11 @@ endif()
 
 if (LINUX)
     # C++ compliller flags.
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -fPIC")
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -fPIC -g1")
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fPIC")
 
     # C compiller flags.
-    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -fPIC")
+    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -fPIC -g1")
     set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -fPIC")
 endif()
 
