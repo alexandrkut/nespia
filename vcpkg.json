@@ -2,6 +2,10 @@
   "name": "aspia",
   "version-string": "latest",
   "dependencies": [
+    {
+      "name": "aom",
+      "platform": "!android"
+    },
     "asio",
     {
       "name": "curl",
@@ -14,17 +18,18 @@
         }
       ]
     },
+    "dav1d",
     "gtest",
+    {
+      "name": "harfbuzz",
+      "default-features": false,
+      "platform": "!android"
+    },
     {
       "name": "icu",
       "platform": "linux | osx"
     },
-    {
-      "name": "libvpx",
-      "features": [
-        "realtime"
-      ]
-    },
+    "libvpx",
     "libwebm",
     "libjpeg-turbo",
     "libyuv",
@@ -62,10 +67,6 @@
         "doubleconversion",
         {
           "name": "fontconfig",
-          "platform": "linux"
-        },
-        {
-          "name": "xrender",
           "platform": "linux"
         },
         {

@@ -136,6 +136,7 @@ $candleArch = switch ($Architecture) {
     'x64'     { 'x64' }
     'x86_64'  { 'x64' }
     'x86'     { 'x86' }
+    'arm64'   { 'arm64' }
     default   { throw "Architecture not known to candle: $Architecture" }
 }
 
@@ -166,7 +167,7 @@ try
     # The cultures are loaded in the order of the precedence: the strings of the translation of
     # the package win, and the English ones fill the gaps: the extensions of the installer have
     # no translation in Russian.
-    & (Join-Path $wix 'light.exe') -sval -out $msi -cultures:"$Language;en-us" @extensions -loc $wxl `
+    & (Join-Path $wix 'light.exe') -sval -dcl:high -out $msi -cultures:"$Language;en-us" @extensions -loc $wxl `
         "$stage\$Product.wixobj"
     if ($LASTEXITCODE -ne 0) { throw "light failed with $LASTEXITCODE" }
 
