@@ -28,6 +28,7 @@
 #include "common/desktop/diagnostics.h"
 #include "common/desktop/ui_about_dialog.h"
 
+#include <aom/aom_codec.h>
 #include <asio/version.hpp>
 #include <curl/curl.h>
 #include <enet/enet.h>
@@ -54,14 +55,16 @@ const char* kThirdParty[] =
 {
     "asio &copy; 2003-2018 Christopher M. Kohlhoff; Boost Software License 1.0",
     "curl &copy; 1996-2022 Daniel Stenberg, and many contributors; CURL License",
+    "dav1d &copy; 2018-2025 VideoLAN and dav1d authors; BSD 2-Clause License",
     "enet &copy; 2002-2024 Lee Salzman; MIT License",
+    "libaom &copy; 2016, Alliance for Open Media; BSD 2-Clause License",
     "libvpx &copy; 2010, The WebM Project authors; BSD 3-Clause License",
     "libvterm &copy; 2008 Paul Evans; MIT License",
     "libwebm &copy; 2010, Google Inc.; BSD 3-Clause License",
     "libyuv &copy; 2011 The LibYuv Project Authors; BSD 3-Clause License",
     "miniupnpc &copy; 2005-2025 Thomas Bernard; BSD 3-Clause License",
     "nayuki-qr-code-generator &copy; 2022 Project Nayuki; MIT License",
-    "openssl &copy; 1998-2018 The OpenSSL Project; OpenSSL License",
+    "openssl &copy; 1998-2018 The OpenSSL Project; Apache License 2.0",
     "opus &copy; 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry,"
         " CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo; BSD License",
     "protobuf &copy; 2014 Google Inc.; BSD 3-Clause License",
@@ -72,6 +75,24 @@ const char* kThirdParty[] =
 #if defined(Q_OS_MACOS)
     "portaudio &copy; 1999-2000 Ross Bencina and Phil Burk; MIT License",
 #endif // defined(Q_OS_MACOS)
+
+#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
+    "icu &copy; 1991-2026 Unicode, Inc.; ICU License",
+#endif // defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
+
+#if defined(Q_OS_LINUX)
+    "wayland &copy; 2008-2012 Kristian H&oslash;gsberg, Intel Corporation, Benjamin Franzke, Collabora, Ltd.;"
+        " MIT License",
+    "wayland-protocols &copy; 2017 Red Hat Inc.; MIT License",
+    "wlr-protocols &copy; 2018-2019 Simon Ser, Andri Yngvason; MIT License",
+#endif // defined(Q_OS_LINUX)
+};
+
+const char* kGraphicsAndFonts[] =
+{
+    "Icons8; Universal Multimedia License Agreement for Icons8",
+    "JetBrains Mono &copy; 2020 The JetBrains Mono Project Authors; SIL Open Font License 1.1",
+    "Material Symbols &copy; Google LLC; Apache License 2.0"
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -134,9 +155,8 @@ AboutDialog::AboutDialog(const QString& application_name, QWidget* parent, const
             .arg(tr("Home page:"), kHomeLink);
     QString third_party =
         createList(tr("Third-party components"), kThirdParty, std::size(kThirdParty));
-    QString icons =
-        "<b>" + tr("Graphics and images") + "</b><br>&bull; " +
-        tr("Icons by %1").arg("<a href='https://icons8.com'>Icons8</a>");
+    QString graphics_and_fonts =
+        createList(tr("Graphics and fonts"), kGraphicsAndFonts, std::size(kGraphicsAndFonts));
 
     QString html;
 
@@ -146,7 +166,7 @@ AboutDialog::AboutDialog(const QString& application_name, QWidget* parent, const
     html += "<p>" + links + "</p>";
     html += "<p>" + developers + "</p>";
     html += "<p>" + third_party + "</p>";
-    html += "<p>" + icons + "</p>";
+    html += "<p>" + graphics_and_fonts + "</p>";
     html += "</body><html>";
 
     ui->text_edit->setHtml(html);
@@ -213,6 +233,7 @@ AboutDialog::AboutDialog(const QString& application_name, QWidget* parent, const
     add_version("enet", QString("%1.%2.%3")
         .arg(ENET_VERSION_MAJOR).arg(ENET_VERSION_MINOR).arg(ENET_VERSION_PATCH));
 
+    add_version("libaom", aom_codec_version_str());
     add_version("libvpx", vpx_codec_version_str());
     add_version("libyuv", QString::number(LIBYUV_VERSION));
     add_version("openssl", OpenSSL_version(OPENSSL_VERSION));

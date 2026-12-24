@@ -19,6 +19,7 @@
 #include "client/desktop/file_transfer/file_transfer_window.h"
 
 #include "base/logging.h"
+#include "base/net/udp_channel.h"
 #include "client/file_error_code.h"
 #include "client/desktop/file_transfer/address_bar_model.h"
 #include "client/desktop/file_transfer/file_mime_data.h"
@@ -32,7 +33,6 @@
 
 namespace {
 
-const char kGeometryKey[] = "geometry";
 const char kSplitterKey[] = "splitter";
 const char kLocalPanelKey[] = "local_panel";
 const char kRemotePanelKey[] = "remote_panel";
@@ -70,8 +70,7 @@ FileTransferWindow::~FileTransferWindow()
 //--------------------------------------------------------------------------------------------------
 QVariantMap FileTransferWindow::saveState() const
 {
-    QVariantMap state;
-    state.insert(kGeometryKey, isWindow() ? saveGeometry() : window_geometry_);
+    QVariantMap state = ClientWindow::saveState();
     state.insert(kSplitterKey, ui->splitter->saveState());
     state.insert(kLocalPanelKey, ui->local_panel->saveState());
     state.insert(kRemotePanelKey, ui->remote_panel->saveState());
@@ -81,8 +80,7 @@ QVariantMap FileTransferWindow::saveState() const
 //--------------------------------------------------------------------------------------------------
 void FileTransferWindow::restoreState(const QVariantMap& state)
 {
-    window_geometry_ = state.value(kGeometryKey).toByteArray();
-    restoreGeometry(window_geometry_);
+    ClientWindow::restoreState(state);
     ui->splitter->restoreState(state.value(kSplitterKey).toByteArray());
     ui->local_panel->restoreState(state.value(kLocalPanelKey).toMap());
     ui->remote_panel->restoreState(state.value(kRemotePanelKey).toMap());
@@ -103,6 +101,8 @@ void FileTransferWindow::onInternalReset()
 
     if (!ui->remove_widget->isHidden())
         ui->remove_widget->stop();
+
+    ui->remote_panel->setPanelName(tr("Remote Computer"));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -139,6 +139,9 @@ void FileTransferWindow::onRegisterWorkers()
             file_worker_, &FileWorker::onRemoveRequest, Qt::QueuedConnection);
     connect(this, &FileTransferWindow::sig_transferRequest,
             file_worker_, &FileWorker::onTransferRequest, Qt::QueuedConnection);
+
+    connect(networkWorker(), &NetworkWorker::sig_metrics,
+            this, &FileTransferWindow::onNetworkMetrics, Qt::QueuedConnection);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -543,6 +546,16 @@ void FileTransferWindow::onRemoveWidgetFinished()
 }
 
 //--------------------------------------------------------------------------------------------------
+void FileTransferWindow::onNetworkMetrics(const NetworkWorker::Metrics& metrics)
+{
+    QString connection_type = "TCP";
+    if (metrics.udp_method != UdpMethod::DISABLED)
+        connection_type = "UDP " + UdpChannel::methodToString(metrics.udp_method);
+
+    ui->remote_panel->setPanelName(QString("%1 (%2)").arg(tr("Remote Computer"), connection_type));
+}
+
+//--------------------------------------------------------------------------------------------------
 void FileTransferWindow::transferItems(
     FileTransfer::Type type, const QString& source_path, const QString& target_path,
     const QList<FileTransfer::Item>& items)
@@ -567,11 +580,9 @@ void FileTransferWindow::transferItems(
             Qt::QueuedConnection);
     connect(transfer, &FileTransfer::sig_errorOccurred, ui->transfer_widget, &FileTransferWidget::errorOccurred,
             Qt::QueuedConnection);
-    connect(transfer, &FileTransfer::sig_progressChanged, ui->transfer_widget, &FileTransferWidget::setCurrentProgress,
-            Qt::QueuedConnection);
     connect(transfer, &FileTransfer::sig_currentItemChanged, ui->transfer_widget, &FileTransferWidget::setCurrentItem,
             Qt::QueuedConnection);
-    connect(transfer, &FileTransfer::sig_currentSpeedChanged, ui->transfer_widget, &FileTransferWidget::setCurrentSpeed,
+    connect(transfer, &FileTransfer::sig_metrics, ui->transfer_widget, &FileTransferWidget::onMetrics,
             Qt::QueuedConnection);
 
     connect(ui->transfer_widget, &FileTransferWidget::sig_action, transfer, &FileTransfer::setAction,

@@ -1087,6 +1087,7 @@ void MainWindow::onConnect(const HostConfig& host, proto::peer::SessionType sess
         int index = ui->tabs->indexOf(client_tab);
         ui->tabs->tabBar()->setTabVisible(index, false);
         client_tab->detachToWindow();
+        ClientTab::restoreWindowState(client_window);
     }
 }
 

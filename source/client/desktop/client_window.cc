@@ -54,6 +54,7 @@ const Seconds kConnectionAttemptTimeout{ 20 };
 const Seconds kReconnectDelay{ 10 };
 const Seconds kReconnectRetryDelay { 5 };
 const Minutes kReconnectBudget { 5 };
+const char kGeometryKey[] = "geometry";
 
 //--------------------------------------------------------------------------------------------------
 qint64 nextClientId()
@@ -180,13 +181,17 @@ void ClientWindow::applySettings()
 //--------------------------------------------------------------------------------------------------
 QVariantMap ClientWindow::saveState() const
 {
-    return {};
+    QVariantMap state;
+    state.insert(kGeometryKey, isWindow() ? saveGeometry() : window_geometry_);
+    return state;
 }
 
 //--------------------------------------------------------------------------------------------------
-void ClientWindow::restoreState(const QVariantMap& /* state */)
+void ClientWindow::restoreState(const QVariantMap& state)
 {
-    // Nothing
+    window_geometry_ = state.value(kGeometryKey).toByteArray();
+    if (isWindow())
+        restoreGeometry(window_geometry_);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -72,9 +72,7 @@ public:
     // implementation does nothing; sessions that read from Settings (e.g. DesktopWindow) override.
     virtual void applySettings();
 
-    // Serializes session-window-specific UI state (e.g. desktop toolbar pin/scale/pause flags) to
-    // an opaque blob persisted by the container as part of Tab state. The default implementation
-    // returns an empty blob; sessions with persistent UI state (e.g. DesktopWindow) override.
+    // The tab state contains the UI state of the window.
     virtual QVariantMap saveState() const;
     virtual void restoreState(const QVariantMap& state);
 
@@ -192,6 +190,7 @@ private:
     QTimer* reconnect_delay_timer_ = nullptr;
     QTimer* countdown_timer_ = nullptr;
     QList<QAction*> session_connect_actions_;
+    QByteArray window_geometry_;
 
     std::unique_ptr<WorkerManager> worker_manager_;
     QPointer<NetworkWorker> network_worker_;

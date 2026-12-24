@@ -241,6 +241,8 @@ ManagementTab::ManagementTab(QWidget* parent)
     connect(router_relays_widget_, &RouterRelaysWidget::sig_contextMenu,
             this, &ManagementTab::onRelayContextMenu);
 
+    connect(router_access_log_widget_, &RouterAccessLogWidget::sig_currentChanged,
+            this, &ManagementTab::updateActionsState);
     connect(router_access_log_widget_, &RouterAccessLogWidget::sig_contextMenu,
             this, &ManagementTab::onAccessLogContextMenu);
 
@@ -307,6 +309,7 @@ ManagementTab::ManagementTab(QWidget* parent)
     connect(ui->action_host_telemetry, &QAction::triggered, this, &ManagementTab::onHostTelemetryAction);
     connect(ui->action_update_approval, &QAction::triggered, this, &ManagementTab::onChangeUpdateApprovalAction);
     connect(ui->action_update_check, &QAction::triggered, this, &ManagementTab::onCheckUpdatesAction);
+    connect(ui->action_access_log_entry, &QAction::triggered, this, &ManagementTab::onAccessLogEntryAction);
     connect(ui->action_online_check, &QAction::toggled, this, &ManagementTab::onOnlineCheckToggled);
     connect(session_connect_group, &QActionGroup::triggered, this, &ManagementTab::onConnectAction);
 
@@ -335,6 +338,7 @@ ManagementTab::ManagementTab(QWidget* parent)
         ui->action_host_remove, ui->action_disconnect
     });
     addActions(ActionRole::EDIT, { ui->action_update_check, ui->action_update_approval });
+    addActions(ActionRole::EDIT, { ui->action_access_log_entry });
     addActions(ActionRole::ACTION,
     {
         ui->action_desktop_connect, ui->action_terminal_connect, ui->action_file_transfer_connect,
@@ -1490,6 +1494,9 @@ void ManagementTab::onAccessLogContextMenu(const QPoint& pos, int column)
 
     AutoQPointer<QMenu> menu(new QMenu(this));
 
+    menu->addAction(ui->action_access_log_entry);
+    menu->addSeparator();
+
     const QIcon copy_icon(":/img/copy.svg");
     QAction* copy_row = menu->addAction(copy_icon, tr("Copy Row"));
     QAction* copy_col = menu->addAction(copy_icon, tr("Copy Value"));
@@ -2155,6 +2162,13 @@ void ManagementTab::onCheckUpdatesAction()
 }
 
 //--------------------------------------------------------------------------------------------------
+void ManagementTab::onAccessLogEntryAction()
+{
+    if (current_content_ == router_access_log_widget_)
+        router_access_log_widget_->onShowEntry();
+}
+
+//--------------------------------------------------------------------------------------------------
 void ManagementTab::onOnlineCheckToggled(bool checked)
 {
     UserSettings().setOnlineCheckEnabled(checked);
@@ -2311,6 +2325,7 @@ void ManagementTab::updateActionsState()
     ui->action_host_telemetry->setVisible(false);
     ui->action_update_approval->setVisible(false);
     ui->action_update_check->setVisible(false);
+    ui->action_access_log_entry->setVisible(false);
     ui->action_online_check->setVisible(false);
     ui->action_desktop_connect->setVisible(false);
     ui->action_file_transfer_connect->setVisible(false);
@@ -2416,6 +2431,10 @@ void ManagementTab::updateActionsState()
     {
         ui->action_update_check->setVisible(true);
         ui->action_update_approval->setVisible(router_updates_widget_->canChangeApproval());
+    }
+    else if (sidebar_item && sidebar_item->itemType() == SidebarItem::ROUTER_ACCESS_LOG)
+    {
+        ui->action_access_log_entry->setVisible(router_access_log_widget_->hasCurrentEntry());
     }
 
     // The address book is saved and restored as a whole, the router included, so its actions go with
