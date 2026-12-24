@@ -20,6 +20,7 @@
 #define CLIENT_AUDIO_PLAYER_H
 
 #include <QtClassHelperMacros>
+#include <QtTypes>
 
 #include <atomic>
 #include <memory>
@@ -39,11 +40,13 @@ public:
 
     static std::unique_ptr<AudioPlayer> create();
     void addPacket(std::unique_ptr<proto::audio::Packet> packet);
+    void setVolume(int percent);
 
 private:
     AudioPlayer();
     bool init();
     size_t onMoreDataRequired(void* data, size_t size);
+    void applyVolume(qint16* samples, size_t count);
 
     std::unique_ptr<AudioOutput> output_;
 
@@ -55,6 +58,9 @@ private:
 
     // Bytes of audio in both queues, which is how far the playback lags behind.
     std::atomic<size_t> queued_bytes_{ 0 };
+
+    std::atomic<float> volume_{ 1.0f };
+    float applied_volume_ = 1.0f;
 
     Q_DISABLE_COPY_MOVE(AudioPlayer)
 };

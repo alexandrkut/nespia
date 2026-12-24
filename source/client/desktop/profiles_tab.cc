@@ -18,9 +18,13 @@
 
 #include "client/desktop/profiles_tab.h"
 
+#include <QEvent>
 #include <QFileDialog>
 #include <QInputDialog>
+#include <QKeyEvent>
+#include <QMenu>
 #include <QScreen>
+#include <QScrollBar>
 
 #include "base/auto_qpointer.h"
 #include "base/logging.h"
@@ -31,6 +35,8 @@
 #include "common/desktop/msg_box.h"
 
 namespace {
+
+const char kSplitterKey[] = "splitter";
 
 // Most common screen resolutions offered in addition to the client's own monitors.
 const QSize kPredefinedResolutions[] =
@@ -99,6 +105,10 @@ ProfilesTab::ProfilesTab(QWidget* parent)
     ui->scroll_profiles->viewport()->setAutoFillBackground(false);
     ui->scroll_profiles->widget()->setAutoFillBackground(false);
 
+    ui->splitter->setCollapsible(ui->splitter->indexOf(ui->list_profiles), false);
+    ui->splitter->setCollapsible(ui->splitter->indexOf(ui->profile_pane), false);
+    ui->profiles_body->installEventFilter(this);
+
     ui->combo_resolution->addItem(tr("None"), QSize());
     const QList<QSize> resolutions = availableResolutions();
     for (const QSize& resolution : std::as_const(resolutions))
@@ -114,13 +124,16 @@ ProfilesTab::ProfilesTab(QWidget* parent)
     connect(RouterController::instance(), &RouterController::sig_profilesChanged,
             this, &ProfilesTab::onProfilesChanged);
 
-    connect(ui->combo_profile, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &ProfilesTab::onProfileChanged);
+    ui->list_profiles->installEventFilter(this);
+    ui->list_profiles->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    connect(ui->list_profiles, &QListWidget::currentRowChanged, this, &ProfilesTab::onProfileChanged);
+    connect(ui->list_profiles, &QListWidget::itemDoubleClicked, this, &ProfilesTab::onRenameProfile);
+    connect(ui->list_profiles, &QWidget::customContextMenuRequested, this, &ProfilesTab::onContextMenu);
     connect(ui->action_add, &QAction::triggered, this, &ProfilesTab::onAddProfile);
     connect(ui->action_rename, &QAction::triggered, this, &ProfilesTab::onRenameProfile);
     connect(ui->action_delete, &QAction::triggered, this, &ProfilesTab::onDeleteProfile);
 
-    connect(ui->checkbox_audio, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->checkbox_clipboard, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->checkbox_cursor_shape, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->checkbox_enable_cursor_pos, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
@@ -129,6 +142,19 @@ ProfilesTab::ProfilesTab(QWidget* parent)
     connect(ui->checkbox_lock_at_disconnect, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->checkbox_block_remote_input, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->checkbox_send_key_combinations, &QCheckBox::toggled, this, &ProfilesTab::onDesktopFeatureChanged);
+
+    connect(ui->slider_audio_volume, &QSlider::sliderMoved, this, &ProfilesTab::onAudioVolumeChanged);
+    connect(ui->slider_audio_volume, &QSlider::valueChanged, this, &ProfilesTab::onAudioVolumeChanged);
+    connect(ui->slider_audio_volume, &QSlider::valueChanged, this, &ProfilesTab::onDesktopFeatureChanged);
+    connect(ui->button_audio_min, &QToolButton::clicked, this, [this]()
+    {
+        ui->slider_audio_volume->setValue(ui->slider_audio_volume->minimum());
+    });
+    connect(ui->button_audio_max, &QToolButton::clicked, this, [this]()
+    {
+        ui->slider_audio_volume->setValue(ui->slider_audio_volume->maximum());
+    });
+
     connect(ui->combo_resolution, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &ProfilesTab::onDesktopFeatureChanged);
     connect(ui->combo_quality, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -157,13 +183,24 @@ ProfilesTab::~ProfilesTab()
 //--------------------------------------------------------------------------------------------------
 QVariantMap ProfilesTab::saveState()
 {
-    return QVariantMap();
+    QVariantMap state;
+    state.insert(kSplitterKey, ui->splitter->saveState());
+    return state;
 }
 
 //--------------------------------------------------------------------------------------------------
-void ProfilesTab::restoreState(const QVariantMap& /* state */)
+void ProfilesTab::restoreState(const QVariantMap& state)
 {
-    // Nothing
+    const QByteArray splitter_state = state.value(kSplitterKey).toByteArray();
+    if (!splitter_state.isEmpty())
+    {
+        ui->splitter->restoreState(splitter_state);
+    }
+    else
+    {
+        constexpr int kProfileListWidth = 200;
+        ui->splitter->setSizes({ kProfileListWidth, width() - kProfileListWidth });
+    }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -179,9 +216,43 @@ void ProfilesTab::deactivate()
 }
 
 //--------------------------------------------------------------------------------------------------
+bool ProfilesTab::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == ui->list_profiles && event->type() == QEvent::KeyPress)
+    {
+        switch (static_cast<QKeyEvent*>(event)->key())
+        {
+            case Qt::Key_Insert:
+                onAddProfile();
+                return true;
+
+            case Qt::Key_Delete:
+                onDeleteProfile();
+                return true;
+
+            case Qt::Key_F2:
+                onRenameProfile();
+                return true;
+
+            default:
+                break;
+        }
+    }
+    else if (watched == ui->profiles_body && event->type() == QEvent::LayoutRequest)
+    {
+        const int content_width = ui->profiles_body->minimumSizeHint().width();
+        ui->scroll_profiles->setMinimumWidth(
+            content_width + ui->scroll_profiles->verticalScrollBar()->sizeHint().width());
+        ui->label_unsupported->setMinimumWidth(content_width);
+    }
+
+    return Tab::eventFilter(watched, event);
+}
+
+//--------------------------------------------------------------------------------------------------
 void ProfilesTab::onProfileChanged()
 {
-    LOG(INFO) << "[ACTION] Profile changed:" << ui->combo_profile->currentData().toLongLong();
+    LOG(INFO) << "[ACTION] Profile changed:" << currentProfileId();
     showProfile();
 }
 
@@ -213,7 +284,7 @@ void ProfilesTab::onRenameProfile()
 {
     LOG(INFO) << "[ACTION] Rename profile";
 
-    const qint64 profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 profile_id = currentProfileId();
     if (profile_id <= 0)
         return;
 
@@ -254,12 +325,12 @@ void ProfilesTab::onDeleteProfile()
 {
     LOG(INFO) << "[ACTION] Delete profile";
 
-    const qint64 profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 profile_id = currentProfileId();
     if (profile_id <= 0)
         return;
 
     if (MsgBox::question(this,
-            tr("Are you sure you want to delete profile \"%1\"?").arg(ui->combo_profile->currentText()),
+            tr("Are you sure you want to delete profile \"%1\"?").arg(ui->list_profiles->currentItem()->text()),
             MsgBox::Yes | MsgBox::No) != MsgBox::Yes)
     {
         return;
@@ -277,13 +348,30 @@ void ProfilesTab::onDeleteProfile()
 }
 
 //--------------------------------------------------------------------------------------------------
+void ProfilesTab::onContextMenu(const QPoint& pos)
+{
+    AutoQPointer<QMenu> menu(new QMenu(this));
+    menu->addAction(ui->action_add);
+
+    QListWidgetItem* item = ui->list_profiles->itemAt(pos);
+    if (item)
+    {
+        ui->list_profiles->setCurrentItem(item);
+        menu->addAction(ui->action_rename);
+        menu->addAction(ui->action_delete);
+    }
+
+    menu->exec(ui->list_profiles->viewport()->mapToGlobal(pos));
+}
+
+//--------------------------------------------------------------------------------------------------
 void ProfilesTab::onProfilesChanged()
 {
-    const qint64 shown_profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 shown_profile_id = currentProfileId();
 
     loadProfileList(shown_profile_id, false);
 
-    const qint64 profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 profile_id = currentProfileId();
     ProfileStore store;
     ProfileConfig profile;
 
@@ -301,6 +389,13 @@ void ProfilesTab::onDesktopFeatureChanged()
 {
     LOG(INFO) << "[ACTION] Desktop feature changed";
     saveProfile();
+}
+
+//--------------------------------------------------------------------------------------------------
+void ProfilesTab::onAudioVolumeChanged(int volume)
+{
+    const QString level = volume > 0 ? QString("%1%").arg(volume) : tr("Disabled");
+    ui->label_audio_volume->setText(tr("Volume Level: %1").arg(level));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -324,6 +419,13 @@ void ProfilesTab::onSelectRecordingPath()
 }
 
 //--------------------------------------------------------------------------------------------------
+qint64 ProfilesTab::currentProfileId() const
+{
+    const QListWidgetItem* item = ui->list_profiles->currentItem();
+    return item ? item->data(Qt::UserRole).toLongLong() : 0;
+}
+
+//--------------------------------------------------------------------------------------------------
 void ProfilesTab::loadProfileList(qint64 profile_id, bool warn)
 {
     QList<ProfileConfig> profiles;
@@ -331,20 +433,24 @@ void ProfilesTab::loadProfileList(qint64 profile_id, bool warn)
         MsgBox::warning(this, tr("Failed to read the list of profiles."));
 
     {
-        QSignalBlocker blocker(ui->combo_profile);
+        QSignalBlocker blocker(ui->list_profiles);
 
         const QIcon icon(":/img/dashboard-layout.svg");
+        int current_row = 0;
 
-        ui->combo_profile->clear();
+        ui->list_profiles->clear();
         for (const ProfileConfig& profile : std::as_const(profiles))
         {
-            ui->combo_profile->addItem(icon,
-                                       profile.isDefault() ? tr("Default") : profile.name(),
-                                       profile.isDefault() ? qint64(0) : profile.id());
+            const qint64 item_profile_id = profile.isDefault() ? 0 : profile.id();
+            if (item_profile_id == profile_id)
+                current_row = ui->list_profiles->count();
+
+            QListWidgetItem* item = new QListWidgetItem(
+                icon, profile.isDefault() ? tr("Default") : profile.name(), ui->list_profiles);
+            item->setData(Qt::UserRole, item_profile_id);
         }
 
-        const int index = ui->combo_profile->findData(profile_id);
-        ui->combo_profile->setCurrentIndex(index >= 0 ? index : 0);
+        ui->list_profiles->setCurrentRow(current_row);
     }
 }
 
@@ -359,7 +465,7 @@ void ProfilesTab::reloadProfiles(qint64 profile_id, bool warn)
 void ProfilesTab::showProfile(bool warn)
 {
     ProfileStore store;
-    const qint64 profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 profile_id = currentProfileId();
 
     proto::control::Config desktop_config;
     quint32 udp_methods = 0;
@@ -404,7 +510,8 @@ void ProfilesTab::showProfile(bool warn)
     for (QWidget* control : controls)
         blockers.emplace_back(control);
 
-    ui->checkbox_audio->setChecked(desktop_config.audio());
+    ui->slider_audio_volume->setValue(static_cast<int>(desktop_config.audio_volume()));
+    onAudioVolumeChanged(ui->slider_audio_volume->value());
     ui->checkbox_clipboard->setChecked(desktop_config.clipboard());
     ui->checkbox_cursor_shape->setChecked(desktop_config.cursor_shape());
     ui->checkbox_enable_cursor_pos->setChecked(desktop_config.cursor_position());
@@ -446,7 +553,7 @@ void ProfilesTab::showProfile(bool warn)
 ProfileConfig ProfilesTab::profileFromUi() const
 {
     proto::control::Config desktop_config;
-    desktop_config.set_audio(ui->checkbox_audio->isChecked());
+    desktop_config.set_audio_volume(static_cast<quint32>(ui->slider_audio_volume->value()));
     desktop_config.set_clipboard(ui->checkbox_clipboard->isChecked());
     desktop_config.set_cursor_shape(ui->checkbox_cursor_shape->isChecked());
     desktop_config.set_cursor_position(ui->checkbox_enable_cursor_pos->isChecked());
@@ -515,10 +622,11 @@ QString ProfilesTab::askProfileName(const QString& title, const QString& name, q
         }
 
         bool exists = false;
-        for (int i = 0; i < ui->combo_profile->count(); ++i)
+        for (int i = 0; i < ui->list_profiles->count(); ++i)
         {
-            if (ui->combo_profile->itemData(i).toLongLong() != own_profile_id &&
-                ui->combo_profile->itemText(i).compare(value, Qt::CaseInsensitive) == 0)
+            const QListWidgetItem* item = ui->list_profiles->item(i);
+            if (item->data(Qt::UserRole).toLongLong() != own_profile_id &&
+                item->text().compare(value, Qt::CaseInsensitive) == 0)
             {
                 exists = true;
                 break;
@@ -539,7 +647,7 @@ QString ProfilesTab::askProfileName(const QString& title, const QString& name, q
 void ProfilesTab::saveProfile()
 {
     ProfileStore store;
-    const qint64 profile_id = ui->combo_profile->currentData().toLongLong();
+    const qint64 profile_id = currentProfileId();
 
     ProfileConfig profile = profileFromUi();
 
@@ -553,7 +661,7 @@ void ProfilesTab::saveProfile()
     else
     {
         profile.setId(profile_id);
-        profile.setName(ui->combo_profile->currentText());
+        profile.setName(ui->list_profiles->currentItem()->text());
     }
 
     if (!store.modify(profile))

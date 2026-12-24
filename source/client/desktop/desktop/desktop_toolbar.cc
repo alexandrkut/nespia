@@ -22,11 +22,15 @@
 #include <QActionGroup>
 #include <QBuffer>
 #include <QCheckBox>
+#include <QHBoxLayout>
 #include <QImageReader>
+#include <QLabel>
 #include <QMenu>
 #include <QSignalBlocker>
+#include <QSlider>
 #include <QTimer>
 #include <QToolButton>
+#include <QWidgetAction>
 
 #include "base/auto_qpointer.h"
 #include "common/gui_application.h"
@@ -232,23 +236,14 @@ DesktopToolBar::DesktopToolBar(QWidget* parent)
         LOG(INFO) << "[ACTION] Close session";
         emit sig_closeSession();
     });
-    connect(ui->action_audio, &QAction::toggled, this, [this](bool checked)
-    {
-        LOG(INFO) << "[ACTION] Audio changed:" << checked;
-        emit sig_audioChanged(checked);
-    });
 
     createAdditionalMenu();
+    createVolumeMenu();
 
     if (Application::isQuickSupportMode())
     {
         ui->action_file_transfer->setVisible(false);
         ui->action_file_transfer->setEnabled(false);
-
-        // Quick Support keeps the live audio switch in the "Session settings" menu; a second
-        // control on the toolbar would have to stay in sync with it, so the button is hidden.
-        ui->action_audio->setVisible(false);
-        ui->action_audio->setEnabled(false);
     }
 
     connect(ui->action_cad, &QAction::triggered, this, &DesktopToolBar::onCtrlAltDel);
@@ -751,6 +746,15 @@ void DesktopToolBar::setSendKeyCombinations(bool enable)
 }
 
 //--------------------------------------------------------------------------------------------------
+void DesktopToolBar::setVolume(int percent)
+{
+    const QSignalBlocker blocker(volume_slider_);
+    volume_slider_->setValue(percent);
+    volume_ = volume_slider_->value();
+    updateVolumeLevel();
+}
+
+//--------------------------------------------------------------------------------------------------
 void DesktopToolBar::setHostOs(HostOs os)
 {
     LOG(INFO) << "setHostOs:" << static_cast<int>(os);
@@ -821,6 +825,7 @@ QList<QPair<Tab::ActionRole, QList<QAction*>>> DesktopToolBar::tabActionGroups()
     actions.append(ui->action_switch_session);
     actions.append(ui->action_power_control);
     actions.append(ui->action_tools);
+    actions.append(ui->action_volume);
     actions.append(ui->action_key_combinations);
     actions.append(ui->action_cad);
     actions.append(ui->action_paste_clipboard_as_keystrokes);
@@ -828,7 +833,7 @@ QList<QPair<Tab::ActionRole, QList<QAction*>>> DesktopToolBar::tabActionGroups()
     groups.append({ Tab::ActionRole::ACTION, actions});
     groups.append({ Tab::ActionRole::VIEW,
     {
-        ui->action_fullscreen, ui->action_audio, scale_menu_->menuAction(), ui->action_autoscroll, ui->action_send_key_combinations,
+        ui->action_fullscreen, scale_menu_->menuAction(), ui->action_autoscroll, ui->action_send_key_combinations,
     }});
     groups.append({ Tab::ActionRole::ACTION,
     {
@@ -1137,6 +1142,51 @@ void DesktopToolBar::onKeyCombinationAction(QAction* action)
 }
 
 //--------------------------------------------------------------------------------------------------
+void DesktopToolBar::onVolumeMenuShow()
+{
+    // The widget is new each time the menu opens, because the native menu of macOS removes it from
+    // QMenu.
+    volume_menu_->clear();
+
+    // A click on the margins of the slider must not get to the menu, because it closes the menu.
+    QWidget* volume_widget = new QWidget(volume_menu_);
+    volume_widget->setAttribute(Qt::WA_NoMousePropagation);
+
+    // In the native menu of macOS, the widget has its own window. If this window becomes active,
+    // the menu closes.
+    volume_widget->setAttribute(Qt::WA_ShowWithoutActivating);
+
+    volume_slider_ = new QSlider(Qt::Horizontal, volume_widget);
+    volume_slider_->setRange(0, 100);
+    volume_slider_->setMinimumWidth(200);
+    volume_slider_->setValue(volume_);
+
+    volume_label_ = new QLabel(volume_widget);
+    volume_label_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    volume_label_->setMinimumWidth(volume_label_->fontMetrics().horizontalAdvance("100%"));
+
+    QHBoxLayout* layout = new QHBoxLayout(volume_widget);
+    layout->addWidget(volume_slider_);
+    layout->addWidget(volume_label_);
+
+    QWidgetAction* volume_action = new QWidgetAction(volume_menu_);
+    volume_action->setDefaultWidget(volume_widget);
+    volume_menu_->addAction(volume_action);
+
+    updateVolumeLevel();
+
+    connect(volume_slider_, &QSlider::valueChanged, this, &DesktopToolBar::onVolumeChanged);
+}
+
+//--------------------------------------------------------------------------------------------------
+void DesktopToolBar::onVolumeChanged(int percent)
+{
+    volume_ = percent;
+    updateVolumeLevel();
+    emit sig_volumeChanged(percent);
+}
+
+//--------------------------------------------------------------------------------------------------
 void DesktopToolBar::onMenuShow()
 {
     allow_hide_ = false;
@@ -1343,15 +1393,24 @@ void DesktopToolBar::createAdditionalMenu()
 }
 
 //--------------------------------------------------------------------------------------------------
+void DesktopToolBar::createVolumeMenu()
+{
+    volume_menu_ = new QMenu(this);
+    onVolumeMenuShow();
+
+    ui->action_volume->setMenu(volume_menu_);
+
+    QToolButton* button = qobject_cast<QToolButton*>(ui->toolbar->widgetForAction(ui->action_volume));
+    button->setPopupMode(QToolButton::InstantPopup);
+
+    connect(volume_menu_, &QMenu::aboutToShow, this, &DesktopToolBar::onVolumeMenuShow);
+    connect(volume_menu_, &QMenu::aboutToShow, this, &DesktopToolBar::onMenuShow);
+    connect(volume_menu_, &QMenu::aboutToHide, this, &DesktopToolBar::onMenuHide);
+}
+
+//--------------------------------------------------------------------------------------------------
 void DesktopToolBar::setSessionSettings(const proto::control::Config& config)
 {
-    // The toolbar button exists in both client modes, so it is synced before the Quick Support
-    // only menu below; the signal blocker keeps a config reload from echoing back as a toggle.
-    {
-        const QSignalBlocker blocker(ui->action_audio);
-        ui->action_audio->setChecked(config.audio());
-    }
-
     if (!session_settings_menu_)
         return;
 
@@ -1367,7 +1426,7 @@ void DesktopToolBar::setSessionSettings(const proto::control::Config& config)
     const QSignalBlocker blocker10(session_quality_group_);
 
     action_session_clipboard_->setChecked(config.clipboard());
-    action_session_audio_->setChecked(config.audio());
+    action_session_audio_->setChecked(config.audio_volume() > 0);
     action_session_cursor_shape_->setChecked(config.cursor_shape());
     action_session_cursor_position_->setChecked(config.cursor_position());
     action_session_effects_->setChecked(config.effects());
@@ -1462,6 +1521,22 @@ void DesktopToolBar::updateKeyCombinationsVisibility()
     ui->action_key_combinations->setVisible(visible);
     ui->action_key_combinations->setEnabled(visible);
     updateSize();
+}
+
+//--------------------------------------------------------------------------------------------------
+void DesktopToolBar::updateVolumeLevel()
+{
+    int level = 3;
+
+    if (volume_ == 0)
+        level = 0;
+    else if (volume_ <= 33)
+        level = 1;
+    else if (volume_ <= 66)
+        level = 2;
+
+    ui->action_volume->setIcon(QIcon(QString(":/img/speaker-%1.svg").arg(level)));
+    volume_label_->setText(QString("%1%").arg(volume_));
 }
 
 //--------------------------------------------------------------------------------------------------

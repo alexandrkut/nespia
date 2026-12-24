@@ -39,8 +39,11 @@ public:
         qint64 packet_count = 0;
         size_t min_packet = 0;
         size_t max_packet = 0;
-        size_t avg_packet = 0;
+        double avg_packet = 0;
     };
+
+public slots:
+    void onVolumeChanged(int percent);
 
 signals:
     // Emitted once a second with the current audio statistics.

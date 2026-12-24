@@ -27,6 +27,9 @@
 #include "client/desktop/tab.h"
 #include "proto/desktop_power.h"
 
+class QLabel;
+class QSlider;
+
 namespace Ui {
 class DesktopToolBar;
 } // namespace Ui
@@ -78,6 +81,7 @@ public:
     QString scriptName(qint32 script_id) const;
     void startRecording(bool enable);
     void setSendKeyCombinations(bool enable);
+    void setVolume(int percent);
     void setHostOs(HostOs os);
     void resetFullscreenButton();
 
@@ -110,6 +114,7 @@ signals:
     void sig_pasteAsKeystrokes();
     void sig_keyCombination(QKeyCombination key_secuence);
     void sig_sendKeyCombinationsChanged(bool enable);
+    void sig_volumeChanged(int percent);
     void sig_switchToFullscreen(bool fullscreen);
     void sig_switchToAutosize();
     void sig_screenSelected(const proto::screen::Screen& screen);
@@ -158,15 +163,19 @@ private slots:
     void onChangeScreenAction(QAction* action);
     void onSwitchSessionAction(QAction* action);
     void onKeyCombinationAction(QAction* action);
+    void onVolumeMenuShow();
+    void onVolumeChanged(int percent);
     void onMenuShow();
     void onMenuHide();
 
 private:
     void createAdditionalMenu();
+    void createVolumeMenu();
     void showFullScreenButtons(bool show);
     void updateScaleMenu();
     void updateSize();
     void updateKeyCombinationsVisibility();
+    void updateVolumeLevel();
     void delayedHide();
     QString formatSessionText(int index, const QString& user_name, bool is_console) const;
 
@@ -196,6 +205,11 @@ private:
     QList<QAction*> sessions_actions_;
 
     QMenu* key_combinations_menu_ = nullptr;
+
+    QMenu* volume_menu_ = nullptr;
+    QSlider* volume_slider_ = nullptr;
+    QLabel* volume_label_ = nullptr;
+    int volume_ = 0;
 
     // Quick Support only ("Session settings" menu, created on demand).
     QMenu* session_settings_menu_ = nullptr;

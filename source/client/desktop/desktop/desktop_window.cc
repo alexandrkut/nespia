@@ -146,6 +146,7 @@ DesktopWindow::DesktopWindow(const proto::control::Config& desktop_config, QWidg
 
     desktop_->enableKeyCombinations(!desktop_config_.disable_key_combinations());
     toolbar_->setSendKeyCombinations(!desktop_config_.disable_key_combinations());
+    toolbar_->setVolume(static_cast<int>(desktop_config_.audio_volume()));
     desktop_->enableRemoteCursorPosition(desktop_config_.cursor_position());
     // A view-only session shows a view marker as the pointer instead of the remote cursor shape:
     // nothing is forwarded and the user must see it at a glance.
@@ -154,6 +155,7 @@ DesktopWindow::DesktopWindow(const proto::control::Config& desktop_config, QWidg
 
     connect(toolbar_, &DesktopToolBar::sig_keyCombination, desktop_, &DesktopWidget::executeKeyCombination);
     connect(toolbar_, &DesktopToolBar::sig_sendKeyCombinationsChanged, desktop_, &DesktopWidget::enableKeyCombinations);
+    connect(toolbar_, &DesktopToolBar::sig_volumeChanged, this, &DesktopWindow::onVolumeChanged);
     connect(toolbar_, &DesktopToolBar::sig_switchToAutosize, this, &DesktopWindow::onAutosizeWindow);
     connect(toolbar_, &DesktopToolBar::sig_takeScreenshot, this, &DesktopWindow::onTakeScreenshot);
     connect(toolbar_, &DesktopToolBar::sig_scaleChanged, this, &DesktopWindow::onScaleDesktop);
@@ -235,7 +237,7 @@ DesktopWindow::DesktopWindow(const proto::control::Config& desktop_config, QWidg
     });
     connect(toolbar_, &DesktopToolBar::sig_audioChanged, this, [this](bool enabled)
     {
-        desktop_config_.set_audio(enabled);
+        desktop_config_.set_audio_volume(enabled ? 100 : 0);
         onDesktopConfigChanged(desktop_config_);
         saveQsDesktopConfig();
     });
@@ -360,6 +362,7 @@ void DesktopWindow::applySettings()
 
     desktop_->enableKeyCombinations(!desktop_config_.disable_key_combinations());
     toolbar_->setSendKeyCombinations(!desktop_config_.disable_key_combinations());
+    toolbar_->setVolume(static_cast<int>(desktop_config_.audio_volume()));
 
     toolbar_->setSessionSettings(desktop_config_);
 
@@ -461,7 +464,9 @@ void DesktopWindow::onRegisterWorkers()
     connect(network_worker, &NetworkWorker::sig_channel_12, this, &DesktopWindow::onToolsMessage,
             Qt::QueuedConnection);
 
-    connect(this, &DesktopWindow::sig_cursorConfig, video_worker_, &VideoWorker::onCursorConfig,
+    connect(this, &DesktopWindow::sig_cursorConfigChanged, video_worker_, &VideoWorker::onCursorConfigChanged,
+            Qt::QueuedConnection);
+    connect(this, &DesktopWindow::sig_audioVolumeChanged, audio_worker_, &AudioWorker::onVolumeChanged,
             Qt::QueuedConnection);
 
     connect(video_worker_, &VideoWorker::sig_frameError, this, &DesktopWindow::onFrameError,
@@ -485,7 +490,8 @@ void DesktopWindow::onRegisterWorkers()
             Qt::UniqueConnection);
 
     // Push the initial cursor configuration; refreshed later on every onDesktopConfigChanged.
-    emit sig_cursorConfig(desktop_config_.cursor_shape(), desktop_config_.cursor_position());
+    emit sig_cursorConfigChanged(desktop_config_.cursor_shape(), desktop_config_.cursor_position());
+    emit sig_audioVolumeChanged(static_cast<int>(desktop_config_.audio_volume()));
 
     // Created only when enabled to avoid monitoring the local clipboard.
     clipboard_.reset(desktop_config_.clipboard() ? Clipboard::create(this) : nullptr);
@@ -1026,6 +1032,18 @@ void DesktopWindow::onSwitchSession(quint32 session_id)
 
     LOG(INFO) << "Send:" << *switch_session;
     sendMessage(proto::desktop::CHANNEL_ID_CONTROL, serialize(message));
+}
+
+//--------------------------------------------------------------------------------------------------
+void DesktopWindow::onVolumeChanged(int percent)
+{
+    const bool is_audio_enabled = desktop_config_.audio_volume() > 0;
+
+    desktop_config_.set_audio_volume(static_cast<quint32>(percent));
+    emit sig_audioVolumeChanged(percent);
+
+    if (!is_audio_enabled && percent > 0)
+        sendConfig(desktop_config_);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1573,7 +1591,8 @@ void DesktopWindow::sendMouseEvent(const proto::input::MouseEvent& event)
 void DesktopWindow::onDesktopConfigChanged(const proto::control::Config& config)
 {
     desktop_config_ = config;
-    emit sig_cursorConfig(desktop_config_.cursor_shape(), desktop_config_.cursor_position());
+    emit sig_cursorConfigChanged(desktop_config_.cursor_shape(), desktop_config_.cursor_position());
+    emit sig_audioVolumeChanged(static_cast<int>(desktop_config_.audio_volume()));
     desktop_->enableKeyCombinations(!desktop_config_.disable_key_combinations());
     desktop_->enableRemoteCursorPosition(desktop_config_.cursor_position());
     if (!desktop_config_.cursor_shape())

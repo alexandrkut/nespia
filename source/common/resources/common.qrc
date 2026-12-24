@@ -34,8 +34,6 @@
         <file>material/mop.svg</file>
         <file>material/dashboard.svg</file>
         <file>material/storage.svg</file>
-        <file>material/volume_up.svg</file>
-        <file>material/volume_off.svg</file>
         <file>aspia.ico</file>
         <file>aspia-qs.ico</file>
         <file>aspia.svg</file>
@@ -239,6 +237,11 @@
         <file>update-remove.svg</file>
         <file>update-search.svg</file>
         <file>update-unapproved.svg</file>
+        <file>speaker-0.svg</file>
+        <file>speaker-1.svg</file>
+        <file>speaker-2.svg</file>
+        <file>speaker-3.svg</file>
+        <file>graph.svg</file>
     </qresource>
     <qresource prefix="/fonts">
         <file alias="JetBrainsMono-Regular.ttf">fonts/JetBrainsMono-Regular.ttf</file>

@@ -53,8 +53,8 @@ public:
         qint64 packet_count = 0;
         size_t min_packet = 0;
         size_t max_packet = 0;
-        size_t avg_packet = 0;
-        int received_fps = 0;
+        double avg_packet = 0;
+        double received_fps = 0;
         int capture_fps = 0;
         QSize preferred_size;
         QSize frame_size;
@@ -68,7 +68,7 @@ public:
     };
 
 public slots:
-    void onCursorConfig(bool shape_enabled, bool position_enabled);
+    void onCursorConfigChanged(bool shape_enabled, bool position_enabled);
     void onSetRecording(bool enable, const QString& file_path, const QString& computer_name);
 
 signals:

@@ -83,8 +83,8 @@ public:
     void restoreState(const QVariantMap& state) final;
 
 signals:
-    // Pushes the cursor configuration to the video worker.
-    void sig_cursorConfig(bool shape_enabled, bool position_enabled);
+    void sig_cursorConfigChanged(bool shape_enabled, bool position_enabled);
+    void sig_audioVolumeChanged(int percent);
 
 protected:
     // ClientWindow implementation.
@@ -129,6 +129,7 @@ private slots:
     void onRecordingChanged(bool enable, const QString& file_path);
     void onPowerControl(proto::power::Control::Action action);
     void onSwitchSession(quint32 session_id);
+    void onVolumeChanged(int percent);
     void onSendCredentials(const SecureString& username, const SecureString& password);
     void onClipboardEvent(const proto::clipboard::Event& event);
     void onClipboardLocalFileListChanged(const QVector<LocalFileEntry>& files);

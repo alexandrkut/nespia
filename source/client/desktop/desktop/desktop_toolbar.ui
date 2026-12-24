@@ -66,13 +66,13 @@
      <addaction name="action_switch_session"/>
      <addaction name="action_power_control"/>
      <addaction name="action_tools"/>
+     <addaction name="action_volume"/>
      <addaction name="action_key_combinations"/>
      <addaction name="action_cad"/>
      <addaction name="action_paste_clipboard_as_keystrokes"/>
      <addaction name="separator"/>
      <addaction name="action_autosize"/>
      <addaction name="action_fullscreen"/>
-     <addaction name="action_audio"/>
      <addaction name="separator"/>
      <addaction name="action_terminal"/>
      <addaction name="action_file_transfer"/>
@@ -151,23 +151,6 @@
     <string>Switch to full screen mode or back</string>
    </property>
   </action>
-  <action name="action_audio">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
-    <iconset resource="../../../common/resources/common.qrc">
-     <normaloff>:/img/material/volume_off.svg</normaloff>:/img/material/volume_off.svg
-     <normalon>:/img/material/volume_up.svg</normalon>:/img/material/volume_up.svg
-    </iconset>
-   </property>
-   <property name="text">
-    <string>Audio</string>
-   </property>
-   <property name="toolTip">
-    <string>Enable audio</string>
-   </property>
-  </action>
   <action name="action_autoscroll">
    <property name="checkable">
     <bool>true</bool>
@@ -221,6 +204,10 @@
    </property>
   </action>
   <action name="action_screenshot">
+   <property name="icon">
+    <iconset resource="../../../common/resources/common.qrc">
+     <normaloff>:/img/save.svg</normaloff>:/img/save.svg</iconset>
+   </property>
    <property name="text">
     <string>Save screenshot...</string>
    </property>
@@ -407,6 +394,10 @@
    </property>
   </action>
   <action name="action_statistics">
+   <property name="icon">
+    <iconset resource="../../../common/resources/common.qrc">
+     <normaloff>:/img/graph.svg</normaloff>:/img/graph.svg</iconset>
+   </property>
    <property name="text">
     <string>Statistics</string>
    </property>
@@ -439,6 +430,18 @@
    </property>
    <property name="text">
     <string>Paste clipboard as keystrokes</string>
+   </property>
+  </action>
+  <action name="action_volume">
+   <property name="icon">
+    <iconset resource="../../../common/resources/common.qrc">
+     <normaloff>:/img/speaker-3.svg</normaloff>:/img/speaker-3.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Volume</string>
+   </property>
+   <property name="toolTip">
+    <string>Volume</string>
    </property>
   </action>
   <action name="action_text_chat">
