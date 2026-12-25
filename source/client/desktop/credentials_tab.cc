@@ -18,6 +18,7 @@
 
 #include "client/desktop/credentials_tab.h"
 
+#include <QAction>
 #include <QEvent>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -97,6 +98,12 @@ CredentialsTab::CredentialsTab(QWidget* parent)
         reload(credential ? credential->id() : -1);
     });
 
+    // The router can turn its profile editor off; saving credentials as a router profile is a
+    // profile change and the action goes away with the rest of the profile interface then.
+    connect(RouterController::instance(), &RouterController::sig_statusChanged, this,
+            [this]() { updateProfileAction(); });
+    updateProfileAction();
+
     addActions(ActionRole::FILE, { ui->action_export, ui->action_import,
                                    ui->action_save_profile });
     addActions(ActionRole::EDIT, { ui->action_add, ui->action_edit, ui->action_delete });
@@ -129,6 +136,8 @@ void CredentialsTab::restoreState(const QVariantMap& state)
 //--------------------------------------------------------------------------------------------------
 void CredentialsTab::activate()
 {
+    updateProfileAction();
+
     const CredentialConfig* credential = selectedCredential();
     reload(credential ? credential->id() : -1);
 }
@@ -247,6 +256,11 @@ void CredentialsTab::onSaveProfileAction()
         return;
     }
 
+    // The router refuses the profile changes while its profile editor is off. The action is
+    // hidden then, so this only guards a call that got here anyway.
+    if (session->isProfileEditingDisabled())
+        return;
+
     // The records to put into the profile: the selected ones, and the whole list when nothing is
     // selected - which is what saving here means.
     QList<CredentialConfig> chosen;
@@ -364,6 +378,7 @@ void CredentialsTab::onSelectionChanged()
 void CredentialsTab::onContextMenu(const QPoint& pos)
 {
     const QModelIndex index = ui->tree_credentials->indexAt(pos);
+    const bool can_save_profile = ui->action_save_profile->isVisible();
 
     AutoQPointer<QMenu> menu(new QMenu(this));
 
@@ -372,15 +387,26 @@ void CredentialsTab::onContextMenu(const QPoint& pos)
         ui->tree_credentials->setCurrentIndex(index);
         menu->addAction(ui->action_edit);
         menu->addAction(ui->action_delete);
-        menu->addAction(ui->action_save_profile);
+        if (can_save_profile)
+            menu->addAction(ui->action_save_profile);
     }
     else
     {
         menu->addAction(ui->action_add);
-        menu->addAction(ui->action_save_profile);
+        if (can_save_profile)
+            menu->addAction(ui->action_save_profile);
     }
 
     menu->exec(ui->tree_credentials->viewport()->mapToGlobal(pos));
+}
+
+//--------------------------------------------------------------------------------------------------
+void CredentialsTab::updateProfileAction()
+{
+    // Without a session the action stays as it was: the click says there is no session to the
+    // router. A router with the profile editor turned off has no profile changes from the client.
+    RouterSession* session = RouterController::session();
+    ui->action_save_profile->setVisible(!session || !session->isProfileEditingDisabled());
 }
 
 //--------------------------------------------------------------------------------------------------

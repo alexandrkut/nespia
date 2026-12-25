@@ -36,6 +36,7 @@
 #include "router/handlers/workspace_request_handler.h"
 #include "router/profile_commands.h"
 #include "router/profile_reconcile.h"
+#include "router/settings.h"
 #include "router/storage/access_log.h"
 #include "router/storage/group_store.h"
 #include "router/storage/host_store.h"
@@ -877,6 +878,26 @@ ProfileCommands::Result clearApplyProfiles(Database& database, ProfileStorage& s
 }
 
 //--------------------------------------------------------------------------------------------------
+namespace {
+
+// The profile commands that change the profiles, their assignments or the apply queue. The list
+// is a read, so it stays allowed while the profile editor is turned off.
+bool isProfileEditCommand(const std::string& command_name)
+{
+    return command_name == proto::router::kCommandProfileAdd ||
+           command_name == proto::router::kCommandProfileModify ||
+           command_name == proto::router::kCommandProfileDelete ||
+           command_name == proto::router::kCommandProfileAssign ||
+           command_name == proto::router::kCommandProfileUnassign ||
+           command_name == proto::router::kCommandProfileSetHostInheritance ||
+           command_name == proto::router::kCommandProfileSetGroupInheritance ||
+           command_name == proto::router::kCommandProfileForceApply ||
+           command_name == proto::router::kCommandProfileClearApply;
+}
+
+} // namespace
+
+//--------------------------------------------------------------------------------------------------
 void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
 {
     const std::string command_name = request.command_name();
@@ -889,6 +910,19 @@ void ClientAdmin::doProfileRequest(const proto::router::ProfileRequest& request)
     proto::router::ProfileResult* result = message.mutable_profile_result();
     result->set_request_id(request.request_id());
     result->set_command_name(command_name);
+
+    // The profile editor can be turned off in the router configuration: the client hides the
+    // profile interface then, but the router refuses the changes by itself, so nothing that
+    // changes a profile, its assignments or the queue gets through from any client. The profiles
+    // stored before keep being applied to the hosts: the reconcile and the apply of a host do
+    // not come through here.
+    if (!Settings::instance().isProfileEditingEnabled() && isProfileEditCommand(command_name))
+    {
+        CLOG(WARNING) << "Profile command" << command_name << "refused: profile editing is disabled";
+        result->set_error_code(proto::router::kErrorAccessDenied);
+        sendMessage(proto::router::CHANNEL_ID_ADMIN, serialize(message));
+        return;
+    }
 
     ProfileStorage& storage = profileStorage();
 

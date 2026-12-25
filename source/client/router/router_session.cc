@@ -128,11 +128,13 @@ void serializeGroup(const RouterGroup& group, proto::router::Group* out)
 
 //--------------------------------------------------------------------------------------------------
 RouterSession::RouterSession(SharedPointer<RouterConfig> config, qint64 user_id,
-                             const QVersionNumber& peer_version, QObject* parent)
+                             const QVersionNumber& peer_version, bool profile_editing_disabled,
+                             QObject* parent)
     : QObject(parent),
       config_(std::move(config)),
       version_(peer_version),
-      user_id_(user_id)
+      user_id_(user_id),
+      profile_editing_disabled_(profile_editing_disabled)
 {
     LOG(INFO) << "Ctor";
 

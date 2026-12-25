@@ -368,6 +368,7 @@ void ClientOperator::completeTwoFactor(std::string&& new_token)
     login_result->set_new_token(std::move(new_token));
     login_result->set_user_id(userId());
     login_result->set_user_guid(user.guid.toStdString());
+    login_result->set_profile_editing_disabled(!Settings::instance().isProfileEditingEnabled());
     sendMessage(proto::router::CHANNEL_ID_CLIENT, serialize(message));
 }
 

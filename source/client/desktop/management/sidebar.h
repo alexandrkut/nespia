@@ -31,6 +31,7 @@
 
 class QTimer;
 class RouterConfig;
+class RouterSession;
 
 class Sidebar final : public QWidget
 {
@@ -57,6 +58,10 @@ public:
     QList<qint64> routerWorkspaceIds() const;
 
     void changeRouterPassword();
+
+    // The host profiles are a command of this line of the router; an older router has no section
+    // to show for them, and a router with the profile editor turned off shows no section either.
+    static bool showsProfilesSection(const RouterSession& session);
 
     QVariantMap saveState() const;
     void restoreState(const QVariantMap& state);

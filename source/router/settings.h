@@ -117,6 +117,13 @@ public:
     // this build does not know is answered as protected.
     bool isTwoFactorEnabledFor(quint32 session_type) const;
 
+    // Whether the profile editor of the client is turned on. When it is turned off, the router
+    // refuses the profile commands that change the profiles, their assignments or the apply
+    // queue, while the profiles already stored keep being applied to the hosts. The default is
+    // on: a configuration that never mentioned the key keeps the previous behaviour.
+    void setProfileEditingEnabled(bool enabled);
+    bool isProfileEditingEnabled() const;
+
     void setStunPort(quint16 port);
     quint16 stunPort() const;
 

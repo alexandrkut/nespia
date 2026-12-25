@@ -137,6 +137,7 @@ const KnownKey kKnownKeys[] =
     { kRouterSection, "two_factor_admin"_ba, ValueKind::BOOLEAN, 1, "" },
     { kRouterSection, "two_factor_manager"_ba, ValueKind::BOOLEAN, 1, "" },
     { kRouterSection, "two_factor_operator"_ba, ValueKind::BOOLEAN, 1, "" },
+    { kRouterSection, "profile_editing"_ba, ValueKind::BOOLEAN, 1, "" },
 
     // [stun]
     { kStunSection, "enabled"_ba, ValueKind::BOOLEAN, 1, "" },
@@ -239,6 +240,7 @@ void Settings::reset()
     setTwoFactorForAdmin(true);
     setTwoFactorForManager(true);
     setTwoFactorForOperator(true);
+    setProfileEditingEnabled(true);
     setAccessLogDays(kDefaultAccessLogDays);
     setDeviceTokenDays(kDefaultDeviceTokenDays);
     setSmtpServer(QString());
@@ -613,6 +615,18 @@ void Settings::setTwoFactorForOperator(bool enabled)
 bool Settings::isTwoFactorForOperatorEnabled() const
 {
     return ini_.booleanValue(kRouterSection, "two_factor_operator", true);
+}
+
+//--------------------------------------------------------------------------------------------------
+void Settings::setProfileEditingEnabled(bool enabled)
+{
+    ini_.setBooleanValue(kRouterSection, "profile_editing", enabled);
+}
+
+//--------------------------------------------------------------------------------------------------
+bool Settings::isProfileEditingEnabled() const
+{
+    return ini_.booleanValue(kRouterSection, "profile_editing", true);
 }
 
 //--------------------------------------------------------------------------------------------------

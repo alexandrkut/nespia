@@ -52,7 +52,7 @@ public:
     };
 
     RouterSession(SharedPointer<RouterConfig> config, qint64 user_id, const QVersionNumber& peer_version,
-           QObject* parent = nullptr);
+                  bool profile_editing_disabled, QObject* parent = nullptr);
     ~RouterSession() final;
 
     // Writes into the stored record the credentials this session is to use from now on. An
@@ -65,6 +65,11 @@ public:
 
     QVersionNumber version() const { return version_; }
     const RouterConfig& config() const { return *config_; }
+
+    // The router turned its profile editor off: the profile commands that change anything are
+    // refused by it, and the client hides the profile interface. Older routers do not send the
+    // flag, which reads as editing allowed.
+    bool isProfileEditingDisabled() const { return profile_editing_disabled_; }
 
     //----------------------------------------------------------------------------------------------
     // Admin: list queries.
@@ -264,6 +269,7 @@ private:
     QPointer<RouterWorker> router_worker_;
     QVersionNumber version_;
     qint64 user_id_ = 0;
+    bool profile_editing_disabled_ = false;
 
     RouterCache cache_;
     qint64 host_page_limit_ = 0;

@@ -77,7 +77,7 @@ class RouterSessionTest : public RouterTestFixture
 {
 protected:
     RouterSessionTest()
-        : router_(config(), kUserId, QVersionNumber(3, 0, 0))
+        : router_(config(), kUserId, QVersionNumber(3, 0, 0), false)
     {
         // Nothing
     }
@@ -566,7 +566,7 @@ TEST_F(RouterSessionTest, PasswordRotationIsStoredWithoutAReply)
     seedRecord("device-token");
 
     SharedPointer<RouterConfig> shared = config("device-token");
-    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0));
+    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0), false);
 
     router.changePassword(SecureString(QString("new-password")),
                           { &receiver_, [](const proto::router::ChangePasswordResult&) {} });
@@ -586,7 +586,7 @@ TEST_F(RouterSessionTest, PasswordRotationSurvivesTheLostConnection)
     seedRecord("device-token");
 
     SharedPointer<RouterConfig> shared = config("device-token");
-    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0));
+    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0), false);
 
     int calls = 0;
     router.changePassword(SecureString(QString("new-password")),
@@ -617,7 +617,7 @@ TEST_F(RouterSessionTest, RefusedPasswordRotationIsRolledBack)
     seedRecord("device-token");
 
     SharedPointer<RouterConfig> shared = config("device-token");
-    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0));
+    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0), false);
 
     int calls = 0;
     router.changePassword(SecureString(QString("new-password")),
@@ -650,7 +650,7 @@ TEST_F(RouterSessionTest, StoreCredentialsWritesTheNewName)
     seedRecord();
 
     SharedPointer<RouterConfig> shared = config();
-    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0));
+    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0), false);
 
     EXPECT_TRUE(router.storeCredentials("renamed", SecureString(QString("new-password"))));
 
@@ -673,7 +673,7 @@ TEST_F(RouterSessionTest, RefusedCredentialsAreReportedUnstored)
     RouterController controller;
 
     SharedPointer<RouterConfig> shared = config();
-    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0));
+    RouterSession router(shared, kUserId, QVersionNumber(3, 0, 0), false);
 
     int warnings = 0;
     QObject::connect(&controller, &RouterController::sig_event,
@@ -699,7 +699,7 @@ TEST_F(RouterSessionTest, DyingSessionAnswersItsCallers)
     std::string last_error;
 
     {
-        RouterSession router(other, kUserId, QVersionNumber(3, 0, 0));
+        RouterSession router(other, kUserId, QVersionNumber(3, 0, 0), false);
         router.listUsers(0, proto::router::kMaxUserPageSize,
                          { &receiver_, [&](const proto::router::UserList& list)
         {
@@ -787,4 +787,18 @@ TEST_F(RouterSessionTest, NegativeTotalCountDoesNotReachTheCallers)
 
     EXPECT_EQ(found.error_code, QString::fromStdString(proto::router::kErrorOk));
     EXPECT_EQ(found.total_count, 0);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The session remembers the flag of the router that turned its profile editor off; a session of a
+// router that does not send the flag reads as editing allowed.
+TEST_F(RouterSessionTest, ProfileEditingFlagComesFromTheLogin)
+{
+    EXPECT_FALSE(router_.isProfileEditingDisabled());
+
+    RouterSession disabled(config(), kUserId, QVersionNumber(3, 10, 0), true);
+    EXPECT_TRUE(disabled.isProfileEditingDisabled());
+
+    RouterSession allowed(config(), kUserId, QVersionNumber(3, 10, 0), false);
+    EXPECT_FALSE(allowed.isProfileEditingDisabled());
 }

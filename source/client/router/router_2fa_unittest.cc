@@ -96,10 +96,12 @@ protected:
         QObject::connect(&login_, &Router2FA::sig_twoFactorRequired,
                          [this]() { ++prompts_required_; });
         QObject::connect(&login_, &Router2FA::sig_twoFactorFinished,
-                         [this](qint64 user_id, const QVersionNumber& peer_version)
+                         [this](qint64 user_id, const QVersionNumber& peer_version,
+                                bool profile_editing_disabled)
         {
             logged_in_user_ = user_id;
             logged_in_version_ = peer_version;
+            logged_in_profile_editing_disabled_ = profile_editing_disabled;
         });
     }
 
@@ -160,6 +162,7 @@ protected:
     int prompts_required_ = 0;
     qint64 logged_in_user_ = 0;
     QVersionNumber logged_in_version_;
+    bool logged_in_profile_editing_disabled_ = false;
 };
 
 //--------------------------------------------------------------------------------------------------
@@ -353,10 +356,30 @@ TEST_F(Router2FATest, DirectLoginResultWithoutAChallengeCompletes)
     Router2FATestPeer::receive(login_, message);
 
     EXPECT_EQ(logged_in_user_, kUserId);
+    EXPECT_FALSE(logged_in_profile_editing_disabled_);
 
     const std::optional<RouterConfig> stored = findRouter(Database::instance());
     ASSERT_TRUE(stored.has_value());
     EXPECT_EQ(stored->userGuid(), QString(kUserGuid));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The LoginResult carries the flag of the router that turned its profile editor off. A router
+// that does not send the flag (an older one) reads as editing allowed, as above.
+TEST_F(Router2FATest, LoginResultCarriesTheProfileEditingFlag)
+{
+    seedRecord();
+
+    Router2FATestPeer::start(login_, QVersionNumber(3, 10, 0));
+
+    proto::router::RouterToClient message;
+    message.mutable_login_result()->set_user_id(kUserId);
+    message.mutable_login_result()->set_user_guid(kUserGuid);
+    message.mutable_login_result()->set_profile_editing_disabled(true);
+    Router2FATestPeer::receive(login_, message);
+
+    EXPECT_EQ(logged_in_user_, kUserId);
+    EXPECT_TRUE(logged_in_profile_editing_disabled_);
 }
 
 //--------------------------------------------------------------------------------------------------

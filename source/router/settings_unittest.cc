@@ -104,6 +104,21 @@ TEST_F(RouterSettingsTest, AccessLogDaysDefaultToFortyFive)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The profile editor is on unless the configuration says otherwise.
+TEST_F(RouterSettingsTest, ProfileEditingIsEnabledByDefaultAndReadsBack)
+{
+    EXPECT_TRUE(Settings().isProfileEditingEnabled());
+
+    {
+        Settings settings;
+        settings.setProfileEditingEnabled(false);
+        ASSERT_TRUE(settings.sync());
+    }
+
+    EXPECT_FALSE(Settings().isProfileEditingEnabled());
+}
+
+//--------------------------------------------------------------------------------------------------
 TEST_F(RouterSettingsTest, AccessLogDaysReadBack)
 {
     {
@@ -636,7 +651,7 @@ TEST_F(RouterSettingsTest, MinimalConfigGetsEveryKnownKey)
         "host/listen_interface", "host/port", "host/white_list",
         "relay/listen_interface", "relay/port", "relay/white_list",
         "router/access_log_days",
-        "router/device_token_days", "router/two_factor_admin",
+        "router/device_token_days", "router/profile_editing", "router/two_factor_admin",
         "router/two_factor_manager", "router/two_factor_operator",
         "smtp/from", "smtp/port", "smtp/security", "smtp/server", "smtp/user",
         "stun/enabled", "stun/listen_interface", "stun/port",

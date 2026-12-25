@@ -387,7 +387,8 @@ void RouterController::onTwoFactorRequired()
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterController::onTwoFactorFinished(qint64 user_id, const QVersionNumber& peer_version)
+void RouterController::onTwoFactorFinished(qint64 user_id, const QVersionNumber& peer_version,
+                                           bool profile_editing_disabled)
 {
     if (!context_ || !context_->two_factor)
         return;
@@ -408,7 +409,7 @@ void RouterController::onTwoFactorFinished(qint64 user_id, const QVersionNumber&
         LOG(WARNING) << "Failed to re-read the router: using the in-memory copy";
     }
 
-    startSession(user_id, peer_version, user_stored);
+    startSession(user_id, peer_version, user_stored, profile_editing_disabled);
 
     addEvent(RouterEvent::Severity::INFO,
              tr("Connection to router %1 established.").arg(context.config->address()));
@@ -702,11 +703,13 @@ void RouterController::startTwoFactor()
 }
 
 //--------------------------------------------------------------------------------------------------
-void RouterController::startSession(qint64 user_id, const QVersionNumber& peer_version, bool user_stored)
+void RouterController::startSession(qint64 user_id, const QVersionNumber& peer_version, bool user_stored,
+                                    bool profile_editing_disabled)
 {
     CHECK(context_ && context_->config);
 
-    context_->session = new RouterSession(context_->config, user_id, peer_version, this);
+    context_->session = new RouterSession(context_->config, user_id, peer_version,
+                                          profile_editing_disabled, this);
 
     if (!user_stored)
     {

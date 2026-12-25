@@ -353,5 +353,5 @@ void Router2FA::readLoginResult(const proto::router::LoginResult& result)
 
     // The login is over. The owner stops feeding the object on this report and only then
     // destroys it, so no late message can reach it.
-    emit sig_twoFactorFinished(result.user_id(), version_);
+    emit sig_twoFactorFinished(result.user_id(), version_, result.profile_editing_disabled());
 }

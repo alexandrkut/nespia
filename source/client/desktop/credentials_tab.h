@@ -60,6 +60,7 @@ private slots:
 
 private:
     void reload(qint64 credential_id);
+    void updateProfileAction();
     const CredentialConfig* selectedCredential() const;
 
     std::unique_ptr<Ui::CredentialsTab> ui;

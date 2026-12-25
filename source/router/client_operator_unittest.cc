@@ -20,6 +20,7 @@
 #include <optional>
 #include <utility>
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -447,6 +448,57 @@ TEST_F(ClientOperatorTest, LoginResultCarriesTheGuidOfTheUser)
         ASSERT_FALSE(stored.guid.isEmpty());
         EXPECT_EQ(message.login_result().user_guid(), stored.guid.toStdString());
     });
+}
+
+//--------------------------------------------------------------------------------------------------
+// LoginResult carries the flag of the router that turned its profile editor off, so the client
+// can hide the profile interface; with the editor on the flag is false.
+TEST_F(ClientOperatorTest, LoginResultCarriesTheProfileEditingFlag)
+{
+    std::string token;
+
+    // The second login uses the token the first one issued: the TOTP step is passed once here.
+    auto login_flag = [this, &token](bool use_token)
+    {
+        bool flag = true;
+
+        withClient<ClientOperator>(proto::router::SESSION_TYPE_OPERATOR,
+                           [this, &token, &flag, use_token](ClientOperator& client,
+                                                           LoopbackChannel* channel)
+        {
+            client.start();
+            channel->clearSent();
+
+            channel->receive(proto::router::CHANNEL_ID_CLIENT,
+                             use_token
+                                 ? tokenResponse(token)
+                                 : totpResponse(
+                                       Totp::code(secret_, QDateTime::currentSecsSinceEpoch())));
+
+            ASSERT_FALSE(channel->sent().isEmpty());
+            proto::router::RouterToClient message;
+            ASSERT_TRUE(parse(channel->sent().at(0).buffer, &message));
+            ASSERT_TRUE(message.has_login_result());
+            flag = message.login_result().profile_editing_disabled();
+            if (message.login_result().new_token().size() == proto::router::kDeviceTokenSize)
+                token = message.login_result().new_token();
+        });
+
+        return flag;
+    };
+
+    EXPECT_FALSE(login_flag(false));
+    ASSERT_EQ(token.size(), static_cast<size_t>(proto::router::kDeviceTokenSize));
+
+    {
+        Settings settings;
+        settings.setProfileEditingEnabled(false);
+        ASSERT_TRUE(settings.sync());
+    }
+    Settings::load();
+    ASSERT_FALSE(Settings::instance().isProfileEditingEnabled());
+
+    EXPECT_TRUE(login_flag(true));
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -2207,4 +2259,184 @@ TEST_F(ClientOperatorTest, ForceApplyOnAHostWithoutRowsAnswersZero)
         EXPECT_EQ(answer.value("host_id").toString(), hostIdToString(host));
         EXPECT_EQ(answer.value("requeued").toInteger(), 0);
     });
+}
+
+//--------------------------------------------------------------------------------------------------
+// The router configuration can turn the profile editor off. Every command that changes a profile,
+// its assignments, the inheritance or the apply queue is refused then with access denied and
+// leaves everything as it was; the list keeps answering with the stored profiles, and the stored
+// profiles keep being reconciled to the hosts - the reconcile and the apply of a host do not go
+// through the profile commands.
+TEST_F(ClientOperatorTest, ProfileEditingOffRefusesChangesAndStillListsAndReconciles)
+{
+    const qint64 workspace = addWorkspace("ws-editing-off");
+    ASSERT_GT(workspace, 0);
+
+    const HostId host = addHost("key-editing-off");
+    ASSERT_NE(host, kInvalidHostId);
+    ASSERT_EQ(moveHost(host, workspace), proto::router::kErrorOk);
+
+    const HostId other_host = addHost("key-editing-off-other");
+    ASSERT_NE(other_host, kInvalidHostId);
+    ASSERT_EQ(moveHost(other_host, workspace), proto::router::kErrorOk);
+
+    qint64 group_id = -1;
+    ASSERT_EQ(groups_.add(workspace, 0, "folder", std::string_view(), &group_id),
+              proto::router::kErrorOk);
+    ASSERT_GT(group_id, 0);
+
+    const std::string host_text = hostIdToString(host).toStdString();
+    const std::string other_host_text = hostIdToString(other_host).toStdString();
+
+    ProfileStorage storage;
+    ASSERT_TRUE(storage.open());
+
+    std::string profile_id;
+    {
+        ProfileStorage::Profile profile;
+        profile.kind = ProfileStorage::kKindHostConfig;
+        profile.name = "editing-off-config";
+        profile.payload = R"({"database":{"tcp_port":8060}})";
+        ASSERT_EQ(storage.add(&profile), proto::router::kErrorOk);
+        profile_id = profile.id;
+
+        // The workspace default reaches the hosts of the workspace: both of them.
+        ProfileStorage::Assignment assignment;
+        assignment.profile_id = profile_id;
+        assignment.scope = ProfileStorage::kScopeWorkspace;
+        assignment.scope_id = std::to_string(workspace);
+        assignment.is_default = true;
+        ASSERT_EQ(storage.assign(assignment), proto::router::kErrorOk);
+
+        // The first host has the profile applied: a force apply would re-queue the row and a
+        // clear apply would drop it, were the commands allowed.
+        ASSERT_EQ(storage.enqueue(host_text, profile_id, 1), proto::router::kErrorOk);
+        ASSERT_EQ(storage.markApplied(host_text, profile_id, 1, "ok"), proto::router::kErrorOk);
+    }
+
+    {
+        Settings settings;
+        settings.setProfileEditingEnabled(false);
+        ASSERT_TRUE(settings.sync());
+    }
+    Settings::load();
+    ASSERT_FALSE(Settings::instance().isProfileEditingEnabled());
+
+    struct EditCommand
+    {
+        const char* name;
+        QJsonObject params;
+    };
+
+    const QList<EditCommand> commands =
+    {
+        { proto::router::kCommandProfileAdd,
+          QJsonObject{ { "kind", "host_config" }, { "name", "added-while-off" },
+                       { "payload", QJsonObject{ { "database", QJsonObject{ { "tcp_port", 8061 } } } } } } },
+        { proto::router::kCommandProfileModify,
+          QJsonObject{ { "id", QString::fromStdString(profile_id) }, { "base_version", 1 },
+                       { "name", "renamed-while-off" } } },
+        { proto::router::kCommandProfileDelete,
+          QJsonObject{ { "id", QString::fromStdString(profile_id) } } },
+        { proto::router::kCommandProfileAssign,
+          QJsonObject{ { "profile_id", QString::fromStdString(profile_id) }, { "scope", "host" },
+                       { "scope_id", hostIdToString(other_host) }, { "is_default", false } } },
+        { proto::router::kCommandProfileUnassign,
+          QJsonObject{ { "profile_id", QString::fromStdString(profile_id) }, { "scope", "workspace" },
+                       { "scope_id", QString::number(workspace) } } },
+        { proto::router::kCommandProfileSetHostInheritance,
+          QJsonObject{ { "host_id", hostIdToString(host) }, { "workspace_id", workspace },
+                       { "state", "disabled" } } },
+        { proto::router::kCommandProfileSetGroupInheritance,
+          QJsonObject{ { "group_id", group_id }, { "state", "disabled" } } },
+        { proto::router::kCommandProfileForceApply,
+          QJsonObject{ { "host_id", hostIdToString(host) } } },
+        { proto::router::kCommandProfileClearApply,
+          QJsonObject{ { "host_id", hostIdToString(host) } } },
+    };
+
+    withClient<ClientAdmin>(proto::router::SESSION_TYPE_ADMIN,
+                            [&](ClientAdmin& client, LoopbackChannel* channel)
+    {
+        passTwoFactor(&client, channel);
+
+        qint64 request_id = 100;
+        for (const EditCommand& command : commands)
+        {
+            channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                             profileRequest(request_id, command.name, command.params));
+
+            const std::optional<proto::router::RouterToAdmin> message =
+                lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+            ASSERT_TRUE(message.has_value()) << command.name;
+            ASSERT_TRUE(message->has_profile_result()) << command.name;
+            EXPECT_EQ(message->profile_result().request_id(), request_id) << command.name;
+            EXPECT_EQ(message->profile_result().command_name(), command.name) << command.name;
+            EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorAccessDenied)
+                << command.name;
+            EXPECT_TRUE(message->profile_result().result().empty()) << command.name;
+
+            ++request_id;
+        }
+
+        // The list is a read and keeps answering with the stored profiles.
+        channel->receive(proto::router::CHANNEL_ID_ADMIN,
+                         profileRequest(request_id, proto::router::kCommandProfileList, QJsonObject()));
+
+        const std::optional<proto::router::RouterToAdmin> message =
+            lastMessage<proto::router::RouterToAdmin>(channel, proto::router::CHANNEL_ID_ADMIN);
+        ASSERT_TRUE(message.has_value());
+        ASSERT_TRUE(message->has_profile_result());
+        EXPECT_EQ(message->profile_result().request_id(), request_id);
+        EXPECT_EQ(message->profile_result().error_code(), proto::router::kErrorOk);
+
+        const QJsonObject answer = QJsonDocument::fromJson(
+            QByteArray::fromStdString(message->profile_result().result())).object();
+        const QJsonArray listed = answer.value("profiles").toArray();
+        ASSERT_EQ(listed.size(), 1);
+        EXPECT_EQ(listed.at(0).toObject().value("name").toString(), "editing-off-config");
+        EXPECT_EQ(listed.at(0).toObject().value("version").toInteger(), 1);
+        ASSERT_EQ(answer.value("assignments").toArray().size(), 1);
+    });
+
+    // No refused command changed anything: the profile, the assignment and the applied row are
+    // as they were, the other host has no row and the inheritance flags are untouched.
+    QList<ProfileStorage::Profile> profiles;
+    ASSERT_EQ(storage.list(&profiles), proto::router::kErrorOk);
+    ASSERT_EQ(profiles.size(), 1);
+    EXPECT_EQ(profiles.constFirst().id, profile_id);
+    EXPECT_EQ(profiles.constFirst().name, "editing-off-config");
+    EXPECT_EQ(profiles.constFirst().version, 1);
+
+    QList<ProfileStorage::Assignment> assignments;
+    ASSERT_EQ(storage.assignments(&assignments), proto::router::kErrorOk);
+    ASSERT_EQ(assignments.size(), 1);
+    EXPECT_EQ(assignments.constFirst().scope, std::string(ProfileStorage::kScopeWorkspace));
+
+    QList<ProfileStorage::ApplyState> host_rows;
+    ASSERT_EQ(storage.statesForHost(host_text, &host_rows), proto::router::kErrorOk);
+    ASSERT_EQ(host_rows.size(), 1);
+    EXPECT_EQ(host_rows.constFirst().profile_id, profile_id);
+    EXPECT_EQ(host_rows.constFirst().state, ProfileStorage::kStateApplied);
+
+    QList<ProfileStorage::ApplyState> other_rows;
+    ASSERT_EQ(storage.statesForHost(other_host_text, &other_rows), proto::router::kErrorOk);
+    EXPECT_TRUE(other_rows.isEmpty());
+
+    ProfileReconcile reconcile(db_, storage);
+    EXPECT_TRUE(reconcile.noDefaultPlaces(host).isEmpty());
+
+    Group stored_group;
+    ASSERT_EQ(groups_.find(workspace, group_id, &stored_group), proto::router::kErrorOk);
+    EXPECT_EQ(stored_group.inheritance, 1);
+
+    // The stored profiles keep being reconciled to the hosts while the editor is off: the second
+    // host owes the workspace default and gets its row queued.
+    ASSERT_FALSE(Settings::instance().isProfileEditingEnabled());
+    reconcile.reconcileHost(other_host);
+
+    ASSERT_EQ(storage.statesForHost(other_host_text, &other_rows), proto::router::kErrorOk);
+    ASSERT_EQ(other_rows.size(), 1);
+    EXPECT_EQ(other_rows.constFirst().profile_id, profile_id);
+    EXPECT_EQ(other_rows.constFirst().state, ProfileStorage::kStatePending);
 }

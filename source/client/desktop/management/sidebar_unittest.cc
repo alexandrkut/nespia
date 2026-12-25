@@ -211,3 +211,27 @@ TEST(HostDropActionTest, ANonAdminNeverMoves)
     EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 5, 5, false));
     EXPECT_FALSE(isHostMove(Qt::NoModifier, false, 0, 3, false));
 }
+
+//--------------------------------------------------------------------------------------------------
+// The Host Profiles section is offered for a router that knows profiles when its profile editor
+// is on; a router that turned the editor off shows no section, and an older router has none.
+TEST(SidebarRouterProfilesTest, SectionFollowsTheProfileEditingFlag)
+{
+    auto config = []
+    {
+        RouterConfig* config = new RouterConfig();
+        config->setAddress("router.example.com");
+        config->setUsername("user");
+        config->setPassword(SecureString(QString("secret")));
+        return SharedPointer<RouterConfig>(config);
+    };
+
+    RouterSession allowed(config(), 1, QVersionNumber(3, 8, 0), false);
+    EXPECT_TRUE(Sidebar::showsProfilesSection(allowed));
+
+    RouterSession disabled(config(), 1, QVersionNumber(3, 8, 0), true);
+    EXPECT_FALSE(Sidebar::showsProfilesSection(disabled));
+
+    RouterSession older(config(), 1, QVersionNumber(3, 7, 1), false);
+    EXPECT_FALSE(Sidebar::showsProfilesSection(older));
+}

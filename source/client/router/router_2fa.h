@@ -87,7 +87,8 @@ public:
 
 signals:
     void sig_twoFactorRequired();
-    void sig_twoFactorFinished(qint64 user_id, const QVersionNumber& peer_version);
+    void sig_twoFactorFinished(qint64 user_id, const QVersionNumber& peer_version,
+                               bool profile_editing_disabled);
 
 private slots:
     void onStart(const QVersionNumber& peer_version);

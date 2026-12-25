@@ -1249,6 +1249,13 @@ void Sidebar::onLocalGroupsChanged()
 }
 
 //--------------------------------------------------------------------------------------------------
+// static
+bool Sidebar::showsProfilesSection(const RouterSession& session)
+{
+    return session.version() >= kVersion_3_8_0 && !session.isProfileEditingDisabled();
+}
+
+//--------------------------------------------------------------------------------------------------
 void Sidebar::buildRouterSections()
 {
     SidebarRouter* router = routerItem();
@@ -1270,8 +1277,9 @@ void Sidebar::buildRouterSections()
     if (session && session->config().sessionType() == proto::router::SESSION_TYPE_ADMIN)
     {
         // The host profiles are a command of this line of the router; an older router has no
-        // section to show for them, the way the updates section needs its version.
-        if (session->version() >= kVersion_3_8_0)
+        // section to show for them, the way the updates section needs its version. A router that
+        // turned its profile editor off hides the section as well.
+        if (showsProfilesSection(*session))
             move_to_top(new SidebarRouterProfiles(router));
 
         if (session->version() >= kVersion_3_8_0)

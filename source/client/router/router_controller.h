@@ -84,7 +84,8 @@ signals:
 
 private slots:
     void onTwoFactorRequired();
-    void onTwoFactorFinished(qint64 user_id, const QVersionNumber& peer_version);
+    void onTwoFactorFinished(qint64 user_id, const QVersionNumber& peer_version,
+                             bool profile_editing_disabled);
     void onRouterAuthenticated(const QVersionNumber& peer_version, const QByteArray& mlkem_public_key);
     void onRouterReconnecting();
     void onRouterError(TcpChannel::ErrorCode error_code);
@@ -103,7 +104,8 @@ private:
     };
 
     void startTwoFactor();
-    void startSession(qint64 user_id, const QVersionNumber& peer_version, bool user_stored);
+    void startSession(qint64 user_id, const QVersionNumber& peer_version, bool user_stored,
+                      bool profile_editing_disabled);
     void finishSession();
     void updateStatus();
 
