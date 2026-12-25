@@ -23,16 +23,48 @@ param(
     [string]$Version = '',
     [string]$Architecture = 'x86_64',
     [string]$Language = '',
-    [string]$BuildDir = ''
+    [string]$BuildDir = '',
+    [string]$WixPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
 
 # The script lives in <tree>/installer/windows/build, so the tree is derived from
 # its own path: this works in a worktree as well as in the main checkout. WiX is
-# taken from the tree when it has one, otherwise from the main checkout.
+# taken from -WixPath, then from the WIX environment variable (its bin subfolder or
+# the folder itself), then from the tree when it has one, otherwise from the main
+# checkout. The first folder that holds candle.exe wins.
 $tree    = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$wix     = if (Test-Path (Join-Path $tree 'tools\wix3')) { Join-Path $tree 'tools\wix3' } else { 'C:\Projects\aspia-mod\tools\wix3' }
+
+$wix_candidates = @()
+if ($WixPath)
+{
+    $wix_candidates += $WixPath
+}
+if ($env:WIX)
+{
+    $wix_candidates += (Join-Path $env:WIX 'bin')
+    $wix_candidates += $env:WIX
+}
+$wix_candidates += (Join-Path $tree 'tools\wix3')
+$wix_candidates += 'C:\Projects\aspia-mod\tools\wix3'
+
+$wix = $null
+foreach ($candidate in $wix_candidates)
+{
+    if (Test-Path (Join-Path $candidate 'candle.exe'))
+    {
+        $wix = $candidate
+        break
+    }
+}
+
+if (-not $wix)
+{
+    $checked = $wix_candidates | ForEach-Object { Join-Path $_ 'candle.exe' }
+    throw "WiX is not found: candle.exe is missing in: $($checked -join ', ')"
+}
+
 $srcDir  = Join-Path $tree 'installer\windows'
 $build   = if ($BuildDir) { $BuildDir } else { Join-Path $tree 'builds\local-win-x64\Release' }
 $stage   = Join-Path $tree "builds\msi-$Product-$Architecture"
