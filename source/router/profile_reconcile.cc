@@ -623,11 +623,12 @@ void ProfileReconcile::reconcileHost(HostId host_id, bool allow_freeze)
     // still reaches as a default of its chains stays applied - the host keeps the profile,
     // frozen and without updates, and nothing is removed. A row that was never applied
     // (pending) and a profile the chains no longer reach (the host moved away, the assignment
-    // or the profile is gone) are not frozen and fall through as before. A credentials row
-    // that is taken off becomes an unapplication - its users are owed removal from the host,
-    // which the application run performs when the host is back - while a host_config row
-    // simply goes: a config has no users to take off. An unapplication already queued stays
-    // queued.
+    // or the profile is gone) are not frozen and fall through as before. A row the host carries
+    // becomes an unapplication - its removal is performed by the application run when the host
+    // is back: a credentials profile takes its users off, a host_config profile resets the
+    // settings of the applied snapshot to their defaults. A row with nothing to take off (the
+    // host never got the profile, or an old config row without a snapshot) goes instead. An
+    // unapplication already queued stays queued.
     // The freeze is a rule about the flags, so a reconcile that does not allow it (|allow_freeze|
     // off - the host moved to another place) skips it entirely: the applied rows of the place it
     // left are no longer owed and fall through to the path above, however reachable they still
@@ -658,7 +659,22 @@ void ProfileReconcile::reconcileHost(HostId host_id, bool allow_freeze)
 
         if (profile && profile->kind != ProfileStorage::kKindCredentials)
         {
-            storage_.dequeue(host_id_text, row.profile_id);
+            // A host_config row the host carries becomes an unapplication: the run resets the
+            // settings of the applied snapshot to their defaults. A row the host never got - or
+            // an old one without a snapshot, which has nothing to reset - goes as before.
+            if (row.host_has_profile && !row.applied_payload.empty())
+            {
+                if (storage_.enqueueUnapply(host_id_text, row.profile_id, row.version,
+                                            QStringList()) == proto::router::kErrorOk)
+                {
+                    LOG(INFO) << "Host config profile" << row.profile_id << "to be reset on host"
+                              << host_id;
+                }
+            }
+            else
+            {
+                storage_.dequeue(host_id_text, row.profile_id);
+            }
             continue;
         }
 

@@ -145,7 +145,9 @@ public:
     // an earlier application, become unapplications carrying the user names to take off; a row
     // the flag says never reached the host goes - there is nothing to remove and its names
     // could belong to the manual users of that host. An error row's content is unknown and is
-    // left as it stands. A host_config profile leaves no users behind, so its rows go with it.
+    // left as it stands. A host_config profile leaves settings on the host: its rows on the
+    // hosts that carry it become unapplications (the reset of the applied snapshot), the rows of
+    // the hosts it never reached go.
     std::string_view remove(const std::string& id);
 
     std::string_view find(const std::string& id, Profile* profile) const;

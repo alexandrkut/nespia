@@ -653,8 +653,9 @@ std::string_view ProfileStorage::remove(const std::string& id)
     // The queue rows of a credentials profile do not go: they become unapply rows, with the
     // user names of the profile recorded in their detail, so the hosts it reached are cleaned
     // of its users when they come back - the profile itself is gone by then, and the names are
-    // the only record of whose users to take off. A host_config profile leaves no users
-    // behind, so its rows go with it as before.
+    // the only record of whose users to take off. A host_config profile leaves settings on the
+    // host: the rows of the hosts it never reached go with it, the rows of the hosts that carry
+    // it become unapplications (keeping the applied snapshot the reset is built from).
     {
         SqlQuery assignments_query(db_, "DELETE FROM profile_assignments WHERE profile_id=?");
         assignments_query.addText(id);
@@ -738,12 +739,29 @@ std::string_view ProfileStorage::remove(const std::string& id)
     }
     else
     {
-        SqlQuery state_query(db_, "DELETE FROM profile_apply_state WHERE profile_id=?");
-        state_query.addText(id);
+        // The rows of hosts that never received the profile have nothing to reset and go. The
+        // rows whose flag says the host carries it become unapplications: the run resets the
+        // settings of the applied snapshot to their defaults. The snapshot and the version stay
+        // as they are; a row already waiting as an unapplication stays as it is.
+        SqlQuery drop_query(db_, "DELETE FROM profile_apply_state "
+                                 "WHERE profile_id=? AND host_has_profile=0");
+        drop_query.addText(id);
 
-        if (!state_query.exec())
+        if (!drop_query.exec())
         {
             LOG(ERROR) << "Unable to drop the queue rows of the profile:" << db_.lastError();
+            return proto::router::kErrorInternalError;
+        }
+
+        SqlQuery reset_query(db_, "UPDATE profile_apply_state SET state=?, detail='[]' "
+                                  "WHERE profile_id=? AND host_has_profile=1 AND state<>?");
+        reset_query.addText(std::string_view(kStateUnapply));
+        reset_query.addText(id);
+        reset_query.addText(std::string_view(kStateUnapply));
+
+        if (!reset_query.exec())
+        {
+            LOG(ERROR) << "Unable to queue the unapplication of the profile:" << db_.lastError();
             return proto::router::kErrorInternalError;
         }
     }

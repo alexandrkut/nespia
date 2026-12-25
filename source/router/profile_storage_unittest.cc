@@ -1550,3 +1550,66 @@ TEST_F(ProfileStorageTest, DeletingAProfileTurnsARequeuedApplicationIntoARemoval
     EXPECT_TRUE(rows.constFirst().host_has_profile);
     EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
 }
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a host_config profile does not lose the rows of the hosts it reached: the rows of
+// the hosts that carry it become unapplications with the applied snapshot kept for the reset
+// (a row queued over an applied version, even an error one, included) and its version stays; the
+// rows of hosts that never received the profile go. A row already waiting as an unapplication
+// stays as it is.
+TEST_F(ProfileStorageTest, DeletingAHostConfigProfileQueuesTheResetOfTheAppliedHosts)
+{
+    const std::string payload = R"({"database":{"connect_confirmation":true}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    // h1: applied at v1 with the snapshot of the applied version.
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "ok", ProfileStorage::kStatePending, payload),
+              proto::router::kErrorOk);
+
+    // h2: queued only, the host never got the profile.
+    ASSERT_EQ(storage_.enqueue("h2", id, 1), proto::router::kErrorOk);
+
+    // h3: already an unapplication owed by the host that carries the profile.
+    ASSERT_EQ(storage_.enqueue("h3", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueueUnapply("h3", id, 1, QStringList()), proto::router::kErrorOk);
+
+    // h4: applied at v1 with the snapshot, v2 queued and refused - the flag and the snapshot of
+    // the version the host carries stay on the error row.
+    ASSERT_EQ(storage_.enqueue("h4", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h4", id, 1, "ok", ProfileStorage::kStatePending, payload),
+              proto::router::kErrorOk);
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(id, 1, std::nullopt, R"({"database":{"tcp_port":8060}})", "admin",
+                              &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    ASSERT_EQ(storage_.enqueue("h4", id, 2), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markError("h4", id, 2, "refused"), proto::router::kErrorOk);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+
+    const QList<ProfileStorage::ApplyState> h1_rows = rowsOf("h1");
+    ASSERT_EQ(h1_rows.size(), 1);
+    EXPECT_EQ(h1_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(h1_rows.constFirst().detail, "[]");
+    EXPECT_EQ(h1_rows.constFirst().version, 1);
+    EXPECT_TRUE(h1_rows.constFirst().host_has_profile);
+    EXPECT_EQ(h1_rows.constFirst().applied_payload, payload);
+
+    EXPECT_TRUE(rowsOf("h2").isEmpty());
+
+    const QList<ProfileStorage::ApplyState> h3_rows = rowsOf("h3");
+    ASSERT_EQ(h3_rows.size(), 1);
+    EXPECT_EQ(h3_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(h3_rows.constFirst().detail, "[]");
+    EXPECT_TRUE(h3_rows.constFirst().host_has_profile);
+
+    const QList<ProfileStorage::ApplyState> h4_rows = rowsOf("h4");
+    ASSERT_EQ(h4_rows.size(), 1);
+    EXPECT_EQ(h4_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(h4_rows.constFirst().detail, "[]");
+    EXPECT_EQ(h4_rows.constFirst().version, 2);
+    EXPECT_TRUE(h4_rows.constFirst().host_has_profile);
+    EXPECT_EQ(h4_rows.constFirst().applied_payload, payload);
+}

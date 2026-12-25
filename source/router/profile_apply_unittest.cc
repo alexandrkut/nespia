@@ -38,6 +38,13 @@ std::string paramsOf(const QJsonObject& object)
     return QJsonDocument(object).toJson(QJsonDocument::Compact).toStdString();
 }
 
+QJsonObject configOf(const ProfileApply::Command& command)
+{
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(command.params)).object();
+    return QJsonDocument::fromJson(params.value("config_json").toString().toUtf8()).object();
+}
+
 } // namespace
 
 class ProfileApplyTest : public testing::Test
@@ -874,4 +881,294 @@ TEST_F(ProfileApplyTest, AUnionReconfirmsAFrozenSourceAtItsOwnVersionAndSnapshot
             EXPECT_EQ(row.applied_payload, R"([{"name":"bob"}])");
         }
     }
+}
+
+//--------------------------------------------------------------------------------------------------
+// The option a profile no longer carries is reset to its default on the host: v1 set
+// connect_confirmation to true, v2 drops it and changes something else - the v2 command carries
+// the reset alongside the v2 keys. The snapshot of the row stays the original payload of v2 (not
+// the effective config with the inserted reset), so the next application does not think the
+// option is carried by the profile still.
+TEST_F(ProfileApplyTest, RemovingAnOptionResetsItToTheDefaultOnTheHost)
+{
+    const std::string v1_payload =
+        R"({"database":{"connect_confirmation":true,"one_time_password":false}})";
+    const std::string v2_payload = R"({"database":{"one_time_password":false}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", v1_payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    EXPECT_EQ(configOf(transport.sent.at(0)),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", true },
+                                                        { "one_time_password", false } } } }));
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+        EXPECT_EQ(rows.constFirst().applied_payload, v1_payload);
+    }
+
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(id, 1, std::nullopt, v2_payload, "admin", &version),
+              proto::router::kErrorOk);
+    ASSERT_EQ(version, 2);
+    enqueue("h1", id, version);
+
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(configOf(transport.sent.at(1)),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false },
+                                                        { "one_time_password", false } } } }));
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().version, 2);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().applied_payload, v2_payload);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A field the profile never applied is not reset: changing one_time_password does not add
+// connect_confirmation to the command when no applied payload ever carried it.
+TEST_F(ProfileApplyTest, AnOptionTheProfileNeverAppliedIsNotReset)
+{
+    const std::string v1_payload = R"({"database":{"one_time_password":true}})";
+    const std::string v2_payload = R"({"database":{"one_time_password":false}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", v1_payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+
+    qint64 version = 0;
+    ASSERT_EQ(storage_.modify(id, 1, std::nullopt, v2_payload, "admin", &version),
+              proto::router::kErrorOk);
+    enqueue("h1", id, version);
+
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(configOf(transport.sent.at(1)),
+              (QJsonObject{ { "database", QJsonObject{ { "one_time_password", false } } } }));
+}
+
+//--------------------------------------------------------------------------------------------------
+// The winning host_config profile changed: the new profile's command carries its own settings
+// and the defaults of the settings the previous winner applied and the new one does not carry.
+// The stale applied row of the previous winner is dropped by the successful answer, and the new
+// row keeps the new profile's own payload as its snapshot.
+TEST_F(ProfileApplyTest, ApplyingANewConfigResetsWhatThePreviousOneSet)
+{
+    const std::string payload_a = R"({"system":{"update_channel":"beta"}})";
+    const std::string payload_b = R"({"database":{"connect_confirmation":true}})";
+    const std::string a = addProfile(ProfileStorage::kKindHostConfig, "a", payload_a.c_str());
+    const std::string b = addProfile(ProfileStorage::kKindHostConfig, "b", payload_b.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+
+    enqueue("h1", a, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, a);
+        EXPECT_EQ(rows.constFirst().applied_payload, payload_a);
+    }
+
+    enqueue("h1", b, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 2);
+
+    const QJsonObject config = configOf(transport.sent.at(1));
+    const QJsonObject system = config.value("system").toObject();
+    const QJsonObject database = config.value("database").toObject();
+    EXPECT_EQ(database.value("connect_confirmation").toBool(), true);
+    EXPECT_EQ(system.value("update_channel").toString(), "stable");
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, b);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().applied_payload, payload_b);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The unapplication of a host_config profile resets the settings its applied snapshot carries to
+// their defaults: keys outside the default table (tcp_port) are left alone, a table key absent
+// from the snapshot is not added, and the initiator of the reset is the author of the profile.
+// The row is gone after the host answers "ok".
+TEST_F(ProfileApplyTest, UnapplyOfAHostConfigResetsTheAppliedOptions)
+{
+    const std::string payload =
+        R"({"database":{"connect_confirmation":true,"tcp_port":8060},)"
+        R"("system":{"update_channel":"beta"}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    ASSERT_EQ(transport.sent.at(0).command_name, proto::router::kCommandHostApplyFullConfig);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, QStringList()), proto::router::kErrorOk);
+
+    Transport reset_transport;
+    ProfileApply reset_apply(storage_, reset_transport.fn());
+    reset_apply.run("h1");
+
+    ASSERT_EQ(reset_transport.sent.size(), 1);
+    const ProfileApply::Command& command = reset_transport.sent.constFirst();
+    EXPECT_EQ(command.command_name, proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(command),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false } } },
+                            { "system", QJsonObject{ { "update_channel", "stable" } } } }));
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(command.params)).object();
+    EXPECT_EQ(params.value("initiator").toString().toStdString(), "admin");
+    EXPECT_TRUE(params.value("keep_local").toArray().isEmpty());
+    EXPECT_FALSE(params.value("dry_run").toBool());
+
+    EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// A host_config reset that the host cannot take now - it is offline or another command holds the
+// host - leaves the row queued as an unapplication for the next run.
+TEST_F(ProfileApplyTest, AHostConfigUnapplyThatIsLeftPendingStaysQueued)
+{
+    const std::string payload = R"({"database":{"connect_confirmation":true}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, QStringList()), proto::router::kErrorOk);
+
+    Transport reset_transport;
+    reset_transport.replies.append(Reply{ proto::router::kErrorHostOffline, std::string() });
+    reset_transport.replies.append(Reply{ "timeout", std::string() });
+
+    ProfileApply reset_apply(storage_, reset_transport.fn());
+    reset_apply.run("h1");
+    ASSERT_EQ(reset_transport.sent.size(), 1);
+    EXPECT_FALSE(reset_apply.isRunning("h1"));
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+        EXPECT_EQ(rows.constFirst().applied_payload, payload);
+    }
+
+    reset_apply.run("h1");
+    ASSERT_EQ(reset_transport.sent.size(), 2);
+    EXPECT_FALSE(reset_apply.isRunning("h1"));
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    }
+}
+
+//--------------------------------------------------------------------------------------------------
+// A host_config reset the host refused is recorded on the row as an error with the detail of
+// the answer; the applied snapshot stays for the retry.
+TEST_F(ProfileApplyTest, AHostConfigUnapplyFailureIsRecorded)
+{
+    const std::string payload = R"({"database":{"connect_confirmation":true}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, QStringList()), proto::router::kErrorOk);
+
+    Transport reset_transport;
+    reset_transport.replies.append(Reply{ proto::router::kErrorInvalidData, "refused" });
+
+    ProfileApply reset_apply(storage_, reset_transport.fn());
+    reset_apply.run("h1");
+    ASSERT_EQ(reset_transport.sent.size(), 1);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateError);
+    EXPECT_EQ(rows.constFirst().detail, "invalid_data: refused");
+    EXPECT_EQ(rows.constFirst().applied_payload, payload);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The profile is gone, but the unapplication row keeps the object snapshot: the reset is built
+// from it and still goes out (without an initiator - there is no author left to name).
+TEST_F(ProfileApplyTest, AHostConfigUnapplyAfterProfileDeletionStillResets)
+{
+    const std::string payload = R"({"database":{"connect_confirmation":true}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+
+    ASSERT_EQ(storage_.remove(id), proto::router::kErrorOk);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+        EXPECT_EQ(rows.constFirst().applied_payload, payload);
+    }
+
+    Transport reset_transport;
+    ProfileApply reset_apply(storage_, reset_transport.fn());
+    reset_apply.run("h1");
+    ASSERT_EQ(reset_transport.sent.size(), 1);
+
+    const ProfileApply::Command& command = reset_transport.sent.constFirst();
+    EXPECT_EQ(command.command_name, proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(command),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false } } } }));
+
+    const QJsonObject params =
+        QJsonDocument::fromJson(QByteArray::fromStdString(command.params)).object();
+    EXPECT_FALSE(params.contains("initiator"));
+
+    EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Nothing of the applied snapshot is resettable (only keys outside the default table): there is
+// no command to send and the unapplication row is completed straight away.
+TEST_F(ProfileApplyTest, AHostConfigUnapplyWithNothingToResetCompletesWithoutACommand)
+{
+    const std::string payload = R"({"database":{"tcp_port":8060}})";
+    const std::string id = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+
+    Transport transport;
+    ProfileApply apply(storage_, transport.fn());
+    enqueue("h1", id, 1);
+    apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", id, 1, QStringList()), proto::router::kErrorOk);
+
+    Transport reset_transport;
+    ProfileApply reset_apply(storage_, reset_transport.fn());
+    reset_apply.run("h1");
+
+    EXPECT_TRUE(reset_transport.sent.isEmpty());
+    EXPECT_TRUE(statesOf("h1").isEmpty());
 }

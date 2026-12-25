@@ -18,6 +18,7 @@
 
 #include "router/profile_apply.h"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -108,6 +109,139 @@ QStringList namesFromUnapplyDetail(const std::string& detail)
 }
 
 //--------------------------------------------------------------------------------------------------
+// The host settings the form of a profile writes and the value each of them has on a host that
+// never got it from a profile: the defaults of SystemSettings and Database. When an applied
+// option disappears from the profile, this is the value the host is sent for it instead of
+// leaving the previously applied value in place.
+const QHash<QString, QJsonObject>& hostConfigDefaults()
+{
+    static const QHash<QString, QJsonObject> defaults = []()
+    {
+        QHash<QString, QJsonObject> table;
+
+        QJsonObject system;
+        system.insert("update_channel", QStringLiteral("stable"));
+        system.insert("update_server", QStringLiteral(""));
+        system.insert("update_check_frequency", 7);
+        system.insert("auto_update_enabled", true);
+        system.insert("application_shutdown_disabled", false);
+        table.insert("system", system);
+
+        QJsonObject database;
+        database.insert("connect_confirmation", false);
+        database.insert("no_user_action", 0);
+        database.insert("auto_confirmation_interval", 0);
+        database.insert("one_time_password", true);
+        database.insert("one_time_password_expire", 300000);
+        database.insert("one_time_password_length", 8);
+        database.insert("one_time_password_characters", 7);
+        database.insert("password_hash", QStringLiteral(""));
+        database.insert("password_hash_salt", QStringLiteral(""));
+        table.insert("database", database);
+
+        return table;
+    }();
+
+    return defaults;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The config to send for |payload| when |applied| are the payloads the host carries from earlier
+// applications - of this profile or of the host_config profile that won before it. Every key of
+// the default table that stood in an applied payload and is gone from |payload| is added with
+// its default; keys of |payload| are never overwritten. With no applied payloads the result is
+// the payload itself: a first application resets nothing.
+QJsonObject effectiveHostConfig(const QJsonObject& payload, const QList<QJsonObject>& applied)
+{
+    QJsonObject result = payload;
+    const QHash<QString, QJsonObject>& defaults = hostConfigDefaults();
+
+    for (const QJsonObject& previous : applied)
+    {
+        for (auto section_it = previous.begin(); section_it != previous.end(); ++section_it)
+        {
+            const auto defaults_it = defaults.constFind(section_it.key());
+            if (defaults_it == defaults.constEnd() || !section_it.value().isObject())
+                continue;
+
+            const QJsonValue current_value = result.value(section_it.key());
+            if (!current_value.isUndefined() && !current_value.isObject())
+                continue;
+
+            const QJsonObject previous_section = section_it.value().toObject();
+            QJsonObject result_section = current_value.toObject();
+            bool changed = false;
+
+            for (auto key_it = previous_section.begin(); key_it != previous_section.end(); ++key_it)
+            {
+                const QString key = key_it.key();
+                if (result_section.contains(key) || !defaults_it.value().contains(key))
+                    continue;
+
+                result_section.insert(key, defaults_it.value().value(key));
+                changed = true;
+            }
+
+            if (changed)
+                result.insert(section_it.key(), result_section);
+        }
+    }
+
+    return result;
+}
+
+//--------------------------------------------------------------------------------------------------
+// The config that resets to the default every key of the table that the applied payload |applied|
+// carries. Keys outside the table are not touched, and a section with nothing to reset is left
+// out. An empty result means there is nothing to reset.
+QJsonObject resetConfigFor(const QJsonObject& applied)
+{
+    QJsonObject reset;
+    const QHash<QString, QJsonObject>& defaults = hostConfigDefaults();
+
+    for (auto section_it = applied.begin(); section_it != applied.end(); ++section_it)
+    {
+        const auto defaults_it = defaults.constFind(section_it.key());
+        if (defaults_it == defaults.constEnd() || !section_it.value().isObject())
+            continue;
+
+        const QJsonObject applied_section = section_it.value().toObject();
+        QJsonObject reset_section;
+
+        for (auto key_it = applied_section.begin(); key_it != applied_section.end(); ++key_it)
+        {
+            if (defaults_it.value().contains(key_it.key()))
+                reset_section.insert(key_it.key(), defaults_it.value().value(key_it.key()));
+        }
+
+        if (!reset_section.isEmpty())
+            reset.insert(section_it.key(), reset_section);
+    }
+
+    return reset;
+}
+
+//--------------------------------------------------------------------------------------------------
+// Parses an applied payload snapshot as a JSON object. Empty, invalid and non-object snapshots
+// are skipped with a warning: they carry nothing a reset could be built from.
+std::optional<QJsonObject> parseAppliedPayload(const std::string& payload,
+                                               const std::string& profile_id)
+{
+    if (payload.empty())
+        return std::nullopt;
+
+    const QJsonDocument document = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
+    if (!document.isObject())
+    {
+        LOG(WARNING) << "The applied payload of profile" << profile_id
+                     << "is not a JSON object, it is skipped";
+        return std::nullopt;
+    }
+
+    return document.object();
+}
+
+//--------------------------------------------------------------------------------------------------
 // The users of the host that stay after |remove_names| are taken off it: the current list as
 // the host reported it, minus the names, each record cut to the six fields replace_users
 // takes. False when the answer is not a list - the remainder cannot be known then, and sending
@@ -157,7 +291,7 @@ ProfileApply::ProfileApply(ProfileStorage& storage, SendFn send,
 //--------------------------------------------------------------------------------------------------
 // static
 std::optional<ProfileApply::Command> ProfileApply::commandFor(
-    const ProfileStorage::Profile& profile)
+    const ProfileStorage::Profile& profile, const std::optional<std::string>& config_json)
 {
     Command command;
 
@@ -171,8 +305,11 @@ std::optional<ProfileApply::Command> ProfileApply::commandFor(
     {
         // The config travels as it is stored: apply_full_config takes it in the "config_json"
         // envelope, as a string or as an object. Nothing is kept back, so everything the profile
-        // carries is written and the rest of the host is left as it is.
-        params.insert("config_json", QString::fromStdString(profile.payload));
+        // carries is written and the rest of the host is left as it is. A caller that brings an
+        // effective config (the profile plus the resets of the options it no longer carries)
+        // hands it in through |config_json|.
+        params.insert("config_json",
+                      QString::fromStdString(config_json ? *config_json : profile.payload));
         params.insert("keep_local", QJsonArray());
         params.insert("dry_run", false);
 
@@ -283,6 +420,156 @@ void ProfileApply::sendNext(const std::string& host_id)
 
         if (state.state == ProfileStorage::kStateUnapply)
         {
+            // What an unapplication takes off depends on the kind. A host_config profile leaves
+            // settings on the host, so its row resets the options of the applied snapshot to
+            // their defaults; a credentials profile is the users-removal path below. The profile
+            // may already be deleted - the snapshot then tells the kinds apart: a JSON object is
+            // a host config, a list of users or an empty snapshot is credentials.
+            ProfileStorage::Profile unapplied_profile;
+            bool resets_settings = false;
+
+            if (storage_.find(state.profile_id, &unapplied_profile) == proto::router::kErrorOk)
+            {
+                resets_settings = unapplied_profile.kind == ProfileStorage::kKindHostConfig;
+            }
+            else
+            {
+                const QJsonDocument applied_doc =
+                    QJsonDocument::fromJson(QByteArray::fromStdString(state.applied_payload));
+                resets_settings = !state.applied_payload.empty() && applied_doc.isObject();
+            }
+
+            if (resets_settings)
+            {
+                QJsonObject reset;
+                if (!state.applied_payload.empty())
+                {
+                    const QJsonDocument applied_doc =
+                        QJsonDocument::fromJson(QByteArray::fromStdString(state.applied_payload));
+                    if (applied_doc.isObject())
+                        reset = resetConfigFor(applied_doc.object());
+                }
+
+                if (reset.isEmpty())
+                {
+                    // Nothing of the applied snapshot is resettable - there is nothing to send.
+                    const std::string_view completed =
+                        storage_.completeUnapply(host_id, state.profile_id, state.version);
+                    if (completed != proto::router::kErrorOk)
+                    {
+                        LOG(WARNING) << "Unable to record the unapplication of profile"
+                                     << state.profile_id << "on host" << host_id << ":"
+                                     << completed;
+                    }
+                    sendNext(host_id);
+                    return;
+                }
+
+                // Re-read the row before the reset goes out: it may have been re-purposed since
+                // the unapplication was queued (the profile assigned again, a newer version
+                // replaced the row). Sending the reset then would overwrite what the host owes;
+                // the run skips the row and lets the newer work speak for it.
+                {
+                    QList<ProfileStorage::ApplyState> rows;
+                    const std::string_view read = storage_.statesForHost(host_id, &rows);
+                    bool still_owed = false;
+
+                    if (read == proto::router::kErrorOk)
+                    {
+                        for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+                        {
+                            if (row.profile_id == state.profile_id &&
+                                row.state == ProfileStorage::kStateUnapply &&
+                                row.version == state.version)
+                            {
+                                still_owed = true;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        LOG(WARNING) << "Unable to re-read the row of profile"
+                                     << state.profile_id << "on host" << host_id << ":"
+                                     << read;
+                    }
+
+                    if (!still_owed)
+                    {
+                        LOG(INFO) << "The unapplication of profile" << state.profile_id
+                                  << "on host" << host_id << "was re-purposed: the reset"
+                                  << "is not sent";
+                        sendNext(host_id);
+                        return;
+                    }
+                }
+
+                QString initiator;
+                if (storage_.find(state.profile_id, &unapplied_profile) ==
+                    proto::router::kErrorOk)
+                {
+                    initiator = QString::fromStdString(unapplied_profile.updated_by);
+                }
+
+                LOG(INFO) << "Unapplying the settings of profile" << state.profile_id
+                          << "on host" << host_id;
+
+                QJsonObject params;
+                if (!initiator.isEmpty())
+                    params.insert("initiator", initiator);
+                params.insert("config_json", QString::fromStdString(toJson(reset)));
+                params.insert("keep_local", QJsonArray());
+                params.insert("dry_run", false);
+
+                Command command;
+                command.command_name = proto::router::kCommandHostApplyFullConfig;
+                command.params = toJson(params);
+
+                send_(host_id, command,
+                      [this, host_id, state](const std::string& error_code,
+                                             const std::string& detail)
+                {
+                    if (error_code == proto::router::kErrorOk)
+                    {
+                        const std::string_view completed =
+                            storage_.completeUnapply(host_id, state.profile_id, state.version);
+                        if (completed == proto::router::kErrorOk)
+                        {
+                            LOG(INFO) << "Profile" << state.profile_id << "settings reset"
+                                      << "on host" << host_id;
+                        }
+                        else
+                        {
+                            LOG(WARNING) << "Unable to record the unapplication of profile"
+                                         << state.profile_id << "on host" << host_id << ":"
+                                         << completed;
+                        }
+                    }
+                    else if (leavesPending(error_code))
+                    {
+                        LOG(INFO) << "Profile" << state.profile_id << "unapplication on host"
+                                  << host_id << "stays pending (" << error_code << ")";
+                        finish(host_id);
+                        return;
+                    }
+                    else
+                    {
+                        std::string answer = error_code;
+                        if (!detail.empty())
+                            answer += ": " + detail.substr(0, 256);
+
+                        storage_.markError(host_id, state.profile_id, state.version, answer,
+                                           ProfileStorage::kStateUnapply);
+                        LOG(WARNING) << "Profile" << state.profile_id << "settings reset on host"
+                                     << host_id << " failed: " << answer;
+                    }
+
+                    sendNext(host_id);
+                });
+
+                return;
+            }
+
             // The profile stopped applying to this host: its users are owed removal. What
             // stays is known only by the host itself, so the run first reads its current users
             // and then replaces them with the remainder - current minus the names recorded in
@@ -568,7 +855,77 @@ void ProfileApply::sendNext(const std::string& host_id)
             return;
         }
 
-        const std::optional<Command> command = commandFor(profile);
+        std::optional<Command> command;
+
+        if (profile.kind == ProfileStorage::kKindHostConfig)
+        {
+            // The settings the host got from an earlier applied config and that this one no
+            // longer carries go back to their defaults: the payload sent is the profile plus
+            // the resets. The previously applied payloads are the snapshot of this very row
+            // (the previous version of the profile, kept across the re-queue) and the snapshots
+            // of the other host_config rows of the host (the profile that won before this one,
+            // until its stale row is dropped by the successful answer below).
+            QList<QJsonObject> applied;
+
+            const std::optional<QJsonObject> own =
+                parseAppliedPayload(state.applied_payload, state.profile_id);
+            if (own.has_value())
+                applied.append(*own);
+
+            QList<ProfileStorage::ApplyState> rows;
+            if (storage_.statesForHost(host_id, &rows) == proto::router::kErrorOk)
+            {
+                for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+                {
+                    if (row.profile_id == state.profile_id)
+                        continue;
+                    if (row.state == ProfileStorage::kStateUnapply || !row.host_has_profile ||
+                        row.applied_payload.empty())
+                    {
+                        continue;
+                    }
+
+                    ProfileStorage::Profile other;
+                    if (storage_.find(row.profile_id, &other) != proto::router::kErrorOk ||
+                        other.kind != ProfileStorage::kKindHostConfig)
+                    {
+                        continue;
+                    }
+
+                    const std::optional<QJsonObject> snapshot =
+                        parseAppliedPayload(row.applied_payload, row.profile_id);
+                    if (snapshot.has_value())
+                        applied.append(*snapshot);
+                }
+            }
+            else
+            {
+                LOG(WARNING) << "Unable to read the rows of host" << host_id
+                             << ", the settings removed from the profile are not reset";
+            }
+
+            if (!applied.isEmpty())
+            {
+                const QJsonDocument document =
+                    QJsonDocument::fromJson(QByteArray::fromStdString(profile.payload));
+                if (document.isObject())
+                {
+                    const QJsonObject effective =
+                        effectiveHostConfig(document.object(), applied);
+                    command = commandFor(profile, toJson(effective));
+                }
+                else
+                {
+                    LOG(WARNING) << "The payload of profile" << profile.id
+                                 << "is not a JSON object, the settings removed from it are"
+                                 << "not reset";
+                }
+            }
+        }
+
+        if (!command.has_value())
+            command = commandFor(profile);
+
         if (!command.has_value())
         {
             LOG(ERROR) << "Profile" << state.profile_id << "cannot be applied, dropping its row";
@@ -580,7 +937,10 @@ void ProfileApply::sendNext(const std::string& host_id)
                   << host_id << "as" << command->command_name;
 
         // The payload that goes out is what the answer writes back as the snapshot of the row:
-        // the profile as the storage carries it now, the version the row was queued at.
+        // the profile as the storage carries it now, the version the row was queued at. It is
+        // the original payload of the profile - not the effective config with the resets: a
+        // reset key is not carried by the profile, and a snapshot with it would make the next
+        // application treat it as still carried.
         ProfileStorage::ApplyState participant = state;
         participant.applied_payload = profile.payload;
 

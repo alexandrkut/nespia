@@ -68,7 +68,12 @@ public:
     // The command that applies a profile, or nothing when its kind is not one this build knows
     // how to apply. The author of the profile goes into the params as "initiator", so the log of
     // the host names the administrator the change is attributed to and not the router.
-    static std::optional<Command> commandFor(const ProfileStorage::Profile& profile);
+    // |config_json| replaces the stored payload of a host_config as the "config_json" value: the
+    // effective config that also resets the settings the profile no longer carries. The other
+    // kinds ignore it.
+    static std::optional<Command> commandFor(const ProfileStorage::Profile& profile,
+                                             const std::optional<std::string>& config_json =
+                                                 std::nullopt);
 
     // The one replace_users command for the union of the users of |credentials_profiles|, in the
     // order given. A user name met twice - profiles made before the uniqueness rule - keeps the

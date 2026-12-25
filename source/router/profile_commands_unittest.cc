@@ -766,6 +766,44 @@ TEST_F(ProfileCommandsTest, HostConfigWithUnlockPasswordKeysIsAccepted)
                     .contains(QLatin1String("password_hash")));
 }
 
+//--------------------------------------------------------------------------------------------------
+// Deleting a host_config profile through the command keeps the applied rows of the hosts that
+// carry it: they become unapplications with the applied snapshot kept for the reset, while the
+// row of a host that never received the profile goes with the profile.
+TEST_F(ProfileCommandsTest, DeletingAHostConfigProfileKeepsTheAppliedRowsForReset)
+{
+    QJsonObject add;
+    add.insert("kind", ProfileStorage::kKindHostConfig);
+    add.insert("name", "cfg");
+    add.insert("payload", configPayload());
+    ASSERT_EQ(run(proto::router::kCommandProfileAdd, add).error_code, proto::router::kErrorOk);
+
+    const std::string id = profiles().constFirst().id;
+    const std::string snapshot = R"({"database":{"connect_confirmation":true}})";
+
+    ASSERT_EQ(storage_.enqueue("h1", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h1", id, 1, "ok", ProfileStorage::kStatePending, snapshot),
+              proto::router::kErrorOk);
+    ASSERT_EQ(storage_.enqueue("h2", id, 1), proto::router::kErrorOk);
+
+    QJsonObject remove;
+    remove.insert("id", QString::fromStdString(id));
+    ASSERT_EQ(run(proto::router::kCommandProfileDelete, remove).error_code,
+              proto::router::kErrorOk);
+
+    QList<ProfileStorage::ApplyState> h1_rows;
+    ASSERT_EQ(storage_.statesForHost("h1", &h1_rows), proto::router::kErrorOk);
+    ASSERT_EQ(h1_rows.size(), 1);
+    EXPECT_EQ(h1_rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(h1_rows.constFirst().detail, "[]");
+    EXPECT_EQ(h1_rows.constFirst().applied_payload, snapshot);
+    EXPECT_TRUE(h1_rows.constFirst().host_has_profile);
+
+    QList<ProfileStorage::ApplyState> h2_rows;
+    ASSERT_EQ(storage_.statesForHost("h2", &h2_rows), proto::router::kErrorOk);
+    EXPECT_TRUE(h2_rows.isEmpty());
+}
+
  //--------------------------------------------------------------------------------------------------
 // The prune of the apply states of the hosts the router has deleted. The fixture keeps a database
 // of its own with the hosts the router knows in it, beside a profile storage with the rows.

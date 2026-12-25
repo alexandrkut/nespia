@@ -364,7 +364,10 @@ TEST_F(ProfileReconcileTest, ReconcileQueuesDropsAndKeepsTheRows)
 
     // The answer of the host arrives and the version stays applied through the next reconcile -
     // this is what keeps a profile from being sent again on every change elsewhere.
-    ASSERT_EQ(profiles_.markApplied(host_text, profile_id, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, profile_id, 1, "{}",
+                                    ProfileStorage::kStatePending,
+                                    R"({"system":{"update_channel":"stable"}})"),
+              proto::router::kErrorOk);
     reconcile().reconcileHost(host);
     rows = statesOf(host_text);
     ASSERT_EQ(rows.size(), 1);
@@ -384,10 +387,18 @@ TEST_F(ProfileReconcileTest, ReconcileQueuesDropsAndKeepsTheRows)
     EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
     EXPECT_EQ(rows.constFirst().version, 2);
 
-    // Taking the assignment away drops the row: nothing is owed and nothing is rolled back.
+    // Taking the assignment away turns the carried row into an unapplication: the settings of
+    // the applied snapshot are owed a reset, not silently left behind.
     unassign(profile_id, ProfileStorage::kScopeSpace, std::to_string(group));
     reconcile().reconcileHost(host);
-    EXPECT_TRUE(statesOf(host_text).isEmpty());
+
+    rows = statesOf(host_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, profile_id);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[]");
+    EXPECT_EQ(rows.constFirst().applied_payload,
+              R"({"system":{"update_channel":"stable"}})");
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -751,9 +762,10 @@ TEST_F(ProfileReconcileTest, FolderUnassignAndDeleteQueueUnapplications)
 // The repro from the stand: a host that carried the workspace defaults is moved into a folder
 // with the inheritance off. The defaults of the place it left are cut from it now - the folder
 // is the cut, the workspace stands above it - so they come off the host: the credentials row
-// becomes an unapplication with the names of its users, the config row is dropped. The freeze
-// is a rule about the flags and a move is not a flag, so the move reconciles with it off; the
-// same rows left frozen by a flag action (the default) is what the flag actions still do.
+// becomes an unapplication with the names of its users, the applied config row becomes an
+// unapplication resetting the settings of its snapshot. The freeze is a rule about the flags
+// and a move is not a flag, so the move reconciles with it off; the same rows left frozen by a
+// flag action (the default) is what the flag actions still do.
 TEST_F(ProfileReconcileTest, MovingAHostIntoADisabledFolderUnappliesTheWorkspaceDefaults)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -781,7 +793,10 @@ TEST_F(ProfileReconcileTest, MovingAHostIntoADisabledFolderUnappliesTheWorkspace
     // The workspace defaults are queued and applied on the host.
     reconcile().reconcileHost(host);
     ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
-    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}",
+                                    ProfileStorage::kStatePending,
+                                    R"({"system":{"update_channel":"stable"}})"),
+              proto::router::kErrorOk);
 
     // The move: the host goes into the disabled folder. The workspace defaults are cut from it
     // now, but they are still reachable as defaults when the flags are ignored - so a reconcile
@@ -794,15 +809,30 @@ TEST_F(ProfileReconcileTest, MovingAHostIntoADisabledFolderUnappliesTheWorkspace
             << "a flag action must not take the frozen row off the moved host";
 
     // The move reconciles with the freeze off: the host owes nothing of the place it left, so
-    // the credentials row becomes an unapplication with the names of its users and the config
-    // row is dropped - a config has no users to take off.
+    // the credentials row becomes an unapplication with the names of its users and the carried
+    // config row becomes one resetting the settings of its snapshot.
     reconcile().reconcileHost(host, /*allow_freeze=*/false);
 
     const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
-    ASSERT_EQ(rows.size(), 1);
-    EXPECT_EQ(rows.constFirst().profile_id, users);
-    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
-    EXPECT_EQ(rows.constFirst().detail, "[\"alice\",\"bob\"]");
+    ASSERT_EQ(rows.size(), 2);
+    for (const ProfileStorage::ApplyState& row : rows)
+    {
+        if (row.profile_id == users)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            EXPECT_EQ(row.detail, "[\"alice\",\"bob\"]");
+        }
+        else if (row.profile_id == config)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            EXPECT_EQ(row.detail, "[]");
+            EXPECT_EQ(row.applied_payload, R"({"system":{"update_channel":"stable"}})");
+        }
+        else
+        {
+            ADD_FAILURE() << "unexpected row of profile" << row.profile_id;
+        }
+    }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1614,12 +1644,16 @@ TEST_F(ProfileReconcileTest, AnExplicitConfigIsQueuedAgainWhenTheExplicitOneIsTa
     const std::string host_text = hostIdToString(host).toStdString();
 
     const std::string default_config = addProfile(ProfileStorage::kKindHostConfig, "default");
-    const std::string explicit_config = addProfile(ProfileStorage::kKindHostConfig, "explicit");
+    const std::string explicit_config = addProfile(ProfileStorage::kKindHostConfig, "explicit",
+                                                   R"({"system":{"update_channel":"beta"}})");
 
     // The default is assigned and applied - the host carries it.
     assign(default_config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
     reconcile().reconcileHost(host);
-    ASSERT_EQ(profiles_.markApplied(host_text, default_config, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, default_config, 1, "ok",
+                                    ProfileStorage::kStatePending,
+                                    R"({"system":{"update_channel":"stable"}})"),
+              proto::router::kErrorOk);
 
     // The explicit assignment comes over the default: it wins, the default row is frozen -
     // reachable as a default, refused by nothing but the closer assignment.
@@ -1638,7 +1672,10 @@ TEST_F(ProfileReconcileTest, AnExplicitConfigIsQueuedAgainWhenTheExplicitOneIsTa
     }
 
     // Applying the explicit config takes the applied row of the default with it.
-    ASSERT_EQ(profiles_.markApplied(host_text, explicit_config, 1, "ok"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, explicit_config, 1, "ok",
+                                    ProfileStorage::kStatePending,
+                                    R"({"system":{"update_channel":"beta"}})"),
+              proto::router::kErrorOk);
     qint64 dropped = 0;
     ASSERT_EQ(profiles_.dropOtherApplied(host_text, explicit_config,
                                          ProfileStorage::kKindHostConfig, &dropped),
@@ -1646,22 +1683,40 @@ TEST_F(ProfileReconcileTest, AnExplicitConfigIsQueuedAgainWhenTheExplicitOneIsTa
     EXPECT_EQ(dropped, 1);
 
     // The explicit assignment is taken off: the default is owed again - queued fresh, its row
-    // gone with the application that replaced it; the explicit row is not reachable any more
-    // and goes.
+    // gone with the application that replaced it; the carried row of the explicit config is
+    // not reachable any more and becomes an unapplication (its settings are reset), not dropped.
     unassign(explicit_config, ProfileStorage::kScopeHost, host_text);
     reconcile().reconcileHost(host);
     {
         const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
-        ASSERT_EQ(rows.size(), 1);
-        EXPECT_EQ(rows.constFirst().profile_id, default_config);
-        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStatePending);
+        ASSERT_EQ(rows.size(), 2);
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == default_config)
+            {
+                EXPECT_EQ(row.state, ProfileStorage::kStatePending);
+                EXPECT_EQ(row.version, 1);
+            }
+            else if (row.profile_id == explicit_config)
+            {
+                EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+                EXPECT_EQ(row.detail, "[]");
+                EXPECT_EQ(row.applied_payload,
+                          R"({"system":{"update_channel":"beta"}})");
+            }
+            else
+            {
+                ADD_FAILURE() << "unexpected row of profile" << row.profile_id;
+            }
+        }
     }
 }
 
 //--------------------------------------------------------------------------------------------------
 // The move is the one refusal the freeze does not cover: the old defaults are no longer
 // reachable through the chains of the host at all, so the rows fall through as before - the
-// credentials row becomes an unapplication with the users recorded, the config row is dequeued.
+// credentials row becomes an unapplication with the users recorded, the carried config row
+// becomes an unapplication resetting the settings of its snapshot.
 TEST_F(ProfileReconcileTest, MovingTheHostUnappliesTheOldDefaults)
 {
     const qint64 workspace = addWorkspace("ws");
@@ -1682,7 +1737,10 @@ TEST_F(ProfileReconcileTest, MovingTheHostUnappliesTheOldDefaults)
 
     reconcile().reconcileHost(host);
     ASSERT_EQ(profiles_.markApplied(host_text, users, 1, "{}"), proto::router::kErrorOk);
-    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}"), proto::router::kErrorOk);
+    ASSERT_EQ(profiles_.markApplied(host_text, config, 1, "{}",
+                                    ProfileStorage::kStatePending,
+                                    R"({"system":{"update_channel":"stable"}})"),
+              proto::router::kErrorOk);
 
     // The host moves to a workspace without defaults: the old ones are unreachable through its
     // chains now - not frozen, the rows fall through.
@@ -1690,10 +1748,25 @@ TEST_F(ProfileReconcileTest, MovingTheHostUnappliesTheOldDefaults)
     reconcile().reconcileHost(host);
 
     const QList<ProfileStorage::ApplyState> rows = statesOf(host_text);
-    ASSERT_EQ(rows.size(), 1);
-    EXPECT_EQ(rows.constFirst().profile_id, users);
-    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
-    EXPECT_EQ(rows.constFirst().detail, "[\"alice\"]");
+    ASSERT_EQ(rows.size(), 2);
+    for (const ProfileStorage::ApplyState& row : rows)
+    {
+        if (row.profile_id == users)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            EXPECT_EQ(row.detail, "[\"alice\"]");
+        }
+        else if (row.profile_id == config)
+        {
+            EXPECT_EQ(row.state, ProfileStorage::kStateUnapply);
+            EXPECT_EQ(row.detail, "[]");
+            EXPECT_EQ(row.applied_payload, R"({"system":{"update_channel":"stable"}})");
+        }
+        else
+        {
+            ADD_FAILURE() << "unexpected row of profile" << row.profile_id;
+        }
+    }
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1840,4 +1913,88 @@ TEST_F(ProfileReconcileTest, ThePersonalChoiceGoesBackToAuto)
     ASSERT_EQ(sources.size(), 2);
     EXPECT_EQ(sources.at(0).name, "test");
     EXPECT_EQ(sources.at(1).name, "admin");
+}
+
+//--------------------------------------------------------------------------------------------------
+// Unassigning a carried host_config profile queues the reset: the applied row becomes an
+// unapplication with the applied snapshot kept (the run builds the reset from it). A row the
+// host never got still goes, since there is nothing to reset.
+TEST_F(ProfileReconcileTest, UnassigningAnAppliedHostConfigQueuesTheReset)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId applied = addHost("key-applied");
+    const HostId never = addHost("key-never");
+    ASSERT_EQ(moveHost(applied, workspace, 0), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(never, workspace, 0), proto::router::kErrorOk);
+    const std::string applied_text = hostIdToString(applied).toStdString();
+    const std::string never_text = hostIdToString(never).toStdString();
+
+    const std::string payload = R"({"database":{"connect_confirmation":true}})";
+    const std::string config = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(applied);
+    reconcile().reconcileHost(never);
+    ASSERT_EQ(profiles_.markApplied(applied_text, config, 1, "ok",
+                                    ProfileStorage::kStatePending, payload),
+              proto::router::kErrorOk);
+
+    unassign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace));
+    reconcile().reconcileHost(applied);
+    reconcile().reconcileHost(never);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(applied_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, config);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[]");
+    EXPECT_EQ(rows.constFirst().applied_payload, payload);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+
+    // The host that never got the profile has nothing to reset: its row goes.
+    EXPECT_TRUE(statesOf(never_text).isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// Deleting a host_config profile does not lose the applied rows: the hosts that carry it get an
+// unapplication with the snapshot kept for the reset, while the hosts that never got it lose
+// their rows with the profile. The reconcile that follows leaves the queued resets in place.
+TEST_F(ProfileReconcileTest, DeletingAHostConfigProfileQueuesTheResetOnAppliedHosts)
+{
+    const qint64 workspace = addWorkspace("ws");
+    ASSERT_GT(workspace, 0);
+
+    const HostId applied = addHost("key-applied-delete");
+    const HostId never = addHost("key-never-delete");
+    ASSERT_EQ(moveHost(applied, workspace, 0), proto::router::kErrorOk);
+    ASSERT_EQ(moveHost(never, workspace, 0), proto::router::kErrorOk);
+    const std::string applied_text = hostIdToString(applied).toStdString();
+    const std::string never_text = hostIdToString(never).toStdString();
+
+    const std::string payload = R"({"system":{"update_channel":"beta"}})";
+    const std::string config = addProfile(ProfileStorage::kKindHostConfig, "cfg", payload.c_str());
+    assign(config, ProfileStorage::kScopeWorkspace, std::to_string(workspace), true);
+
+    reconcile().reconcileHost(applied);
+    reconcile().reconcileHost(never);
+    ASSERT_EQ(profiles_.markApplied(applied_text, config, 1, "ok",
+                                    ProfileStorage::kStatePending, payload),
+              proto::router::kErrorOk);
+
+    const QList<HostId> affected = reconcile().hostsOfProfile(config);
+    ASSERT_EQ(affected.size(), 2);
+    ASSERT_EQ(profiles_.remove(config), proto::router::kErrorOk);
+    reconcile().reconcileHosts(affected);
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf(applied_text);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, config);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+    EXPECT_EQ(rows.constFirst().detail, "[]");
+    EXPECT_EQ(rows.constFirst().applied_payload, payload);
+    EXPECT_TRUE(rows.constFirst().host_has_profile);
+
+    EXPECT_TRUE(statesOf(never_text).isEmpty());
 }
