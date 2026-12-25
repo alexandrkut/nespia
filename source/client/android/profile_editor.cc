@@ -277,7 +277,7 @@ void ProfileEditor::onSaveClicked()
         profile.setName(name);
     }
 
-    desktop_config_.set_audio(switch_audio_->isChecked());
+    desktop_config_.set_audio_volume(switch_audio_->isChecked() ? 100u : 0u);
     desktop_config_.set_clipboard(switch_clipboard_->isChecked());
     desktop_config_.set_cursor_shape(switch_cursor_shape_->isChecked());
     desktop_config_.set_cursor_position(switch_cursor_position_->isChecked());
@@ -347,7 +347,7 @@ void ProfileEditor::onDeleteClicked()
 //--------------------------------------------------------------------------------------------------
 void ProfileEditor::showParameters(const proto::control::Config& desktop_config, quint32 udp_methods)
 {
-    switch_audio_->setChecked(desktop_config.audio());
+    switch_audio_->setChecked(desktop_config.audio_volume() > 0);
     switch_clipboard_->setChecked(desktop_config.clipboard());
     switch_cursor_shape_->setChecked(desktop_config.cursor_shape());
     switch_cursor_position_->setChecked(desktop_config.cursor_position());

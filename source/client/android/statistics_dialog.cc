@@ -150,6 +150,7 @@ QString encoderToString(quint32 type)
     {
         case proto::video::ENCODING_VP8: return "VP8";
         case proto::video::ENCODING_VP9: return "VP9";
+        case proto::video::ENCODING_AV1: return "AV1";
         default: return "UNKNOWN";
     }
 }
@@ -272,10 +273,10 @@ void StatisticsDialog::onVideoMetrics(const VideoWorker::Metrics& metrics)
     set(ROW_VIDEO_PACKET_COUNT, QString::number(metrics.packet_count));
     set(ROW_VIDEO_PACKET_STATS, Formatter::sizeToString(metrics.min_packet) + " / " +
         Formatter::sizeToString(metrics.max_packet) + " / " +
-        Formatter::sizeToString(metrics.avg_packet));
+        Formatter::sizeToString(qRound64(metrics.avg_packet)));
     set(ROW_VIDEO_CODEC, capturerToString(metrics.capturer_type) + " / " +
         encoderToString(metrics.encoder_type));
-    set(ROW_RECEIVED_FPS, QString::number(metrics.received_fps));
+    set(ROW_RECEIVED_FPS, QString::number(qRound(metrics.received_fps)));
     set(ROW_CAPTURE_FPS, metrics.capture_fps ? QString::number(metrics.capture_fps) : "-");
     set(ROW_PREFERRED_SIZE, preferredSizeToString(metrics.preferred_size, metrics.frame_size));
     set(ROW_VIDEO_QUALITY, metrics.quality ? QString::number(metrics.quality) : "Auto");
@@ -293,7 +294,7 @@ void StatisticsDialog::onAudioMetrics(const AudioWorker::Metrics& metrics)
     set(ROW_AUDIO_PACKET_COUNT, QString::number(metrics.packet_count));
     set(ROW_AUDIO_PACKET_STATS, Formatter::sizeToString(metrics.min_packet) + " / " +
         Formatter::sizeToString(metrics.max_packet) + " / " +
-        Formatter::sizeToString(metrics.avg_packet));
+        Formatter::sizeToString(qRound64(metrics.avg_packet)));
 }
 
 //--------------------------------------------------------------------------------------------------
