@@ -1572,6 +1572,8 @@ TEST_F(ProfileStorageTest, DeletingAHostConfigProfileQueuesTheResetOfTheAppliedH
 
     // h3: already an unapplication owed by the host that carries the profile.
     ASSERT_EQ(storage_.enqueue("h3", id, 1), proto::router::kErrorOk);
+    ASSERT_EQ(storage_.markApplied("h3", id, 1, "ok", ProfileStorage::kStatePending, payload),
+              proto::router::kErrorOk);
     ASSERT_EQ(storage_.enqueueUnapply("h3", id, 1, QStringList()), proto::router::kErrorOk);
 
     // h4: applied at v1 with the snapshot, v2 queued and refused - the flag and the snapshot of
