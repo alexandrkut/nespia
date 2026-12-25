@@ -241,7 +241,7 @@ border-radius: 2px;
    </property>
    <widget class="QMenu" name="menu_aspia">
     <property name="title">
-     <string notr="true">Aspia</string>
+     <string notr="true">Nespia</string>
     </property>
     <addaction name="action_show_chat"/>
     <addaction name="action_security_log"/>
