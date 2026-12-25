@@ -236,13 +236,13 @@ void DesktopClient::onMessage(quint8 net_channel_id, const QByteArray& buffer)
                         emit sig_switchSession(static_cast<SessionId>(selected_session_id));
                         return;
 
-                    case session_selection::StartDecision::ERROR_NOT_FOUND:
+                    case session_selection::StartDecision::RESULT_NOT_FOUND:
                         CLOG(WARNING) << "Selected session is not available:" << selected_session_id;
                         sendSessionError(selected_session_id,
                                          proto::control::SESSION_ERROR_NOT_FOUND);
                         return;
 
-                    case session_selection::StartDecision::ERROR_NOT_SUPPORTED:
+                    case session_selection::StartDecision::RESULT_NOT_SUPPORTED:
                         CLOG(WARNING) << "Choosing a session is not supported (session_id:"
                                       << selected_session_id << ")";
                         sendSessionError(selected_session_id,

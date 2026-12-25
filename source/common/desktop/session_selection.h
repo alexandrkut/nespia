@@ -61,8 +61,8 @@ enum class StartDecision
     START_DEFAULT,       // No choice was made (old client, one session, non-Windows): start as before.
     START_SELECTED,      // The chosen session is valid and the agent is already attached to it.
     SWITCH_SELECTED,     // The chosen session is valid: attach the agent to it before the start.
-    ERROR_NOT_FOUND,     // The chosen session is not an interactive session of the host any more.
-    ERROR_NOT_SUPPORTED  // The host is not a Windows host or runs as the portable host.
+    RESULT_NOT_FOUND,    // The chosen session is not an interactive session of the host any more.
+    RESULT_NOT_SUPPORTED // The host is not a Windows host or runs as the portable host.
 };
 
 StartDecision decideStart(bool is_windows, bool portable, const proto::control::SessionList& list,

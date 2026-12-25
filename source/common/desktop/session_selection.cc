@@ -124,10 +124,10 @@ StartDecision decideStart(bool is_windows, bool portable, const proto::control::
         return StartDecision::START_DEFAULT;
 
     if (!is_windows || portable)
-        return StartDecision::ERROR_NOT_SUPPORTED;
+        return StartDecision::RESULT_NOT_SUPPORTED;
 
     if (!isValidSelection(list, selected_session_id))
-        return StartDecision::ERROR_NOT_FOUND;
+        return StartDecision::RESULT_NOT_FOUND;
 
     if (agent_attached && agent_session_id == selected_session_id)
         return StartDecision::START_SELECTED;

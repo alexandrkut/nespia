@@ -180,18 +180,18 @@ TEST(DesktopSessionSelectionTest, StartDecisionMatchesTheHostState)
               session_selection::StartDecision::SWITCH_SELECTED);
 
     EXPECT_EQ(session_selection::decideStart(true, false, list, 99, true, 99),
-              session_selection::StartDecision::ERROR_NOT_FOUND);
+              session_selection::StartDecision::RESULT_NOT_FOUND);
     EXPECT_EQ(session_selection::decideStart(true, false, list, 3, true, 1),
-              session_selection::StartDecision::ERROR_NOT_FOUND);
+              session_selection::StartDecision::RESULT_NOT_FOUND);
 
     EXPECT_EQ(session_selection::decideStart(false, false, list, 0, false, 0),
               session_selection::StartDecision::START_DEFAULT);
     EXPECT_EQ(session_selection::decideStart(true, true, list, 0, true, 1),
               session_selection::StartDecision::START_DEFAULT);
     EXPECT_EQ(session_selection::decideStart(false, false, list, 1, true, 1),
-              session_selection::StartDecision::ERROR_NOT_SUPPORTED);
+              session_selection::StartDecision::RESULT_NOT_SUPPORTED);
     EXPECT_EQ(session_selection::decideStart(true, true, list, 1, true, 1),
-              session_selection::StartDecision::ERROR_NOT_SUPPORTED);
+              session_selection::StartDecision::RESULT_NOT_SUPPORTED);
 
     proto::control::SessionList one = list;
     one.mutable_session(1)->clear_user_name();
