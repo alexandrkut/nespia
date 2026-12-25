@@ -42,6 +42,7 @@
 #include "client/desktop/desktop/desktop_toolbar.h"
 #include "client/desktop/desktop/desktop_widget.h"
 #include "client/desktop/desktop/script_output_dialog.h"
+#include "client/desktop/desktop/session_choice_dialog.h"
 #include "client/desktop/desktop/statistics_dialog.h"
 #include "client/desktop/desktop/task_manager_window.h"
 #include "client/desktop/file_dialog.h"
@@ -52,6 +53,7 @@
 #include "common/clipboard.h"
 #include "common/desktop_session_constants.h"
 #include "common/desktop/msg_box.h"
+#include "common/desktop/session_selection.h"
 #include "proto/desktop_audio.h"
 #include "proto/desktop_channel.h"
 #include "proto/desktop_clipboard.h"
@@ -105,6 +107,15 @@ DesktopWindow::DesktopWindow(const proto::control::Config& desktop_config, QWidg
       desktop_config_(desktop_config)
 {
     LOG(INFO) << "Ctor";
+
+    session_chooser_ = [](QWidget* parent, const proto::control::SessionList& sessions)
+        -> std::optional<quint32>
+    {
+        SessionChoiceDialog dialog(sessions, parent);
+        if (dialog.exec() != QDialog::Accepted)
+            return std::nullopt;
+        return dialog.selectedSessionId();
+    };
 
     setMinimumSize(500, 400);
 
@@ -324,6 +335,12 @@ DesktopWindow::~DesktopWindow()
 }
 
 //--------------------------------------------------------------------------------------------------
+void DesktopWindow::setSessionChooser(SessionChooser chooser)
+{
+    session_chooser_ = chooser;
+}
+
+//--------------------------------------------------------------------------------------------------
 void DesktopWindow::setTabbedMode(bool tabbed)
 {
     LOG(INFO) << "Set tabbed mode:" << tabbed;
@@ -442,6 +459,13 @@ void DesktopWindow::onInternalReset()
 void DesktopWindow::onRegisterWorkers()
 {
     LOG(INFO) << "Register workers";
+
+    // Every connection attempt starts the choice of the Windows session from the beginning.
+    session_selection_supported_ = false;
+    session_selection_requested_ = false;
+    session_selection_done_ = false;
+    session_selection_in_progress_ = false;
+    selected_session_id_ = 0;
 
     std::unique_ptr<AudioWorker> audio_worker = std::make_unique<AudioWorker>();
     audio_worker_ = audio_worker.get();
@@ -848,6 +872,11 @@ void DesktopWindow::onControlMessage(const QByteArray& buffer)
     else if (message.has_credentials_request())
     {
         readCredentialsRequest(message.credentials_request());
+    }
+    else if (message.has_session_error())
+    {
+        LOG(WARNING) << "Received:" << message.session_error();
+        onSessionError(message.session_error());
     }
     else
     {
@@ -1528,12 +1557,14 @@ void DesktopWindow::onSwitchToFullscreen(bool fullscreen)
 }
 
 //--------------------------------------------------------------------------------------------------
-void DesktopWindow::sendConfig(const proto::control::Config& config)
+void DesktopWindow::sendConfig(const proto::control::Config& config, quint32 session_id)
 {
     LOG(INFO) << "Send:" << config;
 
     proto::control::ClientToHost message;
-    message.mutable_config()->CopyFrom(desktop_config_);
+    proto::control::Config outgoing = config;
+    outgoing.set_session_id(session_id);
+    message.mutable_config()->CopyFrom(outgoing);
     sendMessage(proto::desktop::CHANNEL_ID_CONTROL, serialize(message));
     sendSessionListRequest();
 }
@@ -1659,6 +1690,21 @@ void DesktopWindow::readCapabilities(const proto::control::Capabilities& capabil
     }
 
     onCapabilitiesChanged(capabilities);
+
+    // The host supports choosing the Windows session before the capture starts: ask for the
+    // interactive sessions and hold the config back, because the config is what starts the
+    // capture. Old hosts and non-Windows/portable hosts do not advertise this and keep the old
+    // path: the config goes out at once.
+    if (!session_selection_done_ && session_selection_supported_)
+    {
+        if (!session_selection_requested_)
+        {
+            session_selection_requested_ = true;
+            sendSessionListRequest();
+        }
+        return;
+    }
+
     sendConfig(desktop_config_);
 }
 
@@ -1814,6 +1860,7 @@ void DesktopWindow::onCapabilitiesChanged(const proto::control::Capabilities& ca
     HostOs host_os = HostOs::UNKNOWN;
     bool portable = false;
     bool elevated = false;
+    bool session_selection = false;
 
     for (int i = 0; i < capabilities.flag_size(); ++i)
     {
@@ -1845,7 +1892,11 @@ void DesktopWindow::onCapabilitiesChanged(const proto::control::Capabilities& ca
             portable = value;
         else if (name == kFlagElevated)
             elevated = value;
+        else if (name == kFlagSessionSelection)
+            session_selection = value;
     }
+
+    session_selection_supported_ = session_selection && host_os == HostOs::WINDOWS && !portable;
 
     toolbar_->setHostOs(host_os);
     desktop_->setHostOs(host_os);
@@ -1877,5 +1928,72 @@ void DesktopWindow::onScreenListChanged(const proto::screen::ScreenList& screen_
 void DesktopWindow::onSessionListChanged(const proto::control::SessionList& sessions)
 {
     toolbar_->setSessionList(sessions);
+
+    // The list is also used by the toolbar menu during a running session and can arrive before the
+    // choice is requested: only the answer to the pre-start request drives the choice.
+    if (!session_selection_requested_ || session_selection_done_ || session_selection_in_progress_)
+        return;
+
+    session_selection_in_progress_ = true;
+
+    if (!session_selection::needsChoice(sessions))
+    {
+        // One interactive session (or none): no dialog, the usual start on the default session.
+        session_selection_in_progress_ = false;
+        session_selection_done_ = true;
+        sendConfig(desktop_config_);
+        return;
+    }
+
+    const std::optional<quint32> chosen =
+        session_chooser_ ? session_chooser_(this, sessions) : std::nullopt;
+    session_selection_in_progress_ = false;
+
+    if (!chosen.has_value() || !session_selection::isValidSelection(sessions, *chosen))
+    {
+        // Closing the dialog cancels the connection: no config goes out, the window is closed as
+        // an unsuccessful connection would be.
+        session_selection_done_ = true;
+        LOG(INFO) << "[ACTION] Session selection cancelled";
+        QTimer::singleShot(MilliSeconds(0), this, [this]()
+        {
+            close();
+        });
+        return;
+    }
+
+    selected_session_id_ = *chosen;
+    session_selection_done_ = true;
+    LOG(INFO) << "Selected session:" << selected_session_id_;
+    sendConfig(desktop_config_, selected_session_id_);
+}
+
+//--------------------------------------------------------------------------------------------------
+void DesktopWindow::onSessionError(const proto::control::SessionError& error)
+{
+    LOG(WARNING) << "Session selection failed:" << error;
+
+    session_selection_in_progress_ = false;
+    session_selection_done_ = true;
+    selected_session_id_ = 0;
+
+    QString message;
+    switch (error.error_code())
+    {
+        case proto::control::SESSION_ERROR_NOT_FOUND:
+            message = tr("The selected session is no longer available. "
+                         "Reconnect and choose a session again.");
+            break;
+
+        case proto::control::SESSION_ERROR_NOT_SUPPORTED:
+            message = tr("The host does not support choosing a session.");
+            break;
+
+        default:
+            message = tr("Unable to open the selected session.");
+            break;
+    }
+
+    abortConnection(message, true);
 }
 

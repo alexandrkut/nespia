@@ -65,6 +65,20 @@ message SessionsRequest
     uint32 dummy = 1; // Always set to 1.
 }
 
+// Sent by the host when the session selected for a new desktop session cannot be opened.
+enum SessionErrorCode
+{
+    SESSION_ERROR_UNKNOWN       = 0;
+    SESSION_ERROR_NOT_FOUND     = 1;
+    SESSION_ERROR_NOT_SUPPORTED = 2;
+}
+
+message SessionError
+{
+    uint32 session_id            = 1;
+    SessionErrorCode error_code = 2;
+}
+
 message Config
 {
     Size preferred_resolution     = 1;
@@ -83,6 +97,9 @@ message Config
     bool record_sessions          = 14;
     string recording_path         = 15;
     bool view_only                = 16;
+    // The Windows session the client chose before starting. Zero means the default session, as
+    // older clients send.
+    uint32 session_id             = 17;
 }
 
 message Feedback
@@ -134,6 +151,7 @@ message HostToClient
     Capabilities capabilities              = 1;
     SessionList session_list               = 2;
     CredentialsRequest credentials_request = 3;
+    SessionError session_error             = 4;
 }
 
 // Client -> Host (channel 1).

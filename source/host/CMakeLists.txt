@@ -121,6 +121,8 @@ list(APPEND SOURCE_HOST_CORE
     desktop_environment.h
     desktop_manager.cc
     desktop_manager.h
+    desktop_session_list.cc
+    desktop_session_list.h
     desktop_resizer.cc
     desktop_resizer.h
     file_agent.cc
@@ -186,6 +188,7 @@ list(APPEND SOURCE_HOST_TESTS
     bandwidth_scenario_unittest.cc
     capture_scheduler_unittest.cc
     database_unittest.cc
+    desktop_session_selection_unittest.cc
     host_storage_unittest.cc
     host_config_applier_unittest.cc
     host_user_list_unittest.cc

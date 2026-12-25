@@ -225,7 +225,7 @@ void PortableServiceWorker::startClient(
 
     if (session_type == proto::peer::SESSION_TYPE_DESKTOP)
     {
-        DesktopClient* client = new DesktopClient(tcp_channel, this);
+        DesktopClient* client = new DesktopClient(tcp_channel, desktop_manager_, this);
         client_to_start = client;
 
         connect(client, &Client::sig_finished, this, &PortableServiceWorker::onClientFinished);

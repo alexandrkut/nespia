@@ -126,6 +126,11 @@ protected:
     // incoming messages start arriving after this call returns.
     virtual void onSessionStarted() = 0;
 
+    // Stops the current connection without closing the window and shows the error on the status
+    // overlay. A reconnect starts a fresh connection; used when the host refuses the session after
+    // the handshake.
+    void abortConnection(const QString& message, bool can_reconnect);
+
     // Replaces the window contents with an error message in the status overlay. The session stays
     // open; the operator closes it or reconnects.
     void onErrorOccurred(const QString& message, bool can_reconnect);

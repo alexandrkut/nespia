@@ -21,6 +21,7 @@
 
 #include <QPointer>
 
+#include <functional>
 #include <optional>
 
 #include "base/scoped_qpointer.h"
@@ -72,8 +73,16 @@ class DesktopWindow final
     Q_OBJECT
 
 public:
+    // Asks the user which interactive session to open and returns its id; nullopt when the user
+    // cancelled the connection.
+    using SessionChooser = std::function<std::optional<quint32>(
+        QWidget* parent, const proto::control::SessionList& sessions)>;
+
     DesktopWindow(const proto::control::Config& desktop_config, QWidget* parent = nullptr);
     ~DesktopWindow() final;
+
+    // Replaces the session choice dialog (tests use it to choose without a modal window).
+    void setSessionChooser(SessionChooser chooser);
 
     // ClientWindow implementation.
     void setTabbedMode(bool tabbed) final;
@@ -150,7 +159,7 @@ private slots:
     void onSwitchToFullscreen(bool fullscreen);
 
 private:
-    void sendConfig(const proto::control::Config& config);
+    void sendConfig(const proto::control::Config& config, quint32 session_id = 0);
     void sendCapabilities();
     void sendSessionListRequest();
     void sendMouseEvent(const proto::input::MouseEvent& event);
@@ -166,9 +175,19 @@ private:
     void onCapabilitiesChanged(const proto::control::Capabilities& capabilities);
     void onScreenListChanged(const proto::screen::ScreenList& screen_list);
     void onSessionListChanged(const proto::control::SessionList& sessions);
+    void onSessionError(const proto::control::SessionError& error);
+
+    friend class DesktopWindowTestPeer;
 
     proto::control::Config desktop_config_;
     proto::screen::ScreenList screen_list_;
+
+    SessionChooser session_chooser_;
+    bool session_selection_supported_ = false;
+    bool session_selection_requested_ = false;
+    bool session_selection_done_ = false;
+    bool session_selection_in_progress_ = false;
+    quint32 selected_session_id_ = 0;
 
     QHBoxLayout* layout_ = nullptr;
     QScrollArea* scroll_area_ = nullptr;

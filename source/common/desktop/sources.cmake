@@ -61,6 +61,8 @@ collect_sources(SOURCE_COMMON_DESKTOP
     router_error.h
     session_type.cc
     session_type.h
+    session_selection.cc
+    session_selection.h
     two_factor_code_dialog.cc
     two_factor_code_dialog.h
     two_factor_code_dialog.ui

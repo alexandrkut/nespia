@@ -43,6 +43,7 @@ extern const char kFlagTaskManager[];
 extern const char kFlagFileClipboard[];
 extern const char kFlagPortable[];
 extern const char kFlagElevated[];
+extern const char kFlagSessionSelection[];
 
 // The longest text of a text input event, in characters.
 [[maybe_unused]] constexpr qsizetype kMaxTextEventLength = 128;

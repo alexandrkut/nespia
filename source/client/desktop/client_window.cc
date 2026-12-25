@@ -195,6 +195,23 @@ void ClientWindow::restoreState(const QVariantMap& state)
 }
 
 //--------------------------------------------------------------------------------------------------
+void ClientWindow::abortConnection(const QString& message, bool can_reconnect)
+{
+    connection_timeout_timer_->stop();
+    reconnect_delay_timer_->stop();
+    countdown_timer_->stop();
+    reconnect_timeout_timer_->stop();
+
+    worker_manager_.reset();
+    network_worker_ = nullptr;
+
+    if (session_keeper_)
+        session_keeper_->release();
+
+    onErrorOccurred(message, can_reconnect);
+}
+
+//--------------------------------------------------------------------------------------------------
 void ClientWindow::onErrorOccurred(const QString& message, bool can_reconnect)
 {
     onInternalReset();

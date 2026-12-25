@@ -30,6 +30,8 @@ collect_sources(SOURCE_CLIENT_CORE_DESKTOP_DESKTOP
     script_output_dialog.h
     script_output_dialog.ui
     select_screen_action.h
+    session_choice_dialog.cc
+    session_choice_dialog.h
     statistics_dialog.cc
     statistics_dialog.h
     statistics_dialog.ui

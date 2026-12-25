@@ -32,7 +32,9 @@
 #include "base/crypto/secure_string.h"
 #include "base/ipc/ipc_channel.h"
 #include "base/ipc/ipc_server.h"
+#include "common/desktop/session_selection.h"
 #include "host/desktop_manager.h"
+#include "host/desktop_session_list.h"
 #include "host/workers/task_mgr_worker.h"
 #include "host/workers/tools_worker.h"
 #include "proto/desktop_channel.h"
@@ -47,8 +49,10 @@
 #endif // defined(Q_OS_WINDOWS)
 
 //--------------------------------------------------------------------------------------------------
-DesktopClient::DesktopClient(TcpChannel* tcp_channel, QObject* parent)
+DesktopClient::DesktopClient(TcpChannel* tcp_channel, DesktopManager* desktop_manager,
+                             QObject* parent)
     : Client(tcp_channel, parent),
+      desktop_manager_(desktop_manager),
       attach_deadline_(Clock::now() + Seconds(15)),
       task_mgr_worker_(CoreApplication::findWorker<TaskMgrWorker>()),
       tools_worker_(CoreApplication::findWorker<ToolsWorker>())
@@ -188,7 +192,66 @@ void DesktopClient::onMessage(quint8 net_channel_id, const QByteArray& buffer)
 
         if (message.has_config())
         {
-            config_ = message.config();
+            const proto::control::Config& config = message.config();
+            const quint32 selected_session_id = config.session_id();
+
+            if (selected_session_id != 0)
+            {
+                bool is_windows = false;
+                bool portable = false;
+#if defined(Q_OS_WINDOWS)
+                is_windows = true;
+                portable = PortableHost::isActive();
+#endif // defined(Q_OS_WINDOWS)
+
+                const bool agent_attached = desktop_manager_ &&
+                    desktop_manager_->state() == DesktopManager::State::ATTACHED;
+                const quint32 agent_session_id = agent_attached ?
+                    static_cast<quint32>(desktop_manager_->sessionId()) : 0;
+
+                proto::control::SessionList sessions;
+                if (is_windows && !portable)
+                    sessions = buildSessionList();
+
+                const session_selection::StartDecision decision =
+                    session_selection::decideStart(is_windows, portable, sessions,
+                                                   selected_session_id, agent_attached,
+                                                   agent_session_id);
+
+                switch (decision)
+                {
+                    case session_selection::StartDecision::START_DEFAULT:
+                        break;
+
+                    case session_selection::StartDecision::START_SELECTED:
+                        CLOG(INFO) << "Selected session:" << selected_session_id;
+                        break;
+
+                    case session_selection::StartDecision::SWITCH_SELECTED:
+                        // The config starts the capture, so it must not reach the agent of the
+                        // previous session. Attach to the selected session first: the client
+                        // sends its config again once the new agent reports its capabilities.
+                        CLOG(INFO) << "Switching to the selected session before start:"
+                                   << selected_session_id;
+                        emit sig_switchSession(static_cast<SessionId>(selected_session_id));
+                        return;
+
+                    case session_selection::StartDecision::ERROR_NOT_FOUND:
+                        CLOG(WARNING) << "Selected session is not available:" << selected_session_id;
+                        sendSessionError(selected_session_id,
+                                         proto::control::SESSION_ERROR_NOT_FOUND);
+                        return;
+
+                    case session_selection::StartDecision::ERROR_NOT_SUPPORTED:
+                        CLOG(WARNING) << "Choosing a session is not supported (session_id:"
+                                      << selected_session_id << ")";
+                        sendSessionError(selected_session_id,
+                                         proto::control::SESSION_ERROR_NOT_SUPPORTED);
+                        return;
+                }
+            }
+
+            config_ = config;
             sendIpcSessionMessage(net_channel_id, buffer);
             sendToolList();
         }
@@ -212,6 +275,28 @@ void DesktopClient::onMessage(quint8 net_channel_id, const QByteArray& buffer)
                 CLOG(ERROR) << "Invalid session id:" << session_id;
                 return;
             }
+
+#if defined(Q_OS_WINDOWS)
+            if (PortableHost::isActive())
+            {
+                sendSessionError(static_cast<quint32>(session_id),
+                                 proto::control::SESSION_ERROR_NOT_SUPPORTED);
+                return;
+            }
+
+            if (!session_selection::isKnownSession(buildSessionList(),
+                                                   static_cast<quint32>(session_id)))
+            {
+                CLOG(WARNING) << "Session is not available:" << session_id;
+                sendSessionError(static_cast<quint32>(session_id),
+                                 proto::control::SESSION_ERROR_NOT_FOUND);
+                return;
+            }
+#else
+            sendSessionError(static_cast<quint32>(session_id),
+                             proto::control::SESSION_ERROR_NOT_SUPPORTED);
+            return;
+#endif // defined(Q_OS_WINDOWS)
 
             emit sig_switchSession(session_id);
         }
@@ -458,6 +543,24 @@ void DesktopClient::sendIpcServiceMessage(const QByteArray& buffer)
 }
 
 //--------------------------------------------------------------------------------------------------
+proto::control::SessionList DesktopClient::buildSessionList() const
+{
+#if defined(Q_OS_WINDOWS)
+    if (PortableHost::isActive())
+        return proto::control::SessionList();
+
+    SessionId current_session_id = 0;
+    if (ipc_channel_)
+        current_session_id = ipc_channel_->sessionId();
+
+    return desktop_session_list::toProto(
+        SysInfo::sessions(), activeConsoleSessionId(), current_session_id);
+#else
+    return proto::control::SessionList();
+#endif // defined(Q_OS_WINDOWS)
+}
+
+//--------------------------------------------------------------------------------------------------
 void DesktopClient::sendSessionList()
 {
 #if defined(Q_OS_WINDOWS)
@@ -465,30 +568,24 @@ void DesktopClient::sendSessionList()
         return;
 
     proto::control::HostToClient message;
-    proto::control::SessionList* session_list = message.mutable_session_list();
+    message.mutable_session_list()->CopyFrom(buildSessionList());
 
-    SessionId console_session_id = activeConsoleSessionId();
-    SessionId current_session_id = 0;
-    if (ipc_channel_)
-        current_session_id = ipc_channel_->sessionId();
-
-    session_list->set_current_session_id(current_session_id);
-    session_list->set_console_session_id(console_session_id);
-
-    const QList<SysInfo::Session> sessions = SysInfo::sessions();
-    for (const SysInfo::Session& session_info : sessions)
-    {
-        proto::control::Session* session = session_list->add_session();
-        session->set_session_id(session_info.id);
-        session->set_user_name(session_info.user_name.toStdString());
-        session->set_domain_name(session_info.domain_name.toStdString());
-        session->set_is_locked(session_info.locked);
-        session->set_is_active(session_info.connect_state == SysInfo::Session::ConnectState::ACTIVE);
-    }
-
-    CLOG(INFO) << "Send:" << *session_list;
+    CLOG(INFO) << "Send:" << message.session_list();
     send(proto::desktop::CHANNEL_ID_CONTROL, serialize(message));
 #endif // defined(Q_OS_WINDOWS)
+}
+
+//--------------------------------------------------------------------------------------------------
+void DesktopClient::sendSessionError(quint32 session_id,
+                                     proto::control::SessionErrorCode error_code)
+{
+    proto::control::HostToClient message;
+    proto::control::SessionError* session_error = message.mutable_session_error();
+    session_error->set_session_id(session_id);
+    session_error->set_error_code(error_code);
+
+    CLOG(INFO) << "Send:" << *session_error;
+    send(proto::desktop::CHANNEL_ID_CONTROL, serialize(message));
 }
 
 //--------------------------------------------------------------------------------------------------

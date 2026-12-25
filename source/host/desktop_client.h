@@ -34,6 +34,7 @@ namespace proto::power {
 class Control;
 } // namespace proto::power
 
+class DesktopManager;
 class IpcChannel;
 class IpcServer;
 class SecureString;
@@ -45,7 +46,8 @@ class DesktopClient final : public Client
     Q_OBJECT
 
 public:
-    explicit DesktopClient(TcpChannel* tcp_channel, QObject* parent = nullptr);
+    explicit DesktopClient(TcpChannel* tcp_channel, DesktopManager* desktop_manager,
+                           QObject* parent = nullptr);
     ~DesktopClient() final;
 
     bool isAttached() const;
@@ -78,11 +80,14 @@ private slots:
 private:
     void sendIpcSessionMessage(quint8 net_channel_id, const QByteArray& buffer);
     void sendIpcServiceMessage(const QByteArray& buffer);
+    proto::control::SessionList buildSessionList() const;
     void sendSessionList();
+    void sendSessionError(quint32 session_id, proto::control::SessionErrorCode error_code);
     void sendToolList();
     void readFeedback(const proto::control::Feedback& feedback);
     void readPowerControl(const proto::power::Control& control);
 
+    QPointer<DesktopManager> desktop_manager_;
     TimePoint attach_deadline_;
     ScopedQPointer<IpcServer> ipc_server_;
     ScopedQPointer<IpcChannel> ipc_channel_;

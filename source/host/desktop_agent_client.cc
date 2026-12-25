@@ -430,6 +430,9 @@ void DesktopAgentClient::sendCapabilities()
 
 #if defined(Q_OS_WINDOWS)
     add_flag(kFlagOSWindows, true);
+    // The service can attach the agent to the session chosen by the client before the capture
+    // starts. The portable host has only the launcher session and cannot choose.
+    add_flag(kFlagSessionSelection, !portable);
     add_flag(kFlagBlockInput, !portable);
     add_flag(kFlagDesktopEffects, true);
     add_flag(kFlagDesktopWallpaper, true);
