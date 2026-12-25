@@ -113,6 +113,18 @@ protected:
         return profile.id;
     }
 
+    std::string addHostConfigWithId(const std::string& id, const char* name, const char* payload)
+    {
+        ProfileStorage::Profile profile;
+        profile.id = id;
+        profile.kind = ProfileStorage::kKindHostConfig;
+        profile.name = name;
+        profile.payload = payload;
+        profile.updated_by = "admin";
+        EXPECT_EQ(storage_.add(&profile), proto::router::kErrorOk);
+        return profile.id;
+    }
+
     void enqueue(const std::string& host_id, const std::string& profile_id, qint64 version)
     {
         EXPECT_EQ(storage_.enqueue(host_id, profile_id, version), proto::router::kErrorOk);
@@ -191,8 +203,9 @@ TEST_F(ProfileApplyTest, AKindThisBuildDoesNotKnowHasNoCommand)
 }
 
 //--------------------------------------------------------------------------------------------------
-// The queued profiles of a host go out one after another, in the order of the queue, and every
-// answer that comes back "ok" marks its row as applied.
+// The queued profiles of a host are read in the order of the queue; when the first host_config
+// applies it takes every other host_config row of the host with it, so the stale queue snapshot
+// sends nothing more and only the applied first config stands.
 TEST_F(ProfileApplyTest, SendsTheQueueInOrderAndRecordsTheAnswers)
 {
     const std::string first = addProfile(ProfileStorage::kKindHostConfig, "a");
@@ -213,22 +226,20 @@ TEST_F(ProfileApplyTest, SendsTheQueueInOrderAndRecordsTheAnswers)
     apply.run("h1");
     EXPECT_FALSE(apply.isRunning("h1"));
 
-    ASSERT_EQ(transport.sent.size(), 2);
+    ASSERT_EQ(transport.sent.size(), 1);
     EXPECT_EQ(transport.sent.at(0).command_name, proto::router::kCommandHostApplyFullConfig);
-    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostApplyFullConfig);
 
     const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
-    // The one-config invariant: the applied row of the first config went with the application
-    // of the second - a host carries one config, the one applied last. Both commands went in
-    // the order of the queue, and both answers were recorded; the row that stands is the
-    // config the host carries.
+    // The one-config invariant: a host carries one config, and the successful application of
+    // the first config of the queue drops the other host_config row of the host - the second
+    // queued row is gone and the stale queue snapshot does not send it.
     ASSERT_EQ(rows.size(), 1);
-    EXPECT_EQ(rows.at(0).profile_id, order[1]);
+    EXPECT_EQ(rows.at(0).profile_id, order[0]);
     EXPECT_EQ(rows.at(0).state, ProfileStorage::kStateApplied);
 
     // Nothing is queued any more, so a second run sends nothing.
     apply.run("h1");
-    EXPECT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.size(), 1);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -262,6 +273,8 @@ TEST_F(ProfileApplyTest, ConflictLeavesTheRowsPending)
 //--------------------------------------------------------------------------------------------------
 // An answer the host refused with a reason of its own is recorded on the row and the run goes on
 // with the rest of the queue: one profile that a host will not take must not hold up the others.
+// Once the next host_config applies, the refused config row is cleaned up with the whole config
+// queue of the host.
 TEST_F(ProfileApplyTest, AFailedProfileIsRecordedAndTheRunCarriesOn)
 {
     const std::string first = addProfile(ProfileStorage::kKindHostConfig, "a");
@@ -275,23 +288,44 @@ TEST_F(ProfileApplyTest, AFailedProfileIsRecordedAndTheRunCarriesOn)
     enqueue("h1", second, 1);
 
     Transport transport;
-    transport.replies.append(
-        Reply{ proto::router::kErrorInvalidData, "the value is out of range" });
+    transport.answer_now = false;
 
     ProfileApply apply(storage_, transport.fn());
     apply.run("h1");
+    ASSERT_EQ(transport.sent.size(), 1);
+    ASSERT_TRUE(transport.waiting);
 
-    EXPECT_EQ(transport.sent.size(), 2);
+    // The host refuses the first config: its reason is recorded and the run goes on to the
+    // second config right away.
+    const auto answer_first = transport.waiting;
+    answer_first(proto::router::kErrorInvalidData, "the value is out of range");
 
+    ASSERT_EQ(transport.sent.size(), 2);
+    ASSERT_TRUE(transport.waiting);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        const ProfileStorage::ApplyState* failed = nullptr;
+        for (const ProfileStorage::ApplyState& row : rows)
+        {
+            if (row.profile_id == order[0])
+                failed = &row;
+        }
+        ASSERT_NE(failed, nullptr);
+        EXPECT_EQ(failed->state, ProfileStorage::kStateError);
+        // The reason of the host is kept with the code of the answer, cut short after it: the
+        // answer of a refused command is the snapshot of the configuration of the host, which
+        // is both long and carries the credential material of the host.
+        EXPECT_EQ(failed->detail, "invalid_data: the value is out of range");
+    }
+
+    const auto answer_second = transport.waiting;
+    answer_second(proto::router::kErrorOk, "{}");
+
+    EXPECT_FALSE(apply.isRunning("h1"));
     const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
-    ASSERT_EQ(rows.size(), 2);
-    EXPECT_EQ(rows.at(0).profile_id, order[0]);
-    EXPECT_EQ(rows.at(0).state, ProfileStorage::kStateError);
-    // The reason of the host is kept with the code of the answer, cut short after it: the answer
-    // of a refused command is the snapshot of the configuration of the host, which is both long
-    // and carries the credential material of the host.
-    EXPECT_EQ(rows.at(0).detail, "invalid_data: the value is out of range");
-    EXPECT_EQ(rows.at(1).state, ProfileStorage::kStateApplied);
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, order[1]);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
 }
 
 //--------------------------------------------------------------------------------------------------
@@ -1171,4 +1205,136 @@ TEST_F(ProfileApplyTest, AHostConfigUnapplyWithNothingToResetCompletesWithoutACo
 
     EXPECT_TRUE(reset_transport.sent.isEmpty());
     EXPECT_TRUE(statesOf("h1").isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The new config sorts before the unapplication reset of the old one: the new applies first and
+// carries both its own settings and the defaults of the fields of the old applied snapshot it
+// does not have; its success drops the queued reset of the old profile, so no second command
+// goes out and the old reset cannot overwrite what the new config has just set.
+TEST_F(ProfileApplyTest, ANewConfigBeforeTheResetOfTheOldOneCarriesTheResetsAndCleansItUp)
+{
+    const std::string old_payload =
+        R"({"database":{"connect_confirmation":true},"system":{"update_channel":"beta"}})";
+    const std::string new_payload = R"({"database":{"one_time_password":false}})";
+    const std::string old_id = addHostConfigWithId("z-old", "old", old_payload.c_str());
+    const std::string new_id = addHostConfigWithId("a-new", "new", new_payload.c_str());
+
+    Transport apply_transport;
+    ProfileApply apply(storage_, apply_transport.fn());
+    enqueue("h1", old_id, 1);
+    apply.run("h1");
+    ASSERT_EQ(apply_transport.sent.size(), 1);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", old_id, 1, QStringList()), proto::router::kErrorOk);
+    enqueue("h1", new_id, 1);
+
+    Transport transport;
+    ProfileApply next(storage_, transport.fn());
+    next.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 1);
+    EXPECT_EQ(transport.sent.constFirst().command_name,
+              proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(transport.sent.constFirst()),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false },
+                                                        { "one_time_password", false } } },
+                            { "system", QJsonObject{ { "update_channel", "stable" } } } }));
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, new_id);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().applied_payload, new_payload);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The unapplication reset of the old config sorts before the new config: the reset goes first
+// (only the defaults of the old applied fields) and completes its row; the new config follows
+// with its own payload and no resets, because the old snapshot is already gone.
+TEST_F(ProfileApplyTest, TheResetOfTheOldConfigGoesFirstAndTheNewConfigFollowsWithoutResets)
+{
+    const std::string old_payload =
+        R"({"database":{"connect_confirmation":true},"system":{"update_channel":"beta"}})";
+    const std::string new_payload = R"({"database":{"one_time_password":false}})";
+    const std::string old_id = addHostConfigWithId("a-old", "old", old_payload.c_str());
+    const std::string new_id = addHostConfigWithId("z-new", "new", new_payload.c_str());
+
+    Transport apply_transport;
+    ProfileApply apply(storage_, apply_transport.fn());
+    enqueue("h1", old_id, 1);
+    apply.run("h1");
+    ASSERT_EQ(apply_transport.sent.size(), 1);
+
+    ASSERT_EQ(storage_.enqueueUnapply("h1", old_id, 1, QStringList()), proto::router::kErrorOk);
+    enqueue("h1", new_id, 1);
+
+    Transport transport;
+    ProfileApply next(storage_, transport.fn());
+    next.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 2);
+    EXPECT_EQ(transport.sent.at(0).command_name, proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(transport.sent.at(0)),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false } } },
+                            { "system", QJsonObject{ { "update_channel", "stable" } } } }));
+    EXPECT_EQ(transport.sent.at(1).command_name, proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(transport.sent.at(1)),
+              (QJsonObject{ { "database", QJsonObject{ { "one_time_password", false } } } }));
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, new_id);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().applied_payload, new_payload);
+}
+
+//--------------------------------------------------------------------------------------------------
+// The old profile is deleted already, its row is an unapplication keeping the object snapshot,
+// and the new config sorts before it: the new config still sees the snapshot of the deleted
+// profile, builds the resets from it and, on success, removes the queued reset row; no second
+// command goes out.
+TEST_F(ProfileApplyTest, ANewConfigResetsTheFieldsOfADeletedProfileAndDropsItsResetRow)
+{
+    const std::string old_payload =
+        R"({"database":{"connect_confirmation":true},"system":{"update_channel":"beta"}})";
+    const std::string new_payload = R"({"database":{"one_time_password":false}})";
+    const std::string old_id = addHostConfigWithId("z-deleted-old", "old", old_payload.c_str());
+    const std::string new_id =
+        addHostConfigWithId("a-new-after-delete", "new", new_payload.c_str());
+
+    Transport apply_transport;
+    ProfileApply apply(storage_, apply_transport.fn());
+    enqueue("h1", old_id, 1);
+    apply.run("h1");
+    ASSERT_EQ(apply_transport.sent.size(), 1);
+
+    ASSERT_EQ(storage_.remove(old_id), proto::router::kErrorOk);
+    {
+        const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+        ASSERT_EQ(rows.size(), 1);
+        EXPECT_EQ(rows.constFirst().profile_id, old_id);
+        EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateUnapply);
+        EXPECT_EQ(rows.constFirst().applied_payload, old_payload);
+    }
+
+    enqueue("h1", new_id, 1);
+
+    Transport transport;
+    ProfileApply next(storage_, transport.fn());
+    next.run("h1");
+
+    ASSERT_EQ(transport.sent.size(), 1);
+    EXPECT_EQ(transport.sent.constFirst().command_name,
+              proto::router::kCommandHostApplyFullConfig);
+    EXPECT_EQ(configOf(transport.sent.constFirst()),
+              (QJsonObject{ { "database", QJsonObject{ { "connect_confirmation", false },
+                                                        { "one_time_password", false } } },
+                            { "system", QJsonObject{ { "update_channel", "stable" } } } }));
+
+    const QList<ProfileStorage::ApplyState> rows = statesOf("h1");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.constFirst().profile_id, new_id);
+    EXPECT_EQ(rows.constFirst().state, ProfileStorage::kStateApplied);
+    EXPECT_EQ(rows.constFirst().applied_payload, new_payload);
 }

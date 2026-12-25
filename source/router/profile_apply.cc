@@ -859,12 +859,46 @@ void ProfileApply::sendNext(const std::string& host_id)
 
         if (profile.kind == ProfileStorage::kKindHostConfig)
         {
+            // The row may have been dropped or re-purposed since the queue snapshot was taken:
+            // a successful application of another host_config of the host cleans every other
+            // config row of the host, pending ones included. A config the queue no longer owes
+            // is not sent.
+            QList<ProfileStorage::ApplyState> rows;
+            const std::string_view read = storage_.statesForHost(host_id, &rows);
+            if (read != proto::router::kErrorOk)
+            {
+                LOG(WARNING) << "Unable to read the rows of host" << host_id
+                             << ", profile" << state.profile_id << "is not sent";
+                continue;
+            }
+
+            bool still_owed = false;
+            for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+            {
+                if (row.profile_id == state.profile_id && row.state == state.state &&
+                    row.version == state.version)
+                {
+                    still_owed = true;
+                    break;
+                }
+            }
+
+            if (!still_owed)
+            {
+                LOG(INFO) << "The row of profile" << state.profile_id << "on host" << host_id
+                          << "was changed or dropped since the queue was read: it is not sent";
+                continue;
+            }
+
             // The settings the host got from an earlier applied config and that this one no
             // longer carries go back to their defaults: the payload sent is the profile plus
             // the resets. The previously applied payloads are the snapshot of this very row
             // (the previous version of the profile, kept across the re-queue) and the snapshots
-            // of the other host_config rows of the host (the profile that won before this one,
-            // until its stale row is dropped by the successful answer below).
+            // of the other host_config rows of the host - whatever their state (applied,
+            // pending, error or an unapplication reset to send) - until the successful answer
+            // below cleans them up. A row of a deleted profile is taken when its snapshot is a
+            // JSON object (a host_config one); an array snapshot is the users list of a
+            // credentials row and is skipped silently.
             QList<QJsonObject> applied;
 
             const std::optional<QJsonObject> own =
@@ -872,36 +906,31 @@ void ProfileApply::sendNext(const std::string& host_id)
             if (own.has_value())
                 applied.append(*own);
 
-            QList<ProfileStorage::ApplyState> rows;
-            if (storage_.statesForHost(host_id, &rows) == proto::router::kErrorOk)
+            for (const ProfileStorage::ApplyState& row : std::as_const(rows))
             {
-                for (const ProfileStorage::ApplyState& row : std::as_const(rows))
+                if (row.profile_id == state.profile_id)
+                    continue;
+                if (!row.host_has_profile || row.applied_payload.empty())
+                    continue;
+
+                ProfileStorage::Profile other;
+                if (storage_.find(row.profile_id, &other) == proto::router::kErrorOk)
                 {
-                    if (row.profile_id == state.profile_id)
+                    if (other.kind != ProfileStorage::kKindHostConfig)
                         continue;
-                    if (row.state == ProfileStorage::kStateUnapply || !row.host_has_profile ||
-                        row.applied_payload.empty())
-                    {
-                        continue;
-                    }
-
-                    ProfileStorage::Profile other;
-                    if (storage_.find(row.profile_id, &other) != proto::router::kErrorOk ||
-                        other.kind != ProfileStorage::kKindHostConfig)
-                    {
-                        continue;
-                    }
-
-                    const std::optional<QJsonObject> snapshot =
-                        parseAppliedPayload(row.applied_payload, row.profile_id);
-                    if (snapshot.has_value())
-                        applied.append(*snapshot);
                 }
-            }
-            else
-            {
-                LOG(WARNING) << "Unable to read the rows of host" << host_id
-                             << ", the settings removed from the profile are not reset";
+                else
+                {
+                    const QJsonDocument snapshot_doc = QJsonDocument::fromJson(
+                        QByteArray::fromStdString(row.applied_payload));
+                    if (!snapshot_doc.isObject())
+                        continue;
+                }
+
+                const std::optional<QJsonObject> snapshot =
+                    parseAppliedPayload(row.applied_payload, row.profile_id);
+                if (snapshot.has_value())
+                    applied.append(*snapshot);
             }
 
             if (!applied.isEmpty())
@@ -1007,6 +1036,71 @@ void ProfileApply::onAnswer(const std::string& host_id,
                     {
                         LOG(INFO) << "Dropped" << dropped << "stale applied config row(s) of"
                                   << "host" << host_id;
+                    }
+
+                    // A host_config takes the whole config queue of the host with it: every
+                    // other host_config row - pending, error, an unapplication reset that has
+                    // not gone out yet - belongs to a config the host no longer carries or is
+                    // losing with this very apply. Left standing, a pending one would apply a
+                    // stale config over this one and an unapplication would reset settings this
+                    // one just set. The row of a deleted profile is recognised by its snapshot:
+                    // a JSON object is a host_config one (an array is the users snapshot of a
+                    // credentials row, which stays). The rows of the other kinds are none of
+                    // this: a credentials union carries every applied source at once.
+                    QList<ProfileStorage::ApplyState> remaining;
+                    const std::string_view read = storage_.statesForHost(host_id, &remaining);
+                    if (read != proto::router::kErrorOk)
+                    {
+                        LOG(WARNING) << "Unable to read the rows of host" << host_id
+                                     << "after applying profile" << state.profile_id << ":"
+                                     << read;
+                    }
+                    else
+                    {
+                        qint64 removed_rows = 0;
+
+                        for (const ProfileStorage::ApplyState& row : std::as_const(remaining))
+                        {
+                            if (row.profile_id == state.profile_id)
+                                continue;
+
+                            ProfileStorage::Profile other;
+                            if (storage_.find(row.profile_id, &other) == proto::router::kErrorOk)
+                            {
+                                if (other.kind != ProfileStorage::kKindHostConfig)
+                                    continue;
+                            }
+                            else
+                            {
+                                if (row.applied_payload.empty())
+                                    continue;
+
+                                const QJsonDocument snapshot_doc = QJsonDocument::fromJson(
+                                    QByteArray::fromStdString(row.applied_payload));
+                                if (!snapshot_doc.isObject())
+                                    continue;
+                            }
+
+                            const std::string_view removed =
+                                storage_.dequeue(host_id, row.profile_id);
+                            if (removed != proto::router::kErrorOk)
+                            {
+                                LOG(WARNING) << "Unable to drop the row of profile"
+                                             << row.profile_id << "of host" << host_id
+                                             << "after applying profile" << state.profile_id
+                                             << ":" << removed;
+                            }
+                            else
+                            {
+                                ++removed_rows;
+                            }
+                        }
+
+                        if (removed_rows > 0)
+                        {
+                            LOG(INFO) << "Dropped" << removed_rows
+                                      << "stale config row(s) of host" << host_id;
+                        }
                     }
                 }
             }
