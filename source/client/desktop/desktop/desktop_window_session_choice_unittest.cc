@@ -160,7 +160,7 @@ protected:
 // not ask for sessions or show a dialog.
 TEST_F(DesktopWindowSessionChoiceTest, OldHostStartsWithoutChoice)
 {
-    DesktopWindow window(proto::control::Config());
+    DesktopWindow window{ proto::control::Config() };
 
     int chooser_calls = 0;
     window.setSessionChooser([&chooser_calls](QWidget*,
@@ -193,7 +193,7 @@ TEST_F(DesktopWindowSessionChoiceTest, PortableAndNonWindowsHostsStartWithoutCho
 {
     for (int variant = 0; variant < 2; ++variant)
     {
-        DesktopWindow window(proto::control::Config());
+        DesktopWindow window{ proto::control::Config() };
 
         int chooser_calls = 0;
         window.setSessionChooser([&chooser_calls](QWidget*,
@@ -230,7 +230,7 @@ TEST_F(DesktopWindowSessionChoiceTest, PortableAndNonWindowsHostsStartWithoutCho
 // (a reattached agent) send a normal config without pinning the session again.
 TEST_F(DesktopWindowSessionChoiceTest, MoreThanOneSessionAsksAndSendsTheChosenIdOnce)
 {
-    DesktopWindow window(proto::control::Config());
+    DesktopWindow window{ proto::control::Config() };
 
     int chooser_calls = 0;
     int chooser_sessions = 0;
@@ -279,7 +279,7 @@ TEST_F(DesktopWindowSessionChoiceTest, MoreThanOneSessionAsksAndSendsTheChosenId
 // usual config without a selected session id.
 TEST_F(DesktopWindowSessionChoiceTest, OneInteractiveSessionStartsWithoutDialog)
 {
-    DesktopWindow window(proto::control::Config());
+    DesktopWindow window{ proto::control::Config() };
 
     int chooser_calls = 0;
     window.setSessionChooser([&chooser_calls](QWidget*,
@@ -324,7 +324,7 @@ TEST_F(DesktopWindowSessionChoiceTest, OneInteractiveSessionStartsWithoutDialog)
 // Closing the dialog cancels the connection: no config is sent and the desktop window is closed.
 TEST_F(DesktopWindowSessionChoiceTest, CancelClosesTheWindowWithoutConfig)
 {
-    DesktopWindow window(proto::control::Config());
+    DesktopWindow window{ proto::control::Config() };
     window.show();
 
     window.setSessionChooser([](QWidget*, const proto::control::SessionList&)
@@ -355,7 +355,7 @@ TEST_F(DesktopWindowSessionChoiceTest, CancelClosesTheWindowWithoutConfig)
 // the connection is stopped so a reconnect offers the selection again.
 TEST_F(DesktopWindowSessionChoiceTest, VanishedSessionShowsError)
 {
-    DesktopWindow window(proto::control::Config());
+    DesktopWindow window{ proto::control::Config() };
 
     window.setSessionChooser([](QWidget*, const proto::control::SessionList&)
         -> std::optional<quint32>
