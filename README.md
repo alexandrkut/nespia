@@ -64,15 +64,15 @@ Remote desktop, file transfer and system information tool.
 
 Пакеты — в [релизах](https://github.com/alexandrkut/nespia/releases):
 
-- `aspia-client-<версия>-mod-x86_64.msi` — клиент для Windows;
-- `aspia-host-<версия>-mod-x86_64.msi` — хост для Windows;
-- `aspia-router-<версия>-mod-x86_64.msi` — роутер для Windows;
-- `aspia-router-<версия>-mod-x86_64.deb` — роутер для Linux (Debian 10 и новее).
+- `nespia-client-<версия>-x86_64.msi` — клиент для Windows;
+- `nespia-host-<версия>-x86_64.msi` — хост для Windows;
+- `nespia-router-<версия>-x86_64.msi` — роутер для Windows;
+- `nespia-router-<версия>-x86_64.deb` — роутер для Linux (Debian 10 и новее).
 
 Тихая установка:
 
-    msiexec /i aspia-client-3.3.5.4-mod-x86_64.msi /qn
-    sudo dpkg -i aspia-router-3.3.5.4-mod-x86_64.deb
+    msiexec /i nespia-client-3.3.5.4-x86_64.msi /qn
+    sudo dpkg -i nespia-router-3.3.5.4-x86_64.deb
 
 Повторный запуск уже установленного пакета переустанавливает его. Автоматическое
 обновление включено по умолчанию (см. раздел «Обновление» ниже).
