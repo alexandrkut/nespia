@@ -24,122 +24,122 @@
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="134"/>
+        <location filename="../common/desktop/about_dialog.cc" line="135"/>
         <source>Version: %1 (%2)</source>
         <translation>版本：%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="139"/>
+        <location filename="../common/desktop/about_dialog.cc" line="140"/>
         <source>Nespia is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="140"/>
+        <location filename="../common/desktop/about_dialog.cc" line="141"/>
         <source>You can get a copy of license here:</source>
         <translation>您可以在這裡取得授權副本：</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="145"/>
+        <location filename="../common/desktop/about_dialog.cc" line="146"/>
         <source>You can also get a translation of GNU GPL license here:</source>
         <translation>您也可以在這裡取得 GNU GPL 授權的翻譯：</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="149"/>
+        <location filename="../common/desktop/about_dialog.cc" line="150"/>
         <source>Links</source>
         <translation>連結</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="155"/>
+        <location filename="../common/desktop/about_dialog.cc" line="156"/>
         <source>Home page:</source>
         <translation>首頁：</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="130"/>
+        <location filename="../common/desktop/about_dialog.cc" line="131"/>
         <source>User: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="150"/>
+        <location filename="../common/desktop/about_dialog.cc" line="151"/>
         <source>Fork home page:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="153"/>
+        <location filename="../common/desktop/about_dialog.cc" line="154"/>
         <source>Original software developer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="157"/>
+        <location filename="../common/desktop/about_dialog.cc" line="158"/>
         <source>Third-party components</source>
         <translation>第三方元件</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="159"/>
+        <location filename="../common/desktop/about_dialog.cc" line="160"/>
         <source>Graphics and fonts</source>
         <translation>圖形與字型</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="185"/>
+        <location filename="../common/desktop/about_dialog.cc" line="186"/>
         <source>Application</source>
         <translation>應用程式</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="186"/>
+        <location filename="../common/desktop/about_dialog.cc" line="187"/>
         <source>Path: %1</source>
         <translation>路徑：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="187"/>
+        <location filename="../common/desktop/about_dialog.cc" line="188"/>
         <source>Logging directory: %1</source>
         <translation>記錄資料夾：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="189"/>
+        <location filename="../common/desktop/about_dialog.cc" line="190"/>
         <source>Logging file: %1</source>
         <translation>記錄檔：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="194"/>
+        <location filename="../common/desktop/about_dialog.cc" line="195"/>
         <source>Build Information</source>
         <translation>組建資訊</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="195"/>
+        <location filename="../common/desktop/about_dialog.cc" line="196"/>
         <source>Git branch: %1</source>
         <translation>Git 分支：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="197"/>
+        <location filename="../common/desktop/about_dialog.cc" line="198"/>
         <source>Git commit: %1</source>
         <translation>Git 提交：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="202"/>
+        <location filename="../common/desktop/about_dialog.cc" line="203"/>
         <source>Compilation</source>
         <translation>編譯</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="203"/>
+        <location filename="../common/desktop/about_dialog.cc" line="204"/>
         <source>Compilation date: %1</source>
         <translation>編譯日期：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="204"/>
+        <location filename="../common/desktop/about_dialog.cc" line="205"/>
         <source>Compilation time: %1</source>
         <translation>編譯時間：%1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="217"/>
+        <location filename="../common/desktop/about_dialog.cc" line="218"/>
         <source>No problems detected</source>
         <translation>未偵測到問題</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="221"/>
+        <location filename="../common/desktop/about_dialog.cc" line="222"/>
         <source>Detected Problems</source>
         <translation>偵測到的問題</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="250"/>
+        <location filename="../common/desktop/about_dialog.cc" line="251"/>
         <source>Version Information</source>
         <translation>版本資訊</translation>
     </message>
@@ -3242,67 +3242,67 @@ Credentials replaced: %2</source>
 <context>
     <name>DesktopWindow</name>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1376"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1392"/>
         <source>Save File</source>
         <translation>儲存檔案</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1377"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1393"/>
         <source>PNG Image (*.png);;BMP Image (*.bmp)</source>
         <translation>PNG 影像 (*.png);;BMP 影像 (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1408"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1424"/>
         <source>Could not save image</source>
         <translation>無法儲存影像</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1739"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1761"/>
         <source>Invalid user name or password.</source>
         <translation>使用者名稱或密碼錯誤。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1742"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1764"/>
         <source>The password has expired.</source>
         <translation>密碼已過期。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1745"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1767"/>
         <source>The account is locked out.</source>
         <translation>帳戶已遭鎖定。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1748"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1770"/>
         <source>The account is disabled.</source>
         <translation>帳戶已停用。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1799"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1821"/>
         <source>Unable to run the script on the remote computer.</source>
         <translation>無法在遠端電腦上執行指令碼。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1802"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1824"/>
         <source>Another script is running on the remote computer. Wait for it to finish and try again.</source>
         <translation>遠端電腦上正在執行另一個指令碼。請等候其完成後再試一次。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1828"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1850"/>
         <source>Script</source>
         <translation>指令碼</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1984"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2006"/>
         <source>The selected session is no longer available. Reconnect and choose a session again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1989"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2011"/>
         <source>The host does not support choosing a session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1993"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2015"/>
         <source>Unable to open the selected session.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4213,7 +4213,7 @@ Credentials replaced: %2</source>
         <translation>請先在另一側開啟目的地資料夾。</translation>
     </message>
     <message>
-        <location filename="../client/android/file_transfer_window.cc" line="523"/>
+        <location filename="../client/android/file_transfer_window.cc" line="524"/>
         <source>Deleting</source>
         <translation>正在刪除</translation>
     </message>
@@ -7864,7 +7864,7 @@ Replace the saved key and connect?</source>
         <location filename="../client/router/router_controller.cc" line="208"/>
         <location filename="../client/router/router_controller.cc" line="289"/>
         <location filename="../client/router/router_controller.cc" line="314"/>
-        <location filename="../client/router/router_controller.cc" line="547"/>
+        <location filename="../client/router/router_controller.cc" line="548"/>
         <source>Connecting to router %1...</source>
         <translation>正在連線到路由器 %1...</translation>
     </message>
@@ -7894,47 +7894,47 @@ Replace the saved key and connect?</source>
         <translation>已建立與路由器 %1 的連線。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="446"/>
+        <location filename="../client/router/router_controller.cc" line="447"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>路由器 %1 的版本比用戶端版本新（%2 &gt; %3）。請更新用戶端。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="492"/>
+        <location filename="../client/router/router_controller.cc" line="493"/>
         <source>Network error: %1</source>
         <translation>網路錯誤：%1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="521"/>
+        <location filename="../client/router/router_controller.cc" line="522"/>
         <source>Disconnected from router %1.</source>
         <translation>已與路由器 %1 中斷連線。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="638"/>
         <source>Data synchronization is on.</source>
         <translation>資料同步已啟用。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="642"/>
+        <location filename="../client/router/router_controller.cc" line="643"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>無法使用帳號密碼開啟同步金鑰。請在已同步的裝置上使用目前的密碼登入。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="649"/>
         <source>Synchronization error: %1</source>
         <translation>同步錯誤：%1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="654"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>路由器對同步傳回了無效的回應。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="658"/>
+        <location filename="../client/router/router_controller.cc" line="659"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>由於此裝置發生錯誤，同步已停止。</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="720"/>
+        <location filename="../client/router/router_controller.cc" line="721"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>無法儲存路由器 %1 的使用者。資料同步在此連線中無法運作。</translation>
     </message>
@@ -8255,7 +8255,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="115"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">頻道：</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="122"/>
@@ -8561,7 +8561,7 @@ Detail: %1</source>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="93"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">頻道：</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="95"/>
@@ -10789,93 +10789,98 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>版本 %1 將不再安裝到下列頻道的主機上：%2。已更新或正在更新到此版本的主機將保留此版本。其他主機將取得其頻道中仍保持核准的最新版本（如果有的話）。要繼續嗎？</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="334"/>
+        <source>Version %1 will be approved for the channels: %2. A newer version is already approved for them, and the hosts will get it. Continue?</source>
+        <translation>版本 %1 將被核准用於下列頻道：%2。這些頻道已核准較新的版本，主機將取得該較新的版本。要繼續嗎？</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="336"/>
         <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
         <translation>版本 %1 將安裝到下列頻道的主機上：%2。要繼續嗎？</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="386"/>
         <source>Failed to get list of updates.</source>
         <translation>無法取得更新清單。</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="416"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
         <source>No channels</source>
         <translation>無頻道</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="534"/>
         <source>Stable</source>
         <translation>穩定版</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="537"/>
         <source>Beta</source>
         <translation>測試版</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="540"/>
         <source>Alpha</source>
         <translation>早期測試版</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="559"/>
         <source>All channels</source>
         <translation>所有頻道</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="562"/>
         <source>Beta and Alpha</source>
         <translation>測試版和早期測試版</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="565"/>
         <source>Alpha only</source>
         <translation>僅早期測試版</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
         <source>Command sent</source>
         <translation>命令已傳送</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="579"/>
         <source>Downloading (%1%)</source>
         <translation>正在下載 (%1%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="582"/>
         <source>Update failed</source>
         <translation>更新失敗</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="585"/>
         <source>Installing</source>
         <translation>正在安裝</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="601"/>
         <source>Checking for updates...</source>
         <translation>正在檢查更新...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="605"/>
         <source>Downloading %1 (%2 of %3, %4%)</source>
         <translation>正在下載 %1 (%2 / %3，%4%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="611"/>
         <source>Last check: %1</source>
         <translation>上次檢查：%1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="615"/>
         <source>Last check failed: %1</source>
         <translation>上次檢查失敗：%1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="619"/>
         <source>Updates have not been checked yet</source>
         <translation>尚未檢查更新</translation>
     </message>
@@ -12664,7 +12669,7 @@ Replace the saved key and connect?</source>
     <name>StatisticsDialog</name>
     <message>
         <location filename="../client/desktop/desktop/statistics_dialog.ui" line="14"/>
-        <location filename="../client/android/statistics_dialog.cc" line="192"/>
+        <location filename="../client/android/statistics_dialog.cc" line="193"/>
         <source>Statistics</source>
         <translation>統計</translation>
     </message>
@@ -12679,7 +12684,7 @@ Replace the saved key and connect?</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../client/android/statistics_dialog.cc" line="229"/>
+        <location filename="../client/android/statistics_dialog.cc" line="230"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>

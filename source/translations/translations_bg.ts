@@ -24,122 +24,122 @@
         <translation>Затваряне</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="134"/>
+        <location filename="../common/desktop/about_dialog.cc" line="135"/>
         <source>Version: %1 (%2)</source>
         <translation>Версия: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="139"/>
+        <location filename="../common/desktop/about_dialog.cc" line="140"/>
         <source>Nespia is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="140"/>
+        <location filename="../common/desktop/about_dialog.cc" line="141"/>
         <source>You can get a copy of license here:</source>
         <translation>Можете да получите копие на лиценза тук:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="145"/>
+        <location filename="../common/desktop/about_dialog.cc" line="146"/>
         <source>You can also get a translation of GNU GPL license here:</source>
         <translation>Можете да получите и превод на лиценза GNU GPL тук:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="149"/>
+        <location filename="../common/desktop/about_dialog.cc" line="150"/>
         <source>Links</source>
         <translation>Връзки</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="155"/>
+        <location filename="../common/desktop/about_dialog.cc" line="156"/>
         <source>Home page:</source>
         <translation>Начална страница:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="130"/>
+        <location filename="../common/desktop/about_dialog.cc" line="131"/>
         <source>User: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="150"/>
+        <location filename="../common/desktop/about_dialog.cc" line="151"/>
         <source>Fork home page:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="153"/>
+        <location filename="../common/desktop/about_dialog.cc" line="154"/>
         <source>Original software developer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="157"/>
+        <location filename="../common/desktop/about_dialog.cc" line="158"/>
         <source>Third-party components</source>
         <translation>Компоненти на трети страни</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="159"/>
+        <location filename="../common/desktop/about_dialog.cc" line="160"/>
         <source>Graphics and fonts</source>
         <translation>Графики и шрифтове</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="185"/>
+        <location filename="../common/desktop/about_dialog.cc" line="186"/>
         <source>Application</source>
         <translation>Приложение</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="186"/>
+        <location filename="../common/desktop/about_dialog.cc" line="187"/>
         <source>Path: %1</source>
         <translation>Път: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="187"/>
+        <location filename="../common/desktop/about_dialog.cc" line="188"/>
         <source>Logging directory: %1</source>
         <translation>Папка на регистрационните файлове: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="189"/>
+        <location filename="../common/desktop/about_dialog.cc" line="190"/>
         <source>Logging file: %1</source>
         <translation>Регистрационен файл: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="194"/>
+        <location filename="../common/desktop/about_dialog.cc" line="195"/>
         <source>Build Information</source>
         <translation>Информация за компилацията</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="195"/>
+        <location filename="../common/desktop/about_dialog.cc" line="196"/>
         <source>Git branch: %1</source>
         <translation>Клон на Git: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="197"/>
+        <location filename="../common/desktop/about_dialog.cc" line="198"/>
         <source>Git commit: %1</source>
         <translation>Къмит на Git: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="202"/>
+        <location filename="../common/desktop/about_dialog.cc" line="203"/>
         <source>Compilation</source>
         <translation>Компилация</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="203"/>
+        <location filename="../common/desktop/about_dialog.cc" line="204"/>
         <source>Compilation date: %1</source>
         <translation>Дата на компилиране: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="204"/>
+        <location filename="../common/desktop/about_dialog.cc" line="205"/>
         <source>Compilation time: %1</source>
         <translation>Час на компилиране: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="217"/>
+        <location filename="../common/desktop/about_dialog.cc" line="218"/>
         <source>No problems detected</source>
         <translation>Не са открити проблеми</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="221"/>
+        <location filename="../common/desktop/about_dialog.cc" line="222"/>
         <source>Detected Problems</source>
         <translation>Открити проблеми</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="250"/>
+        <location filename="../common/desktop/about_dialog.cc" line="251"/>
         <source>Version Information</source>
         <translation>Информация за версиите</translation>
     </message>
@@ -3410,67 +3410,67 @@ Credentials replaced: %2</source>
         <translation>Версията на хоста е по-нова от тази на клиента. Актуализирайте приложението.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1376"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1392"/>
         <source>Save File</source>
         <translation>Запазване на файл</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1377"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1393"/>
         <source>PNG Image (*.png);;BMP Image (*.bmp)</source>
         <translation>PNG изображение (*.png);;BMP изображение (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1408"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1424"/>
         <source>Could not save image</source>
         <translation>Неуспешно запазване на изображението</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1739"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1761"/>
         <source>Invalid user name or password.</source>
         <translation>Грешно потребителско име или парола.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1742"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1764"/>
         <source>The password has expired.</source>
         <translation>Паролата е изтекла.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1745"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1767"/>
         <source>The account is locked out.</source>
         <translation>Акаунтът е заключен.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1748"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1770"/>
         <source>The account is disabled.</source>
         <translation>Акаунтът е изключен.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1799"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1821"/>
         <source>Unable to run the script on the remote computer.</source>
         <translation>Неуспешно изпълнение на скрипта на отдалечения компютър.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1802"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1824"/>
         <source>Another script is running on the remote computer. Wait for it to finish and try again.</source>
         <translation>На отдалечения компютър вече се изпълнява друг скрипт. Изчакайте го да завърши и опитайте отново.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1828"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1850"/>
         <source>Script</source>
         <translation>Скрипт</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1984"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2006"/>
         <source>The selected session is no longer available. Reconnect and choose a session again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1989"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2011"/>
         <source>The host does not support choosing a session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1993"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2015"/>
         <source>Unable to open the selected session.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4208,7 +4208,7 @@ Credentials replaced: %2</source>
         <translation>Първо отворете папка местоназначение от другата страна.</translation>
     </message>
     <message>
-        <location filename="../client/android/file_transfer_window.cc" line="523"/>
+        <location filename="../client/android/file_transfer_window.cc" line="524"/>
         <source>Deleting</source>
         <translation>Изтриване</translation>
     </message>
@@ -7903,7 +7903,7 @@ Replace the saved key and connect?</source>
         <location filename="../client/router/router_controller.cc" line="208"/>
         <location filename="../client/router/router_controller.cc" line="289"/>
         <location filename="../client/router/router_controller.cc" line="314"/>
-        <location filename="../client/router/router_controller.cc" line="547"/>
+        <location filename="../client/router/router_controller.cc" line="548"/>
         <source>Connecting to router %1...</source>
         <translation>Свързване с рутера %1...</translation>
     </message>
@@ -7933,47 +7933,47 @@ Replace the saved key and connect?</source>
         <translation>Установена е връзка с рутера %1.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="446"/>
+        <location filename="../client/router/router_controller.cc" line="447"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>Версията на рутера %1 е по-нова от версията на клиента (%2 &gt; %3). Актуализирайте клиента.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="492"/>
+        <location filename="../client/router/router_controller.cc" line="493"/>
         <source>Network error: %1</source>
         <translation>Мрежова грешка: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="521"/>
+        <location filename="../client/router/router_controller.cc" line="522"/>
         <source>Disconnected from router %1.</source>
         <translation>Връзката с рутера %1 е прекъсната.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="638"/>
         <source>Data synchronization is on.</source>
         <translation>Синхронизацията на данни е включена.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="642"/>
+        <location filename="../client/router/router_controller.cc" line="643"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>Ключът за синхронизация не може да бъде отворен с паролата на акаунта. Влезте с текущата парола на устройство, което вече е синхронизирано.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="649"/>
         <source>Synchronization error: %1</source>
         <translation>Грешка при синхронизация: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="654"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Рутерът върна невалиден отговор при синхронизация.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="658"/>
+        <location filename="../client/router/router_controller.cc" line="659"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>Синхронизацията е спряна поради грешка на това устройство.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="720"/>
+        <location filename="../client/router/router_controller.cc" line="721"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>Неуспешно запазване на потребителя на рутера %1. Синхронизацията на данни не работи в тази връзка.</translation>
     </message>
@@ -8295,7 +8295,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="115"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Канал:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="122"/>
@@ -8602,7 +8602,7 @@ Detail: %1</source>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="93"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Канал:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="95"/>
@@ -10844,93 +10844,98 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>Версия %1 повече няма да се инсталира на хостовете от каналите: %2. Хостовете, които вече са актуализирани или се актуализират до тази версия, остават с нея. Останалите хостове получават най-новата версия, която остава одобрена за техния канал, ако има такава. Да се продължи ли?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="334"/>
+        <source>Version %1 will be approved for the channels: %2. A newer version is already approved for them, and the hosts will get it. Continue?</source>
+        <translation>Версия %1 ще бъде одобрена за каналите: %2. За тях вече е одобрена по-нова версия и хостовете ще получат нея. Да се продължи ли?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="336"/>
         <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
         <translation>Версия %1 ще бъде инсталирана на хостовете от каналите: %2. Да се продължи ли?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="386"/>
         <source>Failed to get list of updates.</source>
         <translation>Неуспешно получаване на списъка с актуализации.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="416"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
         <source>No channels</source>
         <translation>Няма канали</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="534"/>
         <source>Stable</source>
         <translation>Стабилен</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="537"/>
         <source>Beta</source>
         <translation>Бета</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="540"/>
         <source>Alpha</source>
         <translation>Алфа</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="559"/>
         <source>All channels</source>
         <translation>Всички канали</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="562"/>
         <source>Beta and Alpha</source>
         <translation>Бета и Алфа</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="565"/>
         <source>Alpha only</source>
         <translation>Само Алфа</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
         <source>Command sent</source>
         <translation>Командата е изпратена</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="579"/>
         <source>Downloading (%1%)</source>
         <translation>Изтегляне (%1%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="582"/>
         <source>Update failed</source>
         <translation>Неуспешна актуализация</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="585"/>
         <source>Installing</source>
         <translation>Инсталиране</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="601"/>
         <source>Checking for updates...</source>
         <translation>Проверка за актуализации...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="605"/>
         <source>Downloading %1 (%2 of %3, %4%)</source>
         <translation>Изтегляне на %1 (%2 от %3, %4%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="611"/>
         <source>Last check: %1</source>
         <translation>Последна проверка: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="615"/>
         <source>Last check failed: %1</source>
         <translation>Последната проверка е неуспешна: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="619"/>
         <source>Updates have not been checked yet</source>
         <translation>Все още не е проверявано за актуализации</translation>
     </message>
@@ -12734,7 +12739,7 @@ Replace the saved key and connect?</source>
     <name>StatisticsDialog</name>
     <message>
         <location filename="../client/desktop/desktop/statistics_dialog.ui" line="14"/>
-        <location filename="../client/android/statistics_dialog.cc" line="192"/>
+        <location filename="../client/android/statistics_dialog.cc" line="193"/>
         <source>Statistics</source>
         <translation>Статистика</translation>
     </message>
@@ -12749,7 +12754,7 @@ Replace the saved key and connect?</source>
         <translation>Стойност</translation>
     </message>
     <message>
-        <location filename="../client/android/statistics_dialog.cc" line="229"/>
+        <location filename="../client/android/statistics_dialog.cc" line="230"/>
         <source>Close</source>
         <translation>Затваряне</translation>
     </message>

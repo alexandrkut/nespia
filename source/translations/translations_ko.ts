@@ -24,122 +24,122 @@
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="134"/>
+        <location filename="../common/desktop/about_dialog.cc" line="135"/>
         <source>Version: %1 (%2)</source>
         <translation>버전: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="139"/>
+        <location filename="../common/desktop/about_dialog.cc" line="140"/>
         <source>Nespia is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="140"/>
+        <location filename="../common/desktop/about_dialog.cc" line="141"/>
         <source>You can get a copy of license here:</source>
         <translation>라이선스 사본은 여기에서 받을 수 있습니다:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="145"/>
+        <location filename="../common/desktop/about_dialog.cc" line="146"/>
         <source>You can also get a translation of GNU GPL license here:</source>
         <translation>GNU GPL 라이선스의 번역본도 여기에서 받을 수 있습니다:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="149"/>
+        <location filename="../common/desktop/about_dialog.cc" line="150"/>
         <source>Links</source>
         <translation>링크</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="155"/>
+        <location filename="../common/desktop/about_dialog.cc" line="156"/>
         <source>Home page:</source>
         <translation>홈 페이지:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="130"/>
+        <location filename="../common/desktop/about_dialog.cc" line="131"/>
         <source>User: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="150"/>
+        <location filename="../common/desktop/about_dialog.cc" line="151"/>
         <source>Fork home page:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="153"/>
+        <location filename="../common/desktop/about_dialog.cc" line="154"/>
         <source>Original software developer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="157"/>
+        <location filename="../common/desktop/about_dialog.cc" line="158"/>
         <source>Third-party components</source>
         <translation>타사 구성 요소</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="159"/>
+        <location filename="../common/desktop/about_dialog.cc" line="160"/>
         <source>Graphics and fonts</source>
         <translation>그래픽 및 글꼴</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="185"/>
+        <location filename="../common/desktop/about_dialog.cc" line="186"/>
         <source>Application</source>
         <translation>응용 프로그램</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="186"/>
+        <location filename="../common/desktop/about_dialog.cc" line="187"/>
         <source>Path: %1</source>
         <translation>경로: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="187"/>
+        <location filename="../common/desktop/about_dialog.cc" line="188"/>
         <source>Logging directory: %1</source>
         <translation>로그 디렉터리: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="189"/>
+        <location filename="../common/desktop/about_dialog.cc" line="190"/>
         <source>Logging file: %1</source>
         <translation>로그 파일: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="194"/>
+        <location filename="../common/desktop/about_dialog.cc" line="195"/>
         <source>Build Information</source>
         <translation>빌드 정보</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="195"/>
+        <location filename="../common/desktop/about_dialog.cc" line="196"/>
         <source>Git branch: %1</source>
         <translation>Git 브랜치: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="197"/>
+        <location filename="../common/desktop/about_dialog.cc" line="198"/>
         <source>Git commit: %1</source>
         <translation>Git 커밋: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="202"/>
+        <location filename="../common/desktop/about_dialog.cc" line="203"/>
         <source>Compilation</source>
         <translation>컴파일</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="203"/>
+        <location filename="../common/desktop/about_dialog.cc" line="204"/>
         <source>Compilation date: %1</source>
         <translation>컴파일 날짜: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="204"/>
+        <location filename="../common/desktop/about_dialog.cc" line="205"/>
         <source>Compilation time: %1</source>
         <translation>컴파일 시간: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="217"/>
+        <location filename="../common/desktop/about_dialog.cc" line="218"/>
         <source>No problems detected</source>
         <translation>감지된 문제 없음</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="221"/>
+        <location filename="../common/desktop/about_dialog.cc" line="222"/>
         <source>Detected Problems</source>
         <translation>감지된 문제</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="250"/>
+        <location filename="../common/desktop/about_dialog.cc" line="251"/>
         <source>Version Information</source>
         <translation>버전 정보</translation>
     </message>
@@ -3398,67 +3398,67 @@ Credentials replaced: %2</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1376"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1392"/>
         <source>Save File</source>
         <translation>파일 저장</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1377"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1393"/>
         <source>PNG Image (*.png);;BMP Image (*.bmp)</source>
         <translation>PNG 이미지 (*.png);;BMP 이미지 (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1408"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1424"/>
         <source>Could not save image</source>
         <translation>이미지를 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1739"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1761"/>
         <source>Invalid user name or password.</source>
         <translation>사용자 이름 또는 암호가 잘못되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1742"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1764"/>
         <source>The password has expired.</source>
         <translation>암호가 만료되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1745"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1767"/>
         <source>The account is locked out.</source>
         <translation>계정이 잠겨 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1748"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1770"/>
         <source>The account is disabled.</source>
         <translation>계정이 사용 안 함 상태입니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1799"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1821"/>
         <source>Unable to run the script on the remote computer.</source>
         <translation>원격 컴퓨터에서 스크립트를 실행할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1802"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1824"/>
         <source>Another script is running on the remote computer. Wait for it to finish and try again.</source>
         <translation>원격 컴퓨터에서 다른 스크립트가 이미 실행 중입니다. 완료될 때까지 기다린 후 다시 시도하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1828"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1850"/>
         <source>Script</source>
         <translation>스크립트</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1984"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2006"/>
         <source>The selected session is no longer available. Reconnect and choose a session again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1989"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2011"/>
         <source>The host does not support choosing a session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1993"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2015"/>
         <source>Unable to open the selected session.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4196,7 +4196,7 @@ Credentials replaced: %2</source>
         <translation>먼저 반대쪽에서 대상 폴더를 여십시오.</translation>
     </message>
     <message>
-        <location filename="../client/android/file_transfer_window.cc" line="523"/>
+        <location filename="../client/android/file_transfer_window.cc" line="524"/>
         <source>Deleting</source>
         <translation>삭제 중</translation>
     </message>
@@ -7864,7 +7864,7 @@ Replace the saved key and connect?</source>
         <location filename="../client/router/router_controller.cc" line="208"/>
         <location filename="../client/router/router_controller.cc" line="289"/>
         <location filename="../client/router/router_controller.cc" line="314"/>
-        <location filename="../client/router/router_controller.cc" line="547"/>
+        <location filename="../client/router/router_controller.cc" line="548"/>
         <source>Connecting to router %1...</source>
         <translation>%1 라우터에 연결하는 중...</translation>
     </message>
@@ -7894,47 +7894,47 @@ Replace the saved key and connect?</source>
         <translation>%1 라우터에 연결되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="446"/>
+        <location filename="../client/router/router_controller.cc" line="447"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>%1 라우터 버전이 클라이언트 버전보다 최신입니다(%2 &gt; %3). 클라이언트를 업데이트하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="492"/>
+        <location filename="../client/router/router_controller.cc" line="493"/>
         <source>Network error: %1</source>
         <translation>네트워크 오류: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="521"/>
+        <location filename="../client/router/router_controller.cc" line="522"/>
         <source>Disconnected from router %1.</source>
         <translation>%1 라우터와의 연결이 끊어졌습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="638"/>
         <source>Data synchronization is on.</source>
         <translation>데이터 동기화가 켜져 있습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="642"/>
+        <location filename="../client/router/router_controller.cc" line="643"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>계정 암호로 동기화 키를 열 수 없습니다. 이미 동기화된 장치에서 현재 암호로 로그인하십시오.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="649"/>
         <source>Synchronization error: %1</source>
         <translation>동기화 오류: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="654"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>라우터가 동기화에 대해 잘못된 응답을 반환했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="658"/>
+        <location filename="../client/router/router_controller.cc" line="659"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>이 장치의 오류로 인해 동기화가 중지되었습니다.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="720"/>
+        <location filename="../client/router/router_controller.cc" line="721"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>%1 라우터의 사용자를 저장할 수 없습니다. 이 연결에서는 데이터 동기화가 작동하지 않습니다.</translation>
     </message>
@@ -8255,7 +8255,7 @@ Replace the saved key and connect?</source>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="115"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">채널:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="122"/>
@@ -8561,7 +8561,7 @@ Detail: %1</source>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="93"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">채널:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="95"/>
@@ -10789,93 +10789,98 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>%1 버전은 다음 채널의 호스트에 더 이상 설치되지 않습니다: %2. 이미 해당 버전으로 업데이트되었거나 업데이트 중인 호스트는 그 버전을 유지합니다. 나머지 호스트에는 소속 채널에 대해 승인이 유지되는 버전이 있으면 그중 최신 버전이 설치됩니다. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="334"/>
+        <source>Version %1 will be approved for the channels: %2. A newer version is already approved for them, and the hosts will get it. Continue?</source>
+        <translation>%1 버전이 다음 채널에 대해 승인됩니다: %2. 이 채널에는 더 최신 버전이 이미 승인되어 있으며, 호스트에는 그 최신 버전이 설치됩니다. 계속하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="336"/>
         <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
         <translation>%1 버전이 다음 채널의 호스트에 설치됩니다: %2. 계속하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="386"/>
         <source>Failed to get list of updates.</source>
         <translation>업데이트 목록을 가져오지 못했습니다.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="416"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
         <source>No channels</source>
         <translation>채널 없음</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="534"/>
         <source>Stable</source>
         <translation>안정 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="537"/>
         <source>Beta</source>
         <translation>베타 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="540"/>
         <source>Alpha</source>
         <translation>알파 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="559"/>
         <source>All channels</source>
         <translation>모든 채널</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="562"/>
         <source>Beta and Alpha</source>
         <translation>베타 버전 및 알파 버전</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="565"/>
         <source>Alpha only</source>
         <translation>알파 버전만</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
         <source>Command sent</source>
         <translation>명령 전송됨</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="579"/>
         <source>Downloading (%1%)</source>
         <translation>다운로드 중 (%1%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="582"/>
         <source>Update failed</source>
         <translation>업데이트 실패</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="585"/>
         <source>Installing</source>
         <translation>설치 중</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="601"/>
         <source>Checking for updates...</source>
         <translation>업데이트를 확인하는 중...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="605"/>
         <source>Downloading %1 (%2 of %3, %4%)</source>
         <translation>%1 다운로드 중 (%2 / %3, %4%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="611"/>
         <source>Last check: %1</source>
         <translation>마지막 확인: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="615"/>
         <source>Last check failed: %1</source>
         <translation>마지막 확인 실패: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="619"/>
         <source>Updates have not been checked yet</source>
         <translation>아직 업데이트를 확인하지 않았습니다</translation>
     </message>
@@ -12664,7 +12669,7 @@ Replace the saved key and connect?</source>
     <name>StatisticsDialog</name>
     <message>
         <location filename="../client/desktop/desktop/statistics_dialog.ui" line="14"/>
-        <location filename="../client/android/statistics_dialog.cc" line="192"/>
+        <location filename="../client/android/statistics_dialog.cc" line="193"/>
         <source>Statistics</source>
         <translation>통계</translation>
     </message>
@@ -12679,7 +12684,7 @@ Replace the saved key and connect?</source>
         <translation>값</translation>
     </message>
     <message>
-        <location filename="../client/android/statistics_dialog.cc" line="229"/>
+        <location filename="../client/android/statistics_dialog.cc" line="230"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>

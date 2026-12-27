@@ -24,122 +24,122 @@
         <translation>Chiudi</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="134"/>
+        <location filename="../common/desktop/about_dialog.cc" line="135"/>
         <source>Version: %1 (%2)</source>
         <translation>Versione: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="139"/>
+        <location filename="../common/desktop/about_dialog.cc" line="140"/>
         <source>Nespia is free software released under GNU General Public License 3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="140"/>
+        <location filename="../common/desktop/about_dialog.cc" line="141"/>
         <source>You can get a copy of license here:</source>
         <translation>Puoi ottenere una copia della licenza qui:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="145"/>
+        <location filename="../common/desktop/about_dialog.cc" line="146"/>
         <source>You can also get a translation of GNU GPL license here:</source>
         <translation>Puoi anche ottenere una traduzione della licenza GNU GPL qui:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="149"/>
+        <location filename="../common/desktop/about_dialog.cc" line="150"/>
         <source>Links</source>
         <translation>Collegamenti</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="155"/>
+        <location filename="../common/desktop/about_dialog.cc" line="156"/>
         <source>Home page:</source>
         <translation>Pagina web:</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="130"/>
+        <location filename="../common/desktop/about_dialog.cc" line="131"/>
         <source>User: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="150"/>
+        <location filename="../common/desktop/about_dialog.cc" line="151"/>
         <source>Fork home page:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="153"/>
+        <location filename="../common/desktop/about_dialog.cc" line="154"/>
         <source>Original software developer:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="157"/>
+        <location filename="../common/desktop/about_dialog.cc" line="158"/>
         <source>Third-party components</source>
         <translation>Componenti di terze parti</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="159"/>
+        <location filename="../common/desktop/about_dialog.cc" line="160"/>
         <source>Graphics and fonts</source>
         <translation>Grafica e caratteri</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="185"/>
+        <location filename="../common/desktop/about_dialog.cc" line="186"/>
         <source>Application</source>
         <translation>Applicazione</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="186"/>
+        <location filename="../common/desktop/about_dialog.cc" line="187"/>
         <source>Path: %1</source>
         <translation>Percorso: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="187"/>
+        <location filename="../common/desktop/about_dialog.cc" line="188"/>
         <source>Logging directory: %1</source>
         <translation>Directory dei log: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="189"/>
+        <location filename="../common/desktop/about_dialog.cc" line="190"/>
         <source>Logging file: %1</source>
         <translation>File di log: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="194"/>
+        <location filename="../common/desktop/about_dialog.cc" line="195"/>
         <source>Build Information</source>
         <translation>Informazioni build</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="195"/>
+        <location filename="../common/desktop/about_dialog.cc" line="196"/>
         <source>Git branch: %1</source>
         <translation>Ramo Git: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="197"/>
+        <location filename="../common/desktop/about_dialog.cc" line="198"/>
         <source>Git commit: %1</source>
         <translation>Commit Git: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="202"/>
+        <location filename="../common/desktop/about_dialog.cc" line="203"/>
         <source>Compilation</source>
         <translation>Compilazione</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="203"/>
+        <location filename="../common/desktop/about_dialog.cc" line="204"/>
         <source>Compilation date: %1</source>
         <translation>Data di compilazione: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="204"/>
+        <location filename="../common/desktop/about_dialog.cc" line="205"/>
         <source>Compilation time: %1</source>
         <translation>Ora di compilazione: %1</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="217"/>
+        <location filename="../common/desktop/about_dialog.cc" line="218"/>
         <source>No problems detected</source>
         <translation>Nessun problema rilevato</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="221"/>
+        <location filename="../common/desktop/about_dialog.cc" line="222"/>
         <source>Detected Problems</source>
         <translation>Problemi rilevati</translation>
     </message>
     <message>
-        <location filename="../common/desktop/about_dialog.cc" line="250"/>
+        <location filename="../common/desktop/about_dialog.cc" line="251"/>
         <source>Version Information</source>
         <translation>Informazioni versione</translation>
     </message>
@@ -3254,67 +3254,67 @@ Credenziali sostituite: %2</translation>
 <context>
     <name>DesktopWindow</name>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1376"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1392"/>
         <source>Save File</source>
         <translation>Salva file</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1377"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1393"/>
         <source>PNG Image (*.png);;BMP Image (*.bmp)</source>
         <translation>Immagine PNG (*.png);;Immagine BMP (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1408"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1424"/>
         <source>Could not save image</source>
         <translation>Impossibile salvare l&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1739"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1761"/>
         <source>Invalid user name or password.</source>
         <translation>Nome utente o password errati.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1742"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1764"/>
         <source>The password has expired.</source>
         <translation>La password è scaduta.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1745"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1767"/>
         <source>The account is locked out.</source>
         <translation>L&apos;account è bloccato.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1748"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1770"/>
         <source>The account is disabled.</source>
         <translation>L&apos;account è disabilitato.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1799"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1821"/>
         <source>Unable to run the script on the remote computer.</source>
         <translation>Impossibile eseguire lo script sul computer remoto.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1802"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1824"/>
         <source>Another script is running on the remote computer. Wait for it to finish and try again.</source>
         <translation>Sul computer remoto è già in esecuzione un altro script. Attendere che termini e riprovare.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1828"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="1850"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1984"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2006"/>
         <source>The selected session is no longer available. Reconnect and choose a session again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1989"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2011"/>
         <source>The host does not support choosing a session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../client/desktop/desktop/desktop_window.cc" line="1993"/>
+        <location filename="../client/desktop/desktop/desktop_window.cc" line="2015"/>
         <source>Unable to open the selected session.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4225,7 +4225,7 @@ Credenziali sostituite: %2</translation>
         <translation>Apri prima una cartella di destinazione sull&apos;altro lato.</translation>
     </message>
     <message>
-        <location filename="../client/android/file_transfer_window.cc" line="523"/>
+        <location filename="../client/android/file_transfer_window.cc" line="524"/>
         <source>Deleting</source>
         <translation>Eliminazione</translation>
     </message>
@@ -7903,7 +7903,7 @@ Sostituire la chiave salvata e connettersi?</translation>
         <location filename="../client/router/router_controller.cc" line="208"/>
         <location filename="../client/router/router_controller.cc" line="289"/>
         <location filename="../client/router/router_controller.cc" line="314"/>
-        <location filename="../client/router/router_controller.cc" line="547"/>
+        <location filename="../client/router/router_controller.cc" line="548"/>
         <source>Connecting to router %1...</source>
         <translation>Connessione al router %1...</translation>
     </message>
@@ -7933,47 +7933,47 @@ Sostituire la chiave salvata e connettersi?</translation>
         <translation>Connessione al router %1 stabilita.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="446"/>
+        <location filename="../client/router/router_controller.cc" line="447"/>
         <source>The version of router %1 is newer than the client version (%2 &gt; %3). Update the client.</source>
         <translation>La versione del router %1 è più recente di quella del client (%2 &gt; %3). Aggiorna il client.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="492"/>
+        <location filename="../client/router/router_controller.cc" line="493"/>
         <source>Network error: %1</source>
         <translation>Errore di rete: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="521"/>
+        <location filename="../client/router/router_controller.cc" line="522"/>
         <source>Disconnected from router %1.</source>
         <translation>Disconnesso dal router %1.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="637"/>
+        <location filename="../client/router/router_controller.cc" line="638"/>
         <source>Data synchronization is on.</source>
         <translation>La sincronizzazione dei dati è attiva.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="642"/>
+        <location filename="../client/router/router_controller.cc" line="643"/>
         <source>The synchronization key cannot be opened with the password of the account. Sign in with the current password on a device that is already synchronized.</source>
         <translation>Impossibile aprire la chiave di sincronizzazione con la password dell&apos;account. Accedi con la password attuale su un dispositivo già sincronizzato.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="648"/>
+        <location filename="../client/router/router_controller.cc" line="649"/>
         <source>Synchronization error: %1</source>
         <translation>Errore di sincronizzazione: %1</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="653"/>
+        <location filename="../client/router/router_controller.cc" line="654"/>
         <source>The router returned an invalid answer to the synchronization.</source>
         <translation>Il router ha restituito una risposta non valida durante la sincronizzazione.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="658"/>
+        <location filename="../client/router/router_controller.cc" line="659"/>
         <source>Synchronization stopped because of an error on this device.</source>
         <translation>Sincronizzazione interrotta a causa di un errore su questo dispositivo.</translation>
     </message>
     <message>
-        <location filename="../client/router/router_controller.cc" line="720"/>
+        <location filename="../client/router/router_controller.cc" line="721"/>
         <source>Unable to save the user of router %1. Data synchronization does not work in this connection.</source>
         <translation>Impossibile salvare l&apos;utente del router %1. La sincronizzazione dei dati non funziona in questa connessione.</translation>
     </message>
@@ -8295,7 +8295,7 @@ Sostituire la chiave salvata e connettersi?</translation>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="115"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Canale:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_bulk_config_dialog.cc" line="122"/>
@@ -8602,7 +8602,7 @@ Detail: %1</source>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="93"/>
         <source>Channel:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Canale:</translation>
     </message>
     <message>
         <location filename="../client/desktop/management/router_host_config_dialog.cc" line="95"/>
@@ -10844,93 +10844,98 @@ The hosts will stop getting the default profiles of their workspaces and folders
         <translation>La versione %1 non verrà più installata sugli host dei canali: %2. Gli host già aggiornati o in corso di aggiornamento a questa versione la manterranno. Gli altri host riceveranno la versione più recente che resta approvata per il loro canale, se ne esiste una. Continuare?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="327"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="334"/>
+        <source>Version %1 will be approved for the channels: %2. A newer version is already approved for them, and the hosts will get it. Continue?</source>
+        <translation>La versione %1 verrà approvata per i canali: %2. Per questi canali è già approvata una versione più recente e gli host riceveranno quest&apos;ultima. Continuare?</translation>
+    </message>
+    <message>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="336"/>
         <source>Version %1 will be installed on the hosts of the channels: %2. Continue?</source>
         <translation>La versione %1 verrà installata sugli host dei canali: %2. Continuare?</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="377"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="386"/>
         <source>Failed to get list of updates.</source>
         <translation>Impossibile ottenere l&apos;elenco degli aggiornamenti.</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="407"/>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="558"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="416"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
         <source>No channels</source>
         <translation>Nessun canale</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="525"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="534"/>
         <source>Stable</source>
         <translation>Stabile</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="528"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="537"/>
         <source>Beta</source>
         <translation>Beta</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="531"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="540"/>
         <source>Alpha</source>
         <translation>Alpha</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="550"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="559"/>
         <source>All channels</source>
         <translation>Tutti i canali</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="553"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="562"/>
         <source>Beta and Alpha</source>
         <translation>Beta e Alpha</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="556"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="565"/>
         <source>Alpha only</source>
         <translation>Solo Alpha</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="567"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
         <source>Command sent</source>
         <translation>Comando inviato</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="570"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="579"/>
         <source>Downloading (%1%)</source>
         <translation>Download in corso (%1%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="573"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="582"/>
         <source>Update failed</source>
         <translation>Aggiornamento non riuscito</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="576"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="585"/>
         <source>Installing</source>
         <translation>Installazione in corso</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="592"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="601"/>
         <source>Checking for updates...</source>
         <translation>Controllo degli aggiornamenti...</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="596"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="605"/>
         <source>Downloading %1 (%2 of %3, %4%)</source>
         <translation>Download di %1 (%2 di %3, %4%)</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="602"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="611"/>
         <source>Last check: %1</source>
         <translation>Ultimo controllo: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="606"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="615"/>
         <source>Last check failed: %1</source>
         <translation>Ultimo controllo non riuscito: %1</translation>
     </message>
     <message>
-        <location filename="../client/desktop/management/router_updates_widget.cc" line="610"/>
+        <location filename="../client/desktop/management/router_updates_widget.cc" line="619"/>
         <source>Updates have not been checked yet</source>
         <translation>Gli aggiornamenti non sono ancora stati controllati</translation>
     </message>
@@ -12734,7 +12739,7 @@ Sostituire la chiave salvata e connettersi?</translation>
     <name>StatisticsDialog</name>
     <message>
         <location filename="../client/desktop/desktop/statistics_dialog.ui" line="14"/>
-        <location filename="../client/android/statistics_dialog.cc" line="192"/>
+        <location filename="../client/android/statistics_dialog.cc" line="193"/>
         <source>Statistics</source>
         <translation>Statistiche</translation>
     </message>
@@ -12749,7 +12754,7 @@ Sostituire la chiave salvata e connettersi?</translation>
         <translation>Valore</translation>
     </message>
     <message>
-        <location filename="../client/android/statistics_dialog.cc" line="229"/>
+        <location filename="../client/android/statistics_dialog.cc" line="230"/>
         <source>Close</source>
         <translation>Chiudi</translation>
     </message>
