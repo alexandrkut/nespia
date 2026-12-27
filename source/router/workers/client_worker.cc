@@ -325,9 +325,10 @@ void ClientWorker::onNewConnection()
 
         LOG(INFO) << "New client session:" << session_type << "(" << channel->peerAddress() << ")";
 
-        // The number of the build of the line of the versions tells nothing about the
-        // compatibility, so the versions are compared by the three numbers that matter.
-        if (compatibilityVersion(kCurrentVersion) > compatibilityVersion(channel->peerVersion()))
+        // The version-mismatch protection compares the first number only: a client of another
+        // minor line of the same major version is compatible (a 3.8 client against a 3.9
+        // router), another major is not.
+        if (!isClientVersionCompatible(channel->peerVersion()))
         {
             LOG(WARNING) << "Version mismatch (router:" << kCurrentVersion << "client:"
                          << channel->peerVersion() << "). Rejected";
@@ -661,6 +662,13 @@ bool ClientWorker::stopClient(qint64 client_id)
     }
 
     return false;
+}
+
+//--------------------------------------------------------------------------------------------------
+// static
+bool ClientWorker::isClientVersionCompatible(const QVersionNumber& client_version)
+{
+    return isHostVersionCompatible(kCurrentVersion, client_version);
 }
 
 //--------------------------------------------------------------------------------------------------

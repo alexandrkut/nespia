@@ -27,6 +27,7 @@
 #include <memory>
 
 #include "base/serialization.h"
+#include "base/version_constants.h"
 #include "base/crypto/totp.h"
 #include "proto/router_sync.h"
 #include "router/client_admin.h"
@@ -95,6 +96,24 @@ TEST(ClientWorkerTest, UnknownSessionSelectsNothing)
 {
     EXPECT_TRUE(ClientWorker::sessionsToStop(kSessions, 12345, kAdminSession).empty());
     EXPECT_TRUE(ClientWorker::sessionsToStop({}, 1, kAdminSession).empty());
+}
+
+//--------------------------------------------------------------------------------------------------
+// The router's version-mismatch protection compares the first number only: a client of another
+// minor line of the same major version is compatible (a 3.8 client against a 3.9 router),
+// another major is not.
+TEST(ClientWorkerTest, ClientVersionCompatibilityIsByTheFirstNumber)
+{
+    const int major = kCurrentVersion.majorVersion();
+
+    EXPECT_TRUE(ClientWorker::isClientVersionCompatible(kCurrentVersion));
+    EXPECT_TRUE(ClientWorker::isClientVersionCompatible(
+        QVersionNumber(major, kCurrentVersion.minorVersion() + 1, 0)));
+    EXPECT_TRUE(ClientWorker::isClientVersionCompatible(QVersionNumber(major, 0, 0)));
+    EXPECT_TRUE(ClientWorker::isClientVersionCompatible(QVersionNumber(major, 8, 3)));
+    EXPECT_FALSE(ClientWorker::isClientVersionCompatible(QVersionNumber(major - 1, 0, 0)));
+    EXPECT_FALSE(ClientWorker::isClientVersionCompatible(QVersionNumber(major + 1, 0, 0)));
+    EXPECT_FALSE(ClientWorker::isClientVersionCompatible(QVersionNumber(major + 1, 9, 0)));
 }
 
 // The list of live sessions, the stop command and the timer are private to the worker; the peer

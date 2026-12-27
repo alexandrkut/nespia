@@ -431,9 +431,10 @@ void RouterController::onRouterAuthenticated(const QVersionNumber& peer_version,
     if (!context_ || !context_->two_factor)
         return;
 
-    // The number of the build of the line of the versions tells nothing about the compatibility,
-    // so the versions are compared by the three numbers that matter.
-    if (compatibilityVersion(peer_version) > compatibilityVersion(kCurrentVersion))
+    // The version-mismatch protection compares the first number only: a router of another
+    // minor line of the same major version is compatible (a 3.8 client against a 3.9 router),
+    // another major is not.
+    if (!isHostVersionCompatible(peer_version, kCurrentVersion))
     {
         LOG(WARNING) << "Version mismatch (router:" << peer_version << "client:" << kCurrentVersion << ")";
 

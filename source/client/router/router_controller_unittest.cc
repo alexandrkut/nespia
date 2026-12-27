@@ -185,6 +185,50 @@ TEST_F(RouterControllerTest, RouterKeyIsSavedAtTheLogin)
 }
 
 //--------------------------------------------------------------------------------------------------
+// A router of another minor line of the same major version is compatible: the version check
+// compares the first number only (a 3.8 client against a 3.9 router).
+TEST_F(RouterControllerTest, RouterOfAnotherMinorLineIsAccepted)
+{
+    addRouter();
+
+    RouterController controller;
+    controller.reload();
+
+    ASSERT_EQ(RouterController::status(), RouterStatus::CONNECTING);
+
+    const QByteArray key(1568, 'm');
+    const QVersionNumber peer_version(kCurrentVersion.majorVersion(),
+                                      kCurrentVersion.minorVersion() + 1, 0);
+    ASSERT_TRUE(QMetaObject::invokeMethod(&controller, "onRouterAuthenticated", Qt::DirectConnection,
+                                          Q_ARG(QVersionNumber, peer_version), Q_ARG(QByteArray, key)));
+
+    RouterConfig stored;
+    ASSERT_EQ(RouterStore().find(&stored), Database::FindResult::FOUND);
+    EXPECT_EQ(stored.mlkemPublicKey(), key);
+}
+
+//--------------------------------------------------------------------------------------------------
+// A router of another major line is refused and its key is not saved.
+TEST_F(RouterControllerTest, RouterOfAnotherMajorLineIsRefused)
+{
+    addRouter();
+
+    RouterController controller;
+    controller.reload();
+
+    ASSERT_EQ(RouterController::status(), RouterStatus::CONNECTING);
+
+    const QByteArray key(1568, 'n');
+    const QVersionNumber peer_version(kCurrentVersion.majorVersion() + 1, 0, 0);
+    ASSERT_TRUE(QMetaObject::invokeMethod(&controller, "onRouterAuthenticated", Qt::DirectConnection,
+                                          Q_ARG(QVersionNumber, peer_version), Q_ARG(QByteArray, key)));
+
+    RouterConfig stored;
+    ASSERT_EQ(RouterStore().find(&stored), Database::FindResult::FOUND);
+    EXPECT_TRUE(stored.mlkemPublicKey().isEmpty());
+}
+
+//--------------------------------------------------------------------------------------------------
 // A router that presents another key stops logging in until the user agrees to replace the kept
 // one. The replacement forgets the key and logs in anew.
 TEST_F(RouterControllerTest, ChangedRouterKeyWaitsForTheUser)
