@@ -46,8 +46,9 @@ const char kGplLink[] = "https://www.gnu.org/licenses/gpl.html";
 const char kGplTranslationLink[] = "https://www.gnu.org/licenses/translations.html";
 const char kHomeLink[] = "https://aspia.org";
 
-// The home page of this fork: its sources and the description of its changes.
-const char kModificationsLink[] = "https://github.com/alexandrkut/aspia-mod";
+// The home page of this fork and the repository its sources live in.
+const char kModificationsLink[] = "https://nespia.org";
+const char kRepositoryLink[] = "https://github.com/alexandrkut/nespia";
 
 const char* kDevelopers[] = { "Dmitry Chapyshev (dmitry@aspia.ru)" };
 
@@ -193,9 +194,9 @@ AboutDialog::AboutDialog(const QString& application_name, QWidget* parent, const
 #if defined(GIT_CURRENT_BRANCH) && defined(GIT_COMMIT_HASH)
     service_html += "<p><b>" + tr("Build Information") + "</b><br>"
         + QString("&bull; %1<br>").arg(tr("Git branch: %1")
-            .arg(QString("<a href='%1/tree/%2'>%2</a>").arg(kModificationsLink, GIT_CURRENT_BRANCH)))
+            .arg(QString("<a href='%1/tree/%2'>%2</a>").arg(kRepositoryLink, GIT_CURRENT_BRANCH)))
         + QString("&bull; %1").arg(tr("Git commit: %1")
-            .arg(QString("<a href='%1/commit/%2'>%2</a>").arg(kModificationsLink, GIT_COMMIT_HASH)))
+            .arg(QString("<a href='%1/commit/%2'>%2</a>").arg(kRepositoryLink, GIT_COMMIT_HASH)))
         + "</p>";
 #endif
 
