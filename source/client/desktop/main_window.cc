@@ -1191,7 +1191,7 @@ void MainWindow::onTabFullscreenRequested(bool enabled)
         if (QWidget* window = tab->detachedWindow())
         {
             // An already detached window may sit on a second monitor and must not be moved
-            // away from it: showFullScreen() fills the screen the window already sits on.
+            // away from it: the full-screen state fills the screen the window already sits on.
             // Only a freshly detached window, placed by the window manager at an arbitrary
             // position, is moved to the main window's screen first.
             if (!was_detached)
@@ -1199,13 +1199,13 @@ void MainWindow::onTabFullscreenRequested(bool enabled)
                 if (QScreen* target_screen = screen())
                     window->move(target_screen->geometry().topLeft());
             }
-            window->showFullScreen();
+            window->setWindowState(window->windowState() | Qt::WindowFullScreen);
         }
     }
     else
     {
         if (QWidget* window = tab->detachedWindow())
-            window->showNormal();
+            window->setWindowState(window->windowState() & ~Qt::WindowFullScreen);
 
         if (tab->isVisibleBeforeFullscreen())
         {
