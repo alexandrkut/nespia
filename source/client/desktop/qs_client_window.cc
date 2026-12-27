@@ -223,9 +223,9 @@ void QsClientWindow::onConnect()
             [client_window](bool fullscreen)
             {
                 if (fullscreen)
-                    client_window->showFullScreen();
+                    client_window->setWindowState(client_window->windowState() | Qt::WindowFullScreen);
                 else
-                    client_window->showNormal();
+                    client_window->setWindowState(client_window->windowState() & ~Qt::WindowFullScreen);
             });
     connect(client_window, &ClientWindow::sig_minimizeRequested, this,
             [client_window]() { client_window->showMinimized(); });
